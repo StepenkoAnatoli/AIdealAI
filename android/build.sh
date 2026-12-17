@@ -12,11 +12,12 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/assets" "$tmp/compiled" "$tmp/dex"
 python3 package_app.py "$tmp/assets/app.html"
+node model.cjs "$tmp/Model.java"
 "$tools/aapt2" compile --dir res -o "$tmp/resources.zip"
 "$tools/aapt2" link -I "$android_jar" --manifest AndroidManifest.xml -A "$tmp/assets" \
     -o "$tmp/app.apk" "$tmp/resources.zip"
 java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -g:none \
-    -bootclasspath "$android_jar:$tools/core-lambda-stubs.jar" -d "$tmp/compiled" src/MainActivity.java
+    -bootclasspath "$android_jar:$tools/core-lambda-stubs.jar" -d "$tmp/compiled" src/*.java "$tmp/Model.java"
 "$tools/d8" --release --min-api 26 --lib "$android_jar" --output "$tmp/dex" "$tmp"/compiled/io/github/stepenkoanatoli/aidealai/*.class
 (cd "$tmp/dex" && zip -q -X -0 ../app.apk classes.dex)
 "$tools/zipalign" -f 4 "$tmp/app.apk" "$tmp/aligned.apk"
@@ -32,7 +33,7 @@ if [[ ! -e "$keys/aidealai.p12" && ! -e "$keys/password" ]]; then
             -validity 10950 -dname "CN=AIdealAI Android App"
     )
 fi
-apk="$out/AIdealAI-1.0.0.apk"
+apk="$out/AIdealAI-1.0.1.apk"
 "$tools/apksigner" sign --ks "$keys/aidealai.p12" --ks-key-alias aidealai \
     --ks-pass "file:$keys/password" --v4-signing-enabled false --out "$apk" "$tmp/aligned.apk"
 "$tools/apksigner" verify --verbose --print-certs "$apk"

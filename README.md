@@ -8,7 +8,7 @@ Our starting principles are compassion, equal human worth, freedom to disagree a
 
 ## Android app
 
-[Download AIdealAI 1.0.0 for Android](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-1.0.0.apk) · [Installation, checksum and source](android/README.md)
+[Download AIdealAI 1.0.1 for Android](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-1.0.1.apk) · [Installation, checksum and source](android/README.md)
 
 Open the APK and tap **Install**. Ask short questions about historical hunger warnings, explore 217 economies or simulate two villages in a drought. The app runs offline without a subscription, API key or desktop server. The open-ended Ollama chat remains a desktop feature.
 
