@@ -1,0 +1,2 @@
+# AIdealAI
+Perfect world?
