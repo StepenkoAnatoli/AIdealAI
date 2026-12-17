@@ -41,6 +41,13 @@ button:disabled{opacity:.6}
 <table><thead><tr><th>Sharing rule</th><th>Valley</th><th>Hill</th><th>Total</th></tr></thead><tbody id="results"></tbody></table>
 <p id="note" aria-live="polite"></p>
 </section>
+<section>
+<h2>AIdealAI · Learned policy</h2>
+<p id="policy"></p>
+<small>Prediction before harvests · Actual outcomes for the selected seed</small>
+<table><thead><tr><th>Rule</th><th>Predicted misses</th><th>Actual</th></tr></thead><tbody id="estimates"></tbody></table>
+<p>Reserve means keeping four spare meals before exporting. The model only sees drought and transit losses. It minimizes total missed meals, so check who bears the cost.</p>
+</section>
 <section id="chat">
 <div class="row"><h2>Ask AIdealAI</h2><button id="clear" type="button">Clear chat</button></div>
 <div id="log" role="log" aria-label="Conversation"></div>
@@ -95,6 +102,10 @@ function simulate(seed, drought, loss, rule) {
       const source=donors[from], queue=hungry[to];
       while(source.length && queue.length) {
         const donor=source[source.length-1];
+        if(rule===3 && from!==to && donor.stock<=4){
+          source.pop();
+          continue;
+        }
         donor.stock--;
         if(donor.stock===1) source.pop();
         const recipient=queue.pop();
@@ -104,7 +115,7 @@ function simulate(seed, drought, loss, rule) {
     }
     const missedToday = hungry.map(group=>group.length);
     if(rule>=1) {share(0,0); share(1,1);}
-    if(rule===2) {share(0,1); share(1,0);}
+    if(rule>=2) {share(0,1); share(1,0);}
     const count=sum(missedToday);
     if(available!==sum(residents.map(p=>p.stock))+200-count+lost)
       throw Error('Food accounting failed on day '+day);
@@ -112,6 +123,15 @@ function simulate(seed, drought, loss, rule) {
     missed.forEach((n,v)=>missed[v]+=missedToday[v]);
   }
   return {daily, missed, total:sum(missed)};
+}
+// Trained by train.cjs. Each output predicts combined missed meals.
+const weights = {"hidden":[[0.1086753969385617,-0.3028194045585711,-0.03641923727985396],[-0.45093387745334323,-0.05467237919391697,-0.3204878417790103],[-0.08606139591979671,-0.1628542221761783,0.16373690898840035],[-0.5330187883289664,-0.23025871274286083,0.22148021267830675],[0.2472809513842396,-0.14566901696637785,0.43998148171262896],[0.6668796906463118,0.22474657484289276,-0.49396132678206456],[-0.12300068715728557,0.3268153800930427,0.31441372665260403],[-0.16751948884409779,0.04645394069973937,-0.1253320857903919],[0.26633107664589156,-0.19573792235770524,0.3315139091583427],[0.009870211038121662,0.05624214389658123,0.3745675372128176],[0.9911644912001062,-0.03135334475167973,-0.21135154613711318],[-1.0154260480448636,-0.3075289527856916,0.7090806425306421],[-0.38296695573670403,0.20685013299546093,-0.37096928041563715],[-0.3623900034153723,-0.32757783925573103,-0.14683029880622941],[0.04492305258387356,-0.26123524971120693,0.13686659046952782],[-0.6508742046397717,-0.19947076674599418,-0.20784569132681255]],"out":[[0.21901232114211502,0.3411859305716701,0.08949852070390224,0.06454833700298578,-0.12501045925084017,-0.3754353545488296,0.12149294368893689,0.0381774893176918,-0.1274445976747484,0.4344930660181003,0.7335861014749759,-0.3992592630438767,0.3628281267515489,-0.04438617674048114,0.3400598921167885,-0.18877410318914592,0.47958700643285157],[0.09948111452315546,-0.10106317438599699,0.12092058027769674,-0.4478764788681718,0.08477769109092077,0.5359087520196016,0.5451240983473612,-0.2085234179446485,0.12616775396468197,0.2600927444102005,-0.15333843528215782,-0.3158951204478098,-0.13785320263016543,0.2712272866357595,0.05187925151375968,0.5001765459942366,0.28658679827834604],[-0.20048397833201373,0.3738546266541508,0.3294637595657246,-0.051275660162401406,0.2057267210346698,-0.018207010750210924,0.35101964978642997,0.07016017617658374,-0.18570342947811133,0.34550512993850796,-0.05708268184019929,-0.7251077643505452,-0.24063185165713996,0.12120175099489569,0.39041017075735246,-0.14707461607984632,0.20282540822197254]]}; // learned parameters
+function forecast(net,drought,loss){
+  const input=[2*drought-1,2*loss-1,1];
+  const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+  const hidden=net.hidden.map(row=>Math.tanh(dot(row,input)));
+  hidden.push(1);
+  return {input,hidden,output:net.out.map(row=>dot(row,hidden))};
 }
 const labels=['No sharing','Within villages','Across villages'];
 const colors=['#a44522','#5044ad','#00765c'];
@@ -163,7 +183,16 @@ function render(){
   el('loss').value=drought+'%';
   el('cost').value=loss+'%';
   const runs=labels.map((_,i)=>simulate(seed,drought/100,loss/100,i));
-  const snapshot={seed,harvestLossPercent:drought,transitLossPercent:loss,
+  const options=['Local only','Across villages','Across with reserve'];
+  const predicted=forecast(weights,drought/100,loss/100).output.map(n=>Math.max(0,Math.round(n*2000)));
+  const pick=predicted.indexOf(Math.min(...predicted));
+  const trials=[runs[1],runs[2],simulate(seed,drought/100,loss/100,3)];
+  const gap=trials[pick].total-Math.min(...trials.map(t=>t.total));
+  el('policy').textContent='Recommendation · '+options[pick]+'. '+(gap?gap+' more missed meals than the best option in this world.':'This tied or achieved the lowest total in this world.');
+  el('estimates').innerHTML=options.map((name,i)=>'<tr><th scope="row">'+name+'</th><td>'+predicted[i]+'</td><td>'+trials[i].total+'</td></tr>').join('');
+  const snapshot={recommendation:options[pick],predictedMisses:predicted,optionOrder:options,
+    reserveActual:{valley:trials[2].missed[0],hill:trials[2].missed[1],total:trials[2].total},
+    seed,harvestLossPercent:drought,transitLossPercent:loss,
     missedMeals:runs.map((r,i)=>({rule:labels[i],valley:r.missed[0],hill:r.missed[1],total:r.total}))};
   if(JSON.stringify(snapshot)!==JSON.stringify(world)){
     world=snapshot;
