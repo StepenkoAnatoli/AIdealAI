@@ -6,6 +6,12 @@ AIdealAI combines a local AI assistant, a simulated civilization and a laborator
 
 Our starting principles are compassion, equal human worth, freedom to disagree and accountability. We want the assistant to question our assumptions, including its creator’s. If a policy helps most people but harms a smaller community, we want that harm visible.
 
+## Android app
+
+[Download AIdealAI 1.0.0 for Android](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-1.0.0.apk) · [Installation, checksum and source](android/README.md)
+
+Open the APK and tap **Install**. Ask short questions about historical hunger warnings, explore 217 economies or simulate two villages in a drought. The app runs offline without a subscription, API key or desktop server. The open-ended Ollama chat remains a desktop feature.
+
 ## Explore world challenges
 
 [Run the hunger model in Colab](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/HungerGPU.ipynb) · [Test results](world/STABILITY.md) · [Research guide](world/README.md) · [Download the offline dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html)
