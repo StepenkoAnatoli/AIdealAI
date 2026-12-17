@@ -6,7 +6,26 @@ AIdealAI is a local AI assistant and a simulated civilization. We want to explor
 
 Our starting principles are compassion, equal human worth, freedom to disagree and accountability. We want the assistant to question our assumptions, including its creator’s. If a policy helps most people but harms a smaller community, we want that harm visible.
 
-## Talk to AIdealAI
+## Run our trained model offline
+
+Download [index.html](index.html) and open the saved file in a browser. The **Learned policy** section runs our own neural network, including its trained weights, directly on your device. It needs no installation or model download. Change the drought or transport slider to try a new forecast. **New world** changes the actual harvests while keeping the forecast fixed.
+
+We trained a small network from scratch on 1,800 simulated worlds. Two inputs (drought and transport loss) feed 16 hidden units and three outputs. Each output predicts total missed meals for a different rule. The app recommends the lowest prediction before comparing it with the actual simulation. The reserve rule protects four spare meals before exports, with the same local sharing as before.
+
+### First evaluation
+
+On 400 held-out worlds (seeds 10000–10399) with varying droughts and shipping losses, lower is better.
+
+| Decision method | Mean missed meals |
+| --- | ---: |
+| Always local | 617.69 |
+| Always share across villages | 343.59 |
+| Always keep an export reserve | 375.81 |
+| AIdealAI learned choice | 343.82 |
+
+The learned policy did **not** beat the best fixed rule. Its mean absolute forecast error was 54.37 meals across the three options. This benchmark uses the same invented world rules as training. It tests prediction within the simulator only. Minimizing total hunger can hide unfair outcomes, so we want to measure harm separately for each group.
+
+## Talk to AIdealAI (optional)
 
 Install [Node.js 22 or newer](https://nodejs.org/) and [Ollama](https://ollama.com/download) on a computer. Start Ollama, download or clone this repository and open a terminal in the project folder. Run these commands once to download the model and start the app.
 
@@ -23,7 +42,7 @@ The default [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5) model is a roughl
 
 ## What is actually intelligent?
 
-An existing language model generates conversational answers. AIdealAI supplies its guiding principles, the current experiment settings, each village’s results and up to three previous exchanges. Changing the simulated world, refreshing or clearing chat resets context. The app saves no chat database and does not train on your messages.
+The trained predictor handles the policy choice. A separate existing language model generates conversational answers. AIdealAI supplies its guiding principles, the current experiment settings, each village’s results and up to three previous exchanges. Changing the simulated world, refreshing or clearing chat resets context. The app saves no chat database and does not train on your messages.
 
 The model can make mistakes. Check its claims against the table. It cannot change the simulation, make decisions for real people or learn new weights during chat. We have not trained a foundation model.
 
@@ -48,8 +67,9 @@ One resident missing two meals counts twice. Sharing is automatic, donors keep o
 ## Check the work
 
 ```sh
+node train.cjs
 node test.cjs
 node --test chat.test.cjs
 ```
 
-The first checks 100 worlds and daily food accounting. The second exercises the page logic and HTTP server with a simulated Ollama endpoint. Neither measures model quality. To check real inference, run the app with Ollama and compare an answer with the displayed totals.
+The training command repeats the experiment and checks the embedded parameters (tested on Node 24.24.0, floating-point results can vary by runtime). Use `node train.cjs --write` to replace the embedded weights after changing the model. The second command checks 100 worlds and daily food accounting. The third exercises the page logic and HTTP server with a simulated Ollama endpoint. The chat test does not measure language model quality. To check real inference, run the app with Ollama and compare an answer with the displayed totals.
