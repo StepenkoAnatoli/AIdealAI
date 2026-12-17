@@ -28,3 +28,24 @@ for(let seed=1;seed<=100;seed++){
   assert.deepEqual(simulate(seed,0,0,0).daily.slice(0,20),simulate(seed,1,0,0).daily.slice(0,20));
 }
 console.log('Mean missed meals, seeds 1 through 100:', totals.map(n=>n/100));
+
+// Predictions use initial conditions only. Keep a reserve and check both groups.
+const model=Function(html.split('<script>')[1].split('const labels=')[0]+
+  ';return {features,weights,decide,options}')();
+for(let seed=0;seed<60;seed++){
+  const drought=(seed%21)/20, loss=(seed%19)/20;
+  const {pick,predictions}=model.decide(model.weights,model.features(seed,drought,loss));
+  assert.equal(predictions.length,7);
+  assert([1,4,5,6].includes(pick));
+  for(const key of ['valley','hill']){
+    assert(predictions[pick][key]<=predictions[1][key]);
+    assert(predictions.every(p=>Number.isSafeInteger(p[key]) && p[key]>=0));
+  }
+  for(let rule=3;rule<=7;rule++){
+    const result=simulate(seed,drought,loss,rule);
+    assert.equal(result.total,result.daily.reduce((s,n)=>s+n,0));
+    assert(result.missed.every(n=>n>=0 && n<=6000));
+    assert.deepEqual(result.daily.slice(0,20),simulate(seed,0,loss,rule).daily.slice(0,20));
+  }
+}
+console.log('Policy and village accounting checks passed.');

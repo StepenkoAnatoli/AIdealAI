@@ -1,41 +1,71 @@
-// Train a small feed-forward network from paired simulations, no packages.
+// Reproduce the original scenario draws and evaluate two additional seed ranges.
 const fs=require('node:fs');
 const html=fs.readFileSync('index.html','utf8');
 const code=html.split('<script>')[1].split('const labels=')[0];
-const {simulate,random,forecast,weights}=Function(code+';return {simulate,random,forecast,weights}')();
+const {simulate,random,forecast,weights,features,decide,options}=Function(code+
+  ';return {simulate,random,forecast,weights,features,decide,options}')();
 const rng=random(419);
 function sample(seed){
-  const x=[Math.floor(rng()*21)/20,Math.floor(rng()*19)/20];
-  return {x,y:[1,2,3].map(rule=>simulate(seed,...x,rule).total/2000)};
+  const drought=Math.floor(rng()*21)/20, loss=Math.floor(rng()*19)/20;
+  const trials=options.map((_,i)=>simulate(seed,drought,loss,i+1));
+  const y=trials.flatMap(t=>[t.missed[0]/2000,t.missed[1]/200]);
+  return {x:features(seed,drought,loss),y,trials};
 }
 const train=Array.from({length:1800},(_,i)=>sample(i+1000));
 const test=Array.from({length:400},(_,i)=>sample(i+10000));
-const matrix=(n,m)=>Array.from({length:n},()=>Array.from({length:m},()=>rng()-.5));
-const net={hidden:matrix(16,3),out:matrix(3,17)};
-for(let epoch=0;epoch<160;epoch++){
-  const lr=.025/(1+epoch/35);
+const fresh=Array.from({length:400},(_,i)=>sample(i+20000));
+const audit=Array.from({length:500},(_,i)=>sample(i+30000));
+const init=random(731);
+const matrix=(n,m)=>Array.from({length:n},()=>Array.from({length:m},()=>init()*.5-.25));
+const net={hidden:matrix(24,7),out:matrix(14,25)};
+for(let epoch=0;epoch<180;epoch++){
+  const lr=.02/(1+epoch/30);
   for(const {x,y} of train){
-    const {input,hidden,output}=forecast(net,...x);
+    const {input,hidden,output}=forecast(net,x);
     const err=output.map((v,i)=>v-y[i]);
-    for(let j=0;j<16;j++){
-      const grad=err.reduce((a,e,i)=>a+e*net.out[i][j],0)*(1-hidden[j]**2);
-      for(let k=0;k<3;k++) net.hidden[j][k]-=lr*grad*input[k];
+    for(let j=0;j<24;j++){
+      let grad=0;
+      for(let i=0;i<14;i++) grad+=err[i]*net.out[i][j];
+      grad*=1-hidden[j]**2;
+      for(let k=0;k<7;k++) net.hidden[j][k]-=lr*grad*input[k];
     }
-    for(let i=0;i<3;i++)
-      for(let j=0;j<17;j++) net.out[i][j]-=lr*err[i]*hidden[j];
+    for(let i=0;i<14;i++)
+      for(let j=0;j<25;j++) net.out[i][j]-=lr*err[i]*hidden[j];
   }
 }
-const totals=[0,0,0,0], choices=[0,0,0];
-let error=0;
-for(const {x,y} of test){
-  const p=forecast(net,...x).output.map(v=>Math.max(0,Math.round(v*2000)));
-  const pick=p.indexOf(Math.min(...p));
-  choices[pick]++;
-  [...y,y[pick]].forEach((v,i)=>totals[i]+=Math.round(v*2000));
-  p.forEach((v,i)=>error+=Math.abs(v-Math.round(y[i]*2000)));
+function evaluate(data){
+  const rows=[...options,'Learned'].map(rule=>({rule,valley:0,hill:0,total:0,worst:0}));
+  const choices=options.map(()=>0);
+  let error=0,harm=0;
+  for(const {x,trials} of data){
+    const {predictions,pick}=decide(net,x);
+    choices[pick]++;
+    if(trials[pick].missed.some((n,i)=>n>trials[1].missed[i])) harm++;
+    [...trials,trials[pick]].forEach(({missed:[a,b],total},i)=>{
+      const r=rows[i];
+      r.valley+=a; r.hill+=b; r.total+=total; r.worst+=Math.max(a,b);
+      if(i<options.length) error+=Math.abs(predictions[i].total-total);
+    });
+  }
+  for(const r of rows) for(const k of ['valley','hill','total','worst']) r[k]/=data.length;
+  const bootstrap=random(579);
+  function interval(control){
+    const diffs=data.map(({x,trials})=>trials[decide(net,x).pick].total-trials[control].total);
+    const means=Array.from({length:2000},()=>{
+      let total=0;
+      for(let i=0;i<diffs.length;i++) total+=diffs[Math.floor(bootstrap()*diffs.length)];
+      return total/diffs.length;
+    }).sort((a,b)=>a-b);
+    return [means[50],means[1949]];
+  }
+  console.log('Paired 95% intervals vs across and shared buffer',interval(1),interval(6));
+  console.table(rows);
+  console.log({choices,anyVillageWorseThanAcross:harm,meanAbsoluteError:error/(options.length*data.length)});
+  if(!Number.isFinite(error)) throw Error('Training failed');
 }
-console.log({choices,meanMisses:totals.map(t=>t/test.length),meanAbsoluteError:error/(3*test.length)});
-if(!Number.isFinite(error)) throw Error('Training failed');
+console.log("Original comparison, seeds 10000-10399"); evaluate(test);
+console.log("Development, seeds 20000-20399"); evaluate(fresh);
+console.log("Audit, seeds 30000-30499"); evaluate(audit);
 if(process.argv.includes('--write')){
   fs.writeFileSync('index.html',html.replace(/^const weights = .*; \/\/ learned parameters$/m,
     'const weights = '+JSON.stringify(net)+'; // learned parameters'));

@@ -8,22 +8,36 @@ Our starting principles are compassion, equal human worth, freedom to disagree a
 
 ## Run our trained model offline
 
-Download [index.html](index.html) and open the saved file in a browser. The **Learned policy** section runs our own neural network, including its trained weights, directly on your device. It needs no installation or model download. Change the drought or transport slider to try a new forecast. **New world** changes the actual harvests while keeping the forecast fixed.
+Download [index.html](index.html) and open the saved file in a browser. The **Learned policy** section runs our own neural network, including its trained weights, directly on your device. It needs no installation or model download. Change the drought or transport slider to try a new forecast. **New world** changes starting conditions and future harvests. Read the highlighted row to compare predicted and actual missed meals for each village.
 
-We trained a small network from scratch on 1,800 simulated worlds. Two inputs (drought and transport loss) feed 16 hidden units and three outputs. Each output predicts total missed meals for a different rule. The app recommends the lowest prediction before comparing it with the actual simulation. The reserve rule protects four spare meals before exports, with the same local sharing as before.
+### How the model chooses
 
-### First evaluation
+We trained a network on 1,800 simulated worlds. Its six inputs are the two loss rates plus each village’s mean initial stock and mean harvest chance. It sees no future harvests. Twenty-four hidden units feed 14 outputs, one prediction per village for each of seven rules.
 
-On 400 held-out worlds (seeds 10000–10399) with varying droughts and shipping losses, lower is better.
+The original rules cover local sharing, cross-village sharing and an export reserve of four. Pooling lets people share the last spare meal locally. Exporters can then keep zero, one or four extras each, or keep a shared buffer of 35 meals per exporting village until the last day. That size is an assumption we can test.
 
-| Decision method | Mean missed meals |
-| --- | ---: |
-| Always local | 617.69 |
-| Always share across villages | 343.59 |
-| Always keep an export reserve | 375.81 |
-| AIdealAI learned choice | 343.82 |
+Standard cross-village sharing is the fallback. The model can switch to a pool with a reserve only if neither village is predicted to miss more meals. It minimizes the predicted total plus the higher village count. A warning appears if either village actually does worse. These checks cannot guarantee fairness for individuals.
 
-The learned policy did **not** beat the best fixed rule. Its mean absolute forecast error was 54.37 meals across the three options. This benchmark uses the same invented world rules as training. It tests prediction within the simulator only. Minimizing total hunger can hide unfair outcomes, so we want to measure harm separately for each group.
+### What changed after testing
+
+On development seeds 20000–20399, the first revision increased hunger for at least one village in 34 of 400 worlds compared with standard sharing. Adding reserve requirements, separate constraints and a shared buffer reduced that count to 8 on the same worlds. We then tested the revised version on 500 new worlds (seeds 30000–30499).
+
+| Rule | Valley mean | Hill mean | Total mean |
+| --- | ---: | ---: | ---: |
+| Standard cross-village sharing | 362.004 | 0.056 | 362.060 |
+| Pool and export all surplus | 333.792 | 0.370 | 334.162 |
+| Fixed shared buffer | 339.572 | 0 | 339.572 |
+| Learned choice | 340.056 | 0 | 340.056 |
+
+The model averaged 22.004 fewer misses than standard sharing (paired 95% bootstrap interval 20.192 to 23.830 fewer). One village did worse in 3 of 500 worlds. The fixed shared buffer beat the model by 0.484 meals on average (interval 0.098 to 0.942). The evidence favors keeping this simple rule as a benchmark. Exporting everything produced the lowest total at a cost to Hill.
+
+The intervals resample paired worlds 2,000 times with one trained network. They do not cover retraining variability or real-world uncertainty. On the [original version’s](https://github.com/StepenkoAnatoli/AIdealAI/tree/831b0096544c3492851aba186d5911fc51b1a5a4) 400 comparison worlds the mean fell from 343.82 to 320.87. The new rules account for much of that gain.
+
+### Research behind the second pass
+
+- [Achiam et al.](https://proceedings.mlr.press/v70/achiam17a.html) motivated separating objectives from constraints. Our implementation filters predictions and uses supervised learning.
+- [MIT inventory lectures](https://ocw.mit.edu/courses/esd-273j-logistics-and-supply-chain-management-fall-2009/34e5cfa83eac1bf9711374828c260a22_MITESD_273JF09_lec05.pdf) motivated testing a shared reserve.
+- [Agarwal et al.](https://proceedings.neurips.cc/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html) motivated reporting uncertainty alongside averages.
 
 ## Talk to AIdealAI (optional)
 
