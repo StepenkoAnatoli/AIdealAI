@@ -8,11 +8,13 @@ Our starting principles are compassion, equal human worth, freedom to disagree a
 
 ## Explore world challenges
 
-[Open the research guide](world/README.md) · [Download the offline dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html) · [Run the original one-release exercise in Colab](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/AIdealAI.ipynb)
+[Hunger warning results](world/HUNGER.md) · [Research guide](world/README.md) · [Download the offline dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html) · [Run the original one-release exercise in Colab](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/AIdealAI.ipynb)
 
 We study where food shortages, gaps in essential health services, drinking water and electricity access intersect. The dashboard compares historical forecasts with published outcomes and gives local teams questions to investigate. Download and open `world.html` on its own or use the world indicators link from the local app.
 
-**The model has not earned a role in operational early warning.** The [archive test](world/REPLAY.md) used 11 historical World Bank releases to check what could have been known at the time. With about 20% of records flagged each year, the model caught 58 of 121 eligible rises in undernourishment. A simple rule based on the highest previous hunger levels caught 63. A matched test using later revisions made the model look much better. The dashboard now opens with the archive results.
+**Hunger warnings now account for economic pressure, harvests and displacement.** In a historical test covering 2021–2024, the new model found 27 of 50 eligible increases in undernourishment. The previous model found 24 at the same review budget. A fixed rule also found 27, so a reliable advantage remains unproven. The blended model raised 90 false alarms and 14 flags with unknown outcomes.
+
+The dashboard opens with the [food comparison](world/HUNGER.md). Try reserving some of the same 131 reviews for places with missing histories. The [earlier archive test](world/REPLAY.md) remains available for other indicators. These results are for research only.
 
 The historical experiment and the two-village simulation are separate. The chatbot sees the simulated villages only.
 

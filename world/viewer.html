@@ -35,13 +35,56 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;
 #comparison td{padding:8px 0}
 #archive .focus{color:var(--green);font-weight:650}
 @media(max-width:480px){#archive table{font-size:12px}#selectors label{flex-basis:130px}#selectors label:first-child{flex-basis:100%}#archive .big{font-size:31px}button{flex:auto}}
+#foodControls label{flex:1 1 130px}
+#food section{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+#food h2{letter-spacing:-.02em}
+#food h3{font-size:15px}
+#food .result{font:normal 40px/1.24 Georgia;color:var(--green)}
+#food .track{display:flex;align-items:center;gap:12px;margin:14px 0;font-variant-numeric:tabular-nums}
+#food .track strong{min-width:116px;font-size:14px;font-weight:550}
+#food .track .tally{flex:1;background:#eef0ec;height:14px;border-radius:4px}
+#food .track .tally span{background:#7a9487}
+#food .best .tally span{background:var(--green)}
+#food .best strong{color:var(--green);font-weight:750}
+#food .track b{font-size:14px;min-width:40px;text-align:right}
+#food .small{line-height:1.5}
+#food .grid{margin-bottom:0}
+#food aside{margin:0}
+#food .grid article{gap:6px}
+@media(max-width:540px){#food section{padding:13px}#food .track{gap:6px}#food .track strong{min-width:106px;font-size:13px}#food td,#food th{font-size:12px}#foodControls{gap:8px}#foodControls select{padding:9px 6px}#foodControls label{font-size:14px}}
 </style>
 <main>
 <header><strong>AIdealAI</strong><span class="tag">World indicators • Lab 02</span></header>
 <h1>Could we see a decline coming?</h1>
 <p>Replay historical forecasts using the public records available before each year. Compare the model with simple rules at the same review budget.</p>
-<nav><button id="replay" aria-pressed="true">Archive test</button><button id="explore" aria-pressed="false">Explore a place</button><button id="test" aria-pressed="false">Original test</button></nav>
-<section id="archive">
+<nav><button id="warnings" aria-pressed="true">Hunger warnings</button><button id="replay" aria-pressed="false">Archive test</button><button id="explore" aria-pressed="false">Explore a place</button><button id="test" aria-pressed="false">Original test</button></nav>
+<section id="food">
+<div class="row" id="foodControls">
+<label>Review each year<select id="foodCap"><option value=".1">10% of records</option><option value=".2" selected>20% of records</option><option value=".3">30% of records</option></select></label>
+<label>Minimum rise<select id="foodRise"><option value=".5">0.5 points</option><option value="1" selected>1 point</option><option value="2">2 points</option></select></label>
+</div>
+<section>
+<div class="row"><h2>Which warnings came true?</h2><small class="tag">2021–2024</small></div>
+<p id="coverageNote" class="small"></p>
+<div id="bars" aria-live="polite"></div>
+<div id="summaryFood"></div>
+<p class="small" id="limitsFood"></p>
+<details><summary>Compare every method</summary><div class="scroll"><table><thead><tr><th>Method</th><th>Found</th><th>False alarms</th><th>Unknown</th></tr></thead><tbody id="foodRows"></tbody></table></div>
+<p class="small">The previous model used four public indicators. The context model combines past hunger with economic, agricultural and displacement data. The blended model combines its ranking with a fixed pressure rule. That rule weighs the most recent hunger level at 65% and the other signals at 35%. Ties share slots equally.</p></details>
+<details><summary>See results by year</summary><div class="scroll"><table><thead><tr><th>Year</th><th>Previous</th><th>Highest burden</th><th>Blended</th><th>Rises</th></tr></thead><tbody id="annual"></tbody></table></div>
+<p class="small">Each year uses the previous year's archive. Hunger data for the 2024 test ended in 2021. The model can miss rapid changes.</p></details>
+</section>
+<aside>
+<h2>Who was missing from the test?</h2>
+<p>Fourteen more rises occurred in places without enough hunger history. Can we find some using the other signals alone?</p>
+<p class="small">Separate experiment · Fixed at 131 flags and one percentage point, regardless of the settings above.</p>
+<label>Set aside reviews for places with missing history<select id="reserved"><option value="0">None</option><option value="1">12 reviews</option><option value="2" selected>24 reviews</option></select></label>
+<div id="gapReport" aria-live="polite"></div>
+<p class="small">We tried this after seeing the main results. Unconfirmed flags can hide misses or false alarms. These are historical comparisons only.</p>
+</aside>
+<p class="small">We looked for rises in chronic undernourishment. A flag calls for further research. It cannot identify a famine or determine who needs aid. <a href="https://github.com/StepenkoAnatoli/AIdealAI/blob/main/world/HUNGER.md">See evidence and limitations</a></p>
+</section>
+<section id="archive" hidden>
 <div id="selectors" class="row">
 <label>Indicator<select id="metric"></select></label>
 <label>Check each year<select id="cap"><option>10%</option><option selected>20%</option><option>30%</option></select></label>
@@ -152,8 +195,30 @@ function replay(){
 }
 for(const key of controls)byId(key).onchange=replay;
 replay();
-const tabs=['replay','explore','test'];
+function updateFood(){
+  const data=dataset.hunger;
+  const s=data.later.find(v=>v.threshold===+byId('foodRise').value && v.budget===+byId('foodCap').value);
+  const candidate=s.methods[data.chosen],baseline=s.methods[1];
+  byId('coverageNote').textContent='Rises in undernourishment of at least '+s.threshold+(s.threshold===1?' percentage point':' percentage points')+' found among '+s.events+' eligible cases. Each method raised '+candidate.flagged+' flags over four years.';
+  byId('bars').innerHTML=[candidate,s.methods[0],baseline,s.methods[3]].map(m=>
+    '<div class="track '+(m===candidate?'best':'')+'"><strong>'+m.name+'</strong><div class="tally"><span style="width:'+100*m.caught/s.events+'%"></span></div><b>'+fmt(m.caught)+'</b></div>').join('');
+  byId('summaryFood').innerHTML='<div class="grid"><article><h3>Blended model</h3><span class="result">'+fmt(candidate.caught)+' of '+s.events+'</span><small>'+fmt(candidate.missed)+' rises missed among eligible records</small></article><article><h3>False alarms</h3><span class="result">'+fmt(candidate.false)+'</span><small>'+fmt(candidate.unknown)+' other flags had no known outcome</small></article></div>';
+  const d=candidate.caught-baseline.caught;
+  byId('limitsFood').textContent='The blended model '+(d===0?'tied the highest-burden rule.':'found '+fmt(Math.abs(d))+(d>0?' more':' fewer')+' cases than the highest-burden rule.')+' The 95% resampling interval for the difference was '+baseline.difference95.map(fmt).join(' to ')+'. '+(baseline.difference95[0]<=0 && baseline.difference95[1]>=0?'A tie is plausible.':'This comparison needs new data.')+' Another '+s.excludedEvents+' rises were outside the eligible group.';
+  byId('foodRows').innerHTML=s.methods.map(m=>'<tr><th>'+m.name+'</th><td>'+fmt(m.caught)+'</td><td>'+fmt(m.false)+'</td><td>'+fmt(m.unknown)+'</td></tr>').join('');
+  byId('annual').innerHTML=s.years.map(y=>'<tr><th>'+y.target+'</th><td>'+fmt(y.hits[0])+'</td><td>'+fmt(y.hits[1])+'</td><td>'+fmt(y.hits[data.chosen])+'</td><td>'+y.events+'</td></tr>').join('');
+}
+function updateReserve(){
+  const c=dataset.hunger.coverage,p=c.plans[+byId('reserved').value];
+  byId('gapReport').innerHTML='<div class="grid"><article><h3>Total rises found</h3><span class="result">'+fmt(p.regular+p.extra)+' of '+c.events+'</span><small>'+fmt(p.regular)+' with history and '+fmt(p.extra)+' without it</small></article><article><h3>Unknown outcomes</h3><span class="result">'+fmt(p.unknown)+'</span><small>'+fmt(p.false)+' false alarms · '+fmt(p.missed)+' rises missed</small></article></div>';
+}
+byId('foodCap').onchange=byId('foodRise').onchange=updateFood;
+byId('reserved').onchange=updateReserve;
+updateFood();
+updateReserve();
+const tabs=['warnings','replay','explore','test'];
 for(const key of tabs)byId(key).onclick=()=>{
+  byId('food').hidden=key!=='warnings';
   byId('archive').hidden=key!=='replay';
   byId('place').hidden=key!=='explore';
   byId('bench').hidden=key!=='test';
@@ -167,7 +232,7 @@ byId('performance').innerHTML=metrics.map(m=>{
     (m.adverse<5?'<strong class="warn">Too few cases to assess reliability.</strong>':'')+'</article>';
 }).join('');
 byId('errors').innerHTML='<table><thead><tr><th>Method</th><th>Food</th><th>Health</th><th>Water</th><th>Power</th></tr></thead><tbody>'+methods.map((name,i)=>'<tr><th>'+name+'</th>'+metrics.map(m=>'<td style="font-weight:'+(i===m.chosen?750:400)+'">'+m.mae[i].toFixed(3)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-byId('credits').innerHTML='Adapted from World Development Indicators, World Bank · '+dataset.release+' · FAO, WHO, WHO/UNICEF JMP and World Bank · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Indicator titles link to sources. pp = percentage points.';
+byId('credits').innerHTML='Adapted from World Development Indicators, World Bank · Archives from 2015 and release '+dataset.release+' · FAO, WHO, WHO/UNICEF JMP, UNHCR, IMF and World Bank · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Indicator titles link to sources. pp = percentage points.';
 topic();
 render();
 </script>

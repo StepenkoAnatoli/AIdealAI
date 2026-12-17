@@ -32,7 +32,7 @@ def cells(xml, strings):
     return out
 
 
-def extract(path, meta):
+def extract(path, meta, codes=CODES):
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != meta["sha256"]:
         raise ValueError(f"Unexpected archive {path.name}")
@@ -42,7 +42,7 @@ def extract(path, meta):
         strings = ["".join(t.itertext()) for t in ET.fromstring(workbook.read("xl/sharedStrings.xml"))]
         sheet = workbook.read("xl/worksheets/sheet%d.xml" % meta["sheet"])
     # Only parse complete rows whose fourth cell references a requested series.
-    wanted = b"|".join(str(i).encode() for i, s in enumerate(strings) if s in CODES)
+    wanted = b"|".join(str(i).encode() for i, s in enumerate(strings) if s in codes)
     shared = rb'<c[^>]* t="s"[^>]*><v>'
     prefix = (shared + rb'\d+</v></c>') * 3 + shared + b'(' + wanted + b')</v>'
     match = re.compile(rb'<row[^>]*>(' + prefix + rb'.*?)</row>')
@@ -53,7 +53,7 @@ def extract(path, meta):
     for m in match.finditer(sheet):
         row = cells(m[1], strings)
         key = row[4], row[2]
-        if key in out or key[0] not in CODES:
+        if key in out or key[0] not in codes:
             raise ValueError(key)
         out[key] = {int(header[j]): float(v) for j, v in row.items()
                     if j > 4 and int(header[j]) in YEARS}

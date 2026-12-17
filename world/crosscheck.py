@@ -5,6 +5,9 @@ import numpy as np
 from sklearn.linear_model import LogisticRegression
 
 import replay
+import contextlib
+import io
+import hunger
 
 
 def verify():
@@ -27,9 +30,13 @@ def verify():
 
     data = replay.releases()
     expected = replay.audit(data)
+    with contextlib.redirect_stdout(io.StringIO()):
+        candidate = hunger.run()
     with patch.object(replay, "fit", compare):
         actual = replay.audit(data)
-    if actual != expected or max(differences) > 1e-6:
+        with contextlib.redirect_stdout(io.StringIO()):
+            alternate = hunger.run()
+    if actual != expected or candidate != alternate or max(differences) > 1e-6:
         raise AssertionError("Check solver agreement and ties before reporting.")
     print(f"{len(differences)} independent refits, largest coefficient difference "
           f"{max(differences):.3g}. All aggregate results match.")

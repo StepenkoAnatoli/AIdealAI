@@ -2,7 +2,7 @@
 
 **The model did not reliably beat a simple rule.** With capacity to review about a fifth of each year's records, AIdealAI caught 58 of 121 eligible rises in undernourishment. Prioritizing the places with the highest last reported undernourishment caught 63. An analysis with hindsight made detection look much better.
 
-[Download the dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html) and open it locally. The **Archive test** lets you vary the indicator, review capacity and threshold. The published results contain no AI-generated priority list. These annual, country-level estimates cannot classify a crisis, identify a sick person or decide who receives aid.
+[Download the dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html) and open it locally. Choose **Archive test** for the original four indicators. The newer **[Hunger warnings](HUNGER.md)** tab compares additional economic signals. The **Archive test** lets you vary the indicator, review capacity and threshold. The published results contain no AI-generated priority list. These annual, country-level estimates cannot classify a crisis, identify a sick person or decide who receives aid.
 
 ## What we tested
 
