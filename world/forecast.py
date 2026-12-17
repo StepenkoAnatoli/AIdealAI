@@ -179,9 +179,13 @@ def render(result):
     archive = json.loads((ROOT / "audit.json").read_text(encoding="utf-8"))
     hunger = json.loads((ROOT / "hunger.json").read_text(encoding="utf-8"))
     stability = json.loads((ROOT / "stability.json").read_text(encoding="utf-8"))
-    text = json.dumps(dict(result, hunger=hunger, archive=archive, stability=stability),
+    reach = json.loads((ROOT / "reach.json").read_text(encoding="utf-8"))
+    questions = json.loads((ROOT / "questions.json").read_text(encoding="utf-8"))
+    text = json.dumps(dict(result, hunger=hunger, archive=archive, stability=stability,
+                           reach=reach, questions=questions),
                       ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     template = (ROOT / "viewer.html").read_text(encoding="utf-8")
+    template = template.replace("/*QUESTIONS*/", (ROOT / "questions.js").read_text(encoding="utf-8"))
     return template.replace("/*DATA*/", text.replace("<", r"\u003c"))
 
 

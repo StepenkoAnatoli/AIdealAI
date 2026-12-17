@@ -14,10 +14,13 @@ DEV = range(2016, 2021)
 LATE = range(2021, 2025)
 
 
-def inputs(food, context, target):
+def inputs(food, context, target, *, include_services=False):
     """Anchor all training windows to the lags of the actual archived inputs."""
     t = target - 2000
     table = np.concatenate((food[:, :t, 0:1], context[:, :t]), axis=2)
+    if include_services:
+        # Use the same windows and row masks for the optional DPT, water and power inputs.
+        table = np.concatenate((table, food[:, :t, 1:]), axis=2)
     latest = np.max(np.where(np.isfinite(table).sum(axis=0) >= 100,
                             np.arange(t)[:, None], -1), axis=0)
     # Use matching dates for the numerator and denominator.

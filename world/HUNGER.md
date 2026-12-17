@@ -32,6 +32,8 @@ The benefit depends on the definition. With a half-point threshold at the same 2
 
 ## Who gets left out?
 
+The follow-up [Review gaps experiment](REACH.md) tests nine approaches to this question and shows what happens when the review budget changes.
+
 The main pool requires four consecutive reported hunger values. Fourteen additional rises occurred outside this pool. We tested reserving some of the existing slots for places without adequate hunger data, using a model trained only on the seven derived signals and their missingness indicators. A place needs at least three observed signals to qualify. Each year, round the reserve down and return unused seats to the main pool.
 
 | Reviews moved | Found in main pool | Found outside | Total found / 64 | Missed | False alarms | Unknown |

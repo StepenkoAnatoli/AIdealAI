@@ -52,12 +52,34 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;
 #food aside{margin:0}
 #food .grid article{gap:6px}
 @media(max-width:540px){#food section{padding:13px}#food .track{gap:6px}#food .track strong{min-width:106px;font-size:13px}#food td,#food th{font-size:12px}#foodControls{gap:8px}#foodControls select{padding:9px 6px}#foodControls label{font-size:14px}}
+#access label{flex:1 1 150px;min-width:0}
+#access select{font-size:15px}
+#access #planPicker{flex:1.5 1 250px}
+#access .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+#access .bar{display:flex;height:17px;overflow:hidden;border-radius:5px;margin:6px 0}
+#access .bar span:nth-child(1),.hitDot{background:var(--green)}
+#access .bar span:nth-child(2),.falseDot{background:#bb613c}
+#access .bar span:nth-child(3),.unknownDot{background:#abb9be}
+#access .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;align-items:center}
+#access .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+#access .barTitle{margin-top:14px;display:flex;justify-content:space-between;gap:10px}
+#access .barTitle b{white-space:nowrap}
+#access .quick{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#access .quick button{font-size:14px;padding:7px 10px}
+#questionForm{display:flex;gap:6px}
+#questionForm input{min-width:0;flex:1;font:inherit;padding:10px;border:1px solid #94aaa1;border-radius:10px}
+#questionForm button,#openAccess{background:var(--ink);color:white;flex:0 0 auto}
+#access .answer{margin:14px 0 0;background:#fff;border-left:4px solid var(--green);padding:12px}
+#access tr.current{color:var(--green);font-weight:bold;background:#edf6f1}
+#access th{max-width:170px}
+#access .small{line-height:1.5}
+@media(max-width:530px){#access .card{padding:13px}#access .barTitle,#access .legend{font-size:13px}#access .legend{gap:7px}#access td,#access th{font-size:12px}#access th{max-width:98px}}
 </style>
 <main>
 <header><strong>AIdealAI</strong><span class="tag">World indicators • Lab 02</span></header>
 <h1>Could we see a decline coming?</h1>
 <p>Replay historical forecasts using the public records available before each year. Compare the model with simple rules at the same review budget.</p>
-<nav><button id="warnings" aria-pressed="true">Hunger warnings</button><button id="replay" aria-pressed="false">Archive test</button><button id="explore" aria-pressed="false">Explore a place</button><button id="test" aria-pressed="false">Original test</button></nav>
+<nav><button id="warnings" aria-pressed="true">Hunger warnings</button><button id="reachTab" aria-pressed="false">Review gaps</button><button id="replay" aria-pressed="false">Archive test</button><button id="explore" aria-pressed="false">Explore a place</button><button id="test" aria-pressed="false">Original test</button></nav>
 <section id="food">
 <div class="row" id="foodControls">
 <label>Review each year<select id="foodCap"><option value=".1">10% of records</option><option value=".2" selected>20% of records</option><option value=".3">30% of records</option></select></label>
@@ -90,9 +112,44 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;
 <p class="small">Separate experiment · Fixed at 131 flags and one percentage point, regardless of the settings above.</p>
 <label>Set aside reviews for places with missing history<select id="reserved"><option value="0">None</option><option value="1">12 reviews</option><option value="2" selected>24 reviews</option></select></label>
 <div id="gapReport" aria-live="polite"></div>
+<button id="openAccess">Compare all nine approaches →</button>
 <p class="small">We tried this after seeing the main results. Unconfirmed flags can hide misses or false alarms. These are historical comparisons only.</p>
 </aside>
 <p class="small">We looked for rises in chronic undernourishment. A flag calls for further research. It cannot identify a famine or determine who needs aid. <a href="https://github.com/StepenkoAnatoli/AIdealAI/blob/main/world/HUNGER.md">See evidence and limitations</a></p>
+</section>
+<section id="access" hidden>
+<div class="row">
+<label id="planPicker">Review method<select id="plan"></select></label>
+<label>Review budget<select id="reachBudget"><option value=".1">10%</option><option value=".2" selected>20%</option><option value=".3">30%</option></select></label>
+<label>Minimum rise<select id="reachRise"><option value=".5">0.5 points</option><option value="1" selected>1 point</option><option value="2">2 points</option></select></label>
+</div>
+<div class="card">
+<div class="row"><h2>Who gets missed?</h2><span class="tag">2021–2024</span></div>
+<p id="reachContext" class="small"></p>
+<div id="reachBars"></div>
+<p id="netChange" aria-live="polite"></p>
+<details><summary>How does this method work?</summary><p id="planNote"></p><p class="small" id="bounds"></p></details>
+</div>
+<aside>
+<h2>Ask AIdealAI about these results</h2>
+<p class="small">Short questions in English work offline. The model picks a topic and the saved experiment supplies the numbers.</p>
+<div class="quick">
+<button type="button">Who was left out?</button>
+<button type="button">What changed?</button>
+<button type="button">Can we trust it?</button>
+</div>
+<form id="questionForm">
+<input id="reachQuestion" aria-label="Question about the selected result" placeholder="How many false alarms?" maxlength="180" required>
+<button>Ask</button>
+</form>
+<p id="reachAnswer" class="answer" role="status" hidden></p>
+</aside>
+<details><summary>Compare all nine methods</summary>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Found</th><th>False alarms</th><th>Unknown</th></tr></thead><tbody id="allPlans"></tbody></table></div>
+<p class="small">Each method has the same annual number of reviews. The budget is a share of the original group, rounded up. A reserve is a share of those reviews. Ties share slots equally.</p>
+</details>
+<details><summary>See the comparison by year</summary><div class="scroll"><table><thead><tr><th>Year</th><th>Rises</th><th>Original hits</th><th>Selected hits</th><th>Unknown flags</th></tr></thead><tbody id="reachYears"></tbody></table></div></details>
+<p class="small">This historical study covers changes in reported chronic undernourishment. It cannot identify a famine or decide who receives aid. <a href="https://github.com/StepenkoAnatoli/AIdealAI/blob/main/world/REACH.md">Evidence and limits</a></p>
 </section>
 <section id="archive" hidden>
 <div id="selectors" class="row">
@@ -128,6 +185,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;
 <footer class="small">Historical research only. National averages cannot tell us who needs aid, whether a person is sick or which intervention works. Archive tests use historical inputs and score them against revised outcomes.<p id="credits"></p></footer>
 </main>
 <script>
+/*QUESTIONS*/
 const dataset=/*DATA*/;
 const byId=id=>document.getElementById(id);
 const {methods,metrics,economies}=dataset;
@@ -235,14 +293,63 @@ byId('foodCap').onchange=byId('foodRise').onchange=updateFood;
 byId('reserved').onchange=updateReserve;
 updateFood();
 updateReserve();
-const tabs=['warnings','replay','explore','test'];
+const plan=byId('plan');
+dataset.reach.later[0].methods.forEach(m=>plan.add(new Option(m.name)));
+plan.selectedIndex=2;
+function selectedRun(){
+  return dataset.reach.later.find(r=>r.budget===+byId('reachBudget').value&&r.threshold===+byId('reachRise').value);
+}
+function comparisonBar(m,s){
+  return '<div class="barTitle"><strong>'+m.name+'</strong><b>'+fmt(m.caught)+' of '+s.events+' found</b></div>'+
+    '<div class="bar" aria-hidden="true">'+[m.caught,m.false,m.unknown].map(v=>'<span style="width:'+100*v/s.flags+'%"></span>').join('')+'</div>'+
+    '<div class="legend"><span><i class="hitDot"></i>'+fmt(m.caught)+' hits</span><span><i class="falseDot"></i>'+fmt(m.false)+' false alarms</span><span><i class="unknownDot"></i>'+fmt(m.unknown)+' unknown</span></div>';
+}
+function updateReach(){
+  const s=selectedRun(),i=plan.selectedIndex,m=s.methods[i];
+  byId('reachContext').textContent=s.outside+' of '+s.events+' documented rises occurred outside the original group. Every method gets '+s.flags+' reviews.';
+  byId('reachBars').innerHTML=comparisonBar(s.methods[0],s)+(i?comparisonBar(m,s):'');
+  byId('netChange').textContent=i?fmt(m.moved)+' reviews went to records without enough hunger history. The selected method caught '+fmt(m.gained)+' rises the original missed and missed '+fmt(m.lost)+' the original caught.':'The original model could only review places with four consecutive hunger observations.';
+  byId('planNote').textContent=explainPlan(m.name);
+  byId('bounds').textContent='Only '+s.extraObserved+' of '+s.extraRecords+' extra records had known outcomes. '+(i?'If all unknown outcomes were resolved, the difference from the original could range from '+m.bounds.map(fmt).join(' to ')+' rises. Shared unknown flags cancel.':'These records do not enter the original ranking.');
+  byId('allPlans').innerHTML=s.methods.map((v,j)=>'<tr class="'+(j===i?'current':'')+'"><th scope="row">'+v.name+'</th><td>'+fmt(v.caught)+'</td><td>'+fmt(v.false)+'</td><td>'+fmt(v.unknown)+'</td></tr>').join('');
+  byId('reachYears').innerHTML=s.years.map(y=>'<tr><th scope="row">'+y.year+'</th><td>'+y.events+'</td><td>'+fmt(y.caught[0])+'</td><td>'+fmt(y.caught[i])+'</td><td>'+fmt(y.unknown[i])+'</td></tr>').join('');
+  byId('reachAnswer').hidden=true;
+  byId('reachQuestion').value='';
+}
+function askReach(q){
+  const result=byId('reachAnswer');
+  result.textContent=answerQuestion(dataset.questions,selectedRun(),plan.selectedIndex,q);
+  result.hidden=false;
+}
+byId('questionForm').onsubmit=event=>{
+  event.preventDefault();
+  askReach(byId('reachQuestion').value);
+};
+for(const button of document.querySelectorAll('#access .quick button'))button.onclick=()=>{
+  byId('reachQuestion').value=button.textContent;
+  askReach(button.textContent);
+};
+plan.onchange=byId('reachBudget').onchange=byId('reachRise').onchange=updateReach;
+updateReach();
+const tabs=['warnings','reachTab','replay','explore','test'];
 for(const key of tabs)byId(key).onclick=()=>{
+  byId('access').hidden=key!=='reachTab';
   byId('food').hidden=key!=='warnings';
   byId('archive').hidden=key!=='replay';
   byId('place').hidden=key!=='explore';
   byId('bench').hidden=key!=='test';
   for(const k of tabs)byId(k).setAttribute('aria-pressed',String(k===key));
 };
+byId('openAccess').onclick=()=>{
+  plan.selectedIndex=+byId('reserved').value;
+  byId('reachBudget').value='.2';
+  byId('reachRise').value='1';
+  updateReach();
+  byId('reachTab').click();
+  byId('reachTab').focus();
+  byId('reachTab').scrollIntoView({block:'start'});
+};
+if(location.hash==='#gaps')byId('reachTab').click();
 byId('performance').innerHTML=metrics.map(m=>{
   const s=m.screen;
   return '<article><h3>'+m.name+'</h3><small>'+m.n+' records · '+m.economies+' economies · 2021–'+m.last+'</small><div class="num">'+s.caught+' of '+m.adverse+' caught</div>'+
