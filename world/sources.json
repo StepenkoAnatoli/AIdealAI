@@ -1,0 +1,60 @@
+{
+  "2015": {
+    "sha256": "42c868ef01e52003f342e6d3365c130acc9d580dfe78b093c83278590be12242",
+    "sheet": 7,
+    "url": "https://databank.worldbank.org/data/download/archive/WDI_excel_2015_12.zip"
+  },
+  "2016": {
+    "sha256": "45e1d86c7cd3b209684b1f93e8a1cb248270d4fc7f940c266e909d986616cdac",
+    "sheet": 2,
+    "url": "https://databank.worldbank.org/data/download/archive/WDI_excel_2016_12.zip"
+  },
+  "2017": {
+    "sha256": "7919e43045833232e97ce906c97d496703a70db302075e8b8e1393777ed78fb6",
+    "sheet": 1,
+    "url": "https://databank.worldbank.org/data/download/archive/WDI_excel_2017_12_22.zip"
+  },
+  "2018": {
+    "sha256": "37043431fb5f2a296f33dec9dd23c2a3c2afa48dfe2569e905a2f9bad753c08d",
+    "sheet": 1,
+    "url": "https://databank.worldbank.org/data/download/archive/WDI_excel_2018_11_14.zip"
+  },
+  "2019": {
+    "sha256": "c43c055ebb9b969e01b315416573e537da82cce656bbb87aa16f71c83f284c7e",
+    "sheet": 1,
+    "url": "https://databank.worldbank.org/data/download/archive/WDI_excel_2019_12_20.zip"
+  },
+  "2020": {
+    "sha256": "7c09e77dc0f7cf47970f89371642bb5d75e92415423ea1a42a942850bfddec1c",
+    "sheet": 1,
+    "url": "https://databank.worldbank.org/data/download/archive/WDI_excel_2020_12_16.zip"
+  },
+  "2021": {
+    "sha256": "73e493372dc0244b7866d607e3564689e223f52ff8ebccaa72c86cc62fc49868",
+    "sheet": 1,
+    "url": "https://databank.worldbank.org/data/download/archive/WDI_excel_2021_12_16.zip"
+  },
+  "2022": {
+    "sha256": "517399c85a4244637606ca2d11765d34a0fce2a98efb7a751009e3749a5f4023",
+    "sheet": 1,
+    "url": "https://databank.worldbank.org/data/download/archive/WDI_excel_2022_12_22.zip"
+  },
+  "2023": {
+    "sha256": "c708d30fa881ddbbe5aebb1268f2d476503dc073457962930af9dd43df605e25",
+    "sheet": 1,
+    "url": "https://databank.worldbank.org/data/download/Archive/WDI_excel_2023_12_18.zip"
+  },
+  "2024": {
+    "sha256": "6c4bc69d159ca520e70e2c27118a5da3cf03d18c7e25be3148cf1a0e709625b1",
+    "sheet": 1,
+    "url": "https://databank.worldbank.org/data/download/Archive/WDI_excel_2024_12_16.zip"
+  },
+  "2025": {
+    "sha256": "1835c062c0c439ad653d29d09887d1ab2cc83a4b66dcb1dfd7525f366878d24e",
+    "sheet": 1,
+    "url": "https://databank.worldbank.org/data/download/Archive/WDI_excel_2025_12_19.zip"
+  },
+  "2026": {
+    "url": "https://api.worldbank.org/v2/country/all/indicator/SH.IMM.IDPT?date=2000:2025&format=json&per_page=20000"
+  }
+}

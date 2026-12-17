@@ -1,0 +1,3882 @@
+[
+ {
+  "name": "Food",
+  "code": "SN.ITK.DEFC.ZS",
+  "scenarios": [
+   {
+    "threshold": 1,
+    "budget": 0.2,
+    "events": 121,
+    "eligible": 1375,
+    "observed": 1308,
+    "eventsOutsideReview": 23,
+    "revisedEvents": 115,
+    "matchedReleases": 1116,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 278,
+      "unknown": 18.0,
+      "caught": 58.0,
+      "false": 202.0,
+      "missed": 63.0,
+      "precision": 0.223,
+      "recall": 0.479,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 278,
+      "unknown": 17.165,
+      "caught": 51.256,
+      "false": 209.579,
+      "missed": 69.744,
+      "precision": 0.197,
+      "recall": 0.424,
+      "diff95": [
+       -10.658,
+       23.848
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 278,
+      "unknown": 21.0,
+      "caught": 63.0,
+      "false": 194.0,
+      "missed": 58.0,
+      "precision": 0.245,
+      "recall": 0.521,
+      "diff95": [
+       -23.0,
+       14.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 278,
+      "unknown": 19.0,
+      "caught": 61.0,
+      "false": 198.0,
+      "missed": 60.0,
+      "precision": 0.236,
+      "recall": 0.504,
+      "diff95": [
+       -14.0,
+       8.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 278,
+      "unknown": 18.0,
+      "caught": 55.0,
+      "false": 205.0,
+      "missed": 66.0,
+      "precision": 0.212,
+      "recall": 0.455,
+      "diff95": [
+       -5.0,
+       10.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 278,
+      "unknown": 13.555,
+      "caught": 24.42,
+      "false": 240.025,
+      "missed": 96.58,
+      "precision": 0.092,
+      "recall": 0.202,
+      "diff95": [
+       13.849,
+       56.507
+      ]
+     }
+    ],
+    "years": [
+     {
+      "year": 2016,
+      "available": 2013,
+      "training": 904,
+      "trainingEvents": 31,
+      "eligible": 113,
+      "events": 8,
+      "hits": 4.0,
+      "slots": 23,
+      "unknown": 1.0
+     },
+     {
+      "year": 2017,
+      "available": 2015,
+      "training": 1254,
+      "trainingEvents": 35,
+      "eligible": 114,
+      "events": 12,
+      "hits": 7.0,
+      "slots": 23,
+      "unknown": 1.0
+     },
+     {
+      "year": 2018,
+      "available": 2015,
+      "training": 1698,
+      "trainingEvents": 69,
+      "eligible": 172,
+      "events": 9,
+      "hits": 5.0,
+      "slots": 35,
+      "unknown": 2.0
+     },
+     {
+      "year": 2019,
+      "available": 2016,
+      "training": 1792,
+      "trainingEvents": 82,
+      "eligible": 165,
+      "events": 22,
+      "hits": 10.0,
+      "slots": 33,
+      "unknown": 2.0
+     },
+     {
+      "year": 2020,
+      "available": 2017,
+      "training": 1956,
+      "trainingEvents": 87,
+      "eligible": 165,
+      "events": 20,
+      "hits": 8.0,
+      "slots": 33,
+      "unknown": 3.0
+     },
+     {
+      "year": 2021,
+      "available": 2018,
+      "training": 1848,
+      "trainingEvents": 78,
+      "eligible": 154,
+      "events": 15,
+      "hits": 3.0,
+      "slots": 31,
+      "unknown": 1.0
+     },
+     {
+      "year": 2022,
+      "available": 2019,
+      "training": 2093,
+      "trainingEvents": 122,
+      "eligible": 161,
+      "events": 14,
+      "hits": 7.0,
+      "slots": 33,
+      "unknown": 4.0
+     },
+     {
+      "year": 2023,
+      "available": 2020,
+      "training": 2254,
+      "trainingEvents": 135,
+      "eligible": 161,
+      "events": 10,
+      "hits": 7.0,
+      "slots": 33,
+      "unknown": 2.0
+     },
+     {
+      "year": 2024,
+      "available": 2021,
+      "training": 2538,
+      "trainingEvents": 207,
+      "eligible": 170,
+      "events": 11,
+      "hits": 7.0,
+      "slots": 34,
+      "unknown": 2.0
+     }
+    ]
+   },
+   {
+    "threshold": 1,
+    "budget": 0.1,
+    "events": 121,
+    "eligible": 1375,
+    "observed": 1308,
+    "eventsOutsideReview": 23,
+    "revisedEvents": 115,
+    "matchedReleases": 1116,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 143,
+      "unknown": 8.0,
+      "caught": 33.0,
+      "false": 102.0,
+      "missed": 88.0,
+      "precision": 0.244,
+      "recall": 0.273,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 143,
+      "unknown": 10.0,
+      "caught": 33.8,
+      "false": 99.2,
+      "missed": 87.2,
+      "precision": 0.254,
+      "recall": 0.279,
+      "diff95": [
+       -14.0,
+       12.4
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 143,
+      "unknown": 15.0,
+      "caught": 34.0,
+      "false": 94.0,
+      "missed": 87.0,
+      "precision": 0.266,
+      "recall": 0.281,
+      "diff95": [
+       -14.0,
+       12.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 143,
+      "unknown": 11.0,
+      "caught": 35.0,
+      "false": 97.0,
+      "missed": 86.0,
+      "precision": 0.265,
+      "recall": 0.289,
+      "diff95": [
+       -10.0,
+       6.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 143,
+      "unknown": 7.0,
+      "caught": 30.0,
+      "false": 106.0,
+      "missed": 91.0,
+      "precision": 0.221,
+      "recall": 0.248,
+      "diff95": [
+       -4.0,
+       11.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 143,
+      "unknown": 6.969,
+      "caught": 12.574,
+      "false": 123.457,
+      "missed": 108.426,
+      "precision": 0.092,
+      "recall": 0.104,
+      "diff95": [
+       6.761,
+       37.554
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 1,
+    "budget": 0.3,
+    "events": 121,
+    "eligible": 1375,
+    "observed": 1308,
+    "eventsOutsideReview": 23,
+    "revisedEvents": 115,
+    "matchedReleases": 1116,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 417,
+      "unknown": 27.0,
+      "caught": 79.0,
+      "false": 311.0,
+      "missed": 42.0,
+      "precision": 0.203,
+      "recall": 0.653,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 417,
+      "unknown": 22.334,
+      "caught": 64.713,
+      "false": 329.954,
+      "missed": 56.287,
+      "precision": 0.164,
+      "recall": 0.535,
+      "diff95": [
+       -3.196,
+       33.022
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 417,
+      "unknown": 28.0,
+      "caught": 84.0,
+      "false": 305.0,
+      "missed": 37.0,
+      "precision": 0.216,
+      "recall": 0.694,
+      "diff95": [
+       -18.0,
+       8.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 417,
+      "unknown": 27.0,
+      "caught": 74.0,
+      "false": 316.0,
+      "missed": 47.0,
+      "precision": 0.19,
+      "recall": 0.612,
+      "diff95": [
+       -5.0,
+       15.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 417,
+      "unknown": 23.0,
+      "caught": 76.0,
+      "false": 318.0,
+      "missed": 45.0,
+      "precision": 0.193,
+      "recall": 0.628,
+      "diff95": [
+       -5.0,
+       12.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 417,
+      "unknown": 20.313,
+      "caught": 36.722,
+      "false": 359.965,
+      "missed": 84.278,
+      "precision": 0.093,
+      "recall": 0.303,
+      "diff95": [
+       22.384,
+       65.098
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 0.5,
+    "budget": 0.2,
+    "events": 227,
+    "eligible": 1375,
+    "observed": 1308,
+    "eventsOutsideReview": 32,
+    "revisedEvents": 183,
+    "matchedReleases": 1116,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 278,
+      "unknown": 19.0,
+      "caught": 99.0,
+      "false": 160.0,
+      "missed": 128.0,
+      "precision": 0.382,
+      "recall": 0.436,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 278,
+      "unknown": 17.165,
+      "caught": 76.532,
+      "false": 184.303,
+      "missed": 150.468,
+      "precision": 0.293,
+      "recall": 0.337,
+      "diff95": [
+       -1.902,
+       47.098
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 278,
+      "unknown": 21.0,
+      "caught": 99.5,
+      "false": 157.5,
+      "missed": 127.5,
+      "precision": 0.387,
+      "recall": 0.438,
+      "diff95": [
+       -24.512,
+       24.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 278,
+      "unknown": 20.0,
+      "caught": 92.0,
+      "false": 166.0,
+      "missed": 135.0,
+      "precision": 0.357,
+      "recall": 0.405,
+      "diff95": [
+       -10.0,
+       25.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 278,
+      "unknown": 22.0,
+      "caught": 95.0,
+      "false": 161.0,
+      "missed": 132.0,
+      "precision": 0.371,
+      "recall": 0.419,
+      "diff95": [
+       -4.0,
+       13.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 278,
+      "unknown": 13.555,
+      "caught": 45.854,
+      "false": 218.59,
+      "missed": 181.146,
+      "precision": 0.173,
+      "recall": 0.202,
+      "diff95": [
+       25.237,
+       84.168
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 0.5,
+    "budget": 0.1,
+    "events": 227,
+    "eligible": 1375,
+    "observed": 1308,
+    "eventsOutsideReview": 32,
+    "revisedEvents": 183,
+    "matchedReleases": 1116,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 143,
+      "unknown": 7.0,
+      "caught": 56.0,
+      "false": 80.0,
+      "missed": 171.0,
+      "precision": 0.412,
+      "recall": 0.247,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 143,
+      "unknown": 10.0,
+      "caught": 47.6,
+      "false": 85.4,
+      "missed": 179.4,
+      "precision": 0.358,
+      "recall": 0.21,
+      "diff95": [
+       -8.4,
+       26.2
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 143,
+      "unknown": 15.0,
+      "caught": 51.0,
+      "false": 77.0,
+      "missed": 176.0,
+      "precision": 0.398,
+      "recall": 0.225,
+      "diff95": [
+       -12.025,
+       22.025
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 143,
+      "unknown": 13.0,
+      "caught": 52.0,
+      "false": 78.0,
+      "missed": 175.0,
+      "precision": 0.4,
+      "recall": 0.229,
+      "diff95": [
+       -7.0,
+       15.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 143,
+      "unknown": 7.0,
+      "caught": 52.0,
+      "false": 84.0,
+      "missed": 175.0,
+      "precision": 0.382,
+      "recall": 0.229,
+      "diff95": [
+       -4.0,
+       12.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 143,
+      "unknown": 6.969,
+      "caught": 23.62,
+      "false": 112.412,
+      "missed": 203.38,
+      "precision": 0.174,
+      "recall": 0.104,
+      "diff95": [
+       12.237,
+       53.915
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 0.5,
+    "budget": 0.3,
+    "events": 227,
+    "eligible": 1375,
+    "observed": 1308,
+    "eventsOutsideReview": 32,
+    "revisedEvents": 183,
+    "matchedReleases": 1116,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 417,
+      "unknown": 25.0,
+      "caught": 140.0,
+      "false": 252.0,
+      "missed": 87.0,
+      "precision": 0.357,
+      "recall": 0.617,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 417,
+      "unknown": 22.334,
+      "caught": 103.043,
+      "false": 291.623,
+      "missed": 123.957,
+      "precision": 0.261,
+      "recall": 0.454,
+      "diff95": [
+       13.162,
+       63.51
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 417,
+      "unknown": 28.0,
+      "caught": 140.0,
+      "false": 249.0,
+      "missed": 87.0,
+      "precision": 0.36,
+      "recall": 0.617,
+      "diff95": [
+       -17.0,
+       18.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 417,
+      "unknown": 30.0,
+      "caught": 133.0,
+      "false": 254.0,
+      "missed": 94.0,
+      "precision": 0.344,
+      "recall": 0.586,
+      "diff95": [
+       -5.0,
+       19.025
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 417,
+      "unknown": 25.0,
+      "caught": 137.0,
+      "false": 255.0,
+      "missed": 90.0,
+      "precision": 0.349,
+      "recall": 0.604,
+      "diff95": [
+       -5.0,
+       11.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 417,
+      "unknown": 20.313,
+      "caught": 68.895,
+      "false": 327.792,
+      "missed": 158.105,
+      "precision": 0.174,
+      "recall": 0.304,
+      "diff95": [
+       41.426,
+       103.376
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 2,
+    "budget": 0.2,
+    "events": 38,
+    "eligible": 1375,
+    "observed": 1308,
+    "eventsOutsideReview": 11,
+    "revisedEvents": 46,
+    "matchedReleases": 1116,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 278,
+      "unknown": 18.0,
+      "caught": 20.0,
+      "false": 240.0,
+      "missed": 18.0,
+      "precision": 0.077,
+      "recall": 0.526,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 278,
+      "unknown": 17.165,
+      "caught": 17.951,
+      "false": 242.884,
+      "missed": 20.049,
+      "precision": 0.069,
+      "recall": 0.472,
+      "diff95": [
+       -6.57,
+       10.049
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 278,
+      "unknown": 21.0,
+      "caught": 23.0,
+      "false": 234.0,
+      "missed": 15.0,
+      "precision": 0.089,
+      "recall": 0.605,
+      "diff95": [
+       -11.0,
+       4.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 278,
+      "unknown": 17.0,
+      "caught": 20.0,
+      "false": 241.0,
+      "missed": 18.0,
+      "precision": 0.077,
+      "recall": 0.526,
+      "diff95": [
+       -4.0,
+       4.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 278,
+      "unknown": 16.0,
+      "caught": 17.0,
+      "false": 245.0,
+      "missed": 21.0,
+      "precision": 0.065,
+      "recall": 0.447,
+      "diff95": [
+       0.0,
+       7.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 278,
+      "unknown": 13.555,
+      "caught": 7.678,
+      "false": 256.767,
+      "missed": 30.322,
+      "precision": 0.029,
+      "recall": 0.202,
+      "diff95": [
+       5.35,
+       20.694
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 2,
+    "budget": 0.1,
+    "events": 38,
+    "eligible": 1375,
+    "observed": 1308,
+    "eventsOutsideReview": 11,
+    "revisedEvents": 46,
+    "matchedReleases": 1116,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 143,
+      "unknown": 6.0,
+      "caught": 14.0,
+      "false": 123.0,
+      "missed": 24.0,
+      "precision": 0.102,
+      "recall": 0.368,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 143,
+      "unknown": 10.0,
+      "caught": 11.8,
+      "false": 121.2,
+      "missed": 26.2,
+      "precision": 0.089,
+      "recall": 0.311,
+      "diff95": [
+       -5.0,
+       10.2
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 143,
+      "unknown": 15.0,
+      "caught": 12.0,
+      "false": 116.0,
+      "missed": 26.0,
+      "precision": 0.094,
+      "recall": 0.316,
+      "diff95": [
+       -7.0,
+       11.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 143,
+      "unknown": 11.0,
+      "caught": 13.0,
+      "false": 119.0,
+      "missed": 25.0,
+      "precision": 0.098,
+      "recall": 0.342,
+      "diff95": [
+       -6.0,
+       8.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 143,
+      "unknown": 6.0,
+      "caught": 10.0,
+      "false": 127.0,
+      "missed": 28.0,
+      "precision": 0.073,
+      "recall": 0.263,
+      "diff95": [
+       0.0,
+       9.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 143,
+      "unknown": 6.969,
+      "caught": 3.95,
+      "false": 132.082,
+      "missed": 34.05,
+      "precision": 0.029,
+      "recall": 0.104,
+      "diff95": [
+       2.815,
+       18.596
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 2,
+    "budget": 0.3,
+    "events": 38,
+    "eligible": 1375,
+    "observed": 1308,
+    "eventsOutsideReview": 11,
+    "revisedEvents": 46,
+    "matchedReleases": 1116,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 417,
+      "unknown": 26.0,
+      "caught": 26.0,
+      "false": 365.0,
+      "missed": 12.0,
+      "precision": 0.066,
+      "recall": 0.684,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 417,
+      "unknown": 22.334,
+      "caught": 20.878,
+      "false": 373.789,
+      "missed": 17.122,
+      "precision": 0.053,
+      "recall": 0.549,
+      "diff95": [
+       -5.0,
+       15.0
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 417,
+      "unknown": 28.0,
+      "caught": 31.0,
+      "false": 358.0,
+      "missed": 7.0,
+      "precision": 0.08,
+      "recall": 0.816,
+      "diff95": [
+       -13.0,
+       3.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 417,
+      "unknown": 25.0,
+      "caught": 28.0,
+      "false": 364.0,
+      "missed": 10.0,
+      "precision": 0.071,
+      "recall": 0.737,
+      "diff95": [
+       -8.0,
+       4.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 417,
+      "unknown": 23.0,
+      "caught": 25.0,
+      "false": 369.0,
+      "missed": 13.0,
+      "precision": 0.063,
+      "recall": 0.658,
+      "diff95": [
+       -3.0,
+       5.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 417,
+      "unknown": 20.313,
+      "caught": 11.536,
+      "false": 385.151,
+      "missed": 26.464,
+      "precision": 0.029,
+      "recall": 0.304,
+      "diff95": [
+       5.625,
+       23.815
+      ]
+     }
+    ]
+   }
+  ],
+  "paired": {
+   "known": 1308,
+   "events": 121,
+   "slots": 265,
+   "caught": [
+    58.0,
+    69.0,
+    101.0
+   ]
+  }
+ },
+ {
+  "name": "DPT immunization",
+  "code": "SH.IMM.IDPT",
+  "scenarios": [
+   {
+    "threshold": 1,
+    "budget": 0.2,
+    "events": 626,
+    "eligible": 1721,
+    "observed": 1720,
+    "eventsOutsideReview": 3,
+    "revisedEvents": 153,
+    "matchedReleases": 1720,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 349,
+      "unknown": 0.0,
+      "caught": 135.0,
+      "false": 214.0,
+      "missed": 491.0,
+      "precision": 0.387,
+      "recall": 0.216,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 349,
+      "unknown": 0.0,
+      "caught": 142.776,
+      "false": 206.224,
+      "missed": 483.224,
+      "precision": 0.409,
+      "recall": 0.228,
+      "diff95": [
+       -41.439,
+       26.716
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 349,
+      "unknown": 0.0,
+      "caught": 130.85,
+      "false": 218.15,
+      "missed": 495.15,
+      "precision": 0.375,
+      "recall": 0.209,
+      "diff95": [
+       -31.053,
+       40.351
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 349,
+      "unknown": 0.0,
+      "caught": 139.5,
+      "false": 209.5,
+      "missed": 486.5,
+      "precision": 0.4,
+      "recall": 0.223,
+      "diff95": [
+       -33.513,
+       25.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 349,
+      "unknown": 0.0,
+      "caught": 133.0,
+      "false": 216.0,
+      "missed": 493.0,
+      "precision": 0.381,
+      "recall": 0.212,
+      "diff95": [
+       -17.0,
+       22.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 349,
+      "unknown": 0.202,
+      "caught": 126.953,
+      "false": 221.845,
+      "missed": 499.047,
+      "precision": 0.364,
+      "recall": 0.203,
+      "diff95": [
+       -19.015,
+       36.188
+      ]
+     }
+    ],
+    "years": [
+     {
+      "year": 2016,
+      "available": 2014,
+      "training": 1854,
+      "trainingEvents": 553,
+      "eligible": 187,
+      "events": 62,
+      "hits": 13.0,
+      "slots": 38,
+      "unknown": 0.0
+     },
+     {
+      "year": 2017,
+      "available": 2015,
+      "training": 2051,
+      "trainingEvents": 628,
+      "eligible": 188,
+      "events": 72,
+      "hits": 13.0,
+      "slots": 38,
+      "unknown": 0.0
+     },
+     {
+      "year": 2018,
+      "available": 2016,
+      "training": 2285,
+      "trainingEvents": 697,
+      "eligible": 192,
+      "events": 66,
+      "hits": 12.0,
+      "slots": 39,
+      "unknown": 0.0
+     },
+     {
+      "year": 2019,
+      "available": 2017,
+      "training": 2477,
+      "trainingEvents": 754,
+      "eligible": 192,
+      "events": 52,
+      "hits": 14.0,
+      "slots": 39,
+      "unknown": 0.0
+     },
+     {
+      "year": 2020,
+      "available": 2018,
+      "training": 2669,
+      "trainingEvents": 824,
+      "eligible": 192,
+      "events": 110,
+      "hits": 22.0,
+      "slots": 39,
+      "unknown": 0.0
+     },
+     {
+      "year": 2021,
+      "available": 2019,
+      "training": 2861,
+      "trainingEvents": 869,
+      "eligible": 192,
+      "events": 79,
+      "hits": 17.0,
+      "slots": 39,
+      "unknown": 0.0
+     },
+     {
+      "year": 2022,
+      "available": 2019,
+      "training": 2669,
+      "trainingEvents": 818,
+      "eligible": 192,
+      "events": 55,
+      "hits": 12.0,
+      "slots": 39,
+      "unknown": 0.0
+     },
+     {
+      "year": 2023,
+      "available": 2021,
+      "training": 3262,
+      "trainingEvents": 1053,
+      "eligible": 193,
+      "events": 61,
+      "hits": 19.0,
+      "slots": 39,
+      "unknown": 0.0
+     },
+     {
+      "year": 2024,
+      "available": 2022,
+      "training": 3455,
+      "trainingEvents": 1112,
+      "eligible": 193,
+      "events": 69,
+      "hits": 13.0,
+      "slots": 39,
+      "unknown": 0.0
+     }
+    ]
+   },
+   {
+    "threshold": 1,
+    "budget": 0.1,
+    "events": 626,
+    "eligible": 1721,
+    "observed": 1720,
+    "eventsOutsideReview": 3,
+    "revisedEvents": 153,
+    "matchedReleases": 1720,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 178,
+      "unknown": 0.0,
+      "caught": 75.0,
+      "false": 103.0,
+      "missed": 551.0,
+      "precision": 0.421,
+      "recall": 0.12,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 178,
+      "unknown": 0.0,
+      "caught": 71.349,
+      "false": 106.651,
+      "missed": 554.651,
+      "precision": 0.401,
+      "recall": 0.114,
+      "diff95": [
+       -23.564,
+       32.224
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 178,
+      "unknown": 0.0,
+      "caught": 60.5,
+      "false": 117.5,
+      "missed": 565.5,
+      "precision": 0.34,
+      "recall": 0.097,
+      "diff95": [
+       -13.0,
+       42.5
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 178,
+      "unknown": 0.0,
+      "caught": 63.0,
+      "false": 115.0,
+      "missed": 563.0,
+      "precision": 0.354,
+      "recall": 0.101,
+      "diff95": [
+       -12.0,
+       37.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 178,
+      "unknown": 0.0,
+      "caught": 69.0,
+      "false": 109.0,
+      "missed": 557.0,
+      "precision": 0.388,
+      "recall": 0.11,
+      "diff95": [
+       -11.0,
+       24.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 178,
+      "unknown": 0.104,
+      "caught": 64.756,
+      "false": 113.14,
+      "missed": 561.244,
+      "precision": 0.364,
+      "recall": 0.103,
+      "diff95": [
+       -9.534,
+       31.609
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 1,
+    "budget": 0.3,
+    "events": 626,
+    "eligible": 1721,
+    "observed": 1720,
+    "eventsOutsideReview": 3,
+    "revisedEvents": 153,
+    "matchedReleases": 1720,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 520,
+      "unknown": 0.0,
+      "caught": 197.0,
+      "false": 323.0,
+      "missed": 429.0,
+      "precision": 0.379,
+      "recall": 0.315,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 520,
+      "unknown": 0.0,
+      "caught": 204.837,
+      "false": 315.163,
+      "missed": 421.163,
+      "precision": 0.394,
+      "recall": 0.327,
+      "diff95": [
+       -43.214,
+       28.257
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 520,
+      "unknown": 0.0,
+      "caught": 203.333,
+      "false": 316.667,
+      "missed": 422.667,
+      "precision": 0.391,
+      "recall": 0.325,
+      "diff95": [
+       -50.602,
+       37.545
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 520,
+      "unknown": 0.0,
+      "caught": 199.697,
+      "false": 320.303,
+      "missed": 426.303,
+      "precision": 0.384,
+      "recall": 0.319,
+      "diff95": [
+       -33.334,
+       28.941
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 520,
+      "unknown": 0.0,
+      "caught": 186.0,
+      "false": 334.0,
+      "missed": 440.0,
+      "precision": 0.358,
+      "recall": 0.297,
+      "diff95": [
+       -9.0,
+       30.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 520,
+      "unknown": 0.301,
+      "caught": 189.15,
+      "false": 330.55,
+      "missed": 436.85,
+      "precision": 0.364,
+      "recall": 0.302,
+      "diff95": [
+       -21.09,
+       38.609
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 0.5,
+    "budget": 0.2,
+    "events": 626,
+    "eligible": 1721,
+    "observed": 1720,
+    "eventsOutsideReview": 3,
+    "revisedEvents": 153,
+    "matchedReleases": 1720,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 349,
+      "unknown": 0.0,
+      "caught": 135.0,
+      "false": 214.0,
+      "missed": 491.0,
+      "precision": 0.387,
+      "recall": 0.216,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 349,
+      "unknown": 0.0,
+      "caught": 142.776,
+      "false": 206.224,
+      "missed": 483.224,
+      "precision": 0.409,
+      "recall": 0.228,
+      "diff95": [
+       -41.439,
+       26.716
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 349,
+      "unknown": 0.0,
+      "caught": 130.85,
+      "false": 218.15,
+      "missed": 495.15,
+      "precision": 0.375,
+      "recall": 0.209,
+      "diff95": [
+       -31.053,
+       40.351
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 349,
+      "unknown": 0.0,
+      "caught": 139.5,
+      "false": 209.5,
+      "missed": 486.5,
+      "precision": 0.4,
+      "recall": 0.223,
+      "diff95": [
+       -33.513,
+       25.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 349,
+      "unknown": 0.0,
+      "caught": 133.0,
+      "false": 216.0,
+      "missed": 493.0,
+      "precision": 0.381,
+      "recall": 0.212,
+      "diff95": [
+       -17.0,
+       22.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 349,
+      "unknown": 0.202,
+      "caught": 126.953,
+      "false": 221.845,
+      "missed": 499.047,
+      "precision": 0.364,
+      "recall": 0.203,
+      "diff95": [
+       -19.015,
+       36.188
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 0.5,
+    "budget": 0.1,
+    "events": 626,
+    "eligible": 1721,
+    "observed": 1720,
+    "eventsOutsideReview": 3,
+    "revisedEvents": 153,
+    "matchedReleases": 1720,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 178,
+      "unknown": 0.0,
+      "caught": 75.0,
+      "false": 103.0,
+      "missed": 551.0,
+      "precision": 0.421,
+      "recall": 0.12,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 178,
+      "unknown": 0.0,
+      "caught": 71.349,
+      "false": 106.651,
+      "missed": 554.651,
+      "precision": 0.401,
+      "recall": 0.114,
+      "diff95": [
+       -23.564,
+       32.224
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 178,
+      "unknown": 0.0,
+      "caught": 60.5,
+      "false": 117.5,
+      "missed": 565.5,
+      "precision": 0.34,
+      "recall": 0.097,
+      "diff95": [
+       -13.0,
+       42.5
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 178,
+      "unknown": 0.0,
+      "caught": 63.0,
+      "false": 115.0,
+      "missed": 563.0,
+      "precision": 0.354,
+      "recall": 0.101,
+      "diff95": [
+       -12.0,
+       37.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 178,
+      "unknown": 0.0,
+      "caught": 69.0,
+      "false": 109.0,
+      "missed": 557.0,
+      "precision": 0.388,
+      "recall": 0.11,
+      "diff95": [
+       -11.0,
+       24.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 178,
+      "unknown": 0.104,
+      "caught": 64.756,
+      "false": 113.14,
+      "missed": 561.244,
+      "precision": 0.364,
+      "recall": 0.103,
+      "diff95": [
+       -9.534,
+       31.609
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 0.5,
+    "budget": 0.3,
+    "events": 626,
+    "eligible": 1721,
+    "observed": 1720,
+    "eventsOutsideReview": 3,
+    "revisedEvents": 153,
+    "matchedReleases": 1720,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 520,
+      "unknown": 0.0,
+      "caught": 197.0,
+      "false": 323.0,
+      "missed": 429.0,
+      "precision": 0.379,
+      "recall": 0.315,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 520,
+      "unknown": 0.0,
+      "caught": 204.837,
+      "false": 315.163,
+      "missed": 421.163,
+      "precision": 0.394,
+      "recall": 0.327,
+      "diff95": [
+       -43.214,
+       28.257
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 520,
+      "unknown": 0.0,
+      "caught": 203.333,
+      "false": 316.667,
+      "missed": 422.667,
+      "precision": 0.391,
+      "recall": 0.325,
+      "diff95": [
+       -50.602,
+       37.545
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 520,
+      "unknown": 0.0,
+      "caught": 199.697,
+      "false": 320.303,
+      "missed": 426.303,
+      "precision": 0.384,
+      "recall": 0.319,
+      "diff95": [
+       -33.334,
+       28.941
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 520,
+      "unknown": 0.0,
+      "caught": 186.0,
+      "false": 334.0,
+      "missed": 440.0,
+      "precision": 0.358,
+      "recall": 0.297,
+      "diff95": [
+       -9.0,
+       30.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 520,
+      "unknown": 0.301,
+      "caught": 189.15,
+      "false": 330.55,
+      "missed": 436.85,
+      "precision": 0.364,
+      "recall": 0.302,
+      "diff95": [
+       -21.09,
+       38.609
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 2,
+    "budget": 0.2,
+    "events": 411,
+    "eligible": 1721,
+    "observed": 1720,
+    "eventsOutsideReview": 2,
+    "revisedEvents": 124,
+    "matchedReleases": 1720,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 349,
+      "unknown": 0.0,
+      "caught": 106.0,
+      "false": 243.0,
+      "missed": 305.0,
+      "precision": 0.304,
+      "recall": 0.258,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 349,
+      "unknown": 0.0,
+      "caught": 106.516,
+      "false": 242.484,
+      "missed": 304.484,
+      "precision": 0.305,
+      "recall": 0.259,
+      "diff95": [
+       -29.486,
+       26.742
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 349,
+      "unknown": 0.0,
+      "caught": 104.05,
+      "false": 244.95,
+      "missed": 306.95,
+      "precision": 0.298,
+      "recall": 0.253,
+      "diff95": [
+       -21.503,
+       26.7
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 349,
+      "unknown": 0.0,
+      "caught": 111.0,
+      "false": 238.0,
+      "missed": 300.0,
+      "precision": 0.318,
+      "recall": 0.27,
+      "diff95": [
+       -25.0,
+       15.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 349,
+      "unknown": 0.0,
+      "caught": 98.0,
+      "false": 251.0,
+      "missed": 313.0,
+      "precision": 0.281,
+      "recall": 0.238,
+      "diff95": [
+       -6.0,
+       23.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 349,
+      "unknown": 0.202,
+      "caught": 83.352,
+      "false": 265.446,
+      "missed": 327.648,
+      "precision": 0.239,
+      "recall": 0.203,
+      "diff95": [
+       -1.146,
+       46.098
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 2,
+    "budget": 0.1,
+    "events": 411,
+    "eligible": 1721,
+    "observed": 1720,
+    "eventsOutsideReview": 2,
+    "revisedEvents": 124,
+    "matchedReleases": 1720,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 178,
+      "unknown": 0.0,
+      "caught": 53.0,
+      "false": 125.0,
+      "missed": 358.0,
+      "precision": 0.298,
+      "recall": 0.129,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 178,
+      "unknown": 0.0,
+      "caught": 57.051,
+      "false": 120.949,
+      "missed": 353.949,
+      "precision": 0.321,
+      "recall": 0.139,
+      "diff95": [
+       -26.049,
+       18.728
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 178,
+      "unknown": 0.0,
+      "caught": 47.5,
+      "false": 130.5,
+      "missed": 363.5,
+      "precision": 0.267,
+      "recall": 0.116,
+      "diff95": [
+       -12.512,
+       23.5
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 178,
+      "unknown": 0.0,
+      "caught": 49.0,
+      "false": 129.0,
+      "missed": 362.0,
+      "precision": 0.275,
+      "recall": 0.119,
+      "diff95": [
+       -10.0,
+       19.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 178,
+      "unknown": 0.0,
+      "caught": 45.0,
+      "false": 133.0,
+      "missed": 366.0,
+      "precision": 0.253,
+      "recall": 0.109,
+      "diff95": [
+       -5.0,
+       21.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 178,
+      "unknown": 0.104,
+      "caught": 42.527,
+      "false": 135.37,
+      "missed": 368.473,
+      "precision": 0.239,
+      "recall": 0.103,
+      "diff95": [
+       -6.46,
+       29.316
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 2,
+    "budget": 0.3,
+    "events": 411,
+    "eligible": 1721,
+    "observed": 1720,
+    "eventsOutsideReview": 2,
+    "revisedEvents": 124,
+    "matchedReleases": 1720,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 520,
+      "unknown": 0.0,
+      "caught": 161.0,
+      "false": 359.0,
+      "missed": 250.0,
+      "precision": 0.31,
+      "recall": 0.392,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 520,
+      "unknown": 0.0,
+      "caught": 142.547,
+      "false": 377.453,
+      "missed": 268.453,
+      "precision": 0.274,
+      "recall": 0.347,
+      "diff95": [
+       -11.749,
+       47.047
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 520,
+      "unknown": 0.0,
+      "caught": 165.933,
+      "false": 354.067,
+      "missed": 245.067,
+      "precision": 0.319,
+      "recall": 0.404,
+      "diff95": [
+       -34.04,
+       24.837
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 520,
+      "unknown": 0.0,
+      "caught": 159.0,
+      "false": 361.0,
+      "missed": 252.0,
+      "precision": 0.306,
+      "recall": 0.387,
+      "diff95": [
+       -19.0,
+       22.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 520,
+      "unknown": 0.0,
+      "caught": 146.0,
+      "false": 374.0,
+      "missed": 265.0,
+      "precision": 0.281,
+      "recall": 0.355,
+      "diff95": [
+       0.975,
+       31.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 520,
+      "unknown": 0.301,
+      "caught": 124.178,
+      "false": 395.522,
+      "missed": 286.822,
+      "precision": 0.239,
+      "recall": 0.302,
+      "diff95": [
+       10.47,
+       61.164
+      ]
+     }
+    ]
+   }
+  ],
+  "paired": {
+   "known": 1720,
+   "events": 626,
+   "slots": 349,
+   "caught": [
+    135.0,
+    124.0,
+    134.0
+   ]
+  }
+ },
+ {
+  "name": "Basic water",
+  "code": "SH.H2O.BASW.ZS",
+  "scenarios": [
+   {
+    "threshold": 1,
+    "budget": 0.2,
+    "events": 2,
+    "eligible": 1430,
+    "observed": 1393,
+    "eventsOutsideReview": 2,
+    "revisedEvents": 0,
+    "matchedReleases": 1365,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 289,
+      "unknown": 18.0,
+      "caught": 2.0,
+      "false": 269.0,
+      "missed": 0.0,
+      "precision": 0.007,
+      "recall": 1.0,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 289,
+      "unknown": 9.148,
+      "caught": 0.0,
+      "false": 279.852,
+      "missed": 2.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "diff95": [
+       0.0,
+       6.0
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 289,
+      "unknown": 8.0,
+      "caught": 2.0,
+      "false": 279.0,
+      "missed": 0.0,
+      "precision": 0.007,
+      "recall": 1.0,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 289,
+      "unknown": 30.0,
+      "caught": 2.0,
+      "false": 257.0,
+      "missed": 0.0,
+      "precision": 0.008,
+      "recall": 1.0,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 289,
+      "unknown": 13.0,
+      "caught": 2.0,
+      "false": 274.0,
+      "missed": 0.0,
+      "precision": 0.007,
+      "recall": 1.0,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 289,
+      "unknown": 7.474,
+      "caught": 0.404,
+      "false": 281.122,
+      "missed": 1.596,
+      "precision": 0.001,
+      "recall": 0.202,
+      "diff95": [
+       0.0,
+       4.789
+      ]
+     }
+    ],
+    "years": [
+     {
+      "year": 2018,
+      "available": 2015,
+      "training": 2061,
+      "trainingEvents": 10,
+      "eligible": 213,
+      "events": 1,
+      "hits": 1.0,
+      "slots": 43,
+      "unknown": 3.0
+     },
+     {
+      "year": 2019,
+      "available": 2015,
+      "training": 1849,
+      "trainingEvents": 9,
+      "eligible": 213,
+      "events": 1,
+      "hits": 1.0,
+      "slots": 43,
+      "unknown": 2.0
+     },
+     {
+      "year": 2020,
+      "available": 2017,
+      "training": 2516,
+      "trainingEvents": 7,
+      "eligible": 208,
+      "events": 0,
+      "hits": 0.0,
+      "slots": 42,
+      "unknown": 3.0
+     },
+     {
+      "year": 2021,
+      "available": 2017,
+      "training": 2301,
+      "trainingEvents": 6,
+      "eligible": 208,
+      "events": 0,
+      "hits": 0.0,
+      "slots": 42,
+      "unknown": 6.0
+     },
+     {
+      "year": 2022,
+      "available": 2020,
+      "training": 3343,
+      "trainingEvents": 16,
+      "eligible": 197,
+      "events": 0,
+      "hits": 0.0,
+      "slots": 40,
+      "unknown": 1.0
+     },
+     {
+      "year": 2023,
+      "available": 2020,
+      "training": 3127,
+      "trainingEvents": 15,
+      "eligible": 197,
+      "events": 0,
+      "hits": 0.0,
+      "slots": 40,
+      "unknown": 2.0
+     },
+     {
+      "year": 2024,
+      "available": 2022,
+      "training": 3702,
+      "trainingEvents": 17,
+      "eligible": 194,
+      "events": 0,
+      "hits": 0.0,
+      "slots": 39,
+      "unknown": 1.0
+     }
+    ]
+   },
+   {
+    "threshold": 1,
+    "budget": 0.1,
+    "events": 2,
+    "eligible": 1430,
+    "observed": 1393,
+    "eventsOutsideReview": 2,
+    "revisedEvents": 0,
+    "matchedReleases": 1365,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 146,
+      "unknown": 8.0,
+      "caught": 2.0,
+      "false": 136.0,
+      "missed": 0.0,
+      "precision": 0.014,
+      "recall": 1.0,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 146,
+      "unknown": 2.497,
+      "caught": 0.0,
+      "false": 143.503,
+      "missed": 2.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "diff95": [
+       0.0,
+       6.0
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 146,
+      "unknown": 4.0,
+      "caught": 2.0,
+      "false": 140.0,
+      "missed": 0.0,
+      "precision": 0.014,
+      "recall": 1.0,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 146,
+      "unknown": 13.0,
+      "caught": 2.0,
+      "false": 131.0,
+      "missed": 0.0,
+      "precision": 0.015,
+      "recall": 1.0,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 146,
+      "unknown": 8.0,
+      "caught": 2.0,
+      "false": 136.0,
+      "missed": 0.0,
+      "precision": 0.014,
+      "recall": 1.0,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 146,
+      "unknown": 3.779,
+      "caught": 0.207,
+      "false": 142.014,
+      "missed": 1.793,
+      "precision": 0.001,
+      "recall": 0.103,
+      "diff95": [
+       0.0,
+       5.38
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 1,
+    "budget": 0.3,
+    "events": 2,
+    "eligible": 1430,
+    "observed": 1393,
+    "eventsOutsideReview": 2,
+    "revisedEvents": 0,
+    "matchedReleases": 1365,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 433,
+      "unknown": 21.0,
+      "caught": 2.0,
+      "false": 410.0,
+      "missed": 0.0,
+      "precision": 0.005,
+      "recall": 1.0,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 433,
+      "unknown": 15.798,
+      "caught": 0.0,
+      "false": 417.202,
+      "missed": 2.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "diff95": [
+       0.0,
+       6.0
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 433,
+      "unknown": 15.0,
+      "caught": 2.0,
+      "false": 416.0,
+      "missed": 0.0,
+      "precision": 0.005,
+      "recall": 1.0,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 433,
+      "unknown": 32.0,
+      "caught": 2.0,
+      "false": 399.0,
+      "missed": 0.0,
+      "precision": 0.005,
+      "recall": 1.0,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 433,
+      "unknown": 15.0,
+      "caught": 2.0,
+      "false": 416.0,
+      "missed": 0.0,
+      "precision": 0.005,
+      "recall": 1.0,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 433,
+      "unknown": 11.174,
+      "caught": 0.601,
+      "false": 421.225,
+      "missed": 1.399,
+      "precision": 0.001,
+      "recall": 0.3,
+      "diff95": [
+       0.0,
+       4.197
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 0.5,
+    "budget": 0.2,
+    "events": 9,
+    "eligible": 1430,
+    "observed": 1393,
+    "eventsOutsideReview": 2,
+    "revisedEvents": 8,
+    "matchedReleases": 1365,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 289,
+      "unknown": 18.0,
+      "caught": 3.0,
+      "false": 268.0,
+      "missed": 6.0,
+      "precision": 0.011,
+      "recall": 0.333,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 289,
+      "unknown": 9.148,
+      "caught": 2.892,
+      "false": 276.96,
+      "missed": 6.108,
+      "precision": 0.01,
+      "recall": 0.321,
+      "diff95": [
+       -5.677,
+       6.0
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 289,
+      "unknown": 8.0,
+      "caught": 2.0,
+      "false": 279.0,
+      "missed": 7.0,
+      "precision": 0.007,
+      "recall": 0.222,
+      "diff95": [
+       0.0,
+       3.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 289,
+      "unknown": 28.0,
+      "caught": 5.0,
+      "false": 256.0,
+      "missed": 4.0,
+      "precision": 0.019,
+      "recall": 0.556,
+      "diff95": [
+       -6.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 289,
+      "unknown": 22.0,
+      "caught": 3.0,
+      "false": 264.0,
+      "missed": 6.0,
+      "precision": 0.011,
+      "recall": 0.333,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 289,
+      "unknown": 7.474,
+      "caught": 1.818,
+      "false": 279.708,
+      "missed": 7.182,
+      "precision": 0.006,
+      "recall": 0.202,
+      "diff95": [
+       -0.84,
+       4.789
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 0.5,
+    "budget": 0.1,
+    "events": 9,
+    "eligible": 1430,
+    "observed": 1393,
+    "eventsOutsideReview": 2,
+    "revisedEvents": 8,
+    "matchedReleases": 1365,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 146,
+      "unknown": 7.0,
+      "caught": 3.0,
+      "false": 136.0,
+      "missed": 6.0,
+      "precision": 0.022,
+      "recall": 0.333,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 146,
+      "unknown": 2.497,
+      "caught": 2.277,
+      "false": 141.226,
+      "missed": 6.723,
+      "precision": 0.016,
+      "recall": 0.253,
+      "diff95": [
+       -3.831,
+       6.0
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 146,
+      "unknown": 4.0,
+      "caught": 2.0,
+      "false": 140.0,
+      "missed": 7.0,
+      "precision": 0.014,
+      "recall": 0.222,
+      "diff95": [
+       0.0,
+       3.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 146,
+      "unknown": 13.0,
+      "caught": 3.0,
+      "false": 130.0,
+      "missed": 6.0,
+      "precision": 0.023,
+      "recall": 0.333,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 146,
+      "unknown": 9.0,
+      "caught": 3.0,
+      "false": 134.0,
+      "missed": 6.0,
+      "precision": 0.022,
+      "recall": 0.333,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 146,
+      "unknown": 3.779,
+      "caught": 0.921,
+      "false": 141.299,
+      "missed": 8.079,
+      "precision": 0.006,
+      "recall": 0.102,
+      "diff95": [
+       0.0,
+       5.958
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 0.5,
+    "budget": 0.3,
+    "events": 9,
+    "eligible": 1430,
+    "observed": 1393,
+    "eventsOutsideReview": 2,
+    "revisedEvents": 8,
+    "matchedReleases": 1365,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 433,
+      "unknown": 23.0,
+      "caught": 3.0,
+      "false": 407.0,
+      "missed": 6.0,
+      "precision": 0.007,
+      "recall": 0.333,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 433,
+      "unknown": 15.798,
+      "caught": 3.508,
+      "false": 413.694,
+      "missed": 5.492,
+      "precision": 0.008,
+      "recall": 0.39,
+      "diff95": [
+       -7.523,
+       6.0
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 433,
+      "unknown": 15.0,
+      "caught": 3.0,
+      "false": 415.0,
+      "missed": 6.0,
+      "precision": 0.007,
+      "recall": 0.333,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 433,
+      "unknown": 28.0,
+      "caught": 5.0,
+      "false": 400.0,
+      "missed": 4.0,
+      "precision": 0.012,
+      "recall": 0.556,
+      "diff95": [
+       -6.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 433,
+      "unknown": 23.0,
+      "caught": 4.0,
+      "false": 406.0,
+      "missed": 5.0,
+      "precision": 0.01,
+      "recall": 0.444,
+      "diff95": [
+       -3.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 433,
+      "unknown": 11.174,
+      "caught": 2.721,
+      "false": 419.105,
+      "missed": 6.279,
+      "precision": 0.006,
+      "recall": 0.302,
+      "diff95": [
+       -3.36,
+       4.197
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 2,
+    "budget": 0.2,
+    "events": 0,
+    "eligible": 1430,
+    "observed": 1393,
+    "eventsOutsideReview": 0,
+    "revisedEvents": 0,
+    "matchedReleases": 1365,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 289,
+      "unknown": 7.474,
+      "caught": 0.0,
+      "false": 281.526,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 289,
+      "unknown": 9.148,
+      "caught": 0.0,
+      "false": 279.852,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 289,
+      "unknown": 8.0,
+      "caught": 0.0,
+      "false": 281.0,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 289,
+      "unknown": 7.474,
+      "caught": 0.0,
+      "false": 281.526,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 289,
+      "unknown": 5.907,
+      "caught": 0.0,
+      "false": 283.093,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 289,
+      "unknown": 7.474,
+      "caught": 0.0,
+      "false": 281.526,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 2,
+    "budget": 0.1,
+    "events": 0,
+    "eligible": 1430,
+    "observed": 1393,
+    "eventsOutsideReview": 0,
+    "revisedEvents": 0,
+    "matchedReleases": 1365,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 146,
+      "unknown": 3.779,
+      "caught": 0.0,
+      "false": 142.221,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 146,
+      "unknown": 2.497,
+      "caught": 0.0,
+      "false": 143.503,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 146,
+      "unknown": 4.0,
+      "caught": 0.0,
+      "false": 142.0,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 146,
+      "unknown": 3.779,
+      "caught": 0.0,
+      "false": 142.221,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 146,
+      "unknown": 2.977,
+      "caught": 0.0,
+      "false": 143.023,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 146,
+      "unknown": 3.779,
+      "caught": 0.0,
+      "false": 142.221,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 2,
+    "budget": 0.3,
+    "events": 0,
+    "eligible": 1430,
+    "observed": 1393,
+    "eventsOutsideReview": 0,
+    "revisedEvents": 0,
+    "matchedReleases": 1365,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 433,
+      "unknown": 11.174,
+      "caught": 0.0,
+      "false": 421.826,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 433,
+      "unknown": 15.798,
+      "caught": 0.0,
+      "false": 417.202,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 433,
+      "unknown": 15.0,
+      "caught": 0.0,
+      "false": 418.0,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 433,
+      "unknown": 11.174,
+      "caught": 0.0,
+      "false": 421.826,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 433,
+      "unknown": 6.463,
+      "caught": 0.0,
+      "false": 426.537,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 433,
+      "unknown": 11.174,
+      "caught": 0.0,
+      "false": 421.826,
+      "missed": 0.0,
+      "precision": 0.0,
+      "recall": null,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   }
+  ],
+  "paired": {
+   "known": 1391,
+   "events": 2,
+   "slots": 280,
+   "caught": [
+    2.0,
+    2.0,
+    2.0
+   ]
+  }
+ },
+ {
+  "name": "Electricity",
+  "code": "EG.ELC.ACCS.ZS",
+  "scenarios": [
+   {
+    "threshold": 1,
+    "budget": 0.2,
+    "events": 65,
+    "eligible": 1505,
+    "observed": 1500,
+    "eventsOutsideReview": 0,
+    "revisedEvents": 19,
+    "matchedReleases": 1284,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 302,
+      "unknown": 0.0,
+      "caught": 25.0,
+      "false": 277.0,
+      "missed": 40.0,
+      "precision": 0.083,
+      "recall": 0.385,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 302,
+      "unknown": 0.808,
+      "caught": 10.086,
+      "false": 291.107,
+      "missed": 54.914,
+      "precision": 0.033,
+      "recall": 0.155,
+      "diff95": [
+       4.32,
+       25.914
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 302,
+      "unknown": 0.0,
+      "caught": 28.0,
+      "false": 274.0,
+      "missed": 37.0,
+      "precision": 0.093,
+      "recall": 0.431,
+      "diff95": [
+       -9.0,
+       2.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 302,
+      "unknown": 0.0,
+      "caught": 25.0,
+      "false": 277.0,
+      "missed": 40.0,
+      "precision": 0.083,
+      "recall": 0.385,
+      "diff95": [
+       -4.0,
+       4.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 302,
+      "unknown": 0.0,
+      "caught": 26.0,
+      "false": 276.0,
+      "missed": 39.0,
+      "precision": 0.086,
+      "recall": 0.4,
+      "diff95": [
+       -6.0,
+       4.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 302,
+      "unknown": 1.005,
+      "caught": 13.033,
+      "false": 287.962,
+      "missed": 51.967,
+      "precision": 0.043,
+      "recall": 0.201,
+      "diff95": [
+       3.751,
+       20.764
+      ]
+     }
+    ],
+    "years": [
+     {
+      "year": 2018,
+      "available": 2014,
+      "training": 1689,
+      "trainingEvents": 66,
+      "eligible": 214,
+      "events": 16,
+      "hits": 7.0,
+      "slots": 43,
+      "unknown": 0.0
+     },
+     {
+      "year": 2019,
+      "available": 2016,
+      "training": 2351,
+      "trainingEvents": 126,
+      "eligible": 215,
+      "events": 11,
+      "hits": 9.0,
+      "slots": 43,
+      "unknown": 0.0
+     },
+     {
+      "year": 2020,
+      "available": 2017,
+      "training": 2403,
+      "trainingEvents": 131,
+      "eligible": 215,
+      "events": 5,
+      "hits": 3.0,
+      "slots": 43,
+      "unknown": 0.0
+     },
+     {
+      "year": 2021,
+      "available": 2018,
+      "training": 2600,
+      "trainingEvents": 149,
+      "eligible": 215,
+      "events": 6,
+      "hits": 1.0,
+      "slots": 43,
+      "unknown": 0.0
+     },
+     {
+      "year": 2022,
+      "available": 2019,
+      "training": 2902,
+      "trainingEvents": 177,
+      "eligible": 216,
+      "events": 5,
+      "hits": 2.0,
+      "slots": 44,
+      "unknown": 0.0
+     },
+     {
+      "year": 2023,
+      "available": 2020,
+      "training": 3201,
+      "trainingEvents": 192,
+      "eligible": 215,
+      "events": 9,
+      "hits": 1.0,
+      "slots": 43,
+      "unknown": 0.0
+     },
+     {
+      "year": 2024,
+      "available": 2021,
+      "training": 3415,
+      "trainingEvents": 204,
+      "eligible": 215,
+      "events": 13,
+      "hits": 2.0,
+      "slots": 43,
+      "unknown": 0.0
+     }
+    ]
+   },
+   {
+    "threshold": 1,
+    "budget": 0.1,
+    "events": 65,
+    "eligible": 1505,
+    "observed": 1500,
+    "eventsOutsideReview": 0,
+    "revisedEvents": 19,
+    "matchedReleases": 1284,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 154,
+      "unknown": 0.0,
+      "caught": 13.0,
+      "false": 141.0,
+      "missed": 52.0,
+      "precision": 0.084,
+      "recall": 0.2,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 154,
+      "unknown": 0.16,
+      "caught": 9.306,
+      "false": 144.534,
+      "missed": 55.694,
+      "precision": 0.06,
+      "recall": 0.143,
+      "diff95": [
+       -4.194,
+       11.603
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 154,
+      "unknown": 0.0,
+      "caught": 16.0,
+      "false": 138.0,
+      "missed": 49.0,
+      "precision": 0.104,
+      "recall": 0.246,
+      "diff95": [
+       -10.0,
+       3.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 154,
+      "unknown": 0.0,
+      "caught": 12.0,
+      "false": 142.0,
+      "missed": 53.0,
+      "precision": 0.078,
+      "recall": 0.185,
+      "diff95": [
+       -3.0,
+       5.025
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 154,
+      "unknown": 0.0,
+      "caught": 13.0,
+      "false": 141.0,
+      "missed": 52.0,
+      "precision": 0.084,
+      "recall": 0.2,
+      "diff95": [
+       -3.0,
+       3.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 154,
+      "unknown": 0.512,
+      "caught": 6.656,
+      "false": 146.832,
+      "missed": 58.344,
+      "precision": 0.043,
+      "recall": 0.102,
+      "diff95": [
+       0.062,
+       13.319
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 1,
+    "budget": 0.3,
+    "events": 65,
+    "eligible": 1505,
+    "observed": 1500,
+    "eventsOutsideReview": 0,
+    "revisedEvents": 19,
+    "matchedReleases": 1284,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 455,
+      "unknown": 0.0,
+      "caught": 39.0,
+      "false": 416.0,
+      "missed": 26.0,
+      "precision": 0.086,
+      "recall": 0.6,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 455,
+      "unknown": 1.465,
+      "caught": 10.902,
+      "false": 442.632,
+      "missed": 54.098,
+      "precision": 0.024,
+      "recall": 0.168,
+      "diff95": [
+       15.489,
+       42.051
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 455,
+      "unknown": 0.0,
+      "caught": 37.0,
+      "false": 418.0,
+      "missed": 28.0,
+      "precision": 0.081,
+      "recall": 0.569,
+      "diff95": [
+       -6.0,
+       10.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 455,
+      "unknown": 0.0,
+      "caught": 38.0,
+      "false": 417.0,
+      "missed": 27.0,
+      "precision": 0.084,
+      "recall": 0.585,
+      "diff95": [
+       -6.0,
+       9.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 455,
+      "unknown": 0.0,
+      "caught": 38.0,
+      "false": 417.0,
+      "missed": 27.0,
+      "precision": 0.084,
+      "recall": 0.585,
+      "diff95": [
+       -4.0,
+       6.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 455,
+      "unknown": 1.512,
+      "caught": 19.667,
+      "false": 433.822,
+      "missed": 45.333,
+      "precision": 0.043,
+      "recall": 0.303,
+      "diff95": [
+       9.84,
+       29.281
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 0.5,
+    "budget": 0.2,
+    "events": 89,
+    "eligible": 1505,
+    "observed": 1500,
+    "eventsOutsideReview": 0,
+    "revisedEvents": 27,
+    "matchedReleases": 1284,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 302,
+      "unknown": 0.0,
+      "caught": 27.0,
+      "false": 275.0,
+      "missed": 62.0,
+      "precision": 0.089,
+      "recall": 0.303,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 302,
+      "unknown": 0.808,
+      "caught": 14.651,
+      "false": 286.542,
+      "missed": 74.349,
+      "precision": 0.049,
+      "recall": 0.165,
+      "diff95": [
+       -0.641,
+       25.568
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 302,
+      "unknown": 0.0,
+      "caught": 34.0,
+      "false": 268.0,
+      "missed": 55.0,
+      "precision": 0.113,
+      "recall": 0.382,
+      "diff95": [
+       -14.0,
+       -1.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 302,
+      "unknown": 0.0,
+      "caught": 29.0,
+      "false": 273.0,
+      "missed": 60.0,
+      "precision": 0.096,
+      "recall": 0.326,
+      "diff95": [
+       -9.0,
+       5.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 302,
+      "unknown": 0.0,
+      "caught": 28.0,
+      "false": 274.0,
+      "missed": 61.0,
+      "precision": 0.093,
+      "recall": 0.315,
+      "diff95": [
+       -6.0,
+       4.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 302,
+      "unknown": 1.005,
+      "caught": 17.853,
+      "false": 283.142,
+      "missed": 71.147,
+      "precision": 0.059,
+      "recall": 0.201,
+      "diff95": [
+       -0.261,
+       18.77
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 0.5,
+    "budget": 0.1,
+    "events": 89,
+    "eligible": 1505,
+    "observed": 1500,
+    "eventsOutsideReview": 0,
+    "revisedEvents": 27,
+    "matchedReleases": 1284,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 154,
+      "unknown": 0.0,
+      "caught": 16.0,
+      "false": 138.0,
+      "missed": 73.0,
+      "precision": 0.104,
+      "recall": 0.18,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 154,
+      "unknown": 0.16,
+      "caught": 13.446,
+      "false": 140.394,
+      "missed": 75.554,
+      "precision": 0.087,
+      "recall": 0.151,
+      "diff95": [
+       -7.528,
+       12.599
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 154,
+      "unknown": 0.0,
+      "caught": 20.0,
+      "false": 134.0,
+      "missed": 69.0,
+      "precision": 0.13,
+      "recall": 0.225,
+      "diff95": [
+       -11.0,
+       2.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 154,
+      "unknown": 0.0,
+      "caught": 14.0,
+      "false": 140.0,
+      "missed": 75.0,
+      "precision": 0.091,
+      "recall": 0.157,
+      "diff95": [
+       -3.0,
+       7.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 154,
+      "unknown": 0.0,
+      "caught": 16.0,
+      "false": 138.0,
+      "missed": 73.0,
+      "precision": 0.104,
+      "recall": 0.18,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 154,
+      "unknown": 0.512,
+      "caught": 9.113,
+      "false": 144.376,
+      "missed": 79.887,
+      "precision": 0.059,
+      "recall": 0.102,
+      "diff95": [
+       -0.602,
+       14.561
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 0.5,
+    "budget": 0.3,
+    "events": 89,
+    "eligible": 1505,
+    "observed": 1500,
+    "eventsOutsideReview": 0,
+    "revisedEvents": 27,
+    "matchedReleases": 1284,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 455,
+      "unknown": 0.0,
+      "caught": 46.0,
+      "false": 409.0,
+      "missed": 43.0,
+      "precision": 0.101,
+      "recall": 0.517,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 455,
+      "unknown": 1.465,
+      "caught": 15.913,
+      "false": 437.622,
+      "missed": 73.087,
+      "precision": 0.035,
+      "recall": 0.179,
+      "diff95": [
+       16.048,
+       45.004
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 455,
+      "unknown": 0.0,
+      "caught": 48.0,
+      "false": 407.0,
+      "missed": 41.0,
+      "precision": 0.105,
+      "recall": 0.539,
+      "diff95": [
+       -12.0,
+       8.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 455,
+      "unknown": 0.0,
+      "caught": 49.0,
+      "false": 406.0,
+      "missed": 40.0,
+      "precision": 0.108,
+      "recall": 0.551,
+      "diff95": [
+       -12.0,
+       6.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 455,
+      "unknown": 0.0,
+      "caught": 47.0,
+      "false": 408.0,
+      "missed": 42.0,
+      "precision": 0.103,
+      "recall": 0.528,
+      "diff95": [
+       -7.0,
+       5.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 455,
+      "unknown": 1.512,
+      "caught": 26.924,
+      "false": 426.564,
+      "missed": 62.076,
+      "precision": 0.059,
+      "recall": 0.303,
+      "diff95": [
+       9.221,
+       29.629
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 2,
+    "budget": 0.2,
+    "events": 38,
+    "eligible": 1505,
+    "observed": 1500,
+    "eventsOutsideReview": 0,
+    "revisedEvents": 10,
+    "matchedReleases": 1284,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 302,
+      "unknown": 0.0,
+      "caught": 20.0,
+      "false": 282.0,
+      "missed": 18.0,
+      "precision": 0.066,
+      "recall": 0.526,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 302,
+      "unknown": 0.808,
+      "caught": 6.0,
+      "false": 295.192,
+      "missed": 32.0,
+      "precision": 0.02,
+      "recall": 0.158,
+      "diff95": [
+       5.0,
+       24.0
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 302,
+      "unknown": 0.0,
+      "caught": 16.0,
+      "false": 286.0,
+      "missed": 22.0,
+      "precision": 0.053,
+      "recall": 0.421,
+      "diff95": [
+       -2.0,
+       11.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 302,
+      "unknown": 0.0,
+      "caught": 17.0,
+      "false": 285.0,
+      "missed": 21.0,
+      "precision": 0.056,
+      "recall": 0.447,
+      "diff95": [
+       -2.0,
+       8.025
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 302,
+      "unknown": 0.0,
+      "caught": 16.0,
+      "false": 286.0,
+      "missed": 22.0,
+      "precision": 0.053,
+      "recall": 0.421,
+      "diff95": [
+       -1.0,
+       10.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 302,
+      "unknown": 1.005,
+      "caught": 7.62,
+      "false": 293.375,
+      "missed": 30.38,
+      "precision": 0.025,
+      "recall": 0.201,
+      "diff95": [
+       4.588,
+       21.569
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 2,
+    "budget": 0.1,
+    "events": 38,
+    "eligible": 1505,
+    "observed": 1500,
+    "eventsOutsideReview": 0,
+    "revisedEvents": 10,
+    "matchedReleases": 1284,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 154,
+      "unknown": 0.0,
+      "caught": 6.0,
+      "false": 148.0,
+      "missed": 32.0,
+      "precision": 0.039,
+      "recall": 0.158,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 154,
+      "unknown": 0.16,
+      "caught": 6.0,
+      "false": 147.84,
+      "missed": 32.0,
+      "precision": 0.039,
+      "recall": 0.158,
+      "diff95": [
+       -6.0,
+       6.0
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 154,
+      "unknown": 0.0,
+      "caught": 10.0,
+      "false": 144.0,
+      "missed": 28.0,
+      "precision": 0.065,
+      "recall": 0.263,
+      "diff95": [
+       -9.0,
+       0.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 154,
+      "unknown": 0.0,
+      "caught": 8.0,
+      "false": 146.0,
+      "missed": 30.0,
+      "precision": 0.052,
+      "recall": 0.211,
+      "diff95": [
+       -5.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 154,
+      "unknown": 0.0,
+      "caught": 8.0,
+      "false": 146.0,
+      "missed": 30.0,
+      "precision": 0.052,
+      "recall": 0.211,
+      "diff95": [
+       -5.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 154,
+      "unknown": 0.512,
+      "caught": 3.892,
+      "false": 149.597,
+      "missed": 34.108,
+      "precision": 0.025,
+      "recall": 0.102,
+      "diff95": [
+       -1.815,
+       6.906
+      ]
+     }
+    ]
+   },
+   {
+    "threshold": 2,
+    "budget": 0.3,
+    "events": 38,
+    "eligible": 1505,
+    "observed": 1500,
+    "eventsOutsideReview": 0,
+    "revisedEvents": 10,
+    "matchedReleases": 1284,
+    "methods": [
+     {
+      "name": "Model",
+      "flagged": 455,
+      "unknown": 0.0,
+      "caught": 28.0,
+      "false": 427.0,
+      "missed": 10.0,
+      "precision": 0.062,
+      "recall": 0.737,
+      "diff95": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "name": "Last change",
+      "flagged": 455,
+      "unknown": 1.465,
+      "caught": 6.0,
+      "false": 447.535,
+      "missed": 32.0,
+      "precision": 0.013,
+      "recall": 0.158,
+      "diff95": [
+       11.0,
+       34.0
+      ]
+     },
+     {
+      "name": "Current burden",
+      "flagged": 455,
+      "unknown": 0.0,
+      "caught": 23.0,
+      "false": 432.0,
+      "missed": 15.0,
+      "precision": 0.051,
+      "recall": 0.605,
+      "diff95": [
+       -2.0,
+       13.0
+      ]
+     },
+     {
+      "name": "One series",
+      "flagged": 455,
+      "unknown": 0.0,
+      "caught": 26.0,
+      "false": 429.0,
+      "missed": 12.0,
+      "precision": 0.057,
+      "recall": 0.684,
+      "diff95": [
+       -2.0,
+       7.0
+      ]
+     },
+     {
+      "name": "Unseen economies",
+      "flagged": 455,
+      "unknown": 0.0,
+      "caught": 24.0,
+      "false": 431.0,
+      "missed": 14.0,
+      "precision": 0.053,
+      "recall": 0.632,
+      "diff95": [
+       1.0,
+       8.0
+      ]
+     },
+     {
+      "name": "Random",
+      "flagged": 455,
+      "unknown": 1.512,
+      "caught": 11.498,
+      "false": 441.99,
+      "missed": 26.502,
+      "precision": 0.025,
+      "recall": 0.303,
+      "diff95": [
+       8.525,
+       25.483
+      ]
+     }
+    ]
+   }
+  ],
+  "paired": {
+   "known": 1500,
+   "events": 65,
+   "slots": 301,
+   "caught": [
+    25.0,
+    28.0,
+    38.0
+   ]
+  }
+ }
+]

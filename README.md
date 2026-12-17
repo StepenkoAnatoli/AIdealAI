@@ -8,11 +8,11 @@ Our starting principles are compassion, equal human worth, freedom to disagree a
 
 ## Explore world challenges
 
-[Open the research guide](world/README.md) · [Download the offline dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html) · [Run the self-contained notebook in Colab](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/AIdealAI.ipynb)
+[Open the research guide](world/README.md) · [Download the offline dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html) · [Run the original one-release exercise in Colab](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/AIdealAI.ipynb)
 
 We study where food shortages, gaps in essential health services, drinking water and electricity access intersect. The dashboard compares historical forecasts with published outcomes and gives local teams questions to investigate. Download and open `world.html` on its own or use the world indicators link from the local app.
 
-In a retrospective test on World Bank data, a screening model flagged 56 of 64 increases in undernourishment and 36 of 112 drops in health service coverage, with 77 and 81 false alarms respectively. The test used a one-point change and a review budget of about 20%. The screen needs independent testing. It cannot diagnose illness or allocate aid.
+**The model has not earned a role in operational early warning.** The [archive test](world/REPLAY.md) used 11 historical World Bank releases to check what could have been known at the time. With about 20% of records flagged each year, the model caught 58 of 121 eligible rises in undernourishment. A simple rule based on the highest previous hunger levels caught 63. A matched test using later revisions made the model look much better. The dashboard now opens with the archive results.
 
 The historical experiment and the two-village simulation are separate. The chatbot sees the simulated villages only.
 

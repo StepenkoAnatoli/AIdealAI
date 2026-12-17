@@ -2,9 +2,9 @@
 
 Can historical data help a small research team decide which changes deserve a closer look? This experiment compares annual patterns across food, health services, water and electricity. It does not diagnose illness, predict famine or determine eligibility for aid.
 
-[Download the dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html) and open the saved file in a browser. Select an economy or open **Check the models**. The viewer compares 2023 forecasts to published values because 2023 is the last common year in this snapshot. The charts start in 2019. There is no live feed.
+[Download the dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html) and open the saved file in a browser. Start with the **[Archive test](REPLAY.md)**. The **Explore a place** and **Original test** tabs show the earlier single-release experiment described below. The place viewer compares 2023 forecasts to published values because 2023 is the last common year in this snapshot. The charts start in 2019. There is no live feed.
 
-[Run the notebook in Colab](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/AIdealAI.ipynb). It includes the CSVs and visible Python training code. Run all cells on CPU or choose an available free GPU runtime. No external API keys or dataset downloads are required. Colab limits vary. The notebook always computes a CPU reference. On a CUDA runtime with compatible CuPy, it also fits on GPU and checks the result against CPU. A NumPy backend means CPU. A GPU is optional for this small dataset.
+[Run the original single-release notebook in Colab](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/AIdealAI.ipynb). It includes the CSVs and visible Python training code. Run all cells on CPU or choose an available free GPU runtime. No external API keys or dataset downloads are required. Colab limits vary. The notebook always computes a CPU reference. On a CUDA runtime with compatible CuPy, it also fits on GPU and checks the result against CPU. A NumPy backend means CPU. A GPU is optional for this small dataset.
 
 ## What to test on the ground
 
@@ -18,7 +18,9 @@ These are examples of questions for local partners, independent of the models. E
 
 Research background includes [WFP on cash transfers](https://www.wfp.org/cash-transfers), [WHO on electricity in health facilities](https://www.who.int/news-room/fact-sheets/detail/electricity-in-health-care-facilities) and [WHO drinking-water guidance](https://www.who.int/publications/i/item/9789240121225). None of these organizations has validated this tool.
 
-## Two separate questions
+## Original test with hindsight
+
+This first experiment excluded cases whose outcomes would later go missing and used updated history unavailable at the time. The archive replay corrects the main review pool and training dates. The original counts below are for comparison only.
 
 **What level might the next annual release show?** Use the four preceding annual observations of the target. Include previous values and changes in all four series, with missing auxiliary values masked. Training excludes cases with missing target history or missing outcomes. A fixed random layer with 64 tanh units and a robust ridge regression output learns the annual change. Compare with the prior value, continuation of the three-year average slope and continuation of the last annual change. Predictions are bounded from 0 to 100 with a lower reporting bound of 2.5 for food.
 
@@ -42,7 +44,7 @@ Errors are percentage points except for health index points. Choosing a model on
 | Water | 164 | 1 / 1 | 0 | 163 | 1.0 | 0.2 |
 | Electricity | 172 | 11 / 33 | 22 | 161 | 4.8 | 6.6 |
 
-The trend comparison uses an equal review budget and averages ties. The classifier breaks exact ties in dataset order. Food detection is close to the trend rule and health misses most drops. A single water event is insufficient for evaluation. The classifier reuses the period that inspired it, so its results are exploratory. The next test should freeze the code, use genuinely later data releases and track missed events, false alarms and who is excluded by gaps in reporting.
+The trend comparison uses an equal review budget and averages ties. The classifier breaks exact ties in dataset order. Food detection is close to the trend rule and health misses most drops. A single water event is insufficient for evaluation. The classifier reuses the period that inspired it, so its results are exploratory. The [archive replay](REPLAY.md) evaluates publication delays and missing outcomes. An independent future trial remains necessary.
 
 ## Data and limitations
 

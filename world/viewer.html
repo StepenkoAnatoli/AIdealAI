@@ -26,13 +26,38 @@ details{margin-top:12px}footer{margin-top:24px;border-top:1px solid var(--line);
 .tally{height:11px;background:#f1e2d8;border-radius:6px;overflow:hidden}.tally span{display:block;background:#117766;height:100%}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;padding:7px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}th:first-child{text-align:left}
 @media(max-width:650px){.grid{grid-template-columns:1fr}label{width:100%}article,aside,details{padding:15px}nav button{padding:9px 12px;font-size:15px}}
+#selectors{align-items:end}#selectors label{flex:1 1 160px}
+.scroll{overflow:auto}
+#archive table{min-width:270px}
+#archive header{padding-top:24px}
+#archive .row label{font-size:14px}
+#archive .big{font-size:36px;font-family:Georgia,serif}
+#comparison td{padding:8px 0}
+#archive .focus{color:var(--green);font-weight:650}
+@media(max-width:480px){#archive table{font-size:12px}#selectors label{flex-basis:130px}#selectors label:first-child{flex-basis:100%}#archive .big{font-size:31px}button{flex:auto}}
 </style>
 <main>
 <header><strong>AIdealAI</strong><span class="tag">World indicators • Lab 02</span></header>
-<h1>Where did conditions change?</h1>
-<p>Explore food, health services, water and electricity together. Compare what the models expected with what was reported in 2023, the last common year in this snapshot.</p>
-<nav><button id="explore" aria-pressed="true">Explore a place</button><button id="test" aria-pressed="false">Check the models</button></nav>
-<section id="place">
+<h1>Could we see a decline coming?</h1>
+<p>Replay historical forecasts using the public records available before each year. Compare the model with simple rules at the same review budget.</p>
+<nav><button id="replay" aria-pressed="true">Archive test</button><button id="explore" aria-pressed="false">Explore a place</button><button id="test" aria-pressed="false">Original test</button></nav>
+<section id="archive">
+<div id="selectors" class="row">
+<label>Indicator<select id="metric"></select></label>
+<label>Check each year<select id="cap"><option>10%</option><option selected>20%</option><option>30%</option></select></label>
+<label>Change of at least<select id="step"><option value="0.5">0.5 points</option><option value="1" selected>1 point</option><option value="2">2 points</option></select></label>
+</div>
+<p id="definition" class="small"></p>
+<div id="readout" aria-live="polite"></div>
+<article><h2>Which method found more declines?</h2>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Found</th><th>False alarms</th><th>Unknown</th></tr></thead><tbody id="comparison"></tbody></table></div>
+<small>Each method flags the same number of records. Fractional counts average ties. Burden prioritizes the worst available level. Last change prioritizes the worst recent change. One series uses only the selected indicator. Unseen economies are excluded from their model’s training.</small></article>
+<details open><summary>How much did hindsight help?</summary><div id="paired"></div></details>
+<details><summary>Year by year at 20% and one point</summary><div id="byyear" class="scroll"></div></details>
+<p class="small">The reviewer sees only aggregate results. Each record represents one economy and year. These tests use a research threshold, not a definition of crisis. <a href="https://github.com/StepenkoAnatoli/AIdealAI/blob/main/world/REPLAY.md">Data, method and limitations ↗</a></p>
+</section>
+<section id="place" hidden>
+<p>These historical values and backfilled estimates use the 2026 release. Compare 2023, the last common year in this snapshot. This view uses the health service coverage index, separate from the archive test of DPT immunization.</p>
 <label>Economy<select id="country"></select></label>
 <p class="small">2019–2023 · Lines use a separate scale for each indicator. Gaps mean missing data.</p>
 <div id="charts" class="grid"></div>
@@ -41,13 +66,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;
 <p id="questions"></p><small>Illustrative research question. A local team would need to confirm the problem and evaluate the proposed response.</small><br><a id="source">Read the evidence ↗</a></aside>
 </section>
 <section hidden id="bench">
-<h2>Did the model notice deterioration?</h2>
+<h2>Original test with revised data</h2><p class="warn">This version used revised history and excluded records with unknown outcomes before ranking. Use the archive test to judge early warning.</p>
 <p>Each year we let a classifier flag about one in five eligible records per indicator. It looked for a rise of at least one percentage point in undernourishment or a drop of at least one point in coverage. This is a test rule, not a crisis threshold.</p>
 <div id="performance" class="grid"></div>
 <p class="small">Green shows the share of recorded deteriorations caught. A false alarm is a flag without a one-point deterioration. The trend comparison flags the same number with the worst previous change, averaging ties. The classifier was added after inspecting the original results. It still needs independent evaluation.</p>
 <details><summary>Compare one-year forecast errors</summary><p>Mean absolute errors in percentage points, or index points for health. Smaller is better. Bold marks the method chosen on 2017–2020 data before testing.</p><div id="errors"></div></details>
 </section>
-<footer class="small">Historical research only. National averages cannot tell us who needs aid, whether a person is sick or which intervention works. Models use a revised data release, which can make the past easier to predict.<p id="credits"></p></footer>
+<footer class="small">Historical research only. National averages cannot tell us who needs aid, whether a person is sick or which intervention works. Archive tests use historical inputs and score them against revised outcomes.<p id="credits"></p></footer>
 </main>
 <script>
 const dataset=/*DATA*/;
@@ -102,10 +127,37 @@ for(const [iso,name] of [...economies].sort((a,b)=>a[1].localeCompare(b[1])))byI
 byId('country').value='GHA';
 byId('country').onchange=render;
 byId('topic').onchange=topic;
-for(const key of ['explore','test'])byId(key).onclick=()=>{
+const {archive}=dataset;
+const controls=['metric','cap','step'];
+for(const item of archive)byId('metric').add(new Option(item.name));
+function replay(){
+  const item=archive[byId('metric').selectedIndex];
+  const threshold=+byId('step').value;
+  const budget=parseInt(byId('cap').value)/100;
+  const s=item.scenarios.find(r=>r.budget===budget&&r.threshold===threshold);
+  const base=item.scenarios[0], pair=item.paired, years=base.years;
+  const noun=byId('metric').selectedIndex===0?'a rise in undernourishment':'a drop in coverage';
+  byId('definition').textContent=years[0].year+'–'+years.at(-1).year+' · The model looks for '+noun+' of at least '+threshold+' percentage point'+(threshold===1?'':'s')+'. Each forecast uses a previous year’s release.';
+  const m=s.methods[0];
+  const pct=n=>n===null?'No cases':Math.round(100*n)+'%';
+  const bulk=s.methods[2];
+  byId('readout').innerHTML='<div class="grid"><article><h3>Deteriorations found</h3><div class="big">'+fmt(m.caught)+' of '+s.events+'</div><div class="tally"><span style="width:'+100*(m.recall||0)+'%"></span></div><small>'+fmt(m.missed)+' missed among eligible records · '+s.eventsOutsideReview+' more outside the review pool</small></article>'+
+    '<article><h3>Flags that proved correct</h3><div class="big">'+pct(m.precision)+'</div><div class="tally"><span style="width:'+100*(m.precision||0)+'%"></span></div><small>'+fmt(m.false)+' false alarms · '+fmt(m.unknown)+' unknown outcomes excluded from this rate</small></article></div>'+
+    '<p>'+m.flagged+' of '+s.eligible+' records flagged. '+(s.events<10?'Too few events to judge reliability.':'Compared with current burden, the model found '+fmt(Math.abs(m.caught-bulk.caught))+(m.caught>bulk.caught?' more':m.caught<bulk.caught?' fewer':' additional')+' cases. The 95% resampling interval for this difference is '+bulk.diff95.map(fmt).join(' to ')+'.')+'</p>';
+  byId('comparison').innerHTML=s.methods.map((row,i)=>'<tr class="'+(i===0?'focus':'')+'"><th scope="row">'+row.name+'</th><td>'+fmt(row.caught)+'</td><td>'+fmt(row.false)+'</td><td>'+fmt(row.unknown)+'</td></tr>').join('');
+  byId('paired').innerHTML='<p>Fixed check at 20% and one point. Among the same '+pair.known+' records with known outcomes, the model caught the following numbers out of '+pair.events+' deteriorations.</p>'+
+    ['Archived history','Revised values, original gaps','Revised data through prior year'].map((name,i)=>'<div class="row"><span>'+name+'</span><b>'+fmt(pair.caught[i])+'</b></div>').join('')+
+    '<p class="small">The last two rows use information unavailable at the time. All three use a matched subset. Their counts can differ from the main test above.</p>';
+  byId('byyear').innerHTML='<table><thead><tr><th>Target</th><th>Latest data</th><th>Flagged</th><th>Found</th><th>Events</th></tr></thead><tbody>'+years.map(y=>'<tr><th>'+y.year+'</th><td>'+y.available+'</td><td>'+y.slots+'</td><td>'+fmt(y.hits)+'</td><td>'+y.events+'</td></tr>').join('')+'</tbody></table>';
+}
+for(const key of controls)byId(key).onchange=replay;
+replay();
+const tabs=['replay','explore','test'];
+for(const key of tabs)byId(key).onclick=()=>{
+  byId('archive').hidden=key!=='replay';
   byId('place').hidden=key!=='explore';
   byId('bench').hidden=key!=='test';
-  for(const k of ['explore','test'])byId(k).setAttribute('aria-pressed',String(k===key));
+  for(const k of tabs)byId(k).setAttribute('aria-pressed',String(k===key));
 };
 byId('performance').innerHTML=metrics.map(m=>{
   const s=m.screen;

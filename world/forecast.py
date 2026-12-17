@@ -176,7 +176,8 @@ def report(xp=np):
 
 
 def render(result):
-    text = json.dumps(result, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    archive = json.loads((ROOT / "audit.json").read_text(encoding="utf-8"))
+    text = json.dumps(dict(result, archive=archive), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     template = (ROOT / "viewer.html").read_text(encoding="utf-8")
     return template.replace("/*DATA*/", text.replace("<", r"\u003c"))
 
