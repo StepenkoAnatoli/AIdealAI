@@ -8,11 +8,13 @@ Our starting principles are compassion, equal human worth, freedom to disagree a
 
 ## Explore world challenges
 
-[Hunger warning results](world/HUNGER.md) · [Research guide](world/README.md) · [Download the offline dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html) · [Run the original one-release exercise in Colab](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/AIdealAI.ipynb)
+[Run the hunger model in Colab](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/HungerGPU.ipynb) · [Test results](world/STABILITY.md) · [Research guide](world/README.md) · [Download the offline dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html)
 
 We study where food shortages, gaps in essential health services, drinking water and electricity access intersect. The dashboard compares historical forecasts with published outcomes and gives local teams questions to investigate. Download and open `world.html` on its own or use the world indicators link from the local app.
 
-**Hunger warnings now account for economic pressure, harvests and displacement.** In a historical test covering 2021–2024, the new model found 27 of 50 eligible increases in undernourishment. The previous model found 24 at the same review budget. A fixed rule also found 27, so a reliable advantage remains unproven. The blended model raised 90 false alarms and 14 flags with unknown outcomes.
+**How reliable are the warnings?** We retrained the hunger model 512 times per year and threshold. Averaging the rankings found 28 of 50 historical increases at the main setting. Changing the random seed reduced that to 27 in one run. We kept the original model as the default. Open **Would the same warnings come back?** on the dashboard to see how results change.
+
+**Hunger warnings account for economic pressure, harvests and displacement.** In a historical test covering 2021–2024, the new model found 27 of 50 eligible increases in undernourishment. The previous model found 24 at the same review budget. A fixed rule also found 27, so a reliable advantage remains unproven. The blended model raised 90 false alarms and 14 flags with unknown outcomes.
 
 The dashboard opens with the [food comparison](world/HUNGER.md). Try reserving some of the same 131 reviews for places with missing histories. The [earlier archive test](world/REPLAY.md) remains available for other indicators. These results are for research only.
 

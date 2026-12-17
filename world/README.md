@@ -4,6 +4,8 @@ Can historical data help a small research team decide which changes deserve a cl
 
 [Download the dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html) and open the saved file in a browser. Start with **[Hunger warnings](HUNGER.md)** for the latest comparison, or use the **[Archive test](REPLAY.md)** to explore all four indicators. The **Explore a place** and **Original test** tabs show the earlier single-release experiment described below. The place viewer compares 2023 forecasts to published values because 2023 is the last common year in this snapshot. The charts start in 2019. There is no live feed.
 
+[Run the hunger model on CPU or GPU](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/HungerGPU.ipynb) · [See what changed after retraining and data revisions](STABILITY.md). The new notebook verifies the archived inputs and checks its results against a CPU reference.
+
 [Run the original single-release notebook in Colab](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/AIdealAI.ipynb). It includes the CSVs and visible Python training code. Run all cells on CPU or choose an available free GPU runtime. No external API keys or dataset downloads are required. Colab limits vary. The notebook always computes a CPU reference. On a CUDA runtime with compatible CuPy, it also fits on GPU and checks the result against CPU. A NumPy backend means CPU. A GPU is optional for this small dataset.
 
 ## What to test on the ground

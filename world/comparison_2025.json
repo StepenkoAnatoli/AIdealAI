@@ -1,0 +1,18 @@
+{
+  "target": 2025,
+  "input": 2024,
+  "series": "SN.ITK.DEFC.ZS",
+  "threshold": 1,
+  "budget": 0.2,
+  "draws": 512,
+  "seed": 317,
+  "eligible": 170,
+  "flags": 34,
+  "minimumPairs": 100,
+  "sha256": {
+    "burden": "7cf4a659a736e54b33536f7aea3e9ed8008ee3bd2ea0af55ff9242a7c13fb867",
+    "pressure": "486201825b2ea5a44c028ca8186c01587199717458f5c768d87a68e9485d45a6",
+    "original": "e3ed7515f1c22089286f870d546e7212ae5c0fb439df92e356268981f50b45fa",
+    "ensemble": "e3ed7515f1c22089286f870d546e7212ae5c0fb439df92e356268981f50b45fa"
+  }
+}

@@ -1,0 +1,744 @@
+{
+  "seed": 317,
+  "draws": 512,
+  "scenarios": [
+    {
+      "threshold": 1,
+      "budget": 0.2,
+      "original": {
+        "flags": 131.0,
+        "caught": 27.0,
+        "false": 90.0,
+        "unknown": 14.0
+      },
+      "steady": {
+        "flags": 106.0,
+        "caught": 22.0,
+        "false": 73.0,
+        "unknown": 11.0
+      },
+      "meanReplaced": 11.907,
+      "ensemble": {
+        "flags": 131.0,
+        "caught": 28.0,
+        "false": 90.0,
+        "unknown": 13.0
+      },
+      "revisions": [
+        {
+          "year": 2021,
+          "release": 2023,
+          "matched": 146,
+          "removed": 10,
+          "added": 5,
+          "events": [
+            19,
+            14
+          ],
+          "original": [
+            11.0,
+            5.0
+          ],
+          "ensemble": [
+            12.0,
+            6.0
+          ]
+        },
+        {
+          "year": 2022,
+          "release": 2024,
+          "matched": 153,
+          "removed": 7,
+          "added": 7,
+          "events": [
+            14,
+            14
+          ],
+          "original": [
+            10.0,
+            7.0
+          ],
+          "ensemble": [
+            10.0,
+            7.0
+          ]
+        },
+        {
+          "year": 2023,
+          "release": 2025,
+          "matched": 149,
+          "removed": 6,
+          "added": 4,
+          "events": [
+            12,
+            10
+          ],
+          "original": [
+            5.0,
+            7.0
+          ],
+          "ensemble": [
+            5.0,
+            7.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 1,
+      "budget": 0.1,
+      "original": {
+        "flags": 67.0,
+        "caught": 14.0,
+        "false": 46.0,
+        "unknown": 7.0
+      },
+      "steady": {
+        "flags": 52.0,
+        "caught": 12.0,
+        "false": 34.0,
+        "unknown": 6.0
+      },
+      "meanReplaced": 7.319,
+      "ensemble": {
+        "flags": 67.0,
+        "caught": 14.0,
+        "false": 46.0,
+        "unknown": 7.0
+      },
+      "revisions": [
+        {
+          "year": 2021,
+          "release": 2023,
+          "matched": 146,
+          "removed": 10,
+          "added": 5,
+          "events": [
+            19,
+            14
+          ],
+          "original": [
+            7.0,
+            2.0
+          ],
+          "ensemble": [
+            7.0,
+            2.0
+          ]
+        },
+        {
+          "year": 2022,
+          "release": 2024,
+          "matched": 153,
+          "removed": 7,
+          "added": 7,
+          "events": [
+            14,
+            14
+          ],
+          "original": [
+            4.0,
+            3.0
+          ],
+          "ensemble": [
+            4.0,
+            3.0
+          ]
+        },
+        {
+          "year": 2023,
+          "release": 2025,
+          "matched": 149,
+          "removed": 6,
+          "added": 4,
+          "events": [
+            12,
+            10
+          ],
+          "original": [
+            3.0,
+            4.0
+          ],
+          "ensemble": [
+            3.0,
+            4.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 1,
+      "budget": 0.3,
+      "original": {
+        "flags": 196.0,
+        "caught": 37.0,
+        "false": 143.0,
+        "unknown": 16.0
+      },
+      "steady": {
+        "flags": 169.0,
+        "caught": 33.0,
+        "false": 120.0,
+        "unknown": 16.0
+      },
+      "meanReplaced": 12.42,
+      "ensemble": {
+        "flags": 196.0,
+        "caught": 36.0,
+        "false": 144.0,
+        "unknown": 16.0
+      },
+      "revisions": [
+        {
+          "year": 2021,
+          "release": 2023,
+          "matched": 146,
+          "removed": 10,
+          "added": 5,
+          "events": [
+            19,
+            14
+          ],
+          "original": [
+            14.0,
+            7.0
+          ],
+          "ensemble": [
+            14.0,
+            7.0
+          ]
+        },
+        {
+          "year": 2022,
+          "release": 2024,
+          "matched": 153,
+          "removed": 7,
+          "added": 7,
+          "events": [
+            14,
+            14
+          ],
+          "original": [
+            14.0,
+            11.0
+          ],
+          "ensemble": [
+            14.0,
+            11.0
+          ]
+        },
+        {
+          "year": 2023,
+          "release": 2025,
+          "matched": 149,
+          "removed": 6,
+          "added": 4,
+          "events": [
+            12,
+            10
+          ],
+          "original": [
+            7.0,
+            9.0
+          ],
+          "ensemble": [
+            7.0,
+            8.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "budget": 0.2,
+      "original": {
+        "flags": 131.0,
+        "caught": 43.0,
+        "false": 76.0,
+        "unknown": 12.0
+      },
+      "steady": {
+        "flags": 105.0,
+        "caught": 34.0,
+        "false": 62.0,
+        "unknown": 9.0
+      },
+      "meanReplaced": 11.539,
+      "ensemble": {
+        "flags": 131.0,
+        "caught": 42.0,
+        "false": 77.0,
+        "unknown": 12.0
+      },
+      "revisions": [
+        {
+          "year": 2021,
+          "release": 2023,
+          "matched": 146,
+          "removed": 14,
+          "added": 9,
+          "events": [
+            36,
+            31
+          ],
+          "original": [
+            17.0,
+            13.0
+          ],
+          "ensemble": [
+            17.0,
+            13.0
+          ]
+        },
+        {
+          "year": 2022,
+          "release": 2024,
+          "matched": 153,
+          "removed": 12,
+          "added": 8,
+          "events": [
+            32,
+            28
+          ],
+          "original": [
+            14.0,
+            10.0
+          ],
+          "ensemble": [
+            14.0,
+            11.0
+          ]
+        },
+        {
+          "year": 2023,
+          "release": 2025,
+          "matched": 149,
+          "removed": 9,
+          "added": 6,
+          "events": [
+            22,
+            19
+          ],
+          "original": [
+            9.0,
+            10.0
+          ],
+          "ensemble": [
+            9.0,
+            9.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "budget": 0.1,
+      "original": {
+        "flags": 67.0,
+        "caught": 21.0,
+        "false": 39.0,
+        "unknown": 7.0
+      },
+      "steady": {
+        "flags": 52.0,
+        "caught": 18.0,
+        "false": 29.0,
+        "unknown": 5.0
+      },
+      "meanReplaced": 7.441,
+      "ensemble": {
+        "flags": 67.0,
+        "caught": 22.0,
+        "false": 38.0,
+        "unknown": 7.0
+      },
+      "revisions": [
+        {
+          "year": 2021,
+          "release": 2023,
+          "matched": 146,
+          "removed": 14,
+          "added": 9,
+          "events": [
+            36,
+            31
+          ],
+          "original": [
+            10.0,
+            5.0
+          ],
+          "ensemble": [
+            10.0,
+            5.0
+          ]
+        },
+        {
+          "year": 2022,
+          "release": 2024,
+          "matched": 153,
+          "removed": 12,
+          "added": 8,
+          "events": [
+            32,
+            28
+          ],
+          "original": [
+            7.0,
+            6.0
+          ],
+          "ensemble": [
+            7.0,
+            6.0
+          ]
+        },
+        {
+          "year": 2023,
+          "release": 2025,
+          "matched": 149,
+          "removed": 9,
+          "added": 6,
+          "events": [
+            22,
+            19
+          ],
+          "original": [
+            3.0,
+            4.0
+          ],
+          "ensemble": [
+            4.0,
+            5.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "budget": 0.3,
+      "original": {
+        "flags": 196.0,
+        "caught": 59.0,
+        "false": 120.0,
+        "unknown": 17.0
+      },
+      "steady": {
+        "flags": 176.0,
+        "caught": 53.0,
+        "false": 107.0,
+        "unknown": 16.0
+      },
+      "meanReplaced": 11.052,
+      "ensemble": {
+        "flags": 196.0,
+        "caught": 60.0,
+        "false": 119.0,
+        "unknown": 17.0
+      },
+      "revisions": [
+        {
+          "year": 2021,
+          "release": 2023,
+          "matched": 146,
+          "removed": 14,
+          "added": 9,
+          "events": [
+            36,
+            31
+          ],
+          "original": [
+            22.0,
+            17.0
+          ],
+          "ensemble": [
+            22.0,
+            18.0
+          ]
+        },
+        {
+          "year": 2022,
+          "release": 2024,
+          "matched": 153,
+          "removed": 12,
+          "added": 8,
+          "events": [
+            32,
+            28
+          ],
+          "original": [
+            21.0,
+            16.0
+          ],
+          "ensemble": [
+            21.0,
+            16.0
+          ]
+        },
+        {
+          "year": 2023,
+          "release": 2025,
+          "matched": 149,
+          "removed": 9,
+          "added": 6,
+          "events": [
+            22,
+            19
+          ],
+          "original": [
+            11.0,
+            13.0
+          ],
+          "ensemble": [
+            11.0,
+            13.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 2,
+      "budget": 0.2,
+      "original": {
+        "flags": 131.0,
+        "caught": 17.0,
+        "false": 100.0,
+        "unknown": 14.0
+      },
+      "steady": {
+        "flags": 99.0,
+        "caught": 12.0,
+        "false": 76.0,
+        "unknown": 11.0
+      },
+      "meanReplaced": 14.203,
+      "ensemble": {
+        "flags": 131.0,
+        "caught": 18.0,
+        "false": 100.0,
+        "unknown": 13.0
+      },
+      "revisions": [
+        {
+          "year": 2021,
+          "release": 2023,
+          "matched": 146,
+          "removed": 2,
+          "added": 4,
+          "events": [
+            5,
+            7
+          ],
+          "original": [
+            2.0,
+            5.0
+          ],
+          "ensemble": [
+            2.0,
+            5.0
+          ]
+        },
+        {
+          "year": 2022,
+          "release": 2024,
+          "matched": 153,
+          "removed": 2,
+          "added": 3,
+          "events": [
+            5,
+            6
+          ],
+          "original": [
+            4.0,
+            5.0
+          ],
+          "ensemble": [
+            4.0,
+            5.0
+          ]
+        },
+        {
+          "year": 2023,
+          "release": 2025,
+          "matched": 149,
+          "removed": 0,
+          "added": 3,
+          "events": [
+            2,
+            5
+          ],
+          "original": [
+            2.0,
+            4.0
+          ],
+          "ensemble": [
+            2.0,
+            4.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 2,
+      "budget": 0.1,
+      "original": {
+        "flags": 67.0,
+        "caught": 8.0,
+        "false": 50.0,
+        "unknown": 9.0
+      },
+      "steady": {
+        "flags": 47.0,
+        "caught": 6.0,
+        "false": 37.0,
+        "unknown": 4.0
+      },
+      "meanReplaced": 9.458,
+      "ensemble": {
+        "flags": 67.0,
+        "caught": 8.0,
+        "false": 51.0,
+        "unknown": 8.0
+      },
+      "revisions": [
+        {
+          "year": 2021,
+          "release": 2023,
+          "matched": 146,
+          "removed": 2,
+          "added": 4,
+          "events": [
+            5,
+            7
+          ],
+          "original": [
+            0.0,
+            2.0
+          ],
+          "ensemble": [
+            0.0,
+            2.0
+          ]
+        },
+        {
+          "year": 2022,
+          "release": 2024,
+          "matched": 153,
+          "removed": 2,
+          "added": 3,
+          "events": [
+            5,
+            6
+          ],
+          "original": [
+            1.0,
+            2.0
+          ],
+          "ensemble": [
+            1.0,
+            2.0
+          ]
+        },
+        {
+          "year": 2023,
+          "release": 2025,
+          "matched": 149,
+          "removed": 0,
+          "added": 3,
+          "events": [
+            2,
+            5
+          ],
+          "original": [
+            1.0,
+            1.0
+          ],
+          "ensemble": [
+            2.0,
+            2.0
+          ]
+        }
+      ]
+    },
+    {
+      "threshold": 2,
+      "budget": 0.3,
+      "original": {
+        "flags": 196.0,
+        "caught": 21.0,
+        "false": 159.0,
+        "unknown": 16.0
+      },
+      "steady": {
+        "flags": 166.0,
+        "caught": 19.0,
+        "false": 131.0,
+        "unknown": 16.0
+      },
+      "meanReplaced": 14.591,
+      "ensemble": {
+        "flags": 196.0,
+        "caught": 21.0,
+        "false": 159.0,
+        "unknown": 16.0
+      },
+      "revisions": [
+        {
+          "year": 2021,
+          "release": 2023,
+          "matched": 146,
+          "removed": 2,
+          "added": 4,
+          "events": [
+            5,
+            7
+          ],
+          "original": [
+            3.0,
+            6.0
+          ],
+          "ensemble": [
+            3.0,
+            6.0
+          ]
+        },
+        {
+          "year": 2022,
+          "release": 2024,
+          "matched": 153,
+          "removed": 2,
+          "added": 3,
+          "events": [
+            5,
+            6
+          ],
+          "original": [
+            5.0,
+            6.0
+          ],
+          "ensemble": [
+            5.0,
+            6.0
+          ]
+        },
+        {
+          "year": 2023,
+          "release": 2025,
+          "matched": 149,
+          "removed": 0,
+          "added": 3,
+          "events": [
+            2,
+            5
+          ],
+          "original": [
+            2.0,
+            5.0
+          ],
+          "ensemble": [
+            2.0,
+            5.0
+          ]
+        }
+      ]
+    }
+  ]
+}

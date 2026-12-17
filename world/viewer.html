@@ -69,6 +69,16 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;
 <div id="bars" aria-live="polite"></div>
 <div id="summaryFood"></div>
 <p class="small" id="limitsFood"></p>
+<details id="robustness"><summary>Would the same warnings come back?</summary>
+<div class="grid" aria-live="polite">
+<article><h3>Repeated warnings</h3><span class="result" id="steadyCount"></span><small id="steadyText"></small></article>
+<article><h3>Rises found by averaging models</h3><span class="result" id="bagCount"></span><small id="bagText"></small></article>
+</div>
+<p class="small" id="repeatNote"></p>
+<h3>What if the published data change?</h3>
+<p class="small" id="revisionNote"></p>
+<p class="small">The 2024 outcome has only one release here. <a href="https://github.com/StepenkoAnatoli/AIdealAI/blob/main/world/STABILITY.md">Read the methods</a> · <a href="https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/HungerGPU.ipynb">Run the experiment</a></p>
+</details>
 <details><summary>Compare every method</summary><div class="scroll"><table><thead><tr><th>Method</th><th>Found</th><th>False alarms</th><th>Unknown</th></tr></thead><tbody id="foodRows"></tbody></table></div>
 <p class="small">The previous model used four public indicators. The context model combines past hunger with economic, agricultural and displacement data. The blended model combines its ranking with a fixed pressure rule. That rule weighs the most recent hunger level at 65% and the other signals at 35%. Ties share slots equally.</p></details>
 <details><summary>See results by year</summary><div class="scroll"><table><thead><tr><th>Year</th><th>Previous</th><th>Highest burden</th><th>Blended</th><th>Rises</th></tr></thead><tbody id="annual"></tbody></table></div>
@@ -199,6 +209,15 @@ function updateFood(){
   const data=dataset.hunger;
   const s=data.later.find(v=>v.threshold===+byId('foodRise').value && v.budget===+byId('foodCap').value);
   const candidate=s.methods[data.chosen],baseline=s.methods[1];
+  const experiment=dataset.stability.scenarios.find(v=>v.threshold===s.threshold && v.budget===s.budget);
+  const {steady,ensemble,revisions}=experiment;
+  byId('steadyCount').textContent=fmt(steady.flags)+' of '+candidate.flagged;
+  byId('steadyText').textContent='Original warnings repeated in at least 80% of retrainings. Of those, '+fmt(steady.caught)+' were confirmed and '+fmt(steady.false)+' were false alarms. '+fmt(steady.unknown)+' had unknown outcomes.';
+  byId('bagCount').textContent=fmt(ensemble.caught)+' of '+s.events;
+  byId('bagText').textContent='At the same review budget, the original found '+fmt(candidate.caught)+'. Averaging produced '+fmt(ensemble.false)+' false alarms and '+fmt(ensemble.unknown)+' unknown outcomes.';
+  byId('repeatNote').textContent='We resampled whole economies '+dataset.stability.draws+' times per year. On average, '+fmt(experiment.meanReplaced)+' of the '+candidate.flagged+' original review slots changed across four years. Repetition alone cannot tell us whether a warning is correct.';
+  const total=fn=>revisions.reduce((a,r)=>a+fn(r),0);
+  byId('revisionNote').textContent='For 2021–2023, '+total(r=>r.added+r.removed)+' of '+total(r=>r.matched)+' records crossed the threshold in either direction after revisions. With identical warnings, the original model found '+fmt(total(r=>r.original[0]))+' of '+total(r=>r.events[0])+' rises in the first broad releases and '+fmt(total(r=>r.original[1]))+' of '+total(r=>r.events[1])+' in the 2026 data.';
   byId('coverageNote').textContent='Rises in undernourishment of at least '+s.threshold+(s.threshold===1?' percentage point':' percentage points')+' found among '+s.events+' eligible cases. Each method raised '+candidate.flagged+' flags over four years.';
   byId('bars').innerHTML=[candidate,s.methods[0],baseline,s.methods[3]].map(m=>
     '<div class="track '+(m===candidate?'best':'')+'"><strong>'+m.name+'</strong><div class="tally"><span style="width:'+100*m.caught/s.events+'%"></span></div><b>'+fmt(m.caught)+'</b></div>').join('');

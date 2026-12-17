@@ -19,7 +19,7 @@ HEADER = ["series", "id", *map(str, YEARS)]
 def generate(source, dest):
     places, _ = load()
     manifest = json.loads((ROOT / "sources.json").read_text())
-    for year in range(2015, 2024):
+    for year in range(2015, 2025):
         meta = manifest[str(year)]
         raw = extract(source / meta["url"].split("/")[-1], meta, SERIES)
         stream = io.StringIO()
