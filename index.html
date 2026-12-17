@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIdealAI · Two villages</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#183634;font:16px/1.5 system-ui}
+main{max-width:960px;margin:auto;padding:28px 4vw}header,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #ccd5cd;padding-bottom:16px}small,summary{font-weight:650}small{letter-spacing:.08em}
+h1{font:normal clamp(36px,6vw,60px)/1.05 Georgia;margin:28px 0 12px;letter-spacing:-.035em}
+p{max-width:660px;margin:10px 0 20px}section,form{background:white;border:1px solid #d9dfd7;border-radius:16px;padding:18px;margin:14px 0}
+label{font-size:14px;font-weight:600;flex:1;min-width:126px}input{display:block;width:100%;accent-color:#126a59}
+button,input[type=number]{border-radius:8px;border:1px solid #b6c4ba;padding:9px;font:inherit}
+button{background:#164f44;color:white;cursor:pointer;padding:10px 17px}h2{font-size:19px;margin:0}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:right;padding:11px 2px;border-bottom:1px solid #eee;font-variant-numeric:tabular-nums}th:first-child{text-align:left}
+i{display:inline-block;width:16px;height:4px;vertical-align:middle;margin-right:6px}
+svg{width:100%;display:block;margin:8px 0}summary{cursor:pointer}details{margin:22px 4px}
+@media(max-width:540px){section,form{padding:12px}table{font-size:13px}i{width:10px}main{padding:16px 3vw}}
+</style>
+<main>
+<header><b>AIdealAI</b><small>EXPERIMENT 01 / FOOD</small></header>
+<h1>Two villages, one drought.</h1>
+<p>Can sharing across villages prevent hunger? Compare three rules for the same 200 people over 60 days. A drought hits the valley on days 21–40.</p>
+<form class="row" id="controls">
+<label>Harvest loss <output id="loss"></output><input type="range" id="drought" min="0" max="100" step="5" value="70"></label>
+<label>Food lost in transit <output id="cost"></output><input type="range" id="transport" min="0" max="90" step="5" value="10"></label>
+<label>Random seed<input type="number" id="seed" value="42" min="0" max="999999" required></label>
+<button type="submit">New world</button>
+</form>
+<section>
+<h2>People missing a meal each day</h2>
+<svg id="chart" role="img" aria-label="Daily number of people missing a meal by sharing rule"></svg>
+<h2>Missed meals over 60 days</h2>
+<table><thead><tr><th>Sharing rule</th><th>Valley</th><th>Hill</th><th>Total</th></tr></thead><tbody id="results"></tbody></table>
+<p id="note" aria-live="polite"></p>
+</section>
+<details><summary>How the simulation works</summary>
+<p>Each village has 100 residents. Valley residents start with 0–2 meals each and hill residents with 0–8. Each person has a fixed 35–80% daily chance of harvesting two meals. Drought reduces that chance in the valley. Each resident needs one meal a day. Unused food carries over.</p>
+<p>Everyone eats from their own supply first. Under local sharing, people keep one spare meal and give any excess to hungry neighbors in random order. Under joint sharing, any remaining surplus can then go to the other village. Each shipment of one meal has the selected chance of being lost. Donors are also randomly ordered.</p>
+<p>The seed fixes the residents, harvests, order and shipping draws across comparisons. New world advances the seed. One person going hungry twice counts as two missed meals. The simulation checks food balance daily.</p>
+<p>These are invented assumptions. Sharing is automatic. Hunger does not affect future harvests. The model has no AI, violence, consent or political behavior. It cannot tell us whether real people would cooperate or which government is best.</p>
+</details>
+</main>
+<script>
+const el = id => document.getElementById(id);
+function random(seed) {
+  let x = seed >>> 0;
+  return () => {
+    x = (Math.imul(1664525,x) + 1013904223) >>> 0;
+    return x / 4294967296;
+  };
+}
+const sum = a => a.reduce((s,v)=>s+v,0);
+function simulate(seed, drought, loss, rule) {
+  const draw = random(seed);
+  const residents = Array.from({length:200}, (_,i)=>({
+    village: i<100 ? 0 : 1,
+    stock: Math.floor(draw()*(i<100 ? 3 : 9)),
+    yieldChance: .35+.45*draw()
+  }));
+  const missed = [0,0], daily = [];
+  for(let day=1;day<=60;day++) {
+    const donors = [[],[]], hungry = [[],[]];
+    let available = 0, lost = 0;
+    // Fixed draw count per person keeps the three worlds paired.
+    for(const person of residents) {
+      const v = person.village;
+      const factor = v===0 && day>=21 && day<=40 ? 1-drought : 1;
+      if(draw()<person.yieldChance*factor) person.stock+=2;
+      person.order = draw();
+      person.shipping = draw();
+      available+=person.stock;
+      if(person.stock) person.stock--;
+      else hungry[v].push(person);
+      if(person.stock>1) donors[v].push(person);
+    }
+    for(const group of [...donors,...hungry]) group.sort((a,b)=>a.order-b.order);
+    function share(from,to) {
+      const source=donors[from], queue=hungry[to];
+      while(source.length && queue.length) {
+        const donor=source[source.length-1];
+        donor.stock--;
+        if(donor.stock===1) source.pop();
+        const recipient=queue.pop();
+        if(from!==to && recipient.shipping<loss) lost++;
+        else missedToday[to]--;
+      }
+    }
+    const missedToday = hungry.map(group=>group.length);
+    if(rule>=1) {share(0,0); share(1,1);}
+    if(rule===2) {share(0,1); share(1,0);}
+    const count=sum(missedToday);
+    if(available!==sum(residents.map(p=>p.stock))+200-count+lost)
+      throw Error('Food accounting failed on day '+day);
+    daily.push(count);
+    missed.forEach((n,v)=>missed[v]+=missedToday[v]);
+  }
+  return {daily, missed, total:sum(missed)};
+}
+const labels=['No sharing','Within villages','Across villages'];
+const colors=['#a44522','#5044ad','#00765c'];
+function render(){
+  if(!el('controls').checkValidity()) return;
+  const seed=+el('seed').value, drought=+el('drought').value, loss=+el('transport').value;
+  el('loss').value=drought+'%';
+  el('cost').value=loss+'%';
+  const runs=labels.map((_,i)=>simulate(seed,drought/100,loss/100,i));
+  const chart=el('chart'), w=Math.max(290,chart.clientWidth), h=180;
+  const x=i=>34+(w-48)*i/59, y=n=>h-150*n/200;
+  chart.setAttribute('viewBox','0 0 '+w+' 210');
+  let svg='<rect x="'+x(19.5)+'" y="24" width="'+(x(39.5)-x(19.5))+'" height="156" fill="#fff1d2"/>';
+  svg+='<g font-size="12" fill="#455650" text-anchor="middle"><text x="'+x(29.5)+'" y="16">Drought</text>';
+  for(const n of [0,50,100,150,200])
+    svg+='<path stroke="#dde3dc" d="M34 '+y(n)+' H'+x(59)+'"/><text x="14" y="'+(y(n)+4)+'">'+n+'</text>';
+  for(const d of [1,10,20,30,40,50,60])
+    svg+='<text x="'+x(d-1)+'" y="199">'+d+'</text>';
+  svg+='</g>';
+  runs.forEach((r,i)=>svg+='<polyline fill="none" stroke="'+colors[i]+'" stroke-width="2.4" stroke-dasharray="'+['none','6 3','none'][i]+'" points="'+r.daily.map((n,j)=>x(j)+','+y(n)).join(' ')+'"/>');
+  chart.innerHTML=svg;
+  el('results').innerHTML=runs.map((r,i)=>'<tr><th scope="row"><i style="background:'+colors[i]+'"></i>'+labels[i]+'</th><td>'+r.missed[0]+'</td><td>'+r.missed[1]+'</td><td><b>'+r.total+'</b></td></tr>').join('');
+  const diff=runs[1].total-runs[2].total;
+  el('note').textContent=diff===0?'Both sharing rules had the same total.':'Sharing across villages resulted in '+Math.abs(diff)+(diff>0?' fewer':' more')+' missed meals than local sharing in this run.';
+}
+el('controls').oninput=render;
+el('controls').onsubmit=e=>{
+  e.preventDefault();
+  el('seed').value=(+el('seed').value+1)%1000000;
+  render();
+};
+window.onresize=render;
+render();
+</script>
+</html>
