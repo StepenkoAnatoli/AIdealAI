@@ -19,6 +19,10 @@ test('Chat sends paired results, remembers follow-ups and resets on world change
   }));
   const url=await start(createServer(mock+'/api/chat'));
   const html=await (await fetch(url)).text();
+  const viewer=await fetch(url+'/world.html');
+  assert.equal(viewer.status,200);
+  assert.match(await viewer.text(),/World indicators/);
+  assert.equal(requests.length,0);
   const fields={};
   for(const [,id,value] of html.matchAll(/id="(\w+)"[^>]*?(?:value="(\d+)"[^>]*)?>/g))
     fields[id]={value,clientWidth:320,setAttribute(){},append(){},checkValidity:()=>true,reportValidity:()=>true};

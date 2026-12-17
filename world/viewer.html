@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIdealAI · World indicators</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#173632;--muted:#49665e;--line:#d4ded7;--green:#026755;--warm:#a93d18}
+body{margin:0;background:#f5f5ef;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1010px;margin:auto;padding:24px clamp(14px,4vw,42px) 54px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:14px;border-bottom:1px solid var(--line)}
+small,.small{font-size:13px;color:var(--muted)}.tag{font-weight:700;font-size:12px;letter-spacing:.09em;text-transform:uppercase}
+h1{font:normal clamp(32px,5vw,49px)/1.1 Georgia,serif;letter-spacing:-.03em;margin:28px 0 12px}
+h2{font-size:20px;line-height:1.25;margin:0}h3{font-size:16px;margin:0}p{max-width:76ch;margin:8px 0 15px}
+nav{justify-content:start;gap:6px;margin:20px 0}button,select{cursor:pointer;color:inherit;background:white;font:inherit;padding:9px 14px;border-radius:10px;border:1px solid var(--line);max-width:100%}
+button[aria-pressed=true]{background:var(--ink);color:white}
+select{display:block;width:100%;margin-top:4px}label{display:block;font-weight:600;max-width:100%}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+article,aside,details{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}
+article{display:flex;flex-direction:column;gap:8px}article p{margin:0}aside{background:#e0eee6;margin-top:14px}
+aside p:last-child{margin-bottom:0}a{color:var(--green);text-underline-offset:3px}
+.num{font:normal 33px Georgia;font-variant-numeric:tabular-nums}.warn{color:var(--warm)}
+svg{width:100%;display:block}summary{cursor:pointer;font-weight:600}
+details{margin-top:12px}footer{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+.tally{height:11px;background:#f1e2d8;border-radius:6px;overflow:hidden}.tally span{display:block;background:#117766;height:100%}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;padding:7px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}th:first-child{text-align:left}
+@media(max-width:650px){.grid{grid-template-columns:1fr}label{width:100%}article,aside,details{padding:15px}nav button{padding:9px 12px;font-size:15px}}
+</style>
+<main>
+<header><strong>AIdealAI</strong><span class="tag">World indicators • Lab 02</span></header>
+<h1>Where did conditions change?</h1>
+<p>Explore food, health services, water and electricity together. Compare what the models expected with what was reported in 2023, the last common year in this snapshot.</p>
+<nav><button id="explore" aria-pressed="true">Explore a place</button><button id="test" aria-pressed="false">Check the models</button></nav>
+<section id="place">
+<label>Economy<select id="country"></select></label>
+<p class="small">2019–2023 · Lines use a separate scale for each indicator. Gaps mean missing data.</p>
+<div id="charts" class="grid"></div>
+<aside><h2>What would you check locally?</h2><p id="signal"></p>
+<label>Explore a connection<select id="topic"><option>Food and health</option><option>Electricity and clinics</option><option>Water and health</option></select></label>
+<p id="questions"></p><small>Illustrative research question. A local team would need to confirm the problem and evaluate the proposed response.</small><br><a id="source">Read the evidence ↗</a></aside>
+</section>
+<section hidden id="bench">
+<h2>Did the model notice deterioration?</h2>
+<p>Each year we let a classifier flag about one in five eligible records per indicator. It looked for a rise of at least one percentage point in undernourishment or a drop of at least one point in coverage. This is a test rule, not a crisis threshold.</p>
+<div id="performance" class="grid"></div>
+<p class="small">Green shows the share of recorded deteriorations caught. A false alarm is a flag without a one-point deterioration. The trend comparison flags the same number with the worst previous change, averaging ties. The classifier was added after inspecting the original results. It still needs independent evaluation.</p>
+<details><summary>Compare one-year forecast errors</summary><p>Mean absolute errors in percentage points, or index points for health. Smaller is better. Bold marks the method chosen on 2017–2020 data before testing.</p><div id="errors"></div></details>
+</section>
+<footer class="small">Historical research only. National averages cannot tell us who needs aid, whether a person is sick or which intervention works. Models use a revised data release, which can make the past easier to predict.<p id="credits"></p></footer>
+</main>
+<script>
+const dataset=/*DATA*/;
+const byId=id=>document.getElementById(id);
+const {methods,metrics,economies}=dataset;
+const fmt=n=>n===null?'—':String(+n.toFixed(2));
+const notes=['Lower is better. A reported 2.5% may mean below 2.5%.','Index from 0 to 100. It measures service coverage, not illness.','At least basic service. Water quality can still vary.','Population with access. This does not measure reliable power at clinics.'];
+const links=[
+ ['Could food costs and the cost of reaching a clinic be affecting the same households? If markets are functioning, compare a locally designed cash pilot with existing support. Track food affordability and skipped visits, including households the pilot misses.','https://www.wfp.org/cash-transfers'],
+ ['Do clinics have reliable power when they need it? Check outage logs against service disruptions. If they overlap, test backup power at a willing site and track cancelled visits and maintenance costs.','https://www.who.int/news-room/fact-sheets/detail/electricity-in-health-care-facilities'],
+ ['Is the issue collection time, interruptions or water quality? Check local water tests and ask residents. Compare collection times, outage hours and quality records before and after repairs.','https://www.who.int/publications/i/item/9789240121225']
+];
+function topic(){
+  const [q,url]=links[byId('topic').selectedIndex];
+  byId('questions').textContent=q;
+  byId('source').href=url;
+}
+function chart(values){
+  const valid=values.filter(n=>n!==null);
+  if(!valid.length) return '<p>History unavailable</p>';
+  const lo=Math.max(0,Math.min(...valid)-1),hi=Math.min(100,Math.max(...valid)+1);
+  const y=n=>68-48*(n-lo)/(hi-lo);
+  const label=values.map((v,i)=>(2019+i)+' '+fmt(v)).join(', ');
+  let svg='<svg viewBox="0 0 330 96" role="img" aria-label="'+label+'"><path d="M20 74H310" stroke="#d5dfd8"/>';
+  values.forEach((v,i)=>{
+    const x=21+72*i;
+    svg+='<text x="'+x+'" y="90" text-anchor="middle" font-size="11" fill="#49665e">'+(2019+i)+'</text>';
+    if(v===null)return;
+    if(i && values[i-1]!==null)svg+='<path d="M'+(x-72)+' '+y(values[i-1])+'L'+x+' '+y(v)+'" stroke="#117766" stroke-width="2.5"/>';
+    svg+='<circle cx="'+x+'" cy="'+y(v)+'" r="4" fill="#117766"/><text x="'+x+'" y="'+(y(v)-9)+'" text-anchor="middle" font-size="12" fill="#173632">'+fmt(v)+'</text>';
+  });
+  return svg+'</svg>';
+}
+function render(){
+  const series=economies.find(r=>r[0]===byId('country').value)[2];
+  const declines=[];
+  let available=0;
+  byId('charts').innerHTML=series.map((r,i)=>{
+    const m=metrics[i], unit=i===1?' pts':'%',value=r[4],prev=r[3];
+    const delta=value===null||prev===null?null:value-prev;
+    const worse=delta!==null && (i===0?delta:-delta)>=1-1e-8;
+    if(worse)declines.push(m.name.toLowerCase());
+    if(delta!==null)available++;
+    const change=delta===null?'No comparison':(delta>0?'+':'')+fmt(delta)+(i===1?' pts':' pp')+' vs 2022';
+    return '<article><h3><a href="https://data.worldbank.org/indicator/'+m.code+'">'+m.name+'</a></h3>'+
+      '<div class="row"><span class="num">'+(value===null?'No data':fmt(value)+unit)+'</span><small class="'+(worse?'warn':'')+'">'+change+'</small></div>'+
+      chart(r.slice(0,5))+'<p>'+(r[5]===null?'Forecast unavailable':'2023 forecast · '+fmt(r[5])+unit+' ('+methods[m.chosen].toLowerCase()+')')+'</p><small>'+notes[i]+'</small></article>';
+  }).join('');
+  byId('signal').textContent=available+' of 4 indicators have both years. '+(declines.length?'Worsened by at least one point in 2023 — '+declines.join(', ')+'.':'No one-point deterioration observed in comparable values.')+' Changes alone cannot establish a cause.';
+}
+for(const [iso,name] of [...economies].sort((a,b)=>a[1].localeCompare(b[1])))byId('country').add(new Option(name,iso));
+byId('country').value='GHA';
+byId('country').onchange=render;
+byId('topic').onchange=topic;
+for(const key of ['explore','test'])byId(key).onclick=()=>{
+  byId('place').hidden=key!=='explore';
+  byId('bench').hidden=key!=='test';
+  for(const k of ['explore','test'])byId(k).setAttribute('aria-pressed',String(k===key));
+};
+byId('performance').innerHTML=metrics.map(m=>{
+  const s=m.screen;
+  return '<article><h3>'+m.name+'</h3><small>'+m.n+' records · '+m.economies+' economies · 2021–'+m.last+'</small><div class="num">'+s.caught+' of '+m.adverse+' caught</div>'+
+    '<div class="tally"><span style="width:'+100*s.caught/Math.max(1,m.adverse)+'%"></span></div>'+
+    '<p>'+(m.adverse-s.caught)+' missed · '+(s.reviewed-s.caught)+' false alarms</p><small>Expected catches with the same review budget<br>Recent trend '+s.momentumExpected+' · Random '+s.randomExpected+'</small>'+
+    (m.adverse<5?'<strong class="warn">Too few cases to assess reliability.</strong>':'')+'</article>';
+}).join('');
+byId('errors').innerHTML='<table><thead><tr><th>Method</th><th>Food</th><th>Health</th><th>Water</th><th>Power</th></tr></thead><tbody>'+methods.map((name,i)=>'<tr><th>'+name+'</th>'+metrics.map(m=>'<td style="font-weight:'+(i===m.chosen?750:400)+'">'+m.mae[i].toFixed(3)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+byId('credits').innerHTML='Adapted from World Development Indicators, World Bank · '+dataset.release+' · FAO, WHO, WHO/UNICEF JMP and World Bank · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Indicator titles link to sources. pp = percentage points.';
+topic();
+render();
+</script>
+</html>

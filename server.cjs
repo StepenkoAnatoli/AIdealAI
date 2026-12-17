@@ -1,4 +1,4 @@
-// Local AIdealAI chat. Only the simulation page and chat endpoint are served.
+// Serve the village simulation, historical viewer and local chat.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -19,6 +19,8 @@ function createServer(endpoint='http://127.0.0.1:11434/api/chat') {
       return send(403,'Use http://'+host);
     if(req.method==='GET' && req.url==='/')
       return send(200,fs.readFileSync(path.join(__dirname,'index.html')),'text/html');
+    if(req.method==='GET' && req.url==='/world.html')
+      return send(200,fs.readFileSync(path.join(__dirname,'world.html')),'text/html');
     if(req.method!=='POST'||req.url!=='/chat') return send(404,'Unknown route');
     if(req.headers['content-type']!=='application/json') return send(415,'Expected JSON');
     let messages;

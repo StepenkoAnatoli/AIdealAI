@@ -2,11 +2,21 @@
 
 **Can we build a fairer world, and how would we know if we succeeded?**
 
-AIdealAI is a local AI assistant and a simulated civilization. We want to explore how people with unequal starting opportunities can cooperate, prevent suffering and still have a say in decisions that affect them.
+AIdealAI combines a local AI assistant, a simulated civilization and a laboratory for testing ideas against public data. We want to explore how people with unequal starting opportunities can cooperate, prevent suffering and still have a say in decisions that affect them.
 
 Our starting principles are compassion, equal human worth, freedom to disagree and accountability. We want the assistant to question our assumptions, including its creator’s. If a policy helps most people but harms a smaller community, we want that harm visible.
 
-## Run our trained model offline
+## Explore world challenges
+
+[Open the research guide](world/README.md) · [Download the offline dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html) · [Run the self-contained notebook in Colab](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/AIdealAI.ipynb)
+
+We study where food shortages, gaps in essential health services, drinking water and electricity access intersect. The dashboard compares historical forecasts with published outcomes and gives local teams questions to investigate. Download and open `world.html` on its own or use the world indicators link from the local app.
+
+In a retrospective test on World Bank data, a screening model flagged 56 of 64 increases in undernourishment and 36 of 112 drops in health service coverage, with 77 and 81 false alarms respectively. The test used a one-point change and a review budget of about 20%. The screen needs independent testing. It cannot diagnose illness or allocate aid.
+
+The historical experiment and the two-village simulation are separate. The chatbot sees the simulated villages only.
+
+## Run the village model offline
 
 Download [index.html](index.html) and open the saved file in a browser. The **Learned policy** section runs our own neural network, including its trained weights, directly on your device. It needs no installation or model download. Change the drought or transport slider to try a new forecast. **New world** changes starting conditions and future harvests. Read the highlighted row to compare predicted and actual missed meals for each village.
 
@@ -75,8 +85,9 @@ One resident missing two meals counts twice. Sharing is automatic, donors keep o
 ## Where we’re going
 
 1. Give residents different needs, trust levels and the choice to cooperate or refuse.
-2. Track repeated hunger, unequal starting opportunities and costs to donors alongside total hunger.
-3. Let the assistant propose rules in a sandbox. Compare them with simple baselines on unseen worlds and publish failures as well as successes.
+2. Test the historical screen on new releases with local partners and measure false alarms and missed problems.
+3. Track repeated hunger, unequal starting opportunities and costs to donors alongside total hunger.
+4. Let the assistant propose rules in a sandbox. Compare them with simple baselines on unseen worlds and publish failures as well as successes.
 
 ## Check the work
 
