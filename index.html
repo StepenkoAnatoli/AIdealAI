@@ -16,6 +16,13 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:right;
 i{display:inline-block;width:16px;height:4px;vertical-align:middle;margin-right:6px}
 svg{width:100%;display:block;margin:8px 0}summary{cursor:pointer}details{margin:22px 4px}
 @media(max-width:540px){section,form{padding:12px}table{font-size:13px}i{width:10px}main{padding:16px 3vw}}
+#chat{background:#e3efe8}
+#chat form{padding:10px;margin:12px 0 0}
+textarea{display:block;width:100%;border:0;resize:vertical;font:inherit;color:inherit}
+#log{max-height:42vh;overflow:auto}
+#log p{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:12px;border-radius:12px;margin:10px 0}
+#log .user{margin-left:auto;background:#164f44;color:white}
+button:disabled{opacity:.6}
 </style>
 <main>
 <header><b>AIdealAI</b><small>EXPERIMENT 01 / FOOD</small></header>
@@ -34,11 +41,20 @@ svg{width:100%;display:block;margin:8px 0}summary{cursor:pointer}details{margin:
 <table><thead><tr><th>Sharing rule</th><th>Valley</th><th>Hill</th><th>Total</th></tr></thead><tbody id="results"></tbody></table>
 <p id="note" aria-live="polite"></p>
 </section>
+<section id="chat">
+<div class="row"><h2>Ask AIdealAI</h2><button id="clear" type="button">Clear chat</button></div>
+<div id="log" role="log" aria-label="Conversation"></div>
+<small id="status" role="status">Local model · Changing the world clears chat.</small>
+<form id="ask">
+<textarea id="question" rows="2" maxlength="2000" required aria-label="Message AIdealAI" placeholder="Which village benefits most from sharing?"></textarea>
+<div class="row"><span>Current results included</span><button id="send">Send</button></div>
+</form>
+</section>
 <details><summary>How the simulation works</summary>
 <p>Each village has 100 residents. Valley residents start with 0–2 meals each and hill residents with 0–8. Each person has a fixed 35–80% daily chance of harvesting two meals. Drought reduces that chance in the valley. Each resident needs one meal a day. Unused food carries over.</p>
 <p>Everyone eats from their own supply first. Under local sharing, people keep one spare meal and give any excess to hungry neighbors in random order. Under joint sharing, any remaining surplus can then go to the other village. Each shipment of one meal has the selected chance of being lost. Donors are also randomly ordered.</p>
 <p>The seed fixes the residents, harvests, order and shipping draws across comparisons. New world advances the seed. One person going hungry twice counts as two missed meals. The simulation checks food balance daily.</p>
-<p>These are invented assumptions. Sharing is automatic. Hunger does not affect future harvests. The model has no AI, violence, consent or political behavior. It cannot tell us whether real people would cooperate or which government is best.</p>
+<p>These are invented assumptions. Sharing is automatic. Hunger does not affect future harvests. The AI discusses results. Residents follow fixed rules without violence, consent or political behavior. It cannot tell us whether real people would cooperate or which government is best.</p>
 </details>
 </main>
 <script>
@@ -99,12 +115,60 @@ function simulate(seed, drought, loss, rule) {
 }
 const labels=['No sharing','Within villages','Across villages'];
 const colors=['#a44522','#5044ad','#00765c'];
+let world, history=[], revision=0;
+const offline=window.location?.protocol==='file:';
+function resetChat(){
+  revision++;
+  history=[];
+  el('log').textContent='';
+  el('send').disabled=offline;
+  el('status').textContent=offline?'For chat, run node server.cjs and open http://127.0.0.1:8787':'Local model · Changing the world clears chat.';
+}
+function bubble(role, text){
+  const item=document.createElement('p');
+  item.className=role;
+  item.textContent=text;
+  el('log').append(item);
+  el('log').scrollTop=el('log').scrollHeight;
+}
+el('clear').onclick=resetChat;
+el('ask').onsubmit=async event=>{
+  event.preventDefault();
+  const content=el('question').value.trim();
+  if(!content || el('send').disabled || !el('controls').reportValidity()) return;
+  const current=revision;
+  const next=[...history.slice(-6),{role:'user',content}];
+  bubble('user',content);
+  el('question').value='';
+  el('send').disabled=true;
+  el('status').textContent='Waiting for the local model…';
+  try {
+    const response=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({world,history:next})});
+    const answer=await response.text();
+    if(current!==revision) return;
+    if(!response.ok) throw Error(answer);
+    history=[...next,{role:'assistant',content:answer}];
+    bubble('assistant',answer);
+    el('status').textContent='Local model · Changing the world clears chat.';
+  } catch(error){
+    if(current===revision) el('status').textContent=error.message;
+  } finally {
+    if(current===revision) el('send').disabled=false;
+  }
+};
 function render(){
   if(!el('controls').checkValidity()) return;
   const seed=+el('seed').value, drought=+el('drought').value, loss=+el('transport').value;
   el('loss').value=drought+'%';
   el('cost').value=loss+'%';
   const runs=labels.map((_,i)=>simulate(seed,drought/100,loss/100,i));
+  const snapshot={seed,harvestLossPercent:drought,transitLossPercent:loss,
+    missedMeals:runs.map((r,i)=>({rule:labels[i],valley:r.missed[0],hill:r.missed[1],total:r.total}))};
+  if(JSON.stringify(snapshot)!==JSON.stringify(world)){
+    world=snapshot;
+    resetChat();
+  }
   const chart=el('chart'), w=Math.max(290,chart.clientWidth), h=180;
   const x=i=>34+(w-48)*i/59, y=n=>h-150*n/200;
   chart.setAttribute('viewBox','0 0 '+w+' 210');
