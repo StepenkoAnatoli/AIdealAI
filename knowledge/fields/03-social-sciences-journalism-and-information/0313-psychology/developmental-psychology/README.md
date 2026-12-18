@@ -6,6 +6,7 @@
 ## Lessons
 
 - [Lifespan Development](01-lifespan-development.md)
+- [Language and Social Understanding in Development](02-language-and-social-understanding.md)
 
 ## Sources
 

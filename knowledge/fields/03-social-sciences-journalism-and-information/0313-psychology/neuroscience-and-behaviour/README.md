@@ -6,6 +6,7 @@
 ## Lessons
 
 - [Brain and Behaviour](01-brain-and-behaviour.md)
+- [Methods in Cognitive Neuroscience](02-cognitive-neuroscience-methods.md)
 
 ## Sources
 

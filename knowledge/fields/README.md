@@ -7,7 +7,7 @@ Arranged by ISCED Fields of Education and Training 2013 (ISCED-F 2013), UNESCO I
 |---|---|---|---|
 | 00 | [Generic programmes and qualifications](00-generic-programmes-and-qualifications/README.md) | 15 | 0 |
 | 01 | [Education](01-education/README.md) | 14 | 0 |
-| 02 | [Arts and humanities](02-arts-and-humanities/README.md) | 97 | 4 |
+| 02 | [Arts and humanities](02-arts-and-humanities/README.md) | 97 | 6 |
 | 03 | [Social sciences, journalism and information](03-social-sciences-journalism-and-information/README.md) | 53 | 11 |
 | 04 | [Business, administration and law](04-business-administration-and-law/README.md) | 58 | 0 |
 | 05 | [Natural sciences, mathematics and statistics](05-natural-sciences-mathematics-and-statistics/README.md) | 98 | 38 |

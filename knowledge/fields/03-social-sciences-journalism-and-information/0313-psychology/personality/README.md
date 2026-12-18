@@ -6,6 +6,7 @@
 ## Lessons
 
 - [Personality](01-personality.md)
+- [Personality Science](02-personality-science.md)
 
 ## Sources
 

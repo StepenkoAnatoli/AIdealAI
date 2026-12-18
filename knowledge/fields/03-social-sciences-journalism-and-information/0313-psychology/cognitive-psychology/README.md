@@ -6,6 +6,7 @@
 ## Lessons
 
 - [Memory, Attention and Thinking](01-memory-attention-and-thinking.md)
+- [Cognitive Science and Models of the Mind](02-cognitive-science-and-models.md)
 
 ## Sources
 

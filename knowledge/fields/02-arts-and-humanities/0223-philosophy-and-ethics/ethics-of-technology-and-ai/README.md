@@ -6,6 +6,9 @@
 ## Lessons
 
 - [AI that helps people](01-ai-that-helps-people.md)
+- [Privacy, data and fairness](02-privacy-data-and-fairness.md)
+- [AI alignment research](03-ai-alignment-research.md)
+- [Ethics of technology](04-ethics-of-technology.md)
 
 ## Sources
 

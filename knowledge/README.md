@@ -25,7 +25,7 @@ Our own judgement, not UNESCO's, decided these placements, and they are marked i
 
 ## Lessons
 
-139 lessons, about 410,000 words, fill 75 subjects:
+165 lessons, about 486,000 words, fill 77 subjects. Levels run from primary school (ISCED 1) to doctorate (ISCED 8); psychology, ethics and humour now have lessons at every stage:
 
 - **Economics:** 7 lessons, from scarcity to how GDP and poverty are measured
 - **History:** 8 lessons, from historical method and prehistory to today
@@ -35,9 +35,9 @@ Our own judgement, not UNESCO's, decided these placements, and they are marked i
 - **Chemistry:** 3 lessons; **Biology:** 3 lessons
 - **Coding and computing:** programming (8), algorithms (2), web development (3), software engineering (2), mobile apps, computer architecture, operating systems (2), compilers, distributed and embedded systems, SQL and database design, networks, cybersecurity, system administration, cryptography, theory of computation (2) and quantum computing
 - **Artificial intelligence:** 5 lessons, including how small models run on phones
-- **Psychology:** 10 lessons: what psychology is, research methods and the replication crisis, memory and thinking, brain and behaviour, emotions and motivation, lifespan development, social psychology, personality, mental health and wellbeing. Studies that failed to replicate or are disputed are labelled as such, and the mental health lessons point to emergency services and crisis lines and give no diagnosis
-- **Humour:** 4 lessons on how humour works, kinds of jokes, writing and telling jokes (and when not to joke), and 64 original, family-friendly jokes. No comedian's material is copied, and no joke targets a group of people
-- **Ethics:** 4 lessons on ethical theories, honesty, kindness and compassion, and benefiting humanity, plus one on what makes an AI helpful, honest and harmless, drawing on UNESCO's 2021 Recommendation and the OECD AI principles
+- **Psychology:** 23 lessons, from a children's lesson on feelings and friendship through research methods, cognition, the brain, emotions, development, social psychology, personality, mental health and wellbeing, to graduate lessons on advanced statistics, cognitive science, psychotherapy research, the philosophy of psychology and doing doctoral research. Studies that failed to replicate or are disputed are labelled as such, and the mental health lessons point to emergency services and crisis lines and give no diagnosis
+- **Humour:** 10 lessons, from jokes and riddles for children to how humour works, kinds of jokes, writing and telling jokes (and when not to joke), the linguistics, psychology and neuroscience of humour, computational humour and humour research. About 155 original, family-friendly jokes. No comedian's material is copied, and no joke targets a group of people
+- **Ethics:** 12 lessons: right and wrong for children, ethical theories, honesty, kindness, benefiting humanity, metaethics, bioethics, justice and the state, and four on technology and AI (helpful AI, privacy and fairness, AI alignment research, ethics of technology), drawing on UNESCO's 2021 Recommendation and the OECD AI principles
 - **Building trades:** 5 lessons; **Civil engineering:** 1; **Electrician:** 1 (safety and principles only)
 
 Each lesson has the same shape: teaching sections, worked examples, common mistakes, key terms, check-yourself questions with answers, and sources. Facts were limited to well-established ones; dates, constants and statistics that the writer was not sure of were checked against official or academic pages, and anything that could not be confirmed was left out or marked as approximate or debated. Every calculation and every program output was re-run. Contested topics give each side as its own supporters and critics would. Safety topics teach principles and say that local codes and licensed professionals apply.

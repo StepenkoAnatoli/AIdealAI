@@ -6,6 +6,8 @@
 ## Lessons
 
 - [How Psychology Knows](01-how-psychology-knows.md)
+- [Advanced Statistics for Psychology](02-advanced-statistics.md)
+- [Doing Doctoral Research in Psychology](03-doing-doctoral-research.md)
 
 ## Sources
 

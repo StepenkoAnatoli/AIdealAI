@@ -5,7 +5,7 @@ Part of 031 Social and behavioural sciences, in 03 Social sciences, journalism a
 
 | Subject | Levels | Status |
 |---|---|---|
-| [Psychology](psychology/README.md) | 3, 6, 7, 8 | filled |
+| [Psychology](psychology/README.md) | 1, 2, 3, 6, 7, 8 | filled |
 | [Developmental psychology](developmental-psychology/README.md) | 6, 7, 8 | filled |
 | [Cognitive psychology](cognitive-psychology/README.md) | 6, 7, 8 | filled |
 | [Social psychology](social-psychology/README.md) | 6, 7, 8 | filled |
@@ -13,8 +13,8 @@ Part of 031 Social and behavioural sciences, in 03 Social sciences, journalism a
 | [Neuroscience and behaviour](neuroscience-and-behaviour/README.md) | 6, 7, 8 | filled |
 | [Personality](personality/README.md) | 6, 7, 8 | filled |
 | [Research methods in psychology](research-methods-in-psychology/README.md) | 6, 7, 8 | filled |
-| [Wellbeing and positive psychology](positive-psychology/README.md) | 3, 6, 7 | filled |
-| [Emotions and motivation](emotions-and-motivation/README.md) | 3, 6, 7 | filled |
+| [Wellbeing and positive psychology](positive-psychology/README.md) | 2, 3, 6, 7, 8 | filled |
+| [Emotions and motivation](emotions-and-motivation/README.md) | 3, 6, 7, 8 | filled |
 
 ## Sources for this field
 

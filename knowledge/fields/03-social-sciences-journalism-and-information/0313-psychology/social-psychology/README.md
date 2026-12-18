@@ -6,6 +6,7 @@
 ## Lessons
 
 - [People in Groups](01-people-in-groups.md)
+- [Social Cognition and Intergroup Relations](02-social-cognition-and-intergroup-relations.md)
 
 ## Sources
 

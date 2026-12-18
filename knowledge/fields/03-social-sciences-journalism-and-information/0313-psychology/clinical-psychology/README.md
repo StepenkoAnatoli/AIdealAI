@@ -6,6 +6,8 @@
 ## Lessons
 
 - [Mental Health](01-mental-health.md)
+- [Psychopathology and Assessment](02-psychopathology-and-assessment.md)
+- [Psychotherapy Research](03-psychotherapy-research.md)
 
 ## Sources
 

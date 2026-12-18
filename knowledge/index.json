@@ -1393,6 +1393,8 @@
          "slug": "ethics",
          "name": "Ethics",
          "levels": [
+          1,
+          2,
           3,
           6,
           7,
@@ -2469,6 +2471,8 @@
          "slug": "psychology",
          "name": "Psychology",
          "levels": [
+          1,
+          2,
           3,
           6,
           7,
@@ -2566,9 +2570,11 @@
          "slug": "positive-psychology",
          "name": "Wellbeing and positive psychology",
          "levels": [
+          2,
           3,
           6,
-          7
+          7,
+          8
          ],
          "sources": [
           "openstax-psychology"
@@ -2580,7 +2586,8 @@
          "levels": [
           3,
           6,
-          7
+          7,
+          8
          ],
          "sources": [
           "openstax-psychology"

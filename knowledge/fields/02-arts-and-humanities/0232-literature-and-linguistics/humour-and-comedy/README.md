@@ -11,6 +11,12 @@ Jokes in the lessons are written for this library or are traditional public-doma
 - [Kinds of jokes](02-kinds-of-jokes.md)
 - [Writing and telling jokes](03-writing-and-telling-jokes.md)
 - [A collection of jokes](04-jokes-collection.md)
+- [The linguistics of humour](05-linguistics-of-humour.md)
+- [The psychology and neuroscience of humour](06-psychology-and-neuroscience-of-humour.md)
+- [Computational humour](07-computational-humour.md)
+- [Humour for children](08-humour-for-children.md)
+- [More jokes and comic writing](09-more-jokes-and-comic-writing.md)
+- [Humour studies as a research field](10-humour-studies-research.md)
 
 ## Sources
 
