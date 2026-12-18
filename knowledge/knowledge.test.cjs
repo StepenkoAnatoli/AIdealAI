@@ -31,7 +31,7 @@ test('corpus chunks carry their subject, sources and no reference lists', () => 
 test('fetch plan never includes link-only, mixed or unverified sources', () => {
   const lib = k.load();
   for (const opts of [{}, { includeNc: true, large: true }]) {
-    for (const s of k.plan(lib, opts)) assert.ok(['open', 'noncommercial'].includes(s.class), s.id);
+    for (const s of k.plan(lib, opts)) assert.strictEqual(s.class, 'open', s.id);
   }
   assert.ok(k.plan(lib, {}).every((s) => s.class === 'open' && !s.large));
 });

@@ -4,7 +4,7 @@
 //   node knowledge/tool.cjs build                 rewrite the generated README.md files under fields/
 //   node knowledge/tool.cjs corpus                write build/corpus.jsonl (one chunk per lesson section)
 //   node knowledge/tool.cjs stats                 print counts
-//   node knowledge/tool.cjs fetch [--include-nc] [--large] [--source ID] [--dry-run]
+//   node knowledge/tool.cjs fetch [--large] [--source ID] [--dry-run]
 //                                                 download open sources into cache/ with sha256
 'use strict';
 const fs = require('fs');
@@ -138,7 +138,7 @@ function check(lib) {
     if (!classes.includes(s.class)) err(`sources.json: ${s.id} has unknown class ${s.class}`);
     if (!/^https:\/\//.test(s.home || '')) err(`sources.json: ${s.id} home is not https`);
     for (const f of s.files || []) if (!/^https:\/\//.test(f.url)) err(`sources.json: ${s.id} file url is not https`);
-    if ((s.files || []).length && s.class !== 'open' && s.class !== 'noncommercial') err(`sources.json: ${s.id} lists files but is ${s.class}`);
+    if ((s.files || []).length && s.class !== 'open') err(`sources.json: ${s.id} lists files but is ${s.class}; only open sources may be downloaded`);
   }
   for (const id of lib.index.everywhere) if (!lib.byId.has(id)) err(`index.json: unknown everywhere source ${id}`);
   const codes = new Set();
@@ -218,13 +218,12 @@ function stats(lib) {
     sources: lib.sources.sources.length, sources_by_class: byClass,
     fetch_bytes_default: sizeOf((s) => s.class === 'open' && !s.large),
     fetch_bytes_large: sizeOf((s) => s.class === 'open' && s.large),
-    fetch_bytes_noncommercial: sizeOf((s) => s.class === 'noncommercial'),
   };
 }
 
 function plan(lib, opts = {}) {
   return lib.sources.sources.filter((s) => (s.files || []).length
-    && (s.class === 'open' || (s.class === 'noncommercial' && opts.includeNc))
+    && s.class === 'open'
     && (!s.large || opts.large || opts.source === s.id)
     && (!opts.source || opts.source === s.id));
 }
@@ -298,10 +297,11 @@ if (require.main === module) {
     console.log(JSON.stringify(stats(lib), null, 1));
   } else if (cmd === 'fetch') {
     const i = args.indexOf('--source');
-    fetchAll(lib, { includeNc: flag('--include-nc'), large: flag('--large'), dryRun: flag('--dry-run'), source: i >= 0 ? args[i + 1] : undefined })
+    if (flag('--include-nc')) { console.error('noncommercial sources are never downloaded: AIdealAI uses only sources free for any use'); process.exit(1); }
+    fetchAll(lib, { large: flag('--large'), dryRun: flag('--dry-run'), source: i >= 0 ? args[i + 1] : undefined })
       .catch((e) => { console.error(e.message); process.exit(1); });
   } else {
-    console.log('usage: node knowledge/tool.cjs check | build | corpus | stats | fetch [--include-nc] [--large] [--source ID] [--dry-run]');
+    console.log('usage: node knowledge/tool.cjs check | build | corpus | stats | fetch [--large] [--source ID] [--dry-run]');
     process.exit(cmd ? 1 : 0);
   }
 }

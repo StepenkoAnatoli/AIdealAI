@@ -47,10 +47,12 @@ Each lesson has the same shape: teaching sections, worked examples, common mista
 | Class | Meaning | Fetched by default |
 |---|---|---|
 | `open` | Public domain, CC0, CC BY, CC BY-SA, GFDL, MIT or similar: reuse allowed with attribution | yes |
-| `noncommercial` | CC BY-NC or CC BY-NC-SA, for example all OpenStax books: allowed only while AIdealAI stays noncommercial | only with `--include-nc` |
+| `noncommercial` | CC BY-NC or CC BY-NC-SA, for example all OpenStax books: listed as further reading for people only | never |
 | `mixed` | Licence varies per item (arXiv, LibreTexts, Internet Archive): check each item | no |
 | `link-only` | All rights reserved, no-derivatives, or terms that forbid AI use (FRED, IMF, ICC codes, Feynman Lectures): link and read only | never |
 | `unverified` | We could not find a clear licence statement | never |
+
+Decided on 2026-12-18: AIdealAI uses only sources that are free to reuse for any purpose, so that it can be sold or licensed later. Only `open` sources are downloaded or go into the corpus; `tool.cjs check` fails if any other class lists files to download. The lessons are written in our own words and may name noncommercial books as further reading, but copy nothing from them.
 
 Each source's licence was read on its own official page on 2026-12-18; `checked_at` in `sources.json` says which page. Two surprises: OpenStax books are CC BY-NC-SA 4.0, not CC BY, and FRED and the IMF forbid use of their data for AI training.
 
@@ -77,6 +79,5 @@ Downloads go to `cache/<source>/` with a `manifest.json` recording size, sha256 
 
 ## Open questions
 
-- Should noncommercial sources (OpenStax and others) be fetched? That is fine only while AIdealAI stays noncommercial.
 - Retrieval or training: `corpus.jsonl` suits retrieval on the phone; training data would need a different cut.
 - Hebrew: the map and lessons are in English. Hebrew Wikipedia is listed; Hebrew lessons and Israeli law are not written yet.
