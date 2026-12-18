@@ -1,4 +1,4 @@
-appId: io.github.stepenkoanatoli.aidealai.preview5
+appId: io.github.stepenkoanatoli.aidealai.v7
 ---
 - launchApp
 - tapOn: "Models"

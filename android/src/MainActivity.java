@@ -26,7 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class MainActivity extends Studio {
-    private static final int CHAT=0,WORLD=1,IDEALS=2,MODELS=3,HISTORY=4,DETAILS=5,PICK=6,SETTINGS=7,LOG=8,GUIDE=9,PLAN=10,NOTES=11;
+    private static final int CHAT=0,WORLD=1,IDEALS=2,MODELS=3,HISTORY=4,DETAILS=5,PICK=6,SETTINGS=7,LOG=8,GUIDE=9,PLAN=10,NOTES=11,LIBRARY=12;
     private String noteDraft="";
     private static final String[] TABS={"Chat","World","Ideals","Models"};
     private static final String[] ICONS={"chat","earth","ideals","layers"};
@@ -74,7 +74,7 @@ public final class MainActivity extends Studio {
         ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();
         getSystemService(ActivityManager.class).getMemoryInfo(info);
         ram=info.totalMem;
-        suggested=ram>=7000000000L?2:ram>=3300000000L?1:0;
+        suggested=0;
         selected=prefs.getInt("model",suggested);
         if(selected<0||selected>=Weights.ALL.length)selected=suggested;
         values=prefs.getString("ideals",LocalAI.IDEALS); editing=values;
@@ -90,6 +90,7 @@ public final class MainActivity extends Studio {
     }
     private void back(){
         if(busy){say("Use Stop to cancel the current task.");return;}
+        if(page==LIBRARY){libraryBack();return;}
         if(page==NOTES){show(HISTORY);return;}
         if(page==GUIDE){show(MODELS);return;}
         if(page==PLAN||page==PICK||page==DETAILS||page==SETTINGS||page==LOG){show(WORLD);return;}
@@ -109,6 +110,7 @@ public final class MainActivity extends Studio {
         if(page==CHAT)chats.current.draft=s;
         if(page==WORLD)goal=s;
         if(page==NOTES)noteDraft=s;
+        if(page==LIBRARY)search=s.trim();
         if(page==IDEALS)editing=s;
         input=null;
     }
@@ -134,6 +136,7 @@ public final class MainActivity extends Studio {
                 }else welcome();break;
             case HISTORY: history();break;
             case NOTES: memories();break;
+            case LIBRARY: libraryPage();break;
             case SETTINGS: scenarios();break;
             case LOG: timeline();break;
             case GUIDE: guide();break;
@@ -160,7 +163,8 @@ public final class MainActivity extends Studio {
     private void header(){
         boolean subpage=page==PLAN||page==PICK||page==DETAILS||page==LOG||page==SETTINGS;
         LinearLayout h=row(root,0);h.setPadding(dp(page==HISTORY||subpage?4:pad),dp(5),dp(7),dp(3));
-        if(page==NOTES)tool(h,"back","Back to history",()->show(HISTORY));
+        if(page==LIBRARY)tool(h,"back",reading==null?"Back to chat":"Back to library",this::libraryBack);
+        else if(page==NOTES)tool(h,"back","Back to history",()->show(HISTORY));
         else if(page==GUIDE) tool(h,"back","Back to models",()->show(MODELS));
         else if(subpage) tool(h,"back","Back to world",()->show(WORLD));
         else if(page==HISTORY) tool(h,"back","Back to chat",()->show(CHAT));
@@ -178,6 +182,7 @@ public final class MainActivity extends Studio {
             put(next,type("Next year",14,accent,true),WRAP,WRAP,0);
             icon(next,"down",accent,0,22,17);click(next,()->scroll.smoothScrollTo(0,priority.getTop()-dp(6)));
         }
+        if(page==CHAT)tool(h,"book","Open library",()->openLibrary(""));
         if(page==CHAT)tool(h,"history","Chat history",()->{hideKeys();show(HISTORY);});
         if(page==HISTORY)tool(h,"new","New chat",this::newChat);
         tool(h,night?"sun":"moon",night?"Light theme":"Dark theme",()->{
@@ -191,7 +196,7 @@ public final class MainActivity extends Studio {
         nav=row(root,0);nav.setBackgroundColor(surface);inset(nav,5,6);
         for(int i=0;i<4;i++){
             int dest=i;
-            boolean active=page==i||(i==CHAT&&(page==HISTORY||page==NOTES))||(i==WORLD&&(page==DETAILS||page==PLAN||page==PICK||page==SETTINGS||page==LOG))||(i==MODELS&&page==GUIDE);
+            boolean active=page==i||(i==CHAT&&(page==HISTORY||page==NOTES||page==LIBRARY))||(i==WORLD&&(page==DETAILS||page==PLAN||page==PICK||page==SETTINGS||page==LOG))||(i==MODELS&&page==GUIDE);
             LinearLayout item=put(nav,stack(false),0,WRAP,0);
             item.setGravity(Gravity.CENTER_HORIZONTAL);item.setMinimumHeight(dp(54));
             LinearLayout tile=put(item,stack(true),54,30,0);tile.setGravity(Gravity.CENTER);
@@ -203,6 +208,7 @@ public final class MainActivity extends Studio {
         }
     }
     private void welcome(){
+        link(body,"book","Knowledge library",()->openLibrary(""));
         landscape(body,"What would\nyou change?",null,false);
         LinearLayout start=card(body,12,14);
         LinearLayout labelRow=row(start,0);
@@ -224,6 +230,89 @@ public final class MainActivity extends Studio {
         icon(info,"shield",muted,0,17,16);gap(info,5);
         put(info,type("Chat stays on this device",13,muted,false),WRAP,WRAP,0);
         link(body,"balance","Compare models",()->show(GUIDE));
+    }
+    private Knowledge library;
+    private String search="";
+    private Knowledge.Section reading;
+    private int browse;
+    private void openLibrary(String q){
+        hideKeys();search=q;reading=null;browse=0;
+        if(library!=null){show(LIBRARY);return;}
+        task("Opening the offline library…",()->{
+            Knowledge data=new Knowledge(getAssets().open("lessons.bin"));
+            return ()->{library=data;show(LIBRARY);};
+        },this::say);
+    }
+    private void libraryBack(){
+        hideKeys();
+        if(reading!=null){reading=null;show(LIBRARY);}
+        else show(CHAT);
+    }
+    private void readSection(Knowledge.Section s){reading=s;show(LIBRARY);}
+    private void libraryPage(){
+        if(reading!=null){
+            Knowledge.Section s=reading;
+            caption(body,s.subject.toUpperCase(Locale.ROOT),6);title(body,s.lesson);
+            text(body,s.title,20,accent,true,12);
+            for(String block:s.body.split("\n\n")){
+                TextView t=text(body,"",16,ink,false,12);
+                t.setText(formatted(block));t.setLineSpacing(dp(5),1);t.setTextIsSelectable(true);
+            }
+            caption(body,"LESSON REFERENCES",22);sub(body,s.sources,6);
+            sub(body,"References apply to the lesson as a whole. Check the original sources before relying on an example.",6);
+            List<Knowledge.Section> sections=library.lessons.get(s.id);
+            int i=sections.indexOf(s);
+            if(i+1<sections.size())action(body,"arrow","Next section",true,14,()->readSection(sections.get(i+1)));
+            if(i>0)link(body,"back","Previous section",()->readSection(sections.get(i-1)));
+            link(body,"book","Return to library",this::libraryBack);
+            return;
+        }
+        title(body,"Knowledge library");
+        sub(body,library.lessons.size()+" lessons   ·   "+library.sections.size()+" sections   ·   Offline",6);
+        LinearLayout box=card(body,16,13);
+        input=field(search,"Search lessons or calculate",3,1800);put(box,input,FULL,WRAP,0);
+        action(box,"book","Search",true,6,()->{hideKeys();browse=0;show(LIBRARY);});
+        sub(box,"Try poverty, אבטלה or 15% of 240. Lessons are in English. Common Hebrew topics work in search.",9);
+        List<Knowledge.Section> list;
+        if(search.isEmpty()){
+            list=new ArrayList<>();
+            for(List<Knowledge.Section> group:library.lessons.values())list.add(group.get(0));
+            caption(body,"LESSONS   "+(browse+1)+"–"+Math.min(browse+16,list.size()),22);
+            list=list.subList(browse,Math.min(list.size(),browse+16));
+        }else{
+            link(body,"back","All lessons",()->{input.setText("");browse=0;show(LIBRARY);});
+            String calculation=Reasoning.answer(search);
+            if(calculation!=null){
+                LinearLayout checked=card(body,9,14);
+                caption(checked,"CHECKED STEPS",0);text(checked,calculation,18,ink,true,9);
+                return;
+            }
+            list=library.search(search);
+            if(list.isEmpty()){sub(body,"No match. Try a subject or a shorter phrase.",10);return;}
+            caption(body,"MATCHING SECTIONS",9);
+            sub(body,"Numbers in a lesson example may differ from your question.",6);
+        }
+        String subject="";
+        for(Knowledge.Section s:list){
+            if(search.isEmpty()&&!s.subject.equals(subject)){
+                subject=s.subject;caption(body,subject.toUpperCase(Locale.ROOT),19);
+            }
+            LinearLayout item=card(body,9,13);
+            if(search.isEmpty()){
+                text(item,s.lesson,16,ink,true,0);
+                sub(item,library.lessons.get(s.id).size()+" sections",4);
+            }else{
+                text(item,s.lesson,13,accent,true,0);text(item,s.title,17,ink,true,4);
+                TextView extract=text(item,"",14,muted,false,6);
+                extract.setText(formatted(s.body.substring(0,Math.min(s.body.length(),240))));
+                extract.setMaxLines(3);extract.setEllipsize(TextUtils.TruncateAt.END);
+            }
+            click(item,()->{hideKeys();readSection(s);});
+        }
+        if(search.isEmpty()){
+            if(browse+16<library.lessons.size())link(body,"arrow","More lessons",()->{browse+=16;show(LIBRARY);});
+            if(browse>0)link(body,"back","Previous lessons",()->{browse-=16;show(LIBRARY);});
+        }
     }
     private void starter(String glyph,int fg,int fill,String prompt){
         LinearLayout r=row(body,9);r.setBackground(box(surface,17,stroke));inset(r,12,compactPhone()?8:12);
@@ -290,6 +379,7 @@ public final class MainActivity extends Studio {
             getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("AIdealAI",turn.answer));
             if(Build.VERSION.SDK_INT<33)say("Copied");
         });
+        tool(r,"book","Find lesson",()->openLibrary(turn.question));
         if(latest)tool(r,"again","Regenerate reply",()->{
             if(!input.getText().toString().trim().isEmpty()){say("Send or clear the draft first.");return;}
             input.setText(turn.question);send(true);
@@ -312,6 +402,9 @@ public final class MainActivity extends Studio {
     private void send(){send(false);}
     private void send(boolean retry){
         String q=input.getText().toString().trim();if(q.isEmpty())return;
+        if(!retry&&(q.startsWith("/find ")||q.startsWith("חפש בספרייה "))){
+            openLibrary(q.substring(q.startsWith("/")?6:"חפש בספרייה ".length()).trim());return;
+        }
         Matcher saveRequest=Memory.SAVE.matcher(q);
         if(!retry&&saveRequest.matches()&&!q.endsWith("?")){
             reviewNote(q);return;
@@ -321,8 +414,10 @@ public final class MainActivity extends Studio {
         Chats.Turn replaced=retry?thread.turns.remove(thread.turns.size()-1):null;
         List<String[]> history=thread.context();
         String fact=Civilization.recordedAnswer(thread.world,q);
-        Memory.Match recall=chats.memory.recall(q,history);
+        Memory.Match recall=chats.recall(q,history);
+        String calculated=fact==null&&recall.answer==null?Reasoning.answer(q):null;
         String label=fact!=null?"World record":recall.answer!=null?recall.source:model().label+(tuned()?" · Tuned":"");
+        if(calculated!=null){fact=calculated;label="Checked steps";}
         if(fact==null)fact=recall.answer;
         body.removeAllViews();if(!thread.turns.isEmpty()||!thread.world.isEmpty())chat(true);
         user(q);TextView output=response(label);output.setText("…");bottom();
@@ -361,7 +456,7 @@ public final class MainActivity extends Studio {
     private void newChat(){hideKeys();remember();chats.fresh();show(CHAT);}
     private void memories(){
         title(body,"Saved memories");
-        sub(body,"Save up to 48 short facts across conversations. Only facts you approve stay on this phone, independently of chat history. Avoid secrets.",7);
+        sub(body,"Save up to 128 short facts across conversations. Only facts you approve stay on this phone, independently of chat history. Avoid secrets.",7);
         LinearLayout entry=card(body,14,15);
         text(entry,"Add or update a fact",16,ink,true,0);
         input=field(noteDraft,"My name is Maya",3,225);
@@ -421,6 +516,14 @@ public final class MainActivity extends Studio {
                 confirm("Remove saved history?","Chats will stay in this session only. Saved memories are separate.","Remove",()->{chats.saved=false;chats.store();show(HISTORY);});
             }else{chats.saved=true;chats.store();show(HISTORY);}
         });
+        if(chats.saved){
+            LinearLayout recall=row(save,9);
+            text(recall,"Recall across saved chats",16,ink,true,0);
+            Switch enable=put(recall,new Switch(this),WRAP,48,0);
+            enable.setChecked(chats.recallHistory);enable.setContentDescription("Recall across saved chats");
+            enable.setOnClickListener(v->{chats.recallHistory=enable.isChecked();chats.store();});
+            sub(save,"Look for answers to direct questions about you in your older messages. Forgetting a note leaves old conversations intact.",5);
+        }
         action(body,"new","New chat",true,16,this::newChat);
         if(chats.list.isEmpty()){sub(body,"Your conversations will appear here.",24);return;}
         caption(body,"RECENT CHATS",24);
@@ -945,7 +1048,7 @@ public final class MainActivity extends Studio {
         icon(space,"phone",accent,0,21,20);gap(space,9);
         String memory=ram>0?String.format(Locale.US,"%.1f GB RAM   ·   ",ram/1e9):"";
         text(space,memory+String.format(Locale.US,"%.1f GB free storage",dir.getUsableSpace()/1e9),14,accent,true,0);
-        String[] descriptions={"Trained for World goals and short English conversations. Turn off chat tuning to compare replies.","Lightweight conversation on smaller phones.","Most matches among the four phone models in our small desktop test.","Largest option. Requires substantial free memory."};
+        String[] descriptions={"Tuned for World goals, English and Hebrew chat. Turn off chat tuning to compare replies.","Lightweight conversation on smaller phones.","Most matches among the four phone models in our small desktop test.","Largest option. Requires substantial free memory."};
         for(int k=0;k<Weights.ALL.length;k++){
             int i=k; Weights w=Weights.ALL[i]; boolean active=i==selected&&w.ready(dir),recommended=i==suggested;
             LinearLayout panel=card(body,12,15);
@@ -975,13 +1078,14 @@ public final class MainActivity extends Studio {
             });
             if(w.file(dir).exists()||w.partial(dir).exists())tool(actions,"delete","Remove "+w.label,()->remove(i));
         }
-        sub(body,"AIdealAI 0.006  ·  Qwen3  ·  Q4_K_M\nModels from Qwen and Unsloth on Hugging Face. Local inference by llama.cpp.",20);
+        sub(body,"AIdealAI 0.007  ·  Qwen3  ·  Q4_K_M\nModels from Qwen and Unsloth on Hugging Face. Local inference by llama.cpp.",20);
     }
     private void select(int i){
         if(i!=selected)worker.execute(this::unload);
         selected=i;prefs.edit().putInt("model",i).apply();show(CHAT);
     }
     private void askInstall(int i){
+        if(i>0&&!android.os.Process.is64Bit()){say("Use Qwen3 0.6B on a 32-bit phone.");return;}
         Weights w=Weights.ALL[i];
         String caution=i>suggested?"This model may exceed your phone’s memory. ":"";
         confirm("Download "+w.label+"?",caution+"Use Wi-Fi and keep the app open. The "+w.space()+" file comes from Hugging Face. You can pause and resume it.",

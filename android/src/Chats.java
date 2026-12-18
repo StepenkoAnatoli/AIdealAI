@@ -27,6 +27,27 @@ final class Chats {
     }
     static final int THREADS=16,TURNS=48;
     final Memory memory=new Memory();
+    boolean recallHistory;
+    // Search retained user statements only. Deletion immediately removes their influence.
+    Memory.Match recall(String question,List<String[]> context){
+        Memory.Match hit=memory.recall(question,context);
+        if(hit.answer!=null||!saved||!recallHistory||Memory.query(question)==null)return hit;
+        String value=null;
+        for(Thread t:list){
+            if(t==current||!t.world.isEmpty())continue;
+            Memory.Match match=new Memory().recall(question,t.context());
+            if(match.answer==null)continue;
+            if(value!=null&&!value.equalsIgnoreCase(match.answer)){
+                hit.source="Conflicting chats";
+                hit.answer=question.matches(".*[א-ת].*")?"מצאתי תשובות שונות בשיחות קודמות. מה נכון עכשיו?":
+                    "I found different answers in older chats. Which value is current?";
+                return hit;
+            }
+            value=match.answer;
+        }
+        if(value!=null){hit.source="Earlier chat";hit.answer=value;}
+        return hit;
+    }
     void storeNotes(){
         JSONArray notes=new JSONArray();
         for(java.util.Map.Entry<String,String> item:memory.saved.entrySet())
@@ -40,6 +61,7 @@ final class Chats {
     boolean saved;
     Chats(SharedPreferences prefs){
         this.prefs=prefs;saved=prefs.getBoolean("saveChats",false);
+        recallHistory=saved&&prefs.getBoolean("recallHistory",false);
         try{
             JSONArray notes=new JSONArray(prefs.getString("personalNotes","[]"));
             for(int i=0;i<notes.length()&&i<Memory.LIMIT;i++){
@@ -72,7 +94,8 @@ final class Chats {
     }
     void store(){
         SharedPreferences.Editor edit=prefs.edit().putBoolean("saveChats",saved);
-        if(!saved){edit.remove("threads").apply();return;}
+        if(!saved){recallHistory=false;edit.remove("recallHistory").remove("threads").apply();return;}
+        edit.putBoolean("recallHistory",recallHistory);
         JSONArray data=new JSONArray();
         for(Thread thread:list) {
             JSONArray rows=new JSONArray().put(thread.world);

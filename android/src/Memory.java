@@ -5,13 +5,17 @@ import java.util.regex.*;
 
 /** User-authored notes. No model reply can create, overwrite or remove one. */
 final class Memory {
-    static final int LIMIT=48;
+    static final int LIMIT=128;
     final LinkedHashMap<String,String> saved=new LinkedHashMap<>();
     static final Pattern SAVE=Pattern.compile("(?iu)^(?:(?:please\\s+)?remember(?: that)?|תזכור|זכור)\\s+(.+)$");
     private static final Pattern FACT=Pattern.compile("(?iu)^(?:actually[, ]+|correction[, ]+)?(?:my |our )?([\\p{L}\\p{N} '\\-]{1,42}?)(?:\\s*=\\s*| is (?:called |named )?| are )(.+)$");
     private static final Pattern QUERY=Pattern.compile("(?iu)^(?:(?:what(?: is|'s| are)|do you remember|remind me of|tell me) (?:my|our) |what (?:did i (?:call|name) my |was my ))([\\p{L}\\p{N} '\\-]{1,42})$");
     static String key(String text){
         String k=text.toLowerCase(Locale.ROOT).trim().replaceAll("\\s+"," ").replace("favourite","favorite");
+        if(k.equals("פרויקט")||k.equals("שם הפרויקט"))return "project";
+        if(k.equals("כלב"))return "dog";
+        if(k.equals("חתול"))return "cat";
+        if(k.equals("שפה"))return "language";
         if(k.equals("שם"))return "name";
         if(k.equals("עיר"))return "city";
         if(k.equals("city")||k.equals("town")||k.equals("home city"))return "city";
@@ -21,6 +25,11 @@ final class Memory {
     static String[] parse(String text,boolean explicit){
         String s=text.replace('’','\'').trim().replaceAll("\\s+"," ").replaceFirst("[.]$","");
         if(s.endsWith("?")||s.length()>240)return null;
+        s=s.replaceFirst("^(?:בעצם|תיקון)[, ]+","");
+        if(s.startsWith("שקוראים לי "))s=s.substring(1);
+        if(s.startsWith("שאני גר"))s=s.substring(1);
+        Matcher hebrew=Pattern.compile("^ש?ה?(פרויקט|כלב|חתול|שפה|עיר|שם) שלי (?:נקרא |הוא |היא |זה )(.+)$").matcher(s);
+        if(hebrew.matches())return pair(hebrew.group(1),hebrew.group(2));
         if(s.startsWith("קוראים לי "))return pair("name",s.substring("קוראים לי ".length()));
         if(s.startsWith("השם שלי הוא "))return pair("name",s.substring("השם שלי הוא ".length()));
         if(s.matches("^אני גרה? ב.+"))return pair("city",s.replaceFirst("^אני גרה? ב",""));
@@ -43,7 +52,9 @@ final class Memory {
     }
     static String query(String text){
         String s=text.trim().replace('’','\'').replaceFirst("[?!.]+$","").toLowerCase(Locale.ROOT);
-        if(s.equals("איך קוראים לי")||s.equals("מה השם שלי"))return "name";
+        Matcher he=Pattern.compile("^(?:מה|מהו|מהי|איך קוראים ל)(?: שם)? ?ה?(כלב|חתול|פרויקט|שפה|עיר|שם) שלי$").matcher(s);
+        if(he.matches())return key(he.group(1));
+        if(s.equals("מה שמי")||s.equals("איך קוראים לי")||s.equals("מה השם שלי"))return "name";
         if(s.equals("איפה אני גר")||s.equals("איפה אני גרה"))return "city";
         if(s.matches("where (?:do i|did i say i) live|which (?:city|town) did i say i live in"))return "city";
         if(s.equals("what should you call me")||s.equals("what did i say my name was"))return "name";

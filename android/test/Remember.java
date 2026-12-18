@@ -49,10 +49,15 @@ class Remember {
         require(!m.save(Memory.parse("What is your name?",true)));
         require(!m.save(Memory.parse("Name = "+"x".repeat(181),true)));
         require(m.saved.size()==3);
-        for(int i=0;i<45;i++)require(m.save(Memory.parse("item "+i+" = value "+i,true)));
+        for(int i=0;i<Memory.LIMIT-3;i++)require(m.save(Memory.parse("item "+i+" = value "+i,true)));
         require(!m.save(Memory.parse("another = new",true)));
         require(m.save(Memory.parse("item 2 = corrected",true)));
         check(m,"What is my item 2?",empty,"corrected","Saved memory");
+        m.saved.clear();
+        require(m.save(Memory.parse("הפרויקט שלי הוא אוריון",true)));
+        check(m,"מה שם הפרויקט שלי?",empty,"אוריון","Saved memory");
+        check(m,"What is my project?",empty,"אוריון","Saved memory");
+        check(m,"מה שמי?",Collections.singletonList(new String[]{"קוראים לי עדי","שלום"}),"עדי","This chat");
         m.saved.clear();
         check(m,"What's my name?",empty,null,null);
         System.out.println(probes+" direct recall and isolation checks plus retrieval, corrections and limits passed.");

@@ -10,7 +10,7 @@ for line in gzip.open(src):
     row=json.loads(line)
     if row['message_id'] in ids:
         data[row['message_id']]=' '.join(row['text'].split())
-training={r.rsplit('\\t',1)[0].lower() for r in Path('build/train6.tsv').read_text().splitlines()}
+training={r.rsplit('\\t',1)[0].lower() for r in (Path('build/train6.tsv').read_text()+Path('build/train7.tsv').read_text()).splitlines()}
 assert all(data[i.split()[0]].lower() not in training for i in pairs)
 with open('build/external.tsv','w') as f:
     for pair in pairs:
