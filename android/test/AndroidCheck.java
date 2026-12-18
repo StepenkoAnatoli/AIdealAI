@@ -132,7 +132,7 @@ public class AndroidCheck {
         press("Save on this phone");assertTrue(settings().contains("threads"));
         press("New chat");assertNull(find("Copy reply"));press("Chat history");press(prompt);
         assertNotNull(find("Copy reply"));
-        press("World");press("Let AI choose");finishJob();assertNotNull(find("Year 1"));
+        press("World");assertNotNull(find("Check the choice yourself"));press("Let AI choose");finishJob();assertNotNull(find("Year 1"));
         press("Discuss this year");assertTrue(field().getText().toString().contains("Who lost out in year 1?"));
         press("Chat history");press("Delete chat");confirm();assertTrue(new Chats(settings()).list.isEmpty());
         press("Save on this phone");confirm();assertFalse(settings().contains("threads"));
@@ -158,6 +158,7 @@ public class AndroidCheck {
         app=controller.get();idle();
         capture("home",360,800);
         press("Compare models");capture("guide",320,640);
+        assertNotNull(find("Olmo 3 7B"));assertNotNull(find("12 / 16"));
         press("Choose a model");press("Chat");press("Explore without a model");
         press("Change scenario");press("Start Early industry");
         press("Choose a policy myself");press("Education compact");

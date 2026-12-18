@@ -28,3 +28,9 @@ Models shows storage requirements and partial downloads. Compare models shows re
 The ARM and x86-64 builds passed signature validation at API 26, 33, 35 and 36, zip alignment and 16 KB ELF LOAD alignment. The cross-compiler feature probe warned about armv8-a on the x86 host. The build targeted armv8-a and the packaged library identified as AArch64. Six Android 13 Robolectric tests passed on Linux, including a real 0.6B reply, cancelled retry, AI vote, fixtures for switching models after restart, 150% Hebrew text, short layouts, partial download removal and manual scenarios. Dashboard checks passed at four viewport sizes. The Node tests passed, including 126 dashboard answer checks. The 1,000-step deterministic replay and file tests passed.
 
 Physical installation, real keyboard resizing, on-device speed, RAM pressure, real network interruptions, emulator boot and Maestro playback remain unverified. The local preview signer is distinct from the original. No private signing material is included.
+
+## Preview identification
+
+The phone build SHA-256 is `a7f0e1037d01dfc4d008b4c1dad8cc8be98de12ae6c37f1b5c543b28c7160021`. The certificate SHA-256 is `d6c3dc07f588ad9954823534364f198a1f8d210b15966bcb5804bfba6abf2094`. API 26 verification produced a warning about the later v3 signature scheme. The signature check succeeded. The emulator build SHA-256 is `733b66edde32683f23f196e5e8532378f290c44180b8232214de5aedbf614ebd`. A fresh local signing key produces different digests.
+
+Under Models, open Compare models and scroll below the storage chart to see the six desktop results. For the smallest Qwen variant the World tab highlights manual choice and explains its first-option bias. The model remains available for local conversation and supervised experiments.

@@ -388,9 +388,15 @@ public final class MainActivity extends Studio {
             LinearLayout field=card(body,9,12);
             input=field(goal,"What should change next year?",4,320);
             put(field,input,FULL,WRAP,0);
-            action(body,"star","Let AI choose",true,12,this::vote);
+            if(selected==0){
+                LinearLayout caution=card(body,10,14);
+                caution.setBackground(box(warm,16,0));
+                text(caution,"Check the choice yourself",16,amber,true,0);
+                text(caution,"In 80 test votes this model always chose the first option, even when the goal changed.",14,amber,false,6);
+            }
+            action(body,"star","Let AI choose",selected!=0,12,this::vote);
         }
-        action(body,"balance","Choose a policy myself",!ready(),10,()->{hideKeys();show(PICK);});
+        action(body,"balance","Choose a policy myself",!ready()||selected==0,10,()->{hideKeys();show(PICK);});
         if(!ready())link(body,"layers","Get a model for AI decisions",()->show(MODELS));
         if(last==null)countries();
         if(last!=null){
@@ -614,6 +620,20 @@ public final class MainActivity extends Studio {
         }
         sub(body,"Bars compare download sizes. The app checks the file before loading it. Leave extra space for Android.",12);
         action(body,"layers","Choose a model",true,14,()->show(MODELS));
+        caption(body,"POLICY TEST  /  DESKTOP",24);
+        text(body,"Did the model follow the goal?",20,ink,true,6);
+        sub(body,"One fictional world, four goals and four answer orders. Each bar counts correct choices out of 16. This small test does not measure chat quality.",8);
+        LinearLayout chart=card(body,12,14);
+        String[] names={"Qwen3 0.6B","Qwen3 1.7B","Qwen3 4B","Qwen3 8B","Falcon H1 1.5B","Olmo 3 7B"};
+        int[] hits={4,4,11,8,2,12};
+        for(int i=0;i<names.length;i++){
+            if(i==4){line(chart,18);caption(chart,"RESEARCH ONLY",14);}
+            LinearLayout entry=row(chart,i==0?0:14);
+            text(entry,names[i],15,ink,true,0);
+            put(entry,type(hits[i]+" / 16",14,muted,true),WRAP,WRAP,0);
+            meter(chart,hits[i],16,i<4?accent:blue,7);
+        }
+        text(body,"In a separate five-world check, Qwen3 0.6B chose the first option 80 times out of 80. Compare policies yourself before trusting a vote.",15,amber,true,14);
     }
     private void models(){
         title(body,"Local models");
@@ -623,7 +643,7 @@ public final class MainActivity extends Studio {
         icon(space,"phone",accent,0,21,20);gap(space,9);
         String memory=ram>0?String.format(Locale.US,"%.1f GB RAM   ·   ",ram/1e9):"";
         text(space,memory+String.format(Locale.US,"%.1f GB free storage",dir.getUsableSpace()/1e9),14,accent,true,0);
-        String[] descriptions={"Smallest download. Limited memory for follow-up questions.","Lightweight conversation on smaller phones.","Best in our first three policy tests.","Largest option. Requires substantial free memory."};
+        String[] descriptions={"Smallest download. Limited memory for follow-up questions.","Lightweight conversation on smaller phones.","Most matches among the four phone models in our small desktop test.","Largest option. Requires substantial free memory."};
         for(int k=0;k<Weights.ALL.length;k++){
             int i=k; Weights w=Weights.ALL[i]; boolean active=i==selected&&w.ready(dir),recommended=i==suggested;
             LinearLayout panel=card(body,12,15);
