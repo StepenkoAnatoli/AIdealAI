@@ -7,6 +7,8 @@
 
 - [Limits and derivatives](01-limits-and-derivatives.md)
 - [Integrals](02-integrals.md)
+- [Sequences and series](03-sequences-and-series.md)
+- [Multivariable calculus](04-multivariable-calculus.md)
 
 ## Sources
 

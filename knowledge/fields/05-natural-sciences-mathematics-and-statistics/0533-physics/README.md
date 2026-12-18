@@ -7,22 +7,22 @@ Part of 053 Physical sciences, in 05 Natural sciences, mathematics and statistic
 |---|---|---|
 | [Physics](physics/README.md) | 1, 2, 3, 6, 7, 8 | filled |
 | [Astronomy and space](astronomy/README.md) | 1, 2, 3, 6, 7, 8 | filled |
-| Classical mechanics | 6, 7, 8 | sourced |
-| Electromagnetism | 6, 7, 8 | sourced |
-| Optics | 6, 7, 8 | sourced |
-| Thermodynamics and statistical mechanics | 6, 7, 8 | sourced |
-| Quantum mechanics | 6, 7, 8 | sourced |
-| Relativity | 6, 7, 8 | sourced |
-| Nuclear and particle physics | 6, 7, 8 | sourced |
-| Condensed matter physics | 6, 7, 8 | sourced |
-| Plasma physics | 6, 7, 8 | sourced |
+| [Classical mechanics](classical-mechanics/README.md) | 6, 7, 8 | filled |
+| [Electromagnetism](electromagnetism/README.md) | 6, 7, 8 | filled |
+| [Optics](optics/README.md) | 6, 7, 8 | filled |
+| [Thermodynamics and statistical mechanics](thermodynamics-and-statistical-mechanics/README.md) | 6, 7, 8 | filled |
+| [Quantum mechanics](quantum-mechanics/README.md) | 6, 7, 8 | filled |
+| [Relativity](relativity/README.md) | 6, 7, 8 | filled |
+| [Nuclear and particle physics](nuclear-and-particle-physics/README.md) | 6, 7, 8 | filled |
+| [Condensed matter physics](condensed-matter-physics/README.md) | 6, 7, 8 | filled |
+| [Plasma physics](plasma-physics/README.md) | 6, 7, 8 | filled |
 | Biophysics | 6, 7, 8 | sourced |
-| Medical physics | 6, 7, 8 | sourced |
-| Cosmology | 6, 7, 8 | sourced |
-| Planetary science | 6, 7, 8 | sourced |
-| Astrophysics | 6, 7, 8 | sourced |
-| Fluid dynamics | 6, 7, 8 | sourced |
-| Acoustics | 6, 7, 8 | sourced |
+| [Medical physics](medical-physics/README.md) | 6, 7, 8 | filled |
+| [Cosmology](cosmology/README.md) | 6, 7, 8 | filled |
+| [Planetary science](planetary-science/README.md) | 6, 7, 8 | filled |
+| [Astrophysics](astrophysics/README.md) | 6, 7, 8 | filled |
+| [Fluid dynamics](fluid-dynamics/README.md) | 6, 7, 8 | filled |
+| [Acoustics](acoustics/README.md) | 6, 7, 8 | filled |
 
 ## Sources for this field
 

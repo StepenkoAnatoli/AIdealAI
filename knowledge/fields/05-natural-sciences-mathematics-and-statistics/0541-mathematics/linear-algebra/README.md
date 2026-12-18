@@ -6,6 +6,8 @@
 ## Lessons
 
 - [Vectors and matrices](01-vectors-and-matrices.md)
+- [Vector spaces and linear maps](02-vector-spaces-and-linear-maps.md)
+- [Eigenvalues and the singular value decomposition](03-eigenvalues-and-svd.md)
 
 ## Sources
 

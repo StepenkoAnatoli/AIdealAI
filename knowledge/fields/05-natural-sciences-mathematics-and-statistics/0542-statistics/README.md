@@ -7,7 +7,7 @@ Part of 054 Mathematics and statistics, in 05 Natural sciences, mathematics and 
 |---|---|---|
 | [Statistics and probability](statistics/README.md) | 3, 6, 7, 8 | filled |
 | Data science | 6, 7, 8 | sourced |
-| Probability theory | 6, 7, 8 | sourced |
+| [Probability theory](probability-theory/README.md) | 6, 7, 8 | filled |
 | Statistical inference | 6, 7, 8 | sourced |
 | Regression and modelling | 6, 7, 8 | sourced |
 | Bayesian statistics | 6, 7, 8 | sourced |

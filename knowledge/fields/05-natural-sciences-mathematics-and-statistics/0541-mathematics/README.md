@@ -11,20 +11,20 @@ Part of 054 Mathematics and statistics, in 05 Natural sciences, mathematics and 
 | [Linear algebra](linear-algebra/README.md) | 6 | filled |
 | [Proof and discrete mathematics](proof-and-discrete-maths/README.md) | 6, 7 | filled |
 | Advanced mathematics | 7, 8 | sourced |
-| Number theory | 6, 7, 8 | sourced |
-| Abstract algebra | 6, 7, 8 | sourced |
-| Real analysis | 6, 7, 8 | sourced |
-| Complex analysis | 6, 7, 8 | sourced |
-| Differential equations | 6, 7, 8 | sourced |
-| Topology | 6, 7, 8 | sourced |
+| [Number theory](number-theory/README.md) | 6, 7, 8 | filled |
+| [Abstract algebra](abstract-algebra/README.md) | 6, 7, 8 | filled |
+| [Real analysis](real-analysis/README.md) | 6, 7, 8 | filled |
+| [Complex analysis](complex-analysis/README.md) | 6, 7, 8 | filled |
+| [Differential equations](differential-equations/README.md) | 6, 7, 8 | filled |
+| [Topology](topology/README.md) | 6, 7, 8 | filled |
 | Differential geometry | 6, 7, 8 | sourced |
-| Combinatorics | 6, 7, 8 | sourced |
-| Graph theory | 6, 7, 8 | sourced |
-| Set theory and mathematical logic | 6, 7, 8 | sourced |
-| Numerical analysis | 6, 7, 8 | sourced |
-| Optimisation | 6, 7, 8 | sourced |
+| [Combinatorics](combinatorics/README.md) | 6, 7, 8 | filled |
+| [Graph theory](graph-theory/README.md) | 6, 7, 8 | filled |
+| [Set theory and mathematical logic](set-theory-and-logic/README.md) | 6, 7, 8 | filled |
+| [Numerical analysis](numerical-analysis/README.md) | 6, 7, 8 | filled |
+| [Optimisation](optimisation/README.md) | 6, 7, 8 | filled |
 | Mathematical modelling | 6, 7, 8 | sourced |
-| Mathematics of cryptography | 6, 7, 8 | sourced |
+| [Mathematics of cryptography](cryptography-maths/README.md) | 6, 7, 8 | filled |
 | History of mathematics | 6, 7, 8 | sourced |
 | Puzzles and recreational mathematics | 1, 2, 3, 6, 7, 8 | sourced |
 

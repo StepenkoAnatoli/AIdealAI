@@ -7,12 +7,12 @@ Part of 061 Information and Communication Technologies (ICTs), in 06 Information
 |---|---|---|
 | Databases | 3, 4, 5, 6 | sourced |
 | Computer networks and security | 3, 4, 5, 6 | sourced |
-| SQL | 3, 4, 5 | sourced |
-| Database design | 6, 7, 8 | sourced |
-| System administration and Linux | 3, 4, 5 | sourced |
+| [SQL](sql/README.md) | 3, 4, 5 | filled |
+| [Database design](database-design/README.md) | 6, 7, 8 | filled |
+| [System administration and Linux](system-administration/README.md) | 3, 4, 5 | filled |
 | Cloud computing | 6, 7, 8 | sourced |
-| Cybersecurity | 6, 7, 8 | sourced |
-| Network protocols and the internet | 6, 7, 8 | sourced |
+| [Cybersecurity](cybersecurity/README.md) | 6, 7, 8 | filled |
+| [Network protocols and the internet](network-protocols/README.md) | 6, 7, 8 | filled |
 | DevOps and deployment | 6, 7, 8 | sourced |
 
 ## Sources for this field

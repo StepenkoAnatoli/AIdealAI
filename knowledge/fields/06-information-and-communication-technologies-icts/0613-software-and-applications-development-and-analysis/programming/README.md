@@ -9,6 +9,10 @@
 - [Variables, types and control flow](02-variables-types-and-control-flow.md)
 - [Functions and data structures](03-functions-and-data-structures.md)
 - [Building real software](04-building-real-software.md)
+- [Object-oriented programming](05-object-oriented-programming.md)
+- [Functional programming](06-functional-programming.md)
+- [C and memory](07-c-and-memory.md)
+- [Comparing programming languages](08-comparing-languages.md)
 
 ## Sources
 

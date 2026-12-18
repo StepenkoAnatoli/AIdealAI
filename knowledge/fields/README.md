@@ -10,8 +10,8 @@ Arranged by ISCED Fields of Education and Training 2013 (ISCED-F 2013), UNESCO I
 | 02 | [Arts and humanities](02-arts-and-humanities/README.md) | 96 | 1 |
 | 03 | [Social sciences, journalism and information](03-social-sciences-journalism-and-information/README.md) | 52 | 1 |
 | 04 | [Business, administration and law](04-business-administration-and-law/README.md) | 58 | 0 |
-| 05 | [Natural sciences, mathematics and statistics](05-natural-sciences-mathematics-and-statistics/README.md) | 98 | 10 |
-| 06 | [Information and Communication Technologies (ICTs)](06-information-and-communication-technologies-icts/README.md) | 38 | 3 |
+| 05 | [Natural sciences, mathematics and statistics](05-natural-sciences-mathematics-and-statistics/README.md) | 98 | 38 |
+| 06 | [Information and Communication Technologies (ICTs)](06-information-and-communication-technologies-icts/README.md) | 38 | 19 |
 | 07 | [Engineering, manufacturing and construction](07-engineering-manufacturing-and-construction/README.md) | 90 | 3 |
 | 08 | [Agriculture, forestry, fisheries and veterinary](08-agriculture-forestry-fisheries-and-veterinary/README.md) | 23 | 0 |
 | 09 | [Health and welfare](09-health-and-welfare/README.md) | 52 | 0 |

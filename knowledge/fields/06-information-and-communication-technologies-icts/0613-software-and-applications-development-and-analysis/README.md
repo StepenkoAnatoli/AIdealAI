@@ -7,21 +7,21 @@ Part of 061 Information and Communication Technologies (ICTs), in 06 Information
 |---|---|---|
 | [Programming](programming/README.md) | 2, 3, 6, 7, 8 | filled |
 | [Algorithms and data structures](algorithms/README.md) | 6, 7, 8 | filled |
-| Theory of computation | 7, 8 | sourced |
+| [Theory of computation](computer-science-theory/README.md) | 7, 8 | filled |
 | [Artificial intelligence and machine learning](artificial-intelligence/README.md) | 3, 6, 7, 8 | filled |
-| Web development | 3, 6, 7 | sourced |
-| Mobile app development | 6, 7, 8 | sourced |
-| Software engineering | 6, 7, 8 | sourced |
-| Operating systems | 6, 7, 8 | sourced |
-| Computer architecture | 6, 7, 8 | sourced |
-| Compilers and programming languages | 6, 7, 8 | sourced |
-| Distributed systems | 6, 7, 8 | sourced |
+| [Web development](web-development/README.md) | 3, 6, 7 | filled |
+| [Mobile app development](mobile-app-development/README.md) | 6, 7, 8 | filled |
+| [Software engineering](software-engineering/README.md) | 6, 7, 8 | filled |
+| [Operating systems](operating-systems/README.md) | 6, 7, 8 | filled |
+| [Computer architecture](computer-architecture/README.md) | 6, 7, 8 | filled |
+| [Compilers and programming languages](compilers-and-languages/README.md) | 6, 7, 8 | filled |
+| [Distributed systems](distributed-systems/README.md) | 6, 7, 8 | filled |
 | Computer graphics | 6, 7, 8 | sourced |
 | Game development | 6, 7, 8 | sourced |
 | Human-computer interaction | 6, 7, 8 | sourced |
-| Cryptography | 6, 7, 8 | sourced |
-| Quantum computing | 6, 7, 8 | sourced |
-| Embedded systems | 6, 7, 8 | sourced |
+| [Cryptography](cryptography/README.md) | 6, 7, 8 | filled |
+| [Quantum computing](quantum-computing/README.md) | 6, 7, 8 | filled |
+| [Embedded systems](embedded-systems/README.md) | 6, 7, 8 | filled |
 | Machine learning | 6, 7, 8 | sourced |
 | Deep learning | 6, 7, 8 | sourced |
 | Natural language processing | 6, 7, 8 | sourced |
