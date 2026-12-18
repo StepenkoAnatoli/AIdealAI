@@ -1,41 +1,77 @@
-# AIdealAI for Android
+# AIdealAI 0.001
 
-[Download AIdealAI 1.0.1](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-1.0.1.apk) · [SHA-256 checksum](releases/SHA256SUMS)
+[Download the Android app](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-0.001.apk) · [Checksums](releases/SHA256SUMS) · [Test results](RESULTS.md)
 
-Open the downloaded APK on Android and tap **Install**. If prompted, allow installation from the app you used to open the file. You can revoke that permission afterwards. See [Android’s instructions](https://support.google.com/android/answer/9457058).
+## On your phone
 
-The app requires Android 8.0 or later and targets Android 15. The first screen runs the trained question classifier directly on Android. The optional dashboard uses Android System WebView. If it fails to open, update WebView and try again. You can keep asking questions on the first screen. It has no native CPU-specific libraries and requests no Android permissions. Its models and data are bundled. Tapping a reference link opens your browser.
+1. Open the APK on a 64-bit ARM phone with Android 8 or newer. Tap **Install** or **Update**. See [Android’s installation guide](https://support.google.com/android/answer/9457058) if prompted about the source.
+2. Use Wi-Fi. Tap **Download** for the suggested model or choose **Models** to change it. Keep the app open. The first download is large. You only need one model.
+3. Try **Chat** with a question of your own. A useful starting point is “If people are born with very different resources, what can society change without taking away their freedom?”
+4. Edit **Ideals** and save. That starts a fresh conversation. Try **World** and ask the AI to govern a year. Check the figures before accepting its explanation. You can choose the policy yourself or reset the world and try again.
 
-## Try it
+**0.001** starts the general AI series. The earlier 1.0.x numbers belonged to the dashboard prototype. Android uses a higher internal version code (3) and the same signing certificate for this upgrade. This release ships an arm64-v8a library. It cannot run on a 32-bit Android system or an Intel emulator.
 
-Type “How many false alarms in 2022?” or tap a suggested question. Quick answers use the 20% reserve method, a 20% review budget and a rise of at least one percentage point. Tap **Open dashboard** for the full experiment.
+## Which model?
 
-- **Ask** accepts the same short English questions. Expand the line below the question to change the comparison.
-- **Hunger** compares warning methods with the same review capacity. It includes historical tests for vaccination, drinking water and electricity.
-- **Explore** shows public indicators for 217 economies.
-- **Villages** simulates food sharing under drought. Change harvest or transport losses to try a new forecast. Tap a question below the results for a comparison.
+| Model and download source | Exact parameters measured | Download | Tradeoff |
+| --- | ---: | ---: | --- |
+| [Qwen3 0.6B](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF) | 596,049,920 | 397 MB | Minimum storage, weak at follow-ups |
+| [Qwen3 1.7B](https://huggingface.co/unsloth/Qwen3-1.7B-GGUF) | 1,720,574,976 | 1.11 GB | A small starting point for chat |
+| [Qwen3 4B Instruct 2507](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF) | 4,022,468,096 | 2.50 GB | Try first for policy questions on a phone with enough memory |
+| [Qwen3 8B](https://huggingface.co/Qwen/Qwen3-8B-GGUF) | 8,190,735,360 | 5.03 GB | Largest tested, may be slow or exceed phone memory |
 
-The question classifier selects a topic and the saved report supplies the numbers. It can misunderstand a question. The separate desktop Ollama conversation needs a server and is omitted. This app cannot make live predictions or decide who needs help.
+Sizes use decimal GB. The APK contains the engine. Models are separate Q4_K_M GGUF files. The app suggests 4B from 7 GB of reported physical RAM, 1.7B from 3.3 GB, and 0.6B below that. These are estimates. Android and other apps use RAM too. If the app closes while loading, reopen **Models** and choose a smaller file. Model loading happens only when you send a message or request a vote.
 
-## Build and verify
+The app requests internet access for model downloads from Hugging Face and its file hosts. These services can see the download request, including your network address. The downloader checks the size and SHA-256 of the file, attempts to resume interrupted downloads and starts over if the server ignores a range request. Remove a model in **Models** to free storage. Model names, checksums and source URLs are listed in [Weights.java](src/Weights.java). The APK contains no model service key.
 
-Use Bash, JDK 17 or 21, Node.js 18+, Python 3.10+, zip, sha256sum and the Android SDK with platform 35 and build tools 35.0.0. Set `ANDROID_HOME` to the SDK directory and run from the repository root.
+Chat and policy votes run locally on the CPU. The chat retains up to six earlier turns as space allows, with a 2,048-token window and up to 320 reply tokens. The screen can show more messages than the model remembers. Chats and simulation state are kept in memory. Principles and model selection persist on this phone. Saving new principles changes the model’s instructions. No training on your messages occurs. The separate optional research dashboard uses Android System WebView. External source links open your web browser.
+
+## How the simulated government works
+
+Three fictional countries each have 100 residents. They start with different savings and earning opportunities. The model sees a goal, your principles, and forecasts for four choices. Each policy spends the same tax revenue. Percentages describe how much money is pooled across countries and how each country then spends its allocation.
+
+| Policy | Pooled | Safety | Education | Income support |
+| --- | ---: | ---: | ---: | ---: |
+| Independent countries | 0% | 30% | 25% | 45% |
+| One federation | 100% | 30% | 25% | 45% |
+| Joint safety pact | 60% | 65% | 15% | 20% |
+| Education compact | 60% | 15% | 60% | 25% |
+
+The federation models a common budget. It leaves out political consent, institutions and many other effects of unification. Safety spending reduces the probability of a fictional harm incident by assumption. Education affects future earnings. Transfers target people below three units of savings. Each year one country experiences a shock. These numbers are invented. This exercise cannot show that any form of government prevents violence in reality.
+
+[The simulator](src/Civilization.java) averages 16 forecasts per policy. [The engine](native/engine.cpp) compares the language model’s next-token scores for A through D. Only those four actions are available. A separate, unseen draw is then applied to all four policies so you can compare them under the same shock. The selected outcome becomes the next year’s starting point. Each step requires a tap. No generated text is executed or sent to a government, device or other person.
+
+## Run the same engine on a computer
+
+On Linux use a JDK (tested with Java 21), C++17, CMake 3.22+, Ninja, curl, tar and sha256sum. Set JAVA_HOME to a JDK with JNI headers. From the repository root run the following. First use downloads the pinned llama.cpp source archive and the chosen model.
 
 ```sh
-node android/test_questions.cjs
+bash android/local.sh 1.7B
+```
+
+Type a question or use `/year Prioritize violence prevention`, `/ideals`, `/ideals Your values here`, `/clear` or `/quit`. Use 0.6B, 1.7B, 4B or 8B as the model argument. Files stay in android/build/weights. This terminal uses the same inference and simulation code as the phone.
+
+## Build from source
+
+For the APK also install Android SDK platform 35, build tools 35.0.0, NDK r27d, Python 3.10+ and zip. Set ANDROID_HOME and ANDROID_NDK_HOME. The download script verifies the [llama.cpp b6500](https://github.com/ggml-org/llama.cpp/tree/b6500) source archive. If using an existing copy, set LLAMA_SRC to its absolute path. The build includes its license and the JSON library notice in the APK.
+
+```sh
 bash android/build.sh
-"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-1.0.1.apk
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-0.001.apk
 (cd android/releases && sha256sum -c SHA256SUMS)
 ```
 
-The package is `io.github.stepenkoanatoli.aidealai`. The published signer’s SHA-256 fingerprint is `561d448b7b5cff37dc74490429f499cf1ef6a22f0b355ba303f2cb11b4640e0b`. The public repository contains no private key. The build creates a unique local key on first use in `$HOME/.aidealai-android` or the directory named by `AIDEAL_KEYS`. Keep that directory private and back it up. Android requires the same signer for in-place updates. A personal build signed with a different key requires uninstalling the previous copy first.
+The package is `io.github.stepenkoanatoli.aidealai`. Published signer SHA-256 is `561d448b7b5cff37dc74490429f499cf1ef6a22f0b355ba303f2cb11b4640e0b`. A new local build creates a separate signer under `$HOME/.aidealai-android` or AIDEAL_KEYS. Keep your key private and backed up. Android requires the same signer for in-place updates.
 
-The build generates Java constants from the learned weights and the dashboard’s answer functions. The native test compares the Android classifier and its answers with the original JavaScript. The app also packages the checked-in dashboard and village simulation. The optional browser test extracts the HTML directly from the signed APK, compares it to the source, and exercises the mobile controls offline.
+## Verify
 
 ```sh
+bash android/test/check.sh
+# Pass paths relative to android/ for real model runs after downloading.
+bash android/test/check.sh build/weights/Qwen3-1.7B-Q4_K_M.gguf
 python3 -m pip install playwright
 python3 -m playwright install chromium
 python3 android/test_apk.py
 ```
 
-To use an existing Chromium executable, set `CHROMIUM` to its path. Set `APK` to test a different file, such as the published APK. Data attribution and methods are in [World indicators](../world/README.md) and [Review gaps](../world/REACH.md).
+The first command checks model-file handling and simulated worlds offline. Adding model paths runs real chat, follow-up, voting and instruction checks. Use trusted files matching the published hashes. The browser test extracts the optional dashboard from the APK. Set CHROMIUM to use an existing executable. The original dashboard-only phone classifier and its tests are retained for historical comparison and excluded from the new Java build.

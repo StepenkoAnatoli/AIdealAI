@@ -1,18 +1,33 @@
-# AIdealAI
+# AIdealAI · 0.001
 
-**Can we build a fairer world, and how would we know if we succeeded?**
+**Can a society prevent cruelty and give people born into poverty more freedom to shape their lives?**
 
-AIdealAI combines a local AI assistant, a simulated civilization and a laboratory for testing ideas against public data. We want to explore how people with unequal starting opportunities can cooperate, prevent suffering and still have a say in decisions that affect them.
+AIdealAI is a local conversational AI for exploring that question. Talk about anything, edit the principles you want it to consider, then give it a year in charge of a fictional world. Compare its choices with the alternatives and challenge the result.
 
-Our starting principles are compassion, equal human worth, freedom to disagree and accountability. We want the assistant to question our assumptions, including its creator’s. If a policy helps most people but harms a smaller community, we want that harm visible.
+[Download the Android APK](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-0.001.apk) · [Setup and desktop version](android/README.md) · [Results and failures](android/RESULTS.md)
 
-## Android app
+## Start on your phone
 
-[Download AIdealAI 1.0.1 for Android](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-1.0.1.apk) · [Installation, checksum and source](android/README.md)
+Open the APK and tap **Install** or **Update**. Choose one language model on Wi-Fi. Try **4B** (2.50 GB) on a phone with enough RAM or **1.7B** (1.11 GB) for a smaller download. The largest option is **8B** (5.03 GB). Once the model is downloaded, chat and simulation work offline without an account, server or paid key. Requires 64-bit ARM Android 8 or newer.
 
-Open the APK and tap **Install**. Ask short questions about historical hunger warnings, explore 217 economies or simulate two villages in a drought. The app runs offline without a subscription, API key or desktop server. The open-ended Ollama chat remains a desktop feature.
+- **Chat** generates replies locally. Ask whether freedom means the same thing to a child born rich and a child born poor.
+- **Ideals** starts with compassion, equal worth, prevention of violence, opportunity, international cooperation and freedom to disagree. You can edit these principles. Ask the AI to argue against your assumptions too.
+- **World** gives the model a choice among independent countries, one federation, a joint safety pact and an education compact. See what happens to all 300 people, the group that started with least and each country. Choose a policy yourself or reset the world for a fair comparison.
+- **Models** lets you switch between four sizes and remove downloads.
 
-## Explore world challenges
+## What the AI can decide
+
+The AI can govern the simulation one year at a time. It cannot govern real people. In one fictional trial the safety pact produced 17 harm incidents and left 133 people in poverty. Under independence the same year produced 23 harm incidents and left 113 people in poverty. Whether those tradeoffs are acceptable deserves debate. The simulation is built on invented assumptions and cannot establish what would work in a real country.
+
+The language model uses existing [Qwen3](https://huggingface.co/Qwen/Qwen3-8B-GGUF) weights through [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/b6500). Our code supplies the interface, editable principles, local conversation memory, simulation and policy comparisons. The principles steer the model through instructions. It may ignore them or invent facts. This release does not train a new foundation model or promise that an AI can end violence. Our approach to oversight draws on [UNESCO’s AI ethics recommendation](https://www.unesco.org/en/artificial-intelligence/recommendation-ethics).
+
+## How we will measure improvement
+
+**0.001** is the baseline for the conversational AI. Later versions should repeat the same prompts, add new scenarios, record where the model ignores priorities, and report regressions alongside improvements. More parameters alone do not count as progress. See the [test record](android/RESULTS.md).
+
+## Additional research
+
+Hunger, health, water and electricity are applications of the wider project. The archived experiments below have their own models and methods. The Android app links to them under **World**.
 
 [Run the hunger model in Colab](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/HungerGPU.ipynb) · [Test results](world/STABILITY.md) · [Research guide](world/README.md) · [Download the offline dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html)
 
@@ -61,7 +76,7 @@ The intervals resample paired worlds 2,000 times with one trained network. They 
 - [MIT inventory lectures](https://ocw.mit.edu/courses/esd-273j-logistics-and-supply-chain-management-fall-2009/34e5cfa83eac1bf9711374828c260a22_MITESD_273JF09_lec05.pdf) motivated testing a shared reserve.
 - [Agarwal et al.](https://proceedings.neurips.cc/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html) motivated reporting uncertainty alongside averages.
 
-## Talk to AIdealAI (optional)
+## Earlier desktop experiment with Ollama
 
 Install [Node.js 22 or newer](https://nodejs.org/) and [Ollama](https://ollama.com/download) on a computer. Start Ollama, download or clone this repository and open a terminal in the project folder. Run these commands once to download the model and start the app.
 
@@ -76,7 +91,7 @@ Try asking **“Which village benefited most? What would we need to measure befo
 
 The default [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5) model is a roughly 986 MB download. It runs locally with no paid API key. To try another installed local chat model, set the environment variable `AIDEAL_MODEL` to its Ollama name before starting the server.
 
-## What is actually intelligent?
+### How the earlier village chat works
 
 The trained predictor handles the policy choice. A separate existing language model generates conversational answers. AIdealAI supplies its guiding principles, the current experiment settings, each village’s results and up to three previous exchanges. Changing the simulated world, refreshing or clearing chat resets context. The app saves no chat database and does not train on your messages.
 
@@ -99,9 +114,9 @@ One resident missing two meals counts twice. Sharing is automatic, donors keep o
 1. Give residents different needs, trust levels and the choice to cooperate or refuse.
 2. Test the historical screen on new releases with local partners and measure false alarms and missed problems.
 3. Track repeated hunger, unequal starting opportunities and costs to donors alongside total hunger.
-4. Let the assistant propose rules in a sandbox. Compare them with simple baselines on unseen worlds and publish failures as well as successes.
+4. Compare model choices with simple baselines on unseen worlds and vary the order of the policies to measure bias.
 
-## Check the work
+## Check the earlier village experiments
 
 ```sh
 node train.cjs
