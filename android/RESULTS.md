@@ -1,4 +1,14 @@
-# AIdealAI 0.001 test record
+# AIdealAI 0.002 test record
+
+## Android interface update
+
+- Rendered the native Android views with Robolectric 4.14.1, Android 13 / SDK 33 and native graphics. Checked 320 × 620, 360 × 768, 360 × 810, 412 × 856 and 740 × 360 dp. The [preview](preview.png) combines three 360 × 810 app views. The reply was generated locally by Qwen3 0.6B. The policy was selected manually.
+- All three [Android activity tests](test/AndroidCheck.java) passed. They cover model-free navigation, day and night themes, principles, manual selection, country results, forecast comparison, undo, reset, history retention limits, saving and deletion. The live test exercised reply generation, copy, a cancelled retry, reopening chat, an AI vote and starting a discussion. Use JUnit 4.13.2, the host JNI build on java.library.path and the absolute directory containing Qwen3-0.6B-Q4_K_M.gguf as the weights system property.
+- Replayed 1,000 world steps across 100 seeds. Checked the model file, resume, cancellation and invalid sizes. Ran the desktop model exercise and priorities test on 0.6B. It still chose independence for all three goals, matching just one. The larger models were last measured in 0.001.
+- Built and signed the arm64-v8a APK with the original certificate. Verified Android signatures at API levels 26, 33, 35 and 36, 16 KB native library segment alignment and APK alignment. The optional dashboard extracted from the signed APK passed Chromium checks at four viewport sizes. The repository's Node tests passed.
+- These tests ran on Linux. Installation, keyboard behavior, memory use and speed on a physical ARM phone remain unverified.
+
+## 0.001 model baseline
 
 The first release sets a baseline for conversation and simulated decisions. We ran four actual GGUF files through the same Java and C++ inference code used in the Android app. This was a CPU run on Linux with four inference threads. Each model processed open questions on free will, poverty, violence and cooperation, a follow-up, two policy votes and a question about the second vote. The scripted test uses generation seed 42. Interactive chat varies the seed.
 
@@ -35,7 +45,7 @@ The 4B model chose the safety pact when asked to reduce violence. Here is its fi
 
 Six fewer incidents came with 20 more people in poverty, including 16 among the 100 who started with least. In this toy model the safety budget displaces income support. Those numbers are consequences of our equations. They are not estimates for real countries.
 
-## Engineering checks
+## 0.001 engineering checks
 
 - Checked all four model sizes and hashes. The Java downloader reached each model URL, completed a partially downloaded 0.6B file and verified its SHA-256. The unit checks cover cancellation, wrong sizes and corrupt contents.
 - Replayed 1,000 world steps across 100 seeds. Checked reproducibility, four alternatives, rejection of invalid policy IDs and that generating forecasts leaves the current year unchanged.

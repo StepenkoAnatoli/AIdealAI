@@ -1,0 +1,68 @@
+package io.github.stepenkoanatoli.aidealai;
+
+import android.content.SharedPreferences;
+import org.json.JSONArray;
+import org.json.JSONException;
+import java.util.ArrayList;
+import java.util.List;
+
+/** A bounded private conversation list. Persistence is an explicit user choice. */
+final class Chats {
+    static final class Turn {
+        final String question,answer,model;
+        final boolean complete;
+        Turn(String question,String answer,String model,boolean complete){
+            this.question=question;this.answer=answer;this.model=model;this.complete=complete;
+        }
+    }
+    static final class Thread {
+        final ArrayList<Turn> turns=new ArrayList<>();
+        String world="",draft="",summary="";
+        String title(){return turns.isEmpty()?"New chat":turns.get(0).question.replace('\n',' ').trim();}
+        List<String[]> context(){
+            ArrayList<String[]> list=new ArrayList<>();
+            for(Turn t:turns)if(t.complete)list.add(new String[]{t.question,t.answer});
+            return list;
+        }
+    }
+    final ArrayList<Thread> list=new ArrayList<>();
+    Thread current=new Thread();
+    private final SharedPreferences prefs;
+    boolean saved;
+    Chats(SharedPreferences prefs){
+        this.prefs=prefs;saved=prefs.getBoolean("saveChats",false);
+        if(!saved)return;
+        try {
+            JSONArray data=new JSONArray(prefs.getString("threads","[]"));
+            for(int i=0;i<data.length()&&i<12;i++){
+                JSONArray rows=data.getJSONArray(i);Thread thread=new Thread();
+                thread.world=rows.getString(0);
+                for(int j=1;j<rows.length()&&j<=20;j++){
+                    JSONArray message=rows.getJSONArray(j);
+                    thread.turns.add(new Turn(message.getString(0),message.getString(1),message.getString(2),message.getBoolean(3)));
+                }
+                if(!thread.turns.isEmpty())list.add(thread);
+            }
+        } catch(JSONException unreadable){list.clear();}
+    }
+    void fresh(){current=new Thread();}
+    void forget(Thread t){list.remove(t);if(t==current)fresh();store();}
+    void add(Turn turn){
+        current.turns.add(turn);
+        if(current.turns.size()>20)current.turns.remove(0);
+        list.remove(current);list.add(0,current);
+        if(list.size()>12)list.remove(list.size()-1);
+        store();
+    }
+    void store(){
+        SharedPreferences.Editor edit=prefs.edit().putBoolean("saveChats",saved);
+        if(!saved){edit.remove("threads").apply();return;}
+        JSONArray data=new JSONArray();
+        for(Thread thread:list) {
+            JSONArray rows=new JSONArray().put(thread.world);
+            for(Turn t:thread.turns)rows.put(new JSONArray().put(t.question).put(t.answer).put(t.model).put(t.complete));
+            data.put(rows);
+        }
+        edit.putString("threads",data.toString()).apply();
+    }
+}

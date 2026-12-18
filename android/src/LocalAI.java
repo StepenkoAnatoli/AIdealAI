@@ -97,6 +97,13 @@ final class LocalAI implements AutoCloseable {
             ballot + "\nReturn just the single letter A, B, C or D.", false, 1, 42, stop);
         return choice(handle);
     }
+    void restore(List<String[]> previous) {
+        history.clear();
+        for (int i=Math.max(0,previous.size()-6);i<previous.size();i++) {
+            String[] pair=previous.get(i);
+            history.add(turn("user",pair[0])+turn("assistant",pair[1]));
+        }
+    }
     void clear() {
         history.clear();
         world = "";

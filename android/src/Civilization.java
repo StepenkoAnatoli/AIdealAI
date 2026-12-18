@@ -13,6 +13,11 @@ final class Civilization {
     private final long seed;
     private int year;
     private State state;
+    private State[] alternatives;
+    int year() { return year; }
+    State current() { return state; }
+    State outcome(int policy) { return alternatives[policy]; }
+
 
     static final class State {
         final double[] savings = new double[N], skill = new double[N];
@@ -84,21 +89,25 @@ final class Civilization {
         return "Year " + year + "  ·  300 people in three countries\n" + state.poor
             + " in poverty  ·  " + state.trapped + " of the 100 who started with least are poor.";
     }
+    int[] forecast(int p) {
+        int harm=0, poor=0, trapped=0;
+        for (int j=1; j<=TRIALS; j++) {
+            State s=step(p,j);
+            harm+=s.harm; poor+=s.poor; trapped+=s.trapped;
+        }
+        return new int[]{Math.round((float)poor/TRIALS),Math.round((float)harm/TRIALS),Math.round((float)trapped/TRIALS)};
+    }
     String ballot(String goal) {
         StringBuilder b = new StringBuilder("Goal: " + goal + "\n" + status()
             + "\nChoose a policy for next year. Forecasts are averages of 16 fictional trials. "
             + "Lower harm and poverty are better. More education investment improves future earnings.\n");
         for (int p=0; p<4; p++) {
-            int harm=0, poor=0, trapped=0;
-            for (int j=1; j<=TRIALS; j++) {
-                State s=step(p,j);
-                harm+=s.harm; poor+=s.poor; trapped+=s.trapped;
-            }
+            int[] prediction=forecast(p);
             b.append((char)('A'+p)).append(". ").append(POLICY[p]).append(" | shared budget ")
              .append(Math.round(100*BUDGET[p][0])).append("% | education ").append(Math.round(100*BUDGET[p][2]))
-             .append("% | harm ").append(Math.round((double)harm/TRIALS)).append(" | poverty ")
-             .append(Math.round((double)poor/TRIALS)).append(" | poor among lowest starters ")
-             .append(Math.round((double)trapped/TRIALS)).append("\n");
+             .append("% | harm ").append(prediction[1]).append(" | poverty ")
+             .append(prediction[0]).append(" | poor among lowest starters ")
+             .append(prediction[2]).append("\n");
         }
         return b.toString();
     }
@@ -107,6 +116,7 @@ final class Civilization {
         // Trial zero is hidden until after the vote. Identical shocks in all alternatives.
         State[] outcomes = new State[4];
         for (int i=0;i<4;i++) outcomes[i]=step(i,0);
+        alternatives=outcomes;
         state=outcomes[policy];
         year++;
         StringBuilder report = new StringBuilder("Year " + year + " · " + POLICY[policy] + "\n"

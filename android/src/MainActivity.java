@@ -1,375 +1,687 @@
 package io.github.stepenkoanatoli.aidealai;
 
-import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Insets;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
-import android.text.InputFilter;
-import android.text.InputType;
-import android.view.Gravity;
-import android.view.View;
-import android.view.WindowInsets;
-import android.view.WindowManager;
+import android.text.*;
+import android.text.style.StyleSpan;
+import android.view.*;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
+import android.window.OnBackInvokedDispatcher;
 import java.io.File;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-/** The network downloader and local inference share one serial worker. */
-public final class MainActivity extends Activity {
-    private static final int GREEN=0xff104d43, INK=0xff173831, SOFT=0xffe0eee6,
-        MUTED=0xff50665e, PAPER=0xfff7f7f1, WHITE=0xffffffff, AMBER=0xffffedc7;
+public final class MainActivity extends Studio {
+    private static final int CHAT=0,WORLD=1,IDEALS=2,MODELS=3,HISTORY=4,DETAILS=5,PICK=6;
+    private static final String[] TABS={"Chat","World","Ideals","Models"};
+    private static final String[] ICONS={"chat","earth","ideals","layers"};
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
-    private final ArrayList<String[]> messages=new ArrayList<>();
     private SharedPreferences prefs;
+    private Chats chats;
     private File dir;
-    private int selected, suggested, tab;
+    private int selected,suggested,page,metric;
     private long ram;
-    private String values, draft="", goal="Reduce violence and poverty without neglecting those born with less.", report="", forecasts="";
+    private String values,editing,goal="Reduce violence and poverty without neglecting those born with less.";
     private Civilization society=new Civilization(42);
+    private static final class Year {
+        int policy;
+        String actor,report;
+        int[] forecast;
+        Year(int p,String a,int[] f,String r){policy=p;actor=a;forecast=f;report=r;}
+    }
+    private final ArrayList<Year> years=new ArrayList<>();
+    private LinearLayout root,body,notice,nav;
     private ScrollView scroll;
-    private LinearLayout body;
     private EditText input;
-    private TextView streaming, status;
-    private Button stop;
+    private TextView status,priority;
+    private ProgressBar progress;
+    private Art.Icon stop;
     private boolean busy;
-    private volatile boolean cancelled, gone;
-    // Worker thread only
+    private volatile boolean cancelled,gone;
     private LocalAI ai;
     private int loaded=-1;
+    private final static Pattern EMPHASIS=Pattern.compile("\\*\\*([^*\\n]+)\\*\\*");
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         prefs=getSharedPreferences("settings",MODE_PRIVATE);
-        dir=getFilesDir();
-        ActivityManager.MemoryInfo mem=new ActivityManager.MemoryInfo();
-        getSystemService(ActivityManager.class).getMemoryInfo(mem);
-        ram=mem.totalMem;
+        dir=getFilesDir(); chats=new Chats(prefs);
+        ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();
+        getSystemService(ActivityManager.class).getMemoryInfo(info);
+        ram=info.totalMem;
         suggested=ram>=7000000000L?2:ram>=3300000000L?1:0;
         selected=prefs.getInt("model",suggested);
-        if (selected<0 || selected>=Weights.ALL.length) selected=suggested;
-        values=prefs.getString("ideals",LocalAI.IDEALS);
-        show(0);
+        if(selected<0||selected>=Weights.ALL.length)selected=suggested;
+        values=prefs.getString("ideals",LocalAI.IDEALS); editing=values;
+        boolean systemDark=(getResources().getConfiguration().uiMode&48)==32;
+        palette(prefs.getBoolean("night",systemDark));
+        setTheme(dialogThemeForControls());
+        if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+            OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::back);
+        show(CHAT);
     }
-    private int dp(int v) { return Math.round(v*getResources().getDisplayMetrics().density); }
-    private GradientDrawable card(int color) {
-        GradientDrawable d=new GradientDrawable();
-        d.setCornerRadius(dp(15)); d.setColor(color); return d;
+    private int dialogThemeForControls(){
+        return night?android.R.style.Theme_Material_NoActionBar:android.R.style.Theme_Material_Light_NoActionBar;
     }
-    private LinearLayout column(boolean row) {
-        LinearLayout box=new LinearLayout(this);
-        box.setOrientation(row?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);
-        box.setGravity(row?Gravity.CENTER_VERTICAL:Gravity.START);
-        return box;
+    private void back(){
+        if(busy){say("Use Stop to cancel the current task.");return;}
+        if(page==PICK||page==DETAILS){show(WORLD);return;}
+        if(page!=CHAT){show(CHAT);return;}
+        if(!chats.current.turns.isEmpty()){newChat();return;}
+        finish();
     }
-    private LinearLayout.LayoutParams params(int gap) {
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);
-        p.topMargin=dp(gap); return p;
+    @Override public void onBackPressed(){back();}
+    private void say(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
+    private void hideKeys(){getSystemService(InputMethodManager.class).hideSoftInputFromWindow(getWindow().getDecorView().getWindowToken(),0);}
+    @Override void click(View v,Runnable action) {
+        super.click(v,()->{if(busy) say("Wait for this task or tap Stop.");else action.run();});
     }
-    private TextView text(LinearLayout box,String s,int size,int color,boolean bold,int gap) {
-        TextView t=new TextView(this);
-        t.setText(s); t.setTextSize(size); t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
-        t.setLineSpacing(dp(2),1);
-        box.addView(t,params(gap)); return t;
+    private void remember(){
+        if(input==null)return;
+        String s=input.getText().toString();
+        if(page==CHAT)chats.current.draft=s;
+        if(page==WORLD)goal=s;
+        if(page==IDEALS)editing=s;
+        input=null;
     }
-    private TextView title(String s) { return text(body,s,26,INK,true,12); }
-    private TextView detail(String s) { return text(body,s,15,MUTED,false,7); }
-    private Button button(LinearLayout box,String s,boolean primary,Runnable action) {
-        Button b=new Button(this);
-        b.setText(s); b.setAllCaps(false); b.setTextSize(15);
-        b.setMinWidth(0); b.setMinimumWidth(0);
-        b.setMinHeight(dp(48)); b.setGravity(Gravity.CENTER);
-        b.setPadding(dp(10),dp(9),dp(10),dp(9));
-        b.setTextColor(primary?WHITE:GREEN); b.setBackground(card(primary?GREEN:SOFT));
-        b.setOnClickListener(v->{if (!busy) action.run();});
-        if (box.getOrientation()==LinearLayout.HORIZONTAL) {
-            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);
-            p.setMargins(dp(2),0,dp(2),0); box.addView(b,p);
-        } else box.addView(b,params(9));
-        return b;
-    }
-    private EditText field(String value,String hint,int lines,int max) {
-        EditText edit=new EditText(this);
-        edit.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        edit.setTextSize(16); edit.setHintTextColor(MUTED); edit.setTextColor(INK);
-        edit.setFilters(new InputFilter[]{new InputFilter.LengthFilter(max)});
-        edit.setHint(hint); edit.setText(value); edit.setSelection(edit.length());
-        edit.setMinHeight(dp(48)); edit.setMaxLines(lines);
-        edit.setBackground(card(WHITE)); edit.setPadding(dp(12),dp(9),dp(12),dp(9));
-        return edit;
-    }
-    private void hideKeys() {
-        getSystemService(InputMethodManager.class).hideSoftInputFromWindow(getWindow().getDecorView().getWindowToken(),0);
-    }
-    private void show(int page) {
-        if (gone) return;
-        if (input!=null && tab==0) draft=input.getText().toString();
-        if (input!=null && tab==1) goal=input.getText().toString();
-        tab=page; input=null; streaming=null;
-        LinearLayout root=column(false);
-        root.setFocusableInTouchMode(true);
-        if (Build.VERSION.SDK_INT>=35) fitSystemBars(root);
-        LinearLayout head=column(true);
-        head.setPadding(dp(16),dp(10),dp(12),dp(6));
-        TextView name=text(head,"AIdealAI   ·   0.001",17,GREEN,true,0);
-        name.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
-        TextView badge=text(head,Weights.ALL[selected].label,13,GREEN,true,0);
-        badge.setLayoutParams(new LinearLayout.LayoutParams(-2,-2));
-        badge.setBackground(card(SOFT)); badge.setPadding(dp(10),dp(6),dp(10),dp(6));
-        badge.setOnClickListener(v->{if(!busy)show(3);});
-        root.addView(head,params(0));
-        scroll=new ScrollView(this); body=column(false);
-        body.setPadding(dp(16),0,dp(16),dp(16));
-        scroll.addView(body,new ScrollView.LayoutParams(-1,-2));
-        root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        if (tab==0) chat();
-        if (tab==1) world();
-        if (tab==2) principles();
-        if (tab==3) models();
-        LinearLayout notice=column(true);
-        notice.setPadding(dp(16),0,dp(15),0);
-        status=text(notice,"",14,GREEN,false,0);
-        status.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));
-        stop=button(notice,"Stop",false,()->{});
-        stop.setLayoutParams(new LinearLayout.LayoutParams(-2,-2));
-        stop.setOnClickListener(v->{cancelled=true; stop.setEnabled(false); status.setText("Stopping…");});
-        stop.setVisibility(View.GONE);
-        root.addView(notice,params(0));
-        if (tab==0 && Weights.ALL[selected].ready(dir)) {
-            LinearLayout compose=column(true); compose.setPadding(dp(12),dp(5),dp(12),dp(6));
-            input=field(draft,"Ask anything…",4,1800);
-            compose.addView(input,new LinearLayout.LayoutParams(0,-2,1));
-            Button send=button(compose,"Send",true,this::send);
-            LinearLayout.LayoutParams sendParams=new LinearLayout.LayoutParams(-2,-2);
-            sendParams.leftMargin=dp(6); send.setLayoutParams(sendParams);
-            root.addView(compose,params(0));
+    private Weights model(){return Weights.ALL[selected];}
+    private boolean ready(){return model().ready(dir);}
+    private void show(int destination){
+        if(gone)return;
+        remember();page=destination;
+        root=stack(false); root.setBackgroundColor(bg);root.setFocusableInTouchMode(true);
+        if(Build.VERSION.SDK_INT>=35)fitSystemBars(root);
+        header();
+        scroll=new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        body=stack(false);body.setPadding(dp(pad),dp(5),dp(pad),dp(20));
+        scroll.addView(body,new ScrollView.LayoutParams(FULL,WRAP));
+        root.addView(scroll,new LinearLayout.LayoutParams(FULL,0,1));
+        switch(page){
+            case CHAT: if(ready())chat(false);
+                else if(!chats.current.turns.isEmpty()){
+                    chat(true);
+                    action(body,"layers","Get a model to reply",true,10,()->show(MODELS));
+                }else welcome();break;
+            case HISTORY: history();break;
+            case DETAILS: details(years.get(years.size()-1));break;
+            case PICK: policies();break;
+            case WORLD: world();break;
+            case IDEALS: principles();break;
+            case MODELS: models();break;
+            default:throw new IllegalStateException();
         }
-        LinearLayout nav=column(true); nav.setPadding(dp(8),dp(6),dp(8),dp(8));
-        String[] tabs={"Chat","World","Ideals","Models"};
-        for (int i=0;i<tabs.length;i++) {
-            final int destination=i;
-            Button b=button(nav,tabs[i],tab==i,()->{hideKeys();show(destination);});
-            b.setPadding(dp(1),dp(6),dp(1),dp(6)); b.setTextSize(14);
-        }
-        root.addView(nav,params(0));
+        taskBar();
+        if(page==CHAT&&ready()) composer();
+        navigation();
         setContentView(root);
-        if (tab==0 && !messages.isEmpty()) bottom();
+        if(page==CHAT&&!chats.current.turns.isEmpty())bottom();
+        // Preserve space for the keyboard and composer in short viewports.
+        final LinearLayout container=root,menu=nav;
+        root.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
+            int available=b-t-container.getPaddingTop()-container.getPaddingBottom();
+            if(available>0)menu.setVisibility(available<dp(315)&&input!=null&&input.hasFocus()?View.GONE:View.VISIBLE);
+        });
     }
-    private void bottom() { scroll.post(()->scroll.scrollTo(0,body.getHeight())); }
-    private TextView bubble(String role,String value) {
-        boolean user=role.equals("You");
-        text(body,role,13,GREEN,true,13);
-        TextView t=text(body,value,17,INK,false,4);
-        t.setBackground(card(user?SOFT:WHITE)); t.setPadding(dp(13),dp(11),dp(13),dp(11));
-        t.setTextIsSelectable(true); return t;
+    private void header(){
+        boolean subpage=page==PICK||page==DETAILS;
+        LinearLayout h=row(root,0);h.setPadding(dp(page==HISTORY||subpage?4:pad),dp(5),dp(7),dp(3));
+        if(subpage) tool(h,"back","Back to world",()->show(WORLD));
+        else if(page==HISTORY) tool(h,"back","Back to chat",()->show(CHAT));
+        else{logo(h,34);gap(h,10);}
+        LinearLayout brand=put(h,stack(false),0,WRAP,0);
+        TextView name=text(brand,page==HISTORY?"Conversations":subpage?"World":"AIdealAI",20,ink,true,0);
+        name.setLetterSpacing(-.035f); name.setTypeface(Typeface.DEFAULT_BOLD);ellipsis(name);
+        if(page==CHAT&&ready()){
+            TextView choice=text(brand,model().label+(compactPhone()?"":"  ·  Local"),12,accent,true,1);
+            ellipsis(choice);click(brand,()->show(MODELS));brand.setContentDescription("Switch model, "+model().label);
+            tool(h,"new","New chat",this::newChat);
+        }
+        if(page==WORLD&&society.year()>0) {
+            LinearLayout next=put(h,stack(true),WRAP,48,0);
+            put(next,type("Next year",14,accent,true),WRAP,WRAP,0);
+            icon(next,"down",accent,0,22,17);click(next,()->scroll.smoothScrollTo(0,priority.getTop()-dp(6)));
+        }
+        if(page==CHAT)tool(h,"history","Chat history",()->{hideKeys();show(HISTORY);});
+        if(page==HISTORY)tool(h,"new","New chat",this::newChat);
+        tool(h,night?"sun":"moon",night?"Light theme":"Dark theme",()->{
+            int y=scroll.getScrollY();palette(!night);setTheme(dialogThemeForControls());
+            prefs.edit().putBoolean("night",night).apply();show(page);
+            scroll.post(()->scroll.scrollTo(0,y));
+        });
     }
-    private void chat() {
-        Weights w=Weights.ALL[selected];
-        if (!w.ready(dir)) {
-            title("What would a fairer world look like?");
-            detail("Talk with a local AI. Give it your principles and let it govern three fictional countries. See whose lives improve and who loses out.");
-            text(body,"Choose a model to start",19,INK,true,20);
-            detail(w.label+"  ·  "+w.space()+" from Hugging Face. Use Wi-Fi and keep the app open. After setup, chat works offline.");
-            button(body,downloadLabel(w),true,()->install(selected));
-            button(body,"Compare model sizes",false,()->show(3));
-            detail("Your messages stay on this phone. No account or paid key. You can try the world manually before downloading.");
+    private void navigation(){
+        line(root,0);
+        nav=row(root,0);nav.setBackgroundColor(surface);inset(nav,5,6);
+        for(int i=0;i<4;i++){
+            int dest=i;
+            boolean active=page==i||(i==CHAT&&page==HISTORY)||(i==WORLD&&(page==DETAILS||page==PICK));
+            LinearLayout item=put(nav,stack(false),0,WRAP,0);
+            item.setGravity(Gravity.CENTER_HORIZONTAL);item.setMinimumHeight(dp(54));
+            LinearLayout tile=put(item,stack(true),54,30,0);tile.setGravity(Gravity.CENTER);
+            if(active)tile.setBackground(box(tint,16,0));
+            icon(tile,ICONS[i],active?accent:muted,0,24,21);
+            TextView name=text(item,TABS[i],12,active?accent:muted,true,3);name.setGravity(Gravity.CENTER);
+            item.setSelected(active);item.setContentDescription(TABS[i]);
+            click(item,()->{hideKeys();if(page==dest)scroll.smoothScrollTo(0,0);else show(dest);});
+        }
+    }
+    private void welcome(){
+        landscape(body,"A world shaped\nby your ideals",null,false);
+        text(body,"Start with a local AI",23,ink,true,compactPhone()?13:23);
+        sub(body,"Download one model to chat and explore decisions in a simulated world.",7);
+        LinearLayout choice=row(body,17);
+        choice.setBackground(box(surface,18,stroke));inset(choice,14,13);
+        icon(choice,"layers",accent,tint,42,23);gap(choice,12);
+        LinearLayout label=put(choice,stack(false),0,WRAP,0);
+        text(label,model().label,17,ink,true,0);
+        text(label,selected==suggested?"Suggested for this phone":"Tap to change model",13,muted,false,3);
+        icon(choice,"down",muted,0,20,18);click(choice,()->show(MODELS));
+        action(body,"download",downloadLabel(model()),true,12,()->askInstall(selected));
+        LinearLayout info=row(body,12);info.setGravity(Gravity.CENTER);
+        icon(info,"shield",muted,0,17,16);gap(info,5);
+        put(info,type("Chat stays on this device",13,muted,false),WRAP,WRAP,0);
+        link(body,"earth","Explore without a model",()->show(WORLD));
+    }
+    private void starter(String glyph,int fg,int fill,String prompt){
+        LinearLayout r=row(body,9);r.setBackground(box(surface,17,stroke));inset(r,12,compactPhone()?8:12);
+        icon(r,glyph,fg,fill,36,19);gap(r,11);
+        text(r,prompt,15,ink,true,0);gap(r,7);icon(r,"right",muted,0,16,16);
+        click(r,()->{
+            if(input.length()>0){say("Send or clear the draft first.");return;}
+            input.setText(prompt);send();
+        });
+    }
+    private void chat(boolean pending){
+        if(chats.current.turns.isEmpty()){
+            if(!chats.current.world.isEmpty()){
+                caption(body,"WORLD DISCUSSION",8);
+                text(body,chats.current.world.split("\n")[0],20,ink,true,6);
+                LinearLayout panel=card(body,14,15);
+                text(panel,chats.current.summary,16,ink,false,0);
+                sub(body,"This snapshot is attached to the conversation. Edit the question below or send it.",14);
+                return;
+            }
+            landscape(body,"What’s on\nyour mind?",null,false);
+            caption(body,"START A CONVERSATION",compactPhone()?13:23);
+            starter("balance",amber,warm,"Do people born poor have less freedom?");
+            starter("earth",accent,tint,"How could countries work together to prevent violence?");
+            starter("star",blue,sky,"What could go wrong if AI governed the world?");
             return;
         }
-        if (messages.isEmpty()) {
-            title("What’s on your mind?");
-            detail("Local chat · Short memory · Replies can be wrong. Try a question or write your own.");
-            for (String q:new String[]{"Do people born poor have less freedom?", "How could countries cooperate to prevent violence?", "Who should be able to overrule an AI?"})
-                button(body,q,false,()->{input.setText(q);send();});
-        } else {
-            button(body,"Clear conversation",false,()->{messages.clear(); input.setText("");worker.execute(()->{if(ai!=null)ai.clear();});show(0);});
-            for (String[] m:messages) bubble(m[0],m[1]);
+        if(!chats.current.world.isEmpty())text(body,"World discussion  ·  "+chats.current.world.split("\n")[0],13,accent,true,5);
+        for(int i=0;i<chats.current.turns.size();i++){
+            Chats.Turn turn=chats.current.turns.get(i);
+            user(turn.question);
+            response(turn.model).setText(formatted(turn.answer));
+            answerTools(turn,!pending&&i==chats.current.turns.size()-1);
         }
     }
-    private void send() {
-        String question=input.getText().toString().trim();
-        if (question.isEmpty()) return;
-        hideKeys(); input.setText("");
-        messages.add(new String[]{"You",question});
-        while (messages.size()>39) { messages.remove(0); messages.remove(0); }
-        show(0);
-        streaming=bubble("AIdealAI","…"); bottom();
-        run("Reading your message…",()->{
-            LocalAI current=engine();
-            progress("Generating on your device…");
-            String reply=current.answer(question,partial->ui(()->{
-                streaming.setText(partial); bottom();
+    private void user(String question){
+        LinearLayout r=row(body,13);r.setGravity(Gravity.END);r.setPadding(dp(25),0,0,0);
+        TextView t=put(r,type(question,16,ink,false),WRAP,WRAP,0);
+        t.setBackground(box(tint,19,0));inset(t,15,11);t.setTextIsSelectable(true);
+    }
+    private TextView response(String engine){
+        LinearLayout r=row(body,20);logo(r,25);gap(r,8);
+        text(r,"AIdealAI",15,ink,true,0);
+        put(r,type(engine,12,muted,false),WRAP,WRAP,0);
+        TextView t=text(body,"",16,ink,false,10);t.setLineSpacing(dp(6),1);t.setTextIsSelectable(true);return t;
+    }
+    private CharSequence formatted(String raw){
+        SpannableStringBuilder out=new SpannableStringBuilder();
+        Matcher m=EMPHASIS.matcher(raw);int end=0;
+        while(m.find()){
+            out.append(raw,end,m.start());int start=out.length();
+            out.append(m.group(1));out.setSpan(new StyleSpan(Typeface.BOLD),start,out.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            end=m.end();
+        }
+        return out.append(raw,end,raw.length());
+    }
+    private void answerTools(Chats.Turn turn,boolean latest){
+        LinearLayout r=row(body,0);
+        tool(r,"copy","Copy reply",()->{
+            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("AIdealAI",turn.answer));
+            if(Build.VERSION.SDK_INT<33)say("Copied");
+        });
+        if(latest)tool(r,"again","Regenerate reply",()->{
+            if(!input.getText().toString().trim().isEmpty()){say("Send or clear the draft first.");return;}
+            input.setText(turn.question);send(true);
+        });
+    }
+    private void composer(){
+        LinearLayout outer=row(root,0);inset(outer,pad-3,9);
+        LinearLayout wrap=row(outer,0);wrap.setBackground(box(surface,25,stroke));
+        wrap.setPadding(dp(16),dp(4),dp(5),dp(4));
+        input=field(chats.current.draft,"Ask anything…",4,1800);
+        put(wrap,input,0,WRAP,0);gap(wrap,6);
+        Art.Icon send=icon(wrap,"send",onAccent,accent,46,23);
+        send.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);send.setContentDescription("Send");
+        click(send,this::send);
+    }
+    private void bottom(){
+        ScrollView s=scroll;LinearLayout content=body;
+        s.post(()->s.scrollTo(0,content.getHeight()));
+    }
+    private void send(){send(false);}
+    private void send(boolean retry){
+        String q=input.getText().toString().trim();if(q.isEmpty())return;
+        hideKeys();input.setText("");chats.current.draft="";
+        Chats.Thread thread=chats.current;
+        Chats.Turn replaced=retry?thread.turns.remove(thread.turns.size()-1):null;
+        List<String[]> history=thread.context();
+        String label=model().label;
+        body.removeAllViews();if(!thread.turns.isEmpty())chat(true);
+        user(q);TextView output=response(label);output.setText("…");bottom();
+        task("Reading your question…",()->{
+            LocalAI engine=engine();
+            engine.world=thread.world;engine.restore(history);
+            update("Writing on your phone…");
+            String reply=engine.answer(q,partial->ui(()->{
+                boolean follow=!scroll.canScrollVertically(1)||body.getHeight()-scroll.getHeight()-scroll.getScrollY()<dp(60);
+                output.setText(partial);if(follow)bottom();
             }),this::stopped,(int)System.nanoTime());
-            boolean clipped=current.clipped;
-            ui(()->finishReply(reply+(clipped?"\n\n[Length limit reached]":"")));
+            String answer=reply+(engine.clipped?"\n\n[Reply limit reached]":"");
+            return ()->complete(q,answer,label,output,true);
+        },err->{
+            if(replaced!=null){
+                thread.turns.add(replaced);show(CHAT);say(err);return;
+            }
+            String partial=output.getText().toString();
+            complete(q,(partial.equals("…")?"":partial+"\n")+err,label,output,false);
         });
     }
-    private void finishReply(String reply) {
-        messages.add(new String[]{"AIdealAI",reply});
-        streaming.setText(reply); streaming=null; bottom();
-    }
-    private void world() {
-        title("Three countries");
-        detail(society.status());
-        detail("This is a toy world. The AI can choose a policy for one year. It has no control over real people.");
-        text(body,"What should it prioritize?",16,INK,true,12);
-        input=field(goal,"Goal for this year",4,320); body.addView(input,params(6));
-        boolean ready=Weights.ALL[selected].ready(dir);
-        button(body,ready?"Let AI govern one year":"Get a model to let AI govern",true,()->{
-            if (!ready) { show(3); return; }
-            hideKeys(); goal=input.getText().toString();
-            run("Comparing four policies…",()->{
-                LocalAI current=engine();
-                String ballot=society.ballot(goal);
-                int vote=current.choose(ballot,this::stopped);
-                ui(()->{if(!stopped()) advance(vote,"AI chose",ballot);});
-            });
-        });
-        button(body,"Choose a policy myself",false,()->new AlertDialog.Builder(this)
-            .setTitle("Advance one fictional year").setItems(Civilization.POLICY,(d,i)->{
-                goal=input.getText().toString();advance(i,"You chose",society.ballot(goal));
-            }).show());
-        if (!report.isEmpty()) {
-            if (ready) button(body,"Discuss this with AI",false,()->{
-                show(0); input.setText("Who lost out in the last simulated year? Suggest one alternative and explain the tradeoff.");
-                input.setSelection(input.length());
-            });
-            bubble("Latest year",report);
-            button(body,"See forecasts before the choice",false,()->new AlertDialog.Builder(this).setMessage(forecasts).setPositiveButton("Close",null).show());
+    private void complete(String question,String answer,String model,TextView output,boolean success){
+        boolean follow=!scroll.canScrollVertically(1);
+        Chats.Turn turn=new Chats.Turn(question,answer,model,success);chats.add(turn);
+        if(chats.current.turns.size()==20){
+            body.removeAllViews();chat(false);
+        }else{
+            output.setText(formatted(answer));answerTools(turn,true);
         }
-        button(body,"Reset this world",false,()->{
-            society=new Civilization(42);report="";forecasts="";messages.clear();
-            worker.execute(()->{if (ai!=null) ai.clear();}); show(1);
+        if(follow)bottom();
+    }
+    private void newChat(){hideKeys();remember();chats.fresh();show(CHAT);}
+    private void history(){
+        LinearLayout save=card(body,6,15),control=row(save,0);
+        text(control,"Save on this phone",16,ink,true,0);
+        Switch keep=put(control,new Switch(this),WRAP,48,0);keep.setChecked(chats.saved);
+        keep.setContentDescription("Save on this phone");
+        sub(save,chats.saved?"Up to 12 chats stay on this phone, with the last 20 exchanges in each.":"Chats last for this session only. Enable saving to keep them when the app closes.",2);
+        click(control,keep::performClick);
+        keep.setOnClickListener(v->{
+            if(chats.saved){
+                keep.setChecked(true);
+                confirm("Remove saved history?","The chats will stay in this session only.","Remove",()->{chats.saved=false;chats.store();show(HISTORY);});
+            }else{chats.saved=true;chats.store();show(HISTORY);}
         });
-        detail("Same seed on reset. The four policies split one budget across safety, education and income support. Their effects are assumptions, not real forecasts.");
-        button(body,"Other research · hunger and villages",false,()->startActivity(new Intent(this, DashboardActivity.class)));
+        action(body,"new","New chat",true,16,this::newChat);
+        if(chats.list.isEmpty()){sub(body,"Your conversations will appear here.",24);return;}
+        caption(body,"RECENT CHATS",24);
+        for(Chats.Thread t:chats.list){
+            LinearLayout r=row(body,6);icon(r,"chat",accent,tint,36,18);gap(r,10);
+            LinearLayout details=put(r,stack(false),0,WRAP,0);inset(details,0,8);
+            TextView question=text(details,t.title(),16,ink,true,0);
+            question.setMaxLines(2);question.setEllipsize(TextUtils.TruncateAt.END);
+            text(details,t.turns.get(t.turns.size()-1).model+"  ·  "+t.turns.size()+(t.turns.size()==1?" reply":" replies"),13,muted,false,4);
+            click(details,()->{chats.current=t;show(CHAT);});
+            tool(r,"delete","Delete chat",()->confirm("Delete this chat?",t.title(),"Delete",()->{chats.forget(t);show(HISTORY);}));
+            line(body,4);
+        }
     }
-    private void advance(int vote,String who,String ballot) {
-        forecasts=ballot;
-        report=who+" "+Civilization.POLICY[vote]+"\n"+society.enact(vote);
-        show(1);
-        scroll.post(()->scroll.scrollTo(0,dp(150)));
+    private void world(){
+        int year=society.year();
+        Year last=year==0?null:years.get(year-1);
+        landscape(body,"Year "+year,"3 countries   ·   300 residents",true);
+        if(last!=null) {
+            text(body,last.actor+" chose "+Civilization.POLICY[last.policy],18,ink,true,15);
+            sub(body,"Tap a measure to compare all four policies.",4);
+        } else sub(body,"Govern a fictional society. Run one year at a time and see who gains or loses.",14);
+        Civilization.State now=society.current();
+        LinearLayout stats=row(body,14);
+        stat(stats,"In poverty",String.valueOf(now.poor),0,last!=null);
+        gap(stats,8);
+        stat(stats,"Harm incidents",last!=null?String.valueOf(now.harm):"—",1,last!=null);
+        if(last!=null){
+            comparison(last);
+            if(ready())action(body,"chat","Discuss this year",false,12,()->{
+                remember();chats.fresh();chats.current.world=last.report;
+                chats.current.summary="Year "+year+"   ·   "+now.poor+" people in poverty   ·   "+now.harm+" harm incidents\n\n"
+                    +now.trapped+" out of 100 residents who started with the least are still in poverty.";
+                chats.current.draft="Who lost out in year "+year+"? Suggest an alternative and explain its tradeoff.";show(CHAT);
+            });
+            link(body,"trend","View forecast and countries",()->show(DETAILS));
+        }
+        priority=caption(body,"YEAR "+(year+1)+(ready()?"  /  PRIORITY":"  /  DECISION"),19);
+        if(ready()){
+            LinearLayout field=card(body,9,12);
+            input=field(goal,"What should change next year?",4,320);
+            put(field,input,FULL,WRAP,0);
+            action(body,"star","Let AI choose",true,12,this::vote);
+        }
+        action(body,"balance","Choose a policy myself",!ready(),10,()->{hideKeys();show(PICK);});
+        if(!ready())link(body,"layers","Get a model for AI decisions",()->show(MODELS));
+        if(last==null)countries();
+        if(last!=null){
+            link(body,"again","Undo last year",()->{
+                years.remove(years.size()-1);
+                society=new Civilization(42);for(Year y:years)society.enact(y.policy);
+                metric=0;show(WORLD);
+            });
+            link(body,null,"Reset world",()->confirm("Start at year 0?","This clears the simulation. Chats stay in your history.","Reset",()->{
+                years.clear();society=new Civilization(42);metric=0;show(WORLD);
+            }));
+        }
+        line(body,12);
+        link(body,"book","How the simulation works",()->alert("About this world",
+            "Each country starts with 100 people. Savings and opportunities differ. A yearly shock hits one country. Each policy divides the same tax revenue between safety, education and income support.\n\nSafety spending lowers the chance of a harm incident by assumption. Education increases future earning power. People with fewer than three savings units count as poor.\n\nThe AI sees 16 trials, then picks one policy. The final year uses a separate draw. These fictional results cannot predict real policy effects."));
+        link(body,"earth","Other research and villages",()->startActivity(new Intent(this,DashboardActivity.class)));
     }
-    private void principles() {
-        title("Your principles");
-        detail("Tell the AI what to care about, where it should disagree with you and what a good decision means.");
-        input=field(values,"Write your principles",14,750); body.addView(input,params(14));
-        button(body,"Save on this phone",true,()->{
+    private void stat(LinearLayout parent,String label,String value,int index,boolean interactive){
+        boolean active=interactive&&metric==index;
+        LinearLayout tile=put(parent,stack(false),0,WRAP,0);
+        tile.setBackground(box(active?tint:surface,17,active?accent:stroke));inset(tile,13,12);
+        text(tile,label,13,active?accent:muted,true,0);
+        TextView number=text(tile,value,26,ink,true,3);
+        number.setTypeface(Typeface.DEFAULT_BOLD);
+        if(interactive) {
+            tile.setSelected(active);
+            click(tile,()->{metric=index;show(WORLD);});
+        }
+    }
+    private void countries(){
+        LinearLayout chart=card(body,13,16);
+        text(chart,"Poverty by country",17,ink,true,0);
+        countryRows(chart);
+    }
+    private void countryRows(LinearLayout chart){
+        int[] colors={accent,blue,amber};
+        Civilization.State now=society.current();
+        for(int i=0;i<3;i++){
+            LinearLayout l=row(chart,11);
+            text(l,"Country "+(i+1),14,muted,false,0);
+            put(l,type(now.hardship[i]+" / 100",14,ink,true),WRAP,WRAP,0);
+            meter(chart,now.hardship[i],100,colors[i],5);
+        }
+    }
+    private void comparison(Year latest){
+        LinearLayout chart=card(body,13,15);
+        text(chart,metric==0?"People in poverty":"Harm incidents",17,ink,true,0);
+        text(chart,"Lower is better   ·   Year "+society.year(),13,muted,false,4);
+        int[] values=new int[4]; int max=1,best=0;
+        for(int i=0;i<4;i++){
+            Civilization.State result=society.outcome(i);
+            values[i]=metric==0?result.poor:result.harm;
+            if(values[i]<values[best])best=i;
+            max=Math.max(max,values[i]);
+        }
+        for(int i=0;i<4;i++){
+            boolean chosen=i==latest.policy;
+            LinearLayout l=row(chart,12);
+            if(chosen){icon(l,"check",accent,0,16,15);gap(l,5);}
+            text(l,Civilization.POLICY[i],14,chosen?accent:muted,chosen,0);
+            put(l,type(""+values[i],15,ink,true),WRAP,WRAP,0);
+            meter(chart,values[i],max,chosen?accent:(night?0xff617b7b:0xffadbfba),5);
+        }
+        line(chart,15);
+        int extra=values[latest.policy]-values[best];
+        String description=extra==0?"The selected policy matched the lowest count this year.":
+            Civilization.POLICY[best]+" had "+extra+(metric==0?" fewer people in poverty.":" fewer harm incidents.");
+        text(chart,description,14,extra>0?amber:accent,true,11);
+    }
+    private void details(Year y){
+        title(body,"Year "+society.year()+" in detail");
+        text(body,Civilization.POLICY[y.policy],18,accent,true,7);
+        sub(body,"Compare the average of 16 trials with the outcome of this simulated year.",6);
+        Civilization.State now=society.current();
+        LinearLayout panel=card(body,14,15);
+        LinearLayout key=row(panel,0);
+        text(key,"Measure",13,muted,true,0);
+        put(key,type("Forecast",13,muted,true),WRAP,WRAP,0);gap(key,15);
+        put(key,type("Actual",13,accent,true),WRAP,WRAP,0);
+        String[] names={"In poverty","Harm incidents","Still poor among the 100 who started with least"};
+        int[] actual={now.poor,now.harm,now.trapped};
+        for(int i=0;i<3;i++) {
+            line(panel,12);LinearLayout r=row(panel,12);
+            text(r,names[i],14,ink,false,0);
+            TextView predicted=put(r,type(""+y.forecast[i],16,muted,true),58,WRAP,0);
+            predicted.setGravity(Gravity.CENTER);
+            TextView value=put(r,type(""+actual[i],16,accent,true),48,WRAP,0);
+            value.setGravity(Gravity.CENTER);
+        }
+        countries();
+        action(body,"back","Back to results",false,14,()->show(WORLD));
+    }
+    private void policies(){
+        title(body,"Choose a policy");
+        sub(body,"Year "+(society.year()+1)+"  ·  Each policy divides the same tax revenue. Pooled funds are shared across borders.",6);
+        caption(body,"TAP A POLICY TO RUN THE YEAR",20);
+        for(int i=0;i<4;i++){
+            final int policy=i;
+            double[] b=Civilization.BUDGET[i];
+            int[] estimates=society.forecast(i);
+            LinearLayout panel=card(body,10,15);
+            LinearLayout h=row(panel,0);
+            text(h,Civilization.POLICY[i],17,ink,true,0);
+            icon(h,"right",accent,0,20,18);
+            text(panel,Math.round(b[0]*100)+"% of revenue pooled",14,accent,true,5);
+            LinearLayout bar=row(panel,11);
+            int[] colors={blue,amber,accent};
+            double[] amounts={b[1],b[2],1-b[1]-b[2]};
+            String[] labels={"Safety","Education","Support"};
+            LinearLayout legend=row(panel,7);
+            for(int j=0;j<3;j++){
+                if(j>0)gap(bar,2);
+                View slice=put(bar,new View(this),0,8,0);
+                ((LinearLayout.LayoutParams)slice.getLayoutParams()).weight=(float)amounts[j];
+                slice.setBackground(box(colors[j],3,0));
+                TextView item=text(legend,labels[j]+"\n"+Math.round(amounts[j]*100)+"%",13,colors[j],true,0);
+                item.setGravity(Gravity.CENTER);
+            }
+            line(panel,12);
+            text(panel,"Forecast    "+estimates[0]+" in poverty   ·   "+estimates[1]+" harms",13,muted,true,10);
+            click(panel,()->advance(policy,"You"));
+        }
+        sub(body,"Forecasts average 16 fictional trials. Your year uses a separate draw. You can undo it.",14);
+    }
+    private void advance(int pick,String actor){
+        int[] forecast=society.forecast(pick);
+        String report=actor+" chose "+Civilization.POLICY[pick]+"\n"+society.enact(pick);
+        years.add(new Year(pick,actor,forecast,report));metric=0; show(WORLD);
+    }
+    private void vote(){
+        hideKeys(); goal=input.getText().toString().trim();
+        if(goal.isEmpty()){say("Set a priority first.");return;}
+        task("Comparing four policies…",()->{
+            String forecast=society.ballot(goal);
+            int policy=engine().choose(forecast,this::stopped);
+            return ()->advance(policy,"AI");
+        },this::say);
+    }
+    private void principles(){
+        title(body,"Your ideals");
+        sub(body,"Set the principles your AI should consider in chat and in the simulation.",6);
+        LinearLayout p=card(body,17,16);
+        LinearLayout h=row(p,0);icon(h,"ideals",accent,tint,32,17);gap(h,9);
+        text(h,"Guiding principles",16,ink,true,0);
+        input=field(editing,"What matters to you?",13,750);
+        input.setGravity(Gravity.TOP|Gravity.START);input.setMinLines(4);
+        put(p,input,FULL,WRAP,8);
+        LinearLayout foot=row(p,6);
+        TextView n=text(foot,editing.length()+" / 750",13,muted,false,0);
+        TextView reset=put(foot,type("Restore default",14,accent,true),WRAP,44,0);
+        reset.setGravity(Gravity.CENTER);click(reset,()->confirm("Restore default principles?","You can review the text before saving.","Restore",()->input.setText(LocalAI.IDEALS)));
+        input.addTextChangedListener(new TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+            public void onTextChanged(CharSequence s,int start,int before,int count){n.setText(s.length()+" / 750");}
+            public void afterTextChanged(Editable e){}
+        });
+        action(body,"check","Save principles",true,14,()->{
             String s=input.getText().toString().trim();
-            if (s.isEmpty()) {status.setText("Add at least one principle.");return;}
-            values=s; prefs.edit().putString("ideals",values).apply();
-            messages.clear(); worker.execute(()->{if(ai!=null) ai.clear();});
-            hideKeys();show(0);status.setText("Principles saved. Started a new conversation.");
+            if(s.isEmpty()){say("Add at least one principle.");return;}
+            values=editing=s;prefs.edit().putString("ideals",s).apply();
+            hideKeys();say("Principles saved on this phone.");newChat();
         });
-        button(body,"Restore starting text",false,()->input.setText(LocalAI.IDEALS));
-        detail("Saving starts a new chat. This changes the model’s instructions, not its trained weights. A small model can misunderstand or ignore them. No policy can act outside the simulation.");
-    }
-    private String downloadLabel(Weights w) { return (w.partial(dir).length()>0?"Resume ":"Download ")+w.label+" · "+w.space(); }
-    private void models() {
-        title("Local models");
-        detail(String.format(Locale.US,"%.1f GB system memory · %.1f GB storage free",ram/1e9,dir.getUsableSpace()/1e9));
-        detail("Choose one. Larger models can be slow or run out of memory. Downloads use Hugging Face. Keep the app open on Wi-Fi.");
-        String[] use={"Smallest. Can lose context.","Lightweight conversation.","Better for complex questions.","For high-memory phones."};
-        for(int i=0;i<Weights.ALL.length;i++) {
-            final int k=i;
-            Weights w=Weights.ALL[i];
-            text(body,w.label+" · "+w.space(),18,INK,true,18);
-            detail(use[i]+(k==suggested?" Suggested for this phone.":""));
-            boolean active=k==selected && w.ready(dir);
-            button(body,active?"Selected · Open chat":w.ready(dir)?"Use this model":downloadLabel(w),k==suggested||active,()->{
-                if(active) {show(0);return;}
-                if(w.ready(dir)) {select(k);return;}
-                if(k>suggested) new AlertDialog.Builder(this).setMessage("This may be slow or exceed available RAM. Download "+w.space()+" anyway?")
-                    .setNegativeButton("Cancel",null).setPositiveButton("Download",(d,n)->install(k)).show();
-                else install(k);
+        sub(body,"Saving starts a new chat. These instructions guide replies, but the model can ignore them.",10);
+        caption(body,"ADD A PRINCIPLE",24);
+        for(String s:new String[]{"Challenge my assumptions.","Show how decisions affect the least wealthy.","Explain both sides in plain language."}){
+            LinearLayout choice=row(body,8);inset(choice,13,10);
+            choice.setBackground(box(surface,14,stroke));choice.setMinimumHeight(dp(48));
+            text(choice,s,15,ink,false,0);gap(choice,8);icon(choice,"plus",accent,0,19,17);
+            click(choice,()->{
+                if(input.getText().toString().contains(s)){say("Already included.");return;}
+                String add=(input.length()==0?"":"\n")+s;
+                if(input.length()+add.length()>750){say("Shorten your text first.");return;}
+                input.append(add);input.setSelection(input.length());scroll.smoothScrollTo(0,0);
             });
-            if (w.file(dir).exists() || w.partial(dir).exists()) button(body,"Remove "+w.label,false,()->confirmRemove(k));
         }
-        detail("Qwen3 · Q4_K_M GGUF · Qwen and Unsloth · Apache 2.0. Inference by llama.cpp. Chats are held in memory. Principles and downloaded weights stay on the phone.");
     }
-    private void confirmRemove(int k) {
-        Weights w=Weights.ALL[k];
-        new AlertDialog.Builder(this).setMessage("Remove "+w.label+" and any partial download?")
-            .setNegativeButton("Cancel",null).setPositiveButton("Remove",(d,n)->run("Removing…",()->{
-                if(loaded==k) unload();
+    private String downloadLabel(Weights w){
+        return (w.partial(dir).length()>0?"Resume":"Download")+"  ·  "+w.space();
+    }
+    private void models(){
+        title(body,"Local models");
+        sub(body,"Choose a model to run on this phone. Larger models need more memory.",6);
+        LinearLayout space=row(body,15);space.setBackground(box(tint,15,0));inset(space,13,13);
+        icon(space,"phone",accent,0,21,20);gap(space,9);
+        String memory=ram>0?String.format(Locale.US,"%.1f GB RAM   ·   ",ram/1e9):"";
+        text(space,memory+String.format(Locale.US,"%.1f GB free storage",dir.getUsableSpace()/1e9),14,accent,true,0);
+        String[] descriptions={"Smallest download. Limited memory for follow-up questions.","Lightweight conversation on smaller phones.","Best in our first three policy tests.","Largest option. Requires substantial free memory."};
+        for(int k=0;k<Weights.ALL.length;k++){
+            int i=k; Weights w=Weights.ALL[i]; boolean active=i==selected&&w.ready(dir),recommended=i==suggested;
+            LinearLayout panel=card(body,12,15);
+            if(active||recommended)panel.setBackground(box(surface,20,accent));
+            LinearLayout top=row(panel,0);icon(top,"layers",active?accent:muted,active?tint:bg,32,18);gap(top,9);
+            text(top,w.label,17,ink,true,0);gap(top,3);
+            if(active||recommended)tag(top,active?"Active":"Suggested",accent,tint);
+            else if(w.ready(dir))tag(top,"Installed",accent,tint);
+            else put(top,type(w.space(),13,muted,true),WRAP,WRAP,0);
+            sub(panel,descriptions[i],8);
+            LinearLayout actions=row(panel,9);
+            LinearLayout main=put(actions,stack(false),0,WRAP,0);
+            String label=w.ready(dir)?(active?"Open chat":"Use model")+"  ·  "+w.space():downloadLabel(w);
+            action(main,w.ready(dir)?"chat":"download",label,active||recommended,0,()->{
+                if(w.ready(dir))select(i);else askInstall(i);
+            });
+            if(w.file(dir).exists()||w.partial(dir).exists())tool(actions,"delete","Remove "+w.label,()->remove(i));
+        }
+        sub(body,"AIdealAI 0.002  ·  Qwen3  ·  Q4_K_M\nModels from Qwen and Unsloth on Hugging Face. Local inference by llama.cpp.",20);
+    }
+    private void select(int i){
+        if(i!=selected)worker.execute(this::unload);
+        selected=i;prefs.edit().putInt("model",i).apply();show(CHAT);
+    }
+    private void askInstall(int i){
+        Weights w=Weights.ALL[i];
+        String caution=i>suggested?"This model may exceed your phone’s memory. ":"";
+        confirm("Download "+w.label+"?",caution+"Use Wi-Fi and keep the app open. The "+w.space()+" file comes from Hugging Face. You can pause and resume it.",
+            w.partial(dir).length()>0?"Resume":"Download",()->task("Starting download…",()->{
+                w.install(dir,this::stopped,this::update);return ()->select(i);
+            },e->{show(MODELS);say(e);}));
+    }
+    private void remove(int i){
+        Weights w=Weights.ALL[i];
+        confirm("Remove "+w.label+"?","This deletes its model file and any partial download. Your chats stay available.","Remove",()->
+            task("Removing…",()->{
+                if(loaded==i)unload();
                 for(File f:new File[]{w.file(dir),w.partial(dir)})
-                    if(f.exists()&&!f.delete()) throw new java.io.IOException("Could not remove file.");
-                ui(()->{if(k==selected) messages.clear();show(3);});
-            })).show();
+                    if(f.exists()&&!f.delete())throw new java.io.IOException("Could not remove file.");
+                return ()->{
+                    if(i==selected)for(int j=0;j<Weights.ALL.length;j++)if(Weights.ALL[j].ready(dir)){
+                        selected=j;prefs.edit().putInt("model",j).apply();break;
+                    }
+                    show(MODELS);
+                };
+            },this::say));
     }
-    private void select(int k) {
-        if (k!=selected) { messages.clear();worker.execute(this::unload); }
-        selected=k; prefs.edit().putInt("model",k).apply(); show(0);
+    private void confirm(String title,String note,String accept,Runnable run){
+        new AlertDialog.Builder(this,dialogTheme()).setTitle(title).setMessage(note)
+            .setNegativeButton("Cancel",null).setPositiveButton(accept,(d,i)->run.run()).show();
     }
-    private void install(int k) {
-        run("Starting…",()->{
-            Weights.ALL[k].install(dir,this::stopped,this::progress);
-            ui(()->select(k));
+    private void alert(String title,String note){
+        new AlertDialog.Builder(this,dialogTheme()).setTitle(title).setMessage(note).setPositiveButton("Done",null).show();
+    }
+    private void taskBar(){
+        notice=put(root,stack(false),FULL,WRAP,0);
+        notice.setBackgroundColor(surface);notice.setPadding(dp(pad),0,dp(8),dp(4));
+        LinearLayout line=row(notice,0);
+        status=text(line,"",14,accent,true,0);
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        stop=tool(line,"stop","Stop",()->{});
+        stop.setOnClickListener(v->{cancelled=true;status.setText("Stopping…");stop.setEnabled(false);});
+        progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+        progress.setProgressTintList(ColorStateList.valueOf(accent));
+        progress.setProgressBackgroundTintList(ColorStateList.valueOf(stroke));
+        progress.setIndeterminateTintList(ColorStateList.valueOf(accent));
+        put(notice,progress,FULL,6,0);notice.setVisibility(View.GONE);
+    }
+    private void update(String message){
+        ui(()->{
+            if(cancelled)return;
+            int split=message.lastIndexOf(' ');
+            if(message.endsWith("%")&&split>0){
+                int pct=Integer.parseInt(message.substring(split+1,message.length()-1));
+                progress.setIndeterminate(false);progress.setProgress(pct);
+            }else progress.setIndeterminate(true);
+            status.setText(message);
         });
     }
     private LocalAI engine() throws java.io.IOException {
-        if (loaded!=selected) {
-            unload();
-            Weights w=Weights.ALL[selected];
-            File file=w.file(dir);
-            if (!w.valid(file,this::stopped,this::progress))
+        if(loaded!=selected){
+            unload();Weights w=model();
+            if(!w.valid(w.file(dir),this::stopped,this::update))
                 throw new java.io.IOException("Weights changed. Remove and download this model again.");
-            progress("Loading "+w.label+"…");
-            ai=new LocalAI(file,Math.min(4,Runtime.getRuntime().availableProcessors()));
-            loaded=selected;
+            update("Loading "+w.label+"…");
+            ai=new LocalAI(w.file(dir),Math.min(4,Runtime.getRuntime().availableProcessors()));loaded=selected;
         }
-        ai.ideals=values; ai.world=report;
+        ai.ideals=values;
         return ai;
     }
-    private void unload() { if(ai!=null) ai.close();ai=null;loaded=-1; }
-    private boolean stopped() { return gone||cancelled; }
-    private void ui(Runnable work) { runOnUiThread(()->{if(!gone) work.run();}); }
-    private void progress(String message) { ui(()->{ if(!cancelled)status.setText(message); }); }
-    interface Task { void execute() throws Exception; }
-    private void run(String label,Task task) {
-        if(busy) return;
+    private boolean stopped(){return cancelled||gone;}
+    private void ui(Runnable action){runOnUiThread(()->{if(!gone)action.run();});}
+    private interface Job {Runnable execute() throws Exception;}
+    private void task(String message,Job job,java.util.function.Consumer<String> failed){
+        if(busy)return;
         busy=true;cancelled=false;
-        stop.setVisibility(View.VISIBLE);stop.setEnabled(true);status.setText(label);
-        if(input!=null) input.setEnabled(false);
+        notice.setVisibility(View.VISIBLE);stop.setEnabled(true);progress.setIndeterminate(true);
+        status.setText(message);
+        if(input!=null)input.setEnabled(false);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         worker.execute(()->{
-            String failure="";
-            try {task.execute();}
-            catch (CancellationException e) {failure="Stopped.";}
-            catch (Exception | LinkageError e) {failure="Could not finish. "+e.getMessage();}
-            final String note=failure;
+            Runnable done;
+            try{done=job.execute();}
+            catch(CancellationException e){done=()->failed.accept("Stopped.");}
+            catch(Exception|LinkageError e){done=()->failed.accept("Could not finish. "+e.getMessage());}
+            final Runnable result=done;
             ui(()->{
-                busy=false;stop.setVisibility(View.GONE);
-                if(input!=null)input.setEnabled(true);
-                if (!note.isEmpty() && streaming!=null) {
-                    String partial=streaming.getText().toString();
-                    finishReply((partial.equals("…")?"":partial+"\n")+note);
-                    status.setText("");
-                } else status.setText(note);
+                busy=false;notice.setVisibility(View.GONE);if(input!=null)input.setEnabled(true);
                 getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                if(cancelled)failed.accept("Stopped.");else result.run();
             });
         });
     }
-    @Override protected void onDestroy() {
-        gone=true;
-        worker.execute(this::unload);worker.shutdown();
-        super.onDestroy();
+    private void unload(){if(ai!=null)ai.close();ai=null;loaded=-1;}
+    @Override protected void onDestroy(){
+        gone=true;worker.execute(this::unload);worker.shutdown();super.onDestroy();
     }
     static void fitSystemBars(View root) {
         root.setOnApplyWindowInsetsListener((view,insets)->{
             Insets edge=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
-            view.setPadding(edge.left,edge.top,edge.right,edge.bottom);
-            return WindowInsets.CONSUMED;
+            view.setPadding(edge.left,edge.top,edge.right,edge.bottom);return WindowInsets.CONSUMED;
         });
     }
 }

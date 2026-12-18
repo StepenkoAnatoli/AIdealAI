@@ -1,19 +1,23 @@
-# AIdealAI · 0.001
+# AIdealAI · 0.002
 
 **Can a society prevent cruelty and give people born into poverty more freedom to shape their lives?**
 
 AIdealAI is a local conversational AI for exploring that question. Talk about anything, edit the principles you want it to consider, then give it a year in charge of a fictional world. Compare its choices with the alternatives and challenge the result.
 
-[Download the Android APK](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-0.001.apk) · [Setup and desktop version](android/README.md) · [Results and failures](android/RESULTS.md)
+[Download the Android APK](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-0.002.apk) · [Setup and desktop version](android/README.md) · [Results and failures](android/RESULTS.md)
+
+![AIdealAI Android screens showing chat, a local reply and policy comparisons in dark mode](android/preview.png)
 
 ## Start on your phone
 
-Open the APK and tap **Install** or **Update**. Choose one language model on Wi-Fi. Try **4B** (2.50 GB) on a phone with enough RAM or **1.7B** (1.11 GB) for a smaller download. The largest option is **8B** (5.03 GB). Once the model is downloaded, chat and simulation work offline without an account, server or paid key. Requires 64-bit ARM Android 8 or newer.
+Open the APK and tap **Install** or **Update**. Updating from 0.001 keeps the installed model. For a fresh install, choose one language model on Wi-Fi or tap **Explore without a model** to try the simulation first. Try **4B** (2.50 GB) on a phone with enough RAM or **1.7B** (1.11 GB) for a smaller download. The largest option is **8B** (5.03 GB). Once the model is downloaded, chat and simulation work offline without an account, server or paid key. Requires 64-bit ARM Android 8 or newer.
 
-- **Chat** generates replies locally. Ask whether freedom means the same thing to a child born rich and a child born poor.
+- **Chat** generates replies locally. Copy or retry a reply and reopen earlier conversations from the history icon. Chats last for the session unless you turn on **Save on this phone**.
 - **Ideals** starts with compassion, equal worth, prevention of violence, opportunity, international cooperation and freedom to disagree. You can edit these principles. Ask the AI to argue against your assumptions too.
-- **World** gives the model a choice among independent countries, one federation, a joint safety pact and an education compact. See what happens to all 300 people, the group that started with least and each country. Choose a policy yourself or reset the world for a fair comparison.
-- **Models** lets you switch between four sizes and remove downloads.
+- **World** gives the model a choice among independent countries, one federation, a joint safety pact and an education compact. See what happens to all 300 people, the group that started with least and each country. Tap **In poverty** or **Harm incidents** to compare outcomes, check the forecast, or undo the year and try a different policy.
+- **Models** shows available storage, suggests a model based on RAM and lets you switch or remove downloads.
+
+Use the moon or sun at the top to switch themes. Your choice stays on this phone.
 
 ## What the AI can decide
 
@@ -23,7 +27,7 @@ The language model uses existing [Qwen3](https://huggingface.co/Qwen/Qwen3-8B-GG
 
 ## How we will measure improvement
 
-**0.001** is the baseline for the conversational AI. Later versions should repeat the same prompts, add new scenarios, record where the model ignores priorities, and report regressions alongside improvements. More parameters alone do not count as progress. See the [test record](android/RESULTS.md).
+**0.001** is the baseline for the conversational AI. **0.002** redesigns the Android experience and adds interactive comparisons, opt-in history and controls for replaying decisions. It uses the same four models. Later versions should repeat the same prompts, add new scenarios, record where the model ignores priorities, and report regressions alongside improvements. More parameters alone do not count as progress. See the [test record](android/RESULTS.md).
 
 ## Additional research
 

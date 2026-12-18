@@ -1,15 +1,24 @@
-# AIdealAI 0.001
+# AIdealAI 0.002
 
-[Download the Android app](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-0.001.apk) · [Checksums](releases/SHA256SUMS) · [Test results](RESULTS.md)
+[Download the Android app](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-0.002.apk) · [Checksums](releases/SHA256SUMS) · [Test results](RESULTS.md)
 
 ## On your phone
 
 1. Open the APK on a 64-bit ARM phone with Android 8 or newer. Tap **Install** or **Update**. See [Android’s installation guide](https://support.google.com/android/answer/9457058) if prompted about the source.
-2. Use Wi-Fi. Tap **Download** for the suggested model or choose **Models** to change it. Keep the app open. The first download is large. You only need one model.
+2. If you already installed a model in 0.001, the update reuses it. Otherwise use Wi-Fi. Tap **Download** for the suggested model or choose **Models** to change it. Keep the app open. The first download is large. You only need one model.
 3. Try **Chat** with a question of your own. A useful starting point is “If people are born with very different resources, what can society change without taking away their freedom?”
-4. Edit **Ideals** and save. That starts a fresh conversation. Try **World** and ask the AI to govern a year. Check the figures before accepting its explanation. You can choose the policy yourself or reset the world and try again.
+4. Edit **Ideals** and save. That starts a fresh conversation. Open **World**, edit the next priority and tap **Let AI choose**. You can also tap **Choose a policy myself** with or without a model.
 
-**0.001** starts the general AI series. The earlier 1.0.x numbers belonged to the dashboard prototype. Android uses a higher internal version code (3) and the same signing certificate for this upgrade. This release ships an arm64-v8a library. It cannot run on a 32-bit Android system or an Intel emulator.
+**0.002** follows the first chat release, 0.001. The earlier 1.0.x numbers belonged to the dashboard prototype. Android uses a higher internal version code (4) and the same signing certificate for this upgrade. This release ships an arm64-v8a library. It cannot run on a 32-bit Android system or an Intel emulator.
+
+## Explore the app
+
+![Native Android views showing the chat home, a Qwen3 0.6B reply and a manually selected policy](preview.png)
+
+- **Chat** has a fixed message box. The pencil starts a new conversation, the clock reopens chats and the moon switches themes. The model name opens the model list. Copy a response or use the circular arrows to regenerate the latest one. Stopping a retry restores the original response.
+- **History** keeps the 12 most recent chats and up to 20 exchanges in each. Tap **Save on this phone** to retain them between sessions. Turning it off removes the stored copy after confirmation. The trash icon removes one conversation. A saved conversation about a simulation includes that year's results.
+- **World** shows how the budget is split before you choose. After a decision, switch between poverty and harm counts. Each comparison uses the same events. Tap **View forecast and countries** to compare the selected forecast with its outcome. **Undo last year** replays earlier choices so you can try a different one. **Discuss this year** starts a separate conversation with the results attached. The world itself stays in memory for this session.
+- **Ideals** accepts your own text and optional suggestions. Save to apply it. The model can still ignore a principle or get an answer wrong.
 
 ## Which model?
 
@@ -24,7 +33,7 @@ Sizes use decimal GB. The APK contains the engine. Models are separate Q4_K_M GG
 
 The app requests internet access for model downloads from Hugging Face and its file hosts. These services can see the download request, including your network address. The downloader checks the size and SHA-256 of the file, attempts to resume interrupted downloads and starts over if the server ignores a range request. Remove a model in **Models** to free storage. Model names, checksums and source URLs are listed in [Weights.java](src/Weights.java). The APK contains no model service key.
 
-Chat and policy votes run locally on the CPU. The chat retains up to six earlier turns as space allows, with a 2,048-token window and up to 320 reply tokens. The screen can show more messages than the model remembers. Chats and simulation state are kept in memory. Principles and model selection persist on this phone. Saving new principles changes the model’s instructions. No training on your messages occurs. The separate optional research dashboard uses Android System WebView. External source links open your web browser.
+Chat and policy votes run locally on the CPU. The chat retains up to six earlier turns as space allows, with a 2,048-token window and up to 320 reply tokens. The screen can show more messages than the model remembers. The model receives only completed exchanges from the selected conversation. History is in memory by default. Opted-in history, saved principles, theme and model selection use Android app-private storage. Saved text has no additional app-level encryption. Anyone with access to the unlocked app can read it. Saving new principles changes the model’s instructions. No training on your messages occurs. The separate optional research dashboard uses Android System WebView. External source links open your web browser.
 
 ## How the simulated government works
 
@@ -57,7 +66,7 @@ For the APK also install Android SDK platform 35, build tools 35.0.0, NDK r27d, 
 
 ```sh
 bash android/build.sh
-"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-0.001.apk
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-0.002.apk
 (cd android/releases && sha256sum -c SHA256SUMS)
 ```
 
