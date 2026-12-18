@@ -18,7 +18,7 @@ Perplexity on supplied reference answers, lower is better. All three projections
 
 The 10,000 paired bootstrap resamples give 95% relative perplexity intervals of 0.772–0.988 for reasoning and 0.841–1.002 for Hebrew. Uncertainty is large. These scores measure prediction of wording, not correctness. English results are mixed, including regressions. The public set is the same selected sample documented in the [0.006 study](README.md).
 
-The [generation probe](Probe.java) compares frozen and tuned replies at the same seed without app logic. The tuned model rejected the false claim that every fruit is a pear, but still repeated a Hebrew greeting, mishandled a polite rewrite and failed to subtract expenses in a budget question. The app separately labels its phrasebook, conversation helpers, memory lookups and checked calculations. The budget and greeting failures motivated regression cases. These helpers are not part of the model scores.
+The [generation probe](Probe.java) compares frozen and tuned replies at the same seed without app logic. The [paired outputs](samples7.tsv) use 0 for the frozen model and 1 for the fitted adapter. The tuned model rejected the false claim that every fruit is a pear, but still repeated a Hebrew greeting, mishandled a polite rewrite and failed to subtract expenses in a budget question. The app separately labels its phrasebook, conversation helpers, memory lookups and checked calculations. The budget and greeting failures motivated regression cases. These helpers are not part of the model scores.
 
 ## Reproduction
 

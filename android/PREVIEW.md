@@ -8,9 +8,13 @@ The APK contains ARM64, ARMv7 and x86-64 libraries. Android 8 or later is requir
 
 The supplied file has 9,319,431 bytes. Its SHA-256 digest is `bda20bdee3b5ce51eeb81d7235dc08d3ec1e6f509bb1a95cffbdcdd6323d4bbb`. Its signing certificate SHA-256 is `5800d84bf20a726b3f0880ebbe77dd3186fe6f5e1b2e2bb44b4360be0377d3f3`. A rebuild with a different key has different digests.
 
-SDK signature checks succeeded for API 26, 28, 33, 35 and 36. API 26 warned that it did not recognize the later v3 signature scheme. The ZIP check passed, and all three libraries have 16 KB ELF load alignment. The old 0.006 file matched its original checksum and verified successfully, but provided only an arm64-v8a library. Android's generic installation error cannot identify the cause on an individual phone.
+SDK signature checks succeeded for API 26, 28, 33, 35 and 36. API 26 warned that it did not recognize the later v3 signature scheme. The ZIP check passed, and all three libraries have 16 KB ELF load alignment. The old 0.006 file matched its original checksum and verified successfully, but provided only an arm64-v8a library. The archived 0.005 and 0.006 packages shared the same signing certificate and package name.
+
+On the same Android 13 AOSP x86-64 emulator, 0.006 failed with `INSTALL_FAILED_NO_MATCHING_ABIS` and the signed 0.007 preview installed successfully. The initial launch command exceeded its wait time. The home screen rendered behind a System UI timeout dialog. Several Android services stalled on this software-only emulator. Treat this as an install and initial render check. It does not establish normal phone performance. Android's generic installation error cannot identify the cause on an individual phone.
 
 For a more specific installation result on your own trusted Android test device, run `adb install -r AIdealAI-0.007.apk` with Android platform tools. Record the exact INSTALL_FAILED code. Do not disable device protections. A phone must have room for the app, working storage and any model downloaded later.
+
+Set `APK` to the absolute APK path when running `bash android/test/tools.sh` to include the package checks. A separate host check opened the actual APK lesson asset with a 32 MB Java heap. It found 173 of the 188 exact lesson titles first and all 188 in the top ten. This title check is easier than the question set below. A randomized check of 10,000 integer budget comparisons passed.
 
 ## Test and reproduce
 
