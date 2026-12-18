@@ -59,6 +59,20 @@ function evaluate(data){
     return [means[50],means[1949]];
   }
   console.log('Paired 95% intervals vs across and shared buffer',interval(1),interval(6));
+  // Ceiling for any chooser of these rules: pick each world's best allowed rule
+  // with hindsight of its actual harvests. Better forecasts cannot beat this.
+  const score=({missed:[a,b]})=>a+b+Math.max(a,b);
+  let ceiling=0;
+  for(const {trials} of data){
+    const ref=trials[1].missed;
+    let best=1;
+    for(const i of [5,4,6]){
+      const m=trials[i].missed;
+      if(m[0]<=ref[0] && m[1]<=ref[1] && score(trials[i])<=score(trials[best])) best=i;
+    }
+    ceiling+=trials[best].total;
+  }
+  console.log('Hindsight ceiling for the learned choice, mean total',ceiling/data.length);
   console.table(rows);
   console.log({choices,anyVillageWorseThanAcross:harm,meanAbsoluteError:error/(options.length*data.length)});
   if(!Number.isFinite(error)) throw Error('Training failed');
