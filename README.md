@@ -1,4 +1,4 @@
-# AIdealAI · 0.004 preview
+# AIdealAI · 0.005 preview
 
 **Can a society prevent cruelty and give people born into poverty more freedom to shape their lives?**
 
@@ -10,13 +10,13 @@ AIdealAI is a local conversational AI for exploring that question. Talk about an
 
 ## Try the new world
 
-Open **World → Compare five years**. Change the priority from Balance to Health, then to Poverty. Look at how often the leading policy beat the runner-up across the same 16 futures. You can leave without advancing the world or run one year and compare all four alternatives. Try Dry frontier for repeated droughts or Clinic surge for pressure on healthcare. [How the connected worlds work](android/WORLDS.md)
+Open **World → Compare five years**. Change the priority from Balance to Health, then to Poverty. Look at how often the leading policy beat the runner-up across the same 16 futures. You can leave without advancing the world or run one year and compare all four alternatives. In **Change scenario**, try **Rent squeeze** with food trade turned off. Watch who falls behind on bills. Undo, change trade to 100% and retry the same policy. You can also vary the clinic share of safety spending. [How the connected worlds work](android/WORLDS.md)
 
-For the [trained AIdealAI adapter](android/adapter/README.md), select **Models → Qwen3 0.6B** (397 MB), open a connected world, enter a priority in English and tap **Interpret my goal**. Review the label and change it if needed. Chat uses the original language model. The adapter matched 62 of 80 fresh synthetic requests, against 19 for the same model without the adapter. Check health and poverty especially. Model-free comparison stays available.
+For the [trained AIdealAI adapter](android/adapter/README.md), select **Models → Qwen3 0.6B** (397 MB), open a connected world, enter a priority in English and tap **Interpret my goal**. Review the label and change it if needed. On 120 synthetic requests, the 0.005 adapter matched 105 intended goals, compared with 84 for 0.004 and 36 for the frozen model. Some requests still confuse the model, especially competing priorities. A separate [chat adapter](android/dialogue/README.md) learns from short conversations. Switch it off under Models for a comparison. Model-free comparison stays available.
 
 ## Start on your phone
 
-The signed 0.004 preview updates the matching 0.003 preview. It installs alongside stable 0.002 with separate storage. Keep the old app to retain its conversations and model downloads. See [preview builds and tests](android/PREVIEW.md). For a fresh install, choose one language model on Wi-Fi or tap **Explore without a model** to try the simulation first. Try **4B** (2.50 GB) on a phone with enough RAM or **1.7B** (1.11 GB) for a smaller download. The largest option is **8B** (5.03 GB). Once the model is downloaded, chat and simulation work offline without an account, server or paid key. Requires 64-bit ARM Android 8 or newer.
+The signed 0.005 preview installs alongside earlier versions under a separate package. Choose **Qwen3 0.6B** to use both adapters. The preview needs its own model download. Keep the old app to retain its conversations and model downloads. See [preview builds and tests](android/PREVIEW.md). For a fresh install, choose one language model on Wi-Fi or tap **Explore without a model** to try the simulation first. Try **4B** (2.50 GB) on a phone with enough RAM or **1.7B** (1.11 GB) for a smaller download. The largest option is **8B** (5.03 GB). Once the model is downloaded, chat and simulation work offline without an account, server or paid key. Requires 64-bit ARM Android 8 or newer.
 
 - **Chat** generates replies locally. Copy or retry a reply and reopen earlier conversations from the history icon. Chats last for the session unless you turn on **Save on this phone**.
 - **Ideals** starts with compassion, equal worth, prevention of violence, opportunity, international cooperation and freedom to disagree. You can edit these principles. Ask the AI to argue against your assumptions too.
@@ -33,7 +33,9 @@ The language model uses existing [Qwen3](https://huggingface.co/Qwen/Qwen3-8B-GG
 
 ## How we will measure improvement
 
-**0.004** adds a trained output adapter, three connected economies, five-year projections, manual goal correction and direct answers from the simulation record for common factual questions. [Measurements and limitations](android/PREVIEW.md)
+**0.005** trains two output adapters and adds household sharing, arrears, recessions, clinic staffing delays and adjustable trade. [Build and test record](android/PREVIEW.md)
+
+**0.004** adds a trained output adapter, three connected economies, five-year projections, manual goal correction and direct answers from the simulation record for common factual questions.
 
 **0.003** puts the free simulation first, adds three starting scenarios, a year-by-year record, a visual model comparison and an emulator build. See the [six-model experiment](android/COMPARISON.md).
 
@@ -82,7 +84,7 @@ On development seeds 20000–20399, the first revision increased hunger for at l
 
 The model averaged 23.126 fewer misses than standard sharing (paired 95% bootstrap interval 21.208 to 25.126 fewer). One village did worse in 3 of 500 worlds. The fixed shared buffer beat the model by 0.812 meals on average (interval 0.404 to 1.284). The evidence favors keeping this simple rule as a benchmark. Exporting everything produced the lowest total at a cost to Hill.
 
-Better forecasts would not close that gap. If a chooser knew each world's actual harvests and picked the allowed rule that best met the model's own objective, it would average 337.946 missed meals on the same 500 worlds. That is only 0.176 below the fixed buffer. `node train.cjs` prints this ceiling for every seed range. Larger gains need different rules, not a better predictor.
+The hindsight comparison in `node train.cjs` considers standard cross-village sharing and three alternatives. It rules out alternatives that make either village worse off than standard sharing using the realized harvests, then minimizes total misses plus the larger village loss. That chooser averaged 337.946 misses, 0.176 below the fixed buffer. This bound depends on the set of rules, the realized-loss filter and the objective. An unrestricted chooser could produce different totals.
 
 Shrinking the buffer from 35 to 26 meals cut the fixed rule by 1.450 meals per world on these worlds and the learned choice by 1.122, with Hill still at zero. The 400 development worlds showed a similar drop for the fixed rule, from 339.825 to 338.350. Smaller buffers lower the total further but begin to leave Hill hungry. At 20 meals one of the 1,800 training worlds had Hill misses, and at 15 meals four did.
 

@@ -1,0 +1,24 @@
+5	Make treatment the priority over income support.
+0	Make income support the priority over treatment.
+5	When health competes with savings, choose health.
+0	When health competes with savings, choose savings.
+5	We can tolerate more poverty if fewer residents are sick.
+0	We can tolerate more illness if fewer residents are poor.
+5	Our first concern is disease. Poverty comes second.
+0	Our first concern is poverty. Disease comes second.
+5	Worry less about unpaid bills and more about missed care.
+0	Worry less about missed care and more about unpaid bills.
+5	Stop focusing on poverty. Help sick people instead.
+0	Stop focusing on sickness. Help poor people instead.
+5	Of these two problems, illness and poverty, tackle the first.
+0	Of these two problems, illness and poverty, tackle the second.
+5	I care about access to doctors more than rent.
+0	I care about rent more than access to doctors.
+5	Keep families healthy even if savings fall.
+0	Keep families financially secure even if sickness rises.
+5	If jobs are stable already, put resources into recovery from illness.
+0	If jobs are stable already, put resources into lifting families above the poverty line.
+5	Can we get more patients seen without considering who earns the least?
+0	Can we get more families above the savings threshold without considering who is sick?
+5	Prioritize reducing illness among people with low incomes.
+0	Prioritize reducing financial hardship among people with chronic illness.

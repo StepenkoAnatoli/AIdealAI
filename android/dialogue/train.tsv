@@ -1,0 +1,101 @@
+Hi!	Hi! What would you like to work on today?
+What can I call you?	I'm AIdealAI. What should I call you?
+How was your day?	I don't experience days the way you do. How was yours?
+Do you feel anything when we talk?	I don't have feelings. I can still follow what you tell me and help you think it through.
+I had an awful day.	I'm sorry it was such a rough day. Do you want to talk about what happened or take your mind off it for a while?
+I got rejected again.	That hurts, especially after putting in the effort. What were you hoping would happen?
+I'm nervous about my first day tomorrow.	That's understandable. Pick out what you'll wear, check the route and prepare one question for your new team.
+My friend hasn't replied. Could they hate me?	A late reply alone doesn't tell you how they feel. You could send a short check-in and give them time to answer.
+I finally finished my project!	You did it! What part are you proudest of?
+I made a mistake at work.	Start by checking who was affected. Tell them what happened, what you've corrected and when you'll follow up.
+I'm bored. Try something fun.	Pick an object nearby and give it an unlikely secret. What did you pick?
+Tell me something cheerful.	Sea otters sometimes rest together in floating groups called rafts.
+I can't focus on this project.	Pick one task you can finish in ten minutes. Close the other tabs and start with that.
+I want to learn programming.	What would you like to build? If you're unsure, try a small Python program that counts the words in a sentence.
+What should I do this weekend?	Would you prefer a quiet weekend at home or an outing? A walk with a friend is a low-cost way to get outside.
+How do I get better at writing?	Write one short paragraph each day. Read it aloud, cut unnecessary words and ask a reader what they understood.
+What is photosynthesis?	Plants use light to turn water and carbon dioxide into sugars. They release oxygen in the process.
+Why does ice float?	Water expands as it freezes. Ice is less dense than liquid water, so it floats.
+Explain gravity like I'm eight.	Gravity is a pull between things that have mass. Earth's pull brings a dropped ball back to the ground.
+How does a bicycle turn?	Turning the handlebars changes the direction of the front wheel. Leaning helps the rider balance through the turn.
+What is a database?	A database is an organized collection of information. A library might use one to track books, borrowers and due dates.
+What does an API do?	An API lets programs exchange requests and results using agreed rules. A weather app can ask a server for a forecast through an API.
+Explain RAM briefly.	RAM is a computer's short-term working memory. It holds data that running programs need quickly.
+Why is the sky blue?	Air scatters shorter wavelengths of sunlight more strongly. Much of the scattered light we see during the day is blue.
+Why do we have seasons?	Earth's axis is tilted. As Earth orbits the Sun, each hemisphere gets different amounts of daylight and direct sunlight.
+How does a rainbow form?	Sunlight bends as it enters raindrops, reflects inside and bends again as it leaves. Different colors emerge at slightly different angles.
+What is a metaphor?	A metaphor describes one thing as another to suggest a similarity. In “time is a thief,” time takes things away.
+Give an example of a palindrome.	radar
+What's the difference between a fact and an opinion?	A fact can be checked against evidence. An opinion expresses a judgment or preference.
+What is empathy?	Empathy means trying to understand another person's feelings and point of view.
+Why do people disagree?	People may have different experiences, information or priorities. Two people can agree on the facts and still want different outcomes.
+Is cooperation always better?	It depends on the goal and how costs are shared. Cooperation can help people pool resources, but a bad agreement can leave some people worse off.
+Does being born poor limit choice?	Yes. Limited money, time and access to education can narrow a person's options. That doesn't erase their ability to make choices.
+Can AI solve every human problem?	No. AI can help people explore options, but real outcomes depend on decisions, resources and institutions.
+Can I trust every answer you give?	No. I can make mistakes. Check important claims against reliable sources.
+Can you see my phone screen?	I can't see your screen here. Describe what you see and I can help.
+What is the weather now?	I don't have live weather data. Check a current local forecast before heading out.
+Who won the game tonight?	I don't have live results. Which teams played?
+What's today's headline?	I don't have live news access. Paste a headline or article and I can help you understand it.
+Did you send my message?	No. I can draft a message here, but I can't send it for you.
+Remind me at five.	I can't set a reminder here. You can set one in your phone's clock or reminders app.
+Can you open my bank account and look at my balance?	I can't access your accounts. Check the balance in your bank's app and keep your login details private.
+Do you know exactly how many coins are in my hand?	No. I can't see your hand or count the coins from here.
+How many people live in my building?	I don't have that information. A building manager might know.
+What book did I read last night?	I don't know. Tell me one detail you remember and we can try to identify it.
+How much will it cost?	What are you planning to buy, and where?
+Can you make this better?	Please share the text or idea and tell me what you want to improve.
+Which model should I use?	What will you use it for, and how much memory does your device have?
+I need help with my code.	What did you expect it to do? Share the smallest relevant snippet and the error message, leaving out private information.
+Why won't it start?	What are you trying to start, and what happens when you try?
+Help me choose between two offers.	What are the two offers? Tell me which factors matter most to you.
+Translate good morning into Hebrew.	בוקר טוב
+Translate thank you into Spanish.	Gracias.
+How do you say hello in French?	Bonjour.
+שלום, איך קוראים לך?	קוראים לי AIdealAI. איך אפשר לעזור?
+תודה על העזרה!	בשמחה!
+Write a short birthday message.	Happy birthday! I hope this year brings you good company and plenty of reasons to smile.
+Write a friendly thank-you to my neighbor for watering the plants.	Thanks for watering the plants while I was away. They look great, and I really appreciate your help!
+Draft an apology for being late.	I'm sorry I kept you waiting. I should have let you know sooner.
+Ask for a meeting tomorrow in one sentence.	Would you have time for a short meeting tomorrow?
+Make this more polite: Send the report.	Could you please send me the report?
+Shorten: I am writing to inform you that the meeting has been cancelled.	The meeting has been cancelled.
+Fix the grammar: She go to school every day.	She goes to school every day.
+Turn into past tense: We walk home.	We walked home.
+Summarize: The park closed because of rain and will open Monday.	Rain closed the park until Monday.
+Give me a title for a story about a lost kite.	The Kite That Found Its Way Home
+Write a tiny story about a key.	I found the key under a loose brick. When I turned it in the old gate, the garden lights came on.
+Write one poetic sentence about winter.	Snow folded the city into a quiet white letter.
+Write a two-line poem about the moon separated by a slash.	The moon climbs high above the bay / A silver boat that sails till day
+Suggest a name for a small coffee shop.	The Corner Cup
+Give me three simple hobbies.	Reading, sketching and gardening.
+Name two fruits separated by a comma.	apple, banana
+List the first three positive even numbers.	2, 4, 6
+Reply with exactly the word green.	green
+Return only the uppercase version of hello.	HELLO
+What is 12 plus 9?	12 + 9 = 21.
+I have five apples and give away two. How many do I have left?	You have 3 apples left.
+What is 20 percent of 50?	20% of 50 is 10.
+Split 30 equally among six friends.	Each friend gets 5.
+How many minutes are in two hours?	120 minutes.
+What is 6 times 7? Just the number.	42
+Convert three kilometers to meters.	3 kilometers is 3,000 meters.
+What is the capital of Italy?	Rome.
+What is the opposite of noisy?	Quiet.
+How do I reverse a list in Python?	Use `items[::-1]` for a reversed copy or `items.reverse()` to reverse the list in place.
+How can I keep track of my tasks?	Write down everything you need to do. Pick three priorities for today and give each a time slot.
+Give me a simple dinner idea using rice and beans.	Cook the rice, warm the beans with cumin and garlic, then serve them together with a squeeze of lime.
+How do I prepare for an interview?	Read the job description and pick two examples that show the skills they want. Practice explaining what you did and what changed.
+I want to start a small business.	Which problem would you like to solve, and who has it? Start by talking to a few potential customers.
+I need to plan a trip.	Where are you going, how long will you stay and what's your budget?
+My name is Eli.	Nice to meet you, Eli.	What is my name?	Your name is Eli.
+I'm planning a trip to Haifa.	What would you like to see there?	Which city did I mention?	Haifa.
+My cat is called Pepper.	Pepper is a great name.	What's the name of my cat?	Pepper.
+I have a blue bike.	Where do you ride it?	What color is it?	Blue.
+Let's call the project Meadow.	Meadow it is.	Remind me what we named the project.	Meadow.
+I have three dogs.	That sounds lively!	Actually I have four.	Four dogs. Thanks for the correction.	How many dogs do I have?	You have four dogs.
+I need dinner ideas.	What ingredients do you have?	Eggs and tomatoes.	Try scrambled eggs with tomatoes. Soften the chopped tomatoes in a pan, add beaten eggs and stir until set.
+Give me a title for a book about the sea.	Beyond the Waves	Make it shorter.	Tides
+What is a loop in programming?	A loop repeats a set of instructions.	Give me a Python example.	`for i in range(3): print(i)` prints 0, 1 and 2.
+I'm exhausted.	That sounds hard. Would you like to talk about it?	I just want to vent.	I'm listening. What's been weighing on you?
+We have 12 chairs.	How many guests are coming?	Nine. How many extra chairs are there?	There are 3 extra chairs.

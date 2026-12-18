@@ -1,6 +1,6 @@
-# AIdealAI 0.004 preview
+# AIdealAI 0.005 preview
 
-[Build and test 0.004](PREVIEW.md) · [Benchmark](COMPARISON.md)
+[Build and test 0.005](PREVIEW.md) · [Benchmark](COMPARISON.md)
 
 ## Previous stable release 0.002
 
@@ -8,8 +8,8 @@
 
 ## On your phone
 
-1. Open the APK on a 64-bit ARM phone with Android 8 or newer. Tap **Install** or **Update**. See [Android’s installation guide](https://support.google.com/android/answer/9457058) if prompted about the source.
-2. The matching 0.003 preview keeps its model directory. The stable app uses separate storage. Otherwise use Wi-Fi. Tap **Download** for the suggested model or choose **Models** to change it. Keep the app open. The first download is large. You only need one model.
+1. Open the APK on a 64-bit ARM phone with Android 8 or newer. Tap **Install**. See [Android’s installation guide](https://support.google.com/android/answer/9457058) if prompted about the source.
+2. The new preview has separate storage. Keep older installations to retain their data. Use Wi-Fi and choose **Qwen3 0.6B** for both trained adapters. Tap **Download** for the suggested model or choose **Models** to change it. Keep the app open. The first download is large. You only need one model.
 3. Try **Chat** with a question of your own. A useful starting point is “If people are born with very different resources, what can society change without taking away their freedom?”
 4. Edit **Ideals** and save. That starts a fresh conversation. Open **World**. Tap **Compare five years** without a download. With Qwen3 0.6B on a connected world, tap **Interpret my goal** and review the goal. Other models offer **Let AI choose**. You can also tap **Choose a policy myself** with or without a model.
 
@@ -19,7 +19,7 @@
 
 ![Native Android views showing the chat home, a Qwen3 0.6B reply and a manually selected policy](preview.png)
 
-- **Chat** has a fixed message box. The pencil starts a new conversation, the clock reopens chats and the moon switches themes. The model name opens the model list. Copy a response or use the circular arrows to regenerate the latest one. Stopping a retry restores the original response.
+- **Chat** uses the [conversation adapter](dialogue/README.md) by default with Qwen3 0.6B. Toggle it under Models. Chat has a fixed message box. The pencil starts a new conversation, the clock reopens chats and the moon switches themes. The model name opens the model list. Copy a response or use the circular arrows to regenerate the latest one. Stopping a retry restores the original response.
 - **History** keeps the 12 most recent chats and up to 20 exchanges in each. Tap **Save on this phone** to retain them between sessions. Turning it off removes the stored copy after confirmation. The trash icon removes one conversation. A saved conversation about a simulation includes that year's results.
 - **World** shows how the budget is split before you choose. After a decision, switch between poverty and harm counts. Each comparison uses the same events. Tap **View forecast and countries** to compare the selected forecast with its outcome. **Undo last year** replays earlier choices so you can try a different one. **Discuss this year** starts a separate conversation with the results attached. The world itself stays in memory for this session.
 - **Ideals** accepts your own text and optional suggestions. Save to apply it. The model can still ignore a principle or get an answer wrong.
@@ -72,7 +72,7 @@ For the APK also install Android SDK platform 35, build tools 35.0.0, NDK r27d, 
 
 ```sh
 bash android/build.sh preview
-"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-0.004.apk
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-0.005.apk
 (cd android/releases && sha256sum -c SHA256SUMS)
 ```
 

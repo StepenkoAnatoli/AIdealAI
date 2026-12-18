@@ -28,7 +28,12 @@ final class LocalAI implements AutoCloseable {
     private static native int choice(long h);
     private static native void reset(long h);
     private static native void release(long h);
+    private static native void startChat(long h,int[] ids,float[] weights,float strength);
+    private static native int[] targets(long h,byte[] answer);
+    private static native float[] teacher(long h,int[] targets,int[] subset);
     private long handle;
+    float chatStrength;
+    private final boolean small;
     final long parameters;
     private final boolean hybrid, falcon;
     private final List<String> history = new ArrayList<>();
@@ -38,6 +43,7 @@ final class LocalAI implements AutoCloseable {
     int tokens;
 
     LocalAI(File file, int threads) {
+        small=file.getName().equals("Qwen3-0.6B-Q4_K_M.gguf");
         falcon = file.getName().startsWith("Falcon-H1-");
         hybrid = file.getName().startsWith("Qwen3-") && !file.getName().contains("Instruct-2507");
         handle = open(file.getAbsolutePath().getBytes(StandardCharsets.UTF_8), threads);
@@ -62,7 +68,13 @@ final class LocalAI implements AutoCloseable {
             if (first == history.size()) throw new IllegalArgumentException("Message too long for this model. Shorten the question or your principles.");
             ++first;
         }
-        do { check(stop); } while (!feed(handle));
+        if(useHistory && small && chatStrength>0){
+            do { check(stop); } while (!prefix(handle));
+            check(stop);
+            startChat(handle,ChatWeights.IDS,ChatWeights.W,chatStrength);
+        } else {
+            do { check(stop); } while (!feed(handle));
+        }
         check(stop);
     }
     String answer(String question, Consumer<String> update, BooleanSupplier stop, int seed) {
@@ -104,6 +116,18 @@ final class LocalAI implements AutoCloseable {
         do { check(stop); } while (!prefix(handle));
         check(stop);
         return goalFeatures(handle);
+    }
+    int[] tokenizeReply(String answer){
+        return targets(handle,answer.getBytes(StandardCharsets.UTF_8));
+    }
+    float[] trainingRow(String question,int[] target,int[] ids){
+        StringBuilder prompt=new StringBuilder(turn("system",ROLE+IDEALS));
+        for(String pair:history)prompt.append(pair);
+        prompt.append(turn("user",question)).append("<|im_start|>assistant\n<think>\n\n</think>\n\n");
+        if(!small || !begin(handle,prompt.toString().getBytes(StandardCharsets.UTF_8),target.length,42))
+            throw new IllegalArgumentException("Training prompt too long or wrong model");
+        while(!prefix(handle)) {}
+        return teacher(handle,target,ids);
     }
     int choose(String ballot, BooleanSupplier stop) {
         prepare("Choose one policy for a fictional society. Use these priorities:\n" + ideals,

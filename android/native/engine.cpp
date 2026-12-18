@@ -16,6 +16,24 @@ struct Engine {
     llama_sampler *sampler = nullptr;
     const llama_vocab *vocab = nullptr;
     std::vector<llama_token> prompt, cache;
+    // Sparse output projection, loaded only for a supervised chat turn.
+    std::vector<int> ids;
+    std::vector<float> factors;
+    static constexpr int width=1024, rank=8, offset=(width+1)*rank;
+    float strength=0;
+    void adapt(){
+        float *logits=llama_get_logits_ith(ctx,-1);
+        float *hidden=llama_get_embeddings_ith(ctx,-1);
+        if(!logits||!hidden)throw std::runtime_error("Missing chat activations.");
+        float z[rank];
+        std::copy_n(factors.data()+width*rank,rank,z);
+        for(int i=0;i<width;i++)for(int j=0;j<rank;j++)z[j]+=hidden[i]*factors[i*rank+j];
+        for(size_t i=0;i<ids.size();i++){
+            float v=0;
+            for(int j=0;j<rank;j++)v+=z[j]*factors[offset+i*rank+j];
+            logits[ids[i]]+=strength*std::clamp(v,-2.f,2.f);
+        }
+    }
     ~Engine() {
         if (sampler) llama_sampler_free(sampler);
         if (ctx) llama_free(ctx);
@@ -34,6 +52,7 @@ struct Engine {
     }
     // Reuse a common prefix. Always evaluate the last prompt token for fresh logits.
     void prepare(const std::string &text, int budget, int seed) {
+        if(strength>0){llama_set_embeddings(ctx,false);strength=0;}
         prompt.resize(text.size() + 32);
         int n = llama_tokenize(vocab, text.data(), text.size(), prompt.data(), prompt.size(), false, true);
         if (n <= 0) throw std::runtime_error("Cannot tokenize input.");
@@ -110,6 +129,7 @@ extern "C" JNIEXPORT jboolean JNICALL API(feed)(JNIEnv *env,jclass,jlong h) {
 extern "C" JNIEXPORT jbyteArray JNICALL API(next)(JNIEnv *env,jclass,jlong h) {
     try {
         auto &e = get(h);
+        if(e.strength>0)e.adapt();
         auto t = llama_sampler_sample(e.sampler, e.ctx, -1);
         if (llama_vocab_is_eog(e.vocab, t)) return nullptr;
         char buf[1024];
@@ -183,3 +203,73 @@ extern "C" JNIEXPORT jboolean JNICALL API(prefix)(JNIEnv *env,jclass,jlong h) {
         return e.cache.size()+1 == e.prompt.size();
     } catch (const std::exception &ex) { report(env, ex); return false; }
 }
+
+static std::vector<int> validated(Engine &e,JNIEnv *env,jintArray src,int limit){
+    int n=env->GetArrayLength(src);
+    if(n<=0||n>limit||llama_model_n_embd(e.model)!=1024||e.cache.size()+1!=e.prompt.size())
+        throw std::runtime_error("Incompatible chat state.");
+    std::vector<int> ids(n);
+    env->GetIntArrayRegion(src,0,n,ids.data());
+    for(int id:ids)if(id<0||id>=llama_vocab_n_tokens(e.vocab))throw std::runtime_error("Invalid token.");
+    return ids;
+}
+extern "C" JNIEXPORT void JNICALL API(startChat)(JNIEnv *env,jclass,jlong h,jintArray ids,jfloatArray w,jfloat scale){
+    try{
+        auto &e=get(h);
+        e.ids=validated(e,env,ids,4096);
+        int len=env->GetArrayLength(w);
+        if(len!=int(Engine::offset+e.ids.size()*Engine::rank)||!(scale>0&&scale<=1))
+            throw std::runtime_error("Chat projection shape.");
+        e.factors.resize(len);
+        env->GetFloatArrayRegion(w,0,len,e.factors.data());
+        e.strength=scale;
+        llama_set_embeddings(e.ctx,true);
+        e.append(&e.prompt.back(),1);
+    }catch(const std::exception &ex){report(env,ex);}
+}
+
+#ifndef __ANDROID__
+// Host training. Include the end of turn token and normalize over the full vocabulary.
+extern "C" JNIEXPORT jintArray JNICALL API(targets)(JNIEnv *env,jclass,jlong h,jbyteArray text){
+    try{
+        auto &e=get(h);
+        std::string s=bytes(env,text);
+        int ids[64];
+        int n=llama_tokenize(e.vocab,s.data(),s.size(),ids,63,false,false);
+        if(n<=0)throw std::runtime_error("Reply needs 1 to 63 tokens.");
+        ids[n++]=llama_vocab_eot(e.vocab);
+        auto out=env->NewIntArray(n);
+        if(out)env->SetIntArrayRegion(out,0,n,ids);
+        return out;
+    }catch(const std::exception &ex){report(env,ex);return nullptr;}
+}
+extern "C" JNIEXPORT jfloatArray JNICALL API(teacher)(JNIEnv *env,jclass,jlong h,jintArray target,jintArray subset){
+    try{
+        auto &e=get(h);
+        auto ids=validated(e,env,target,64),selected=validated(e,env,subset,4096);
+        int n=ids.size(),k=selected.size(),v=llama_vocab_n_tokens(e.vocab);
+        ids.insert(ids.begin(),e.prompt.back());
+        llama_set_embeddings(e.ctx,true);
+        try{e.append(ids.data(),n);}catch(...){llama_set_embeddings(e.ctx,false);throw;}
+        llama_set_embeddings(e.ctx,false);
+        int cols=1026+k;
+        std::vector<float> rows(n*cols);
+        for(int i=0;i<n;i++){
+            auto *logits=llama_get_logits_ith(e.ctx,i);
+            auto *hidden=llama_get_embeddings_ith(e.ctx,i);
+            if(!logits||!hidden)throw std::runtime_error("Missing training outputs.");
+            float peak=*std::max_element(logits,logits+v);
+            double total=0;
+            for(int j=0;j<v;j++)total+=std::exp(logits[j]-peak);
+            double norm=peak+std::log(total);
+            float *row=rows.data()+i*cols;
+            row[0]=ids[i+1];row[1]=logits[ids[i+1]]-norm;
+            std::copy_n(hidden,1024,row+2);
+            for(int j=0;j<k;j++)row[1026+j]=logits[selected[j]]-norm;
+        }
+        auto out=env->NewFloatArray(rows.size());
+        if(out)env->SetFloatArrayRegion(out,0,rows.size(),rows.data());
+        return out;
+    }catch(const std::exception &ex){report(env,ex);return nullptr;}
+}
+#endif
