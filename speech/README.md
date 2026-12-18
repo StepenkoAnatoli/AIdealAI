@@ -18,14 +18,14 @@ whisper-server --port 8178 -l auto -m models/ggml-base.bin
 
 Port 8178 keeps the speech server apart from a chat model server on 8080. To use another port, set `AIDEAL_WHISPER`, for example `AIDEAL_WHISPER=http://127.0.0.1:9000/inference node server.cjs`.
 
-`AIDEAL_WHISPER` must point at this computer (`127.0.0.1`, another `127.x.x.x` address, `localhost` or `[::1]`), so the promise above holds. Any other address is refused. AIdealAI also refuses redirects from the speech server, so a local server can't pass your recording on. If you really want a speech server on another machine, set `AIDEAL_WHISPER_REMOTE=1` as well. AIdealAI then warns in the terminal and under the message box each time a recording leaves this computer.
+`AIDEAL_WHISPER` must point at this computer (`127.0.0.1`, another `127.x.x.x` address, `localhost` or `[::1]`), so the promise above holds. Any other address is refused. AIdealAI also refuses redirects from the speech server, so a local server can't pass your recording on. If you really want a speech server on another machine, set `AIDEAL_WHISPER_REMOTE=1` as well. AIdealAI then warns in the terminal. In the page, pressing **Speak** first asks AIdealAI where recordings go, so the speech server's address is shown before the microphone opens, while you record, while it is sent and in any error message.
 
 ## Limits
 
 - Whisper can mishear names, numbers and mixed languages, so always read the text before sending it.
 - On silence it sometimes writes markers such as `[BLANK_AUDIO]`. AIdealAI removes text in square or round brackets, so a silent recording never becomes a message. Spoken words that Whisper puts in brackets are removed too.
 - Recordings longer than two minutes are refused. The button stops by itself after 60 seconds.
-- Only one recording runs at a time. Changing the world or clearing the chat stops the recording and throws away words that haven't arrived yet, so they never land in the new conversation.
+- Only one recording runs at a time. Changing the world or clearing the chat stops the recording, cancels an upload that has started and throws away words that haven't arrived yet, so nothing from the old conversation lands in the new one.
 - Dictated words are added after what you already typed and never push the message past 2,000 characters. Your own text is never cut. If the words don't all fit, AIdealAI keeps what fits, ending on a whole word, and says how many characters were left out.
 - The Android app doesn't have voice input yet.
 

@@ -259,12 +259,20 @@ function releaseSpeech(owned){
   clearTimeout(owned.timer);
   const closing=owned.context?.close();
   owned.context=null;
-  return closing||Promise.resolve();
+  // A failed close must not stop the clean-up or leave Speak disabled.
+  return Promise.resolve(closing).catch(()=>{});
+}
+// True while this recording still belongs to the conversation on screen.
+function current(owned){ return speech===owned && owned.revision===revision; }
+// Where the server said recordings go, said before anything is recorded or sent.
+function whereNote(owned){
+  return owned.where?.remote?' Your recording goes to the speech server at '+owned.where.host+', outside this computer.':'';
 }
 function cancelSpeech(){
   if(!speech) return;
   const owned=speech;
   speech=null;
+  owned.abort?.abort();
   releaseSpeech(owned);
   el('mic').textContent='Speak';
   el('mic').setAttribute('aria-pressed','false');
@@ -295,25 +303,30 @@ async function stopRecording(){
   el('mic').textContent='Speak';
   el('mic').setAttribute('aria-pressed','false');
   el('mic').disabled=true;
-  const rate=owned.context.sampleRate, chunks=owned.chunks;
-  await releaseSpeech(owned);
-  const length=chunks.reduce((n,c)=>n+c.length,0), all=new Float32Array(length);
-  chunks.reduce((at,c)=>(all.set(c,at),at+c.length),0);
-  el('status').textContent='Turning your recording into text on this computer…';
   try {
+    const rate=owned.context.sampleRate, chunks=owned.chunks;
+    await releaseSpeech(owned);
+    // Clearing the chat while the microphone was closing cancels the recording: nothing is sent.
+    if(!current(owned)) return;
+    const length=chunks.reduce((n,c)=>n+c.length,0), all=new Float32Array(length);
+    chunks.reduce((at,c)=>(all.set(c,at),at+c.length),0);
+    el('status').textContent=owned.where?.remote
+      ?'Sending your recording to the speech server at '+owned.where.host+', outside this computer…'
+      :'Turning your recording into text on this computer…';
+    owned.abort=new AbortController();
     const response=await fetch('/transcribe',{method:'POST',headers:{'Content-Type':'audio/wav'},
-      body:encodeWav(downsample(all,rate))});
+      body:encodeWav(downsample(all,rate)),signal:owned.abort.signal});
     const words=await response.text();
-    if(speech!==owned || owned.revision!==revision) return;
+    if(!current(owned)) return;
     if(!response.ok) throw Error(words);
     const left=insertWords(el('question'),words);
-    const remote=response.headers?.get?.('X-AIdeal-Speech')==='remote'
-      ?' Your recording went to the speech server set in AIDEAL_WHISPER, outside this computer.':'';
+    const remote=owned.where?.remote || response.headers?.get?.('X-AIdeal-Speech')==='remote';
     el('status').textContent=(left
       ?'Only part of what you said fit in the message box ('+(el('question').maxLength>0?el('question').maxLength:2000).toLocaleString('en')+' characters at most). '+left+(left===1?' character was':' characters were')+' left out.'
-      :'Check the text, then press Send.')+remote;
+      :'Check the text, then press Send.')
+      +(remote?(whereNote(owned)||' Your recording went to the speech server set in AIDEAL_WHISPER, outside this computer.'):'');
   } catch(error){
-    if(speech===owned && owned.revision===revision) el('status').textContent=error.message;
+    if(current(owned)) el('status').textContent=(error.message||'Voice input stopped.')+whereNote(owned);
   } finally {
     if(speech===owned){speech=null; el('mic').disabled=offline;}
   }
@@ -327,6 +340,18 @@ el('mic').onclick=async()=>{
   // Claim the slot before the first await so a second click cannot open a second microphone.
   const owned=speech={state:'starting',revision,chunks:[]};
   el('mic').disabled=true;
+  // Ask the server where a recording would go before the microphone is opened, so a speech
+  // server outside this computer is never a surprise.
+  try { owned.where=await (await fetch('/speech')).json(); } catch { owned.where=null; }
+  if(!current(owned)) return;
+  if(!owned.where?.ready){
+    speech=null;
+    el('mic').disabled=offline;
+    el('status').textContent=owned.where?.message||'AIdealAI could not check its speech settings. Is node server.cjs still running?';
+    return;
+  }
+  if(owned.where.remote) el('status').textContent='Your recording will go to the speech server at '+owned.where.host+
+    ', outside this computer. Allow the microphone to go on, or block it to stop.';
   try {
     owned.stream=await media.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
     if(speech!==owned) return releaseSpeech(owned);
@@ -340,13 +365,13 @@ el('mic').onclick=async()=>{
     el('mic').textContent='Stop';
     el('mic').setAttribute('aria-pressed','true');
     el('mic').disabled=false;
-    el('status').textContent='Listening. Press Stop when you are done (60 seconds at most).';
+    el('status').textContent='Listening. Press Stop when you are done (60 seconds at most).'+whereNote(owned);
   } catch {
     releaseSpeech(owned);
     if(speech===owned){
       speech=null;
       el('mic').disabled=offline;
-      el('status').textContent='No microphone access. Allow the microphone for this page or type instead.';
+      el('status').textContent='No microphone access. Allow the microphone for this page or type instead.'+whereNote(owned);
     }
   }
 };

@@ -179,30 +179,37 @@ test('Speak button records, puts the words in the box and never sends them by it
 
 // A page with a fake microphone and a fake /transcribe, for the recording life cycle.
 // getUserMedia and /transcribe wait until the test lets them go.
-function page({failContext = false, failNode = false} = {}) {
+function page({failContext = false, failNode = false, close = 'now', where = {ready: true, remote: false, host: '127.0.0.1:8178'}} = {}) {
   const fields = {};
   for (const [, id] of html.matchAll(/id="(\w+)"/g))
     fields[id] = {value: '', clientWidth: 320, setAttribute(k, v) { this[k] = v; }, append() {},
       checkValidity: () => true, reportValidity: () => true};
   fields.question.maxLength = 2000;
-  const counts = {mics: 0, stopped: 0, closed: 0, transcribe: 0, chats: 0};
-  const pending = {mic: [], words: []};
+  const counts = {mics: 0, stopped: 0, closed: 0, transcribe: 0, chats: 0, checks: 0, signals: []};
+  const pending = {mic: [], words: [], close: []};
   let node;
   class FakeContext {
     constructor() { if (failContext) throw Error('no audio device'); this.sampleRate = 48000; this.destination = {}; }
     createMediaStreamSource() { return {connect() {}}; }
     createScriptProcessor() { if (failNode) throw Error('not supported'); return node = {connect() {}, disconnect() {}}; }
-    close() { counts.closed++; return Promise.resolve(); }
+    close() {
+      counts.closed++;
+      if (close === 'reject') return Promise.reject(Error('close failed'));
+      if (close === 'later') return new Promise(resolve => pending.close.push(resolve));
+      return Promise.resolve();
+    }
   }
   const navigator = {mediaDevices: {getUserMedia: () => new Promise(resolve => {
     counts.mics++;
     pending.mic.push(() => resolve({getTracks: () => [{stop: () => counts.stopped++}]}));
   })}};
-  const fakeFetch = route => {
+  const fakeFetch = (route, options = {}) => {
     if (route === '/chat') { counts.chats++; return new Promise(() => {}); }
+    if (route === '/speech') { counts.checks++; return Promise.resolve({json: async () => where}); }
     counts.transcribe++;
-    return new Promise(resolve => pending.words.push((text, headers = {}) =>
-      resolve({ok: true, text: async () => text, headers: {get: name => headers[name] ?? null}})));
+    counts.signals.push(options.signal);
+    return new Promise(resolve => pending.words.push((text, headers = {}, ok = true) =>
+      resolve({ok, text: async () => text, headers: {get: name => headers[name] ?? null}})));
   };
   Function('document', 'window', 'fetch', 'navigator', script)(
     {getElementById: id => fields[id], createElement: () => ({})}, {AudioContext: FakeContext}, fakeFetch, navigator);
@@ -210,7 +217,10 @@ function page({failContext = false, failNode = false} = {}) {
   const speak = () => { const audio = tone(1);
     for (let at = 0; at < audio.length; at += 4096)
       node.onaudioprocess({inputBuffer: {getChannelData: () => audio.subarray(at, at + 4096)}}); };
-  return {fields, counts, pending, tick, speak};
+  const waitFor = async ready => { for (let i = 0; i < 100 && !ready(); i++) await tick(); assert(ready(), 'timed out'); };
+  // Let the browser's microphone question be answered with yes.
+  const grant = async () => { await waitFor(() => pending.mic.length); pending.mic.shift()(); };
+  return {fields, counts, pending, tick, speak, waitFor, grant};
 }
 
 test('Two quick presses of Speak open one microphone, and a failed start releases it', async () => {
@@ -218,9 +228,10 @@ test('Two quick presses of Speak open one microphone, and a failed start release
   const first = p.fields.mic.onclick(), second = p.fields.mic.onclick();
   assert.equal(p.fields.mic.disabled, true);
   await second;
-  assert.equal(p.counts.mics, 1);
-  p.pending.mic.shift()();
+  await p.grant();
   await first;
+  assert.equal(p.counts.mics, 1);
+  assert.equal(p.counts.checks, 1);
   assert.equal(p.fields.mic.textContent, 'Stop');
   p.speak();
   const stopping = p.fields.mic.onclick();
@@ -236,7 +247,7 @@ test('Two quick presses of Speak open one microphone, and a failed start release
   for (const option of [{failContext: true}, {failNode: true}]) {
     const q = page(option);
     const start = q.fields.mic.onclick();
-    q.pending.mic.shift()();
+    await q.grant();
     await start;
     assert.equal(q.counts.stopped, 1, JSON.stringify(option));
     assert.equal(q.counts.closed, option.failNode ? 1 : 0);
@@ -244,16 +255,26 @@ test('Two quick presses of Speak open one microphone, and a failed start release
     assert.equal(q.fields.mic.disabled, false);
     assert.equal(q.fields.mic.textContent, undefined);
     const again = q.fields.mic.onclick();
-    assert.equal(q.counts.mics, 2);
-    q.pending.mic.shift()();
+    await q.grant();
     await again;
+    assert.equal(q.counts.mics, 2);
   }
 });
 
 test('Changing the world while recording or transcribing drops the recording', async () => {
-  // Reset while the browser is still asking for the microphone.
+  // Reset while the page is still checking where speech goes: no microphone is asked for.
   let p = page();
   let start = p.fields.mic.onclick();
+  p.fields.clear.onclick();
+  await start;
+  assert.equal(p.counts.checks, 1);
+  assert.equal(p.counts.mics, 0);
+  assert.equal(p.fields.mic.disabled, false);
+
+  // Reset while the browser is still asking for the microphone.
+  p = page();
+  start = p.fields.mic.onclick();
+  await p.waitFor(() => p.pending.mic.length);
   p.fields.clear.onclick();
   p.pending.mic.shift()();
   await start;
@@ -263,7 +284,7 @@ test('Changing the world while recording or transcribing drops the recording', a
   // Reset during recording: the microphone is released and nothing is transcribed.
   p = page();
   start = p.fields.mic.onclick();
-  p.pending.mic.shift()();
+  await p.grant();
   await start;
   p.speak();
   p.fields.clear.onclick();
@@ -272,9 +293,9 @@ test('Changing the world while recording or transcribing drops the recording', a
   assert.equal(p.fields.mic.textContent, 'Speak');
   assert.equal(p.fields.mic['aria-pressed'], 'false');
   const restart = p.fields.mic.onclick();
-  assert.equal(p.counts.mics, 2);
-  p.pending.mic.shift()();
+  await p.grant();
   await restart;
+  assert.equal(p.counts.mics, 2);
   assert.equal(p.fields.mic.textContent, 'Stop');
   p.fields.clear.onclick();
   assert.equal(p.counts.transcribe, 0);
@@ -282,7 +303,7 @@ test('Changing the world while recording or transcribing drops the recording', a
   // Reset while whisper is still working: its words never reach the new conversation.
   p = page();
   start = p.fields.mic.onclick();
-  p.pending.mic.shift()();
+  await p.grant();
   await start;
   p.speak();
   const stopping = p.fields.mic.onclick();
@@ -306,7 +327,7 @@ test('Long dictation never pushes the message past 2000 characters or cuts the d
     const p = page();
     p.fields.question.value = draft;
     const start = p.fields.mic.onclick();
-    p.pending.mic.shift()();
+    await p.grant();
     await start;
     p.speak();
     const stopping = p.fields.mic.onclick();
@@ -327,7 +348,7 @@ test('Long dictation never pushes the message past 2000 characters or cuts the d
   const p = page();
   p.fields.question.value = 'x'.repeat(2000);
   const start = p.fields.mic.onclick();
-  p.pending.mic.shift()();
+  await p.grant();
   await start;
   p.speak();
   const stopping = p.fields.mic.onclick();
@@ -390,7 +411,7 @@ test('Recordings go only to a speech server on this computer unless remote is sw
 test('The page warns when the recording went to a remote speech server', async () => {
   const p = page();
   const start = p.fields.mic.onclick();
-  p.pending.mic.shift()();
+  await p.grant();
   await start;
   p.speak();
   const stopping = p.fields.mic.onclick();
@@ -398,4 +419,119 @@ test('The page warns when the recording went to a remote speech server', async (
   p.pending.words.shift()('Hello', {'X-AIdeal-Speech': 'remote'});
   await stopping;
   assert.match(p.fields.status.textContent, /Check the text, then press Send\. Your recording went to the speech server set in AIDEAL_WHISPER, outside this computer\./);
+});
+
+test('Clearing while the microphone is closing sends nothing, and a failed close never locks Speak', async () => {
+  // Close finishes only after Clear: the cancelled recording is never uploaded and the new
+  // chat's status stays as Clear left it.
+  let p = page({close: 'later'});
+  let start = p.fields.mic.onclick();
+  await p.grant();
+  await start;
+  p.speak();
+  let stopping = p.fields.mic.onclick();
+  await p.tick();
+  assert.equal(p.pending.close.length, 1);
+  p.fields.clear.onclick();
+  const status = p.fields.status.textContent;
+  p.pending.close.forEach(resolve => resolve());
+  await stopping;
+  assert.equal(p.counts.transcribe, 0);
+  assert.equal(p.fields.status.textContent, status);
+  assert.equal(p.fields.mic.disabled, false);
+  assert.equal(p.fields.mic.textContent, 'Speak');
+
+  // Close fails: the words still arrive and Speak works again.
+  p = page({close: 'reject'});
+  start = p.fields.mic.onclick();
+  await p.grant();
+  await start;
+  p.speak();
+  stopping = p.fields.mic.onclick();
+  await p.waitFor(() => p.pending.words.length);
+  p.pending.words.shift()('Still heard');
+  await stopping;
+  assert.equal(p.fields.question.value, 'Still heard');
+  assert.equal(p.fields.mic.disabled, false);
+  // A failed close during Clear is harmless too.
+  start = p.fields.mic.onclick();
+  await p.grant();
+  await start;
+  p.fields.clear.onclick();
+  await p.tick();
+  assert.equal(p.fields.mic.disabled, false);
+
+  // Clear during transcription cancels the upload itself.
+  p = page();
+  start = p.fields.mic.onclick();
+  await p.grant();
+  await start;
+  p.speak();
+  stopping = p.fields.mic.onclick();
+  await p.waitFor(() => p.pending.words.length);
+  assert.equal(p.counts.signals[0].aborted, false);
+  p.fields.clear.onclick();
+  assert.equal(p.counts.signals[0].aborted, true);
+  p.pending.words.shift()('late');
+  await stopping;
+  assert.equal(p.fields.question.value, '');
+});
+
+test('A remote speech server is named before the microphone opens and in every later message', async () => {
+  const where = {ready: true, remote: true, host: 'speech.example.com'};
+  let p = page({where});
+  let start = p.fields.mic.onclick();
+  await p.waitFor(() => p.pending.mic.length);
+  // Shown while the browser is still asking for the microphone.
+  assert.match(p.fields.status.textContent, /will go to the speech server at speech\.example\.com, outside this computer/);
+  p.pending.mic.shift()();
+  await start;
+  assert.match(p.fields.status.textContent, /^Listening\..*speech\.example\.com, outside this computer\.$/);
+  p.speak();
+  let stopping = p.fields.mic.onclick();
+  await p.waitFor(() => p.pending.words.length);
+  assert.equal(p.fields.status.textContent, 'Sending your recording to the speech server at speech.example.com, outside this computer…');
+  assert.doesNotMatch(p.fields.status.textContent, /on this computer/);
+  // An error from the remote server still says where the recording went.
+  p.pending.words.shift()('No speech heard. Try again closer to the microphone.', {}, false);
+  await stopping;
+  assert.equal(p.fields.status.textContent,
+    'No speech heard. Try again closer to the microphone. Your recording goes to the speech server at speech.example.com, outside this computer.');
+
+  // A local server never shows the warning.
+  p = page();
+  start = p.fields.mic.onclick();
+  await p.grant();
+  await start;
+  assert.doesNotMatch(p.fields.status.textContent, /outside this computer/);
+  p.speak();
+  stopping = p.fields.mic.onclick();
+  await p.waitFor(() => p.pending.words.length);
+  assert.equal(p.fields.status.textContent, 'Turning your recording into text on this computer…');
+  p.pending.words.shift()('Hi');
+  await stopping;
+  assert.equal(p.fields.status.textContent, 'Check the text, then press Send.');
+
+  // A refused setting is explained and no microphone is asked for.
+  p = page({where: {ready: false, remote: false, message: 'Speech stays on this computer, so AIDEAL_WHISPER must be local.'}});
+  await p.fields.mic.onclick();
+  assert.equal(p.counts.mics, 0);
+  assert.match(p.fields.status.textContent, /Speech stays on this computer/);
+  assert.equal(p.fields.mic.disabled, false);
+});
+
+test('GET /speech tells the page where recordings would go', async t => {
+  const saved = {AIDEAL_WHISPER: process.env.AIDEAL_WHISPER, AIDEAL_WHISPER_REMOTE: process.env.AIDEAL_WHISPER_REMOTE};
+  t.after(() => { for (const [k, v] of Object.entries(saved)) if (v === undefined) delete process.env[k]; else process.env[k] = v; });
+  const url = await listen(t, createServer('http://127.0.0.1:9/unused'));
+  const ask = async () => (await fetch(url + '/speech')).json();
+  delete process.env.AIDEAL_WHISPER; delete process.env.AIDEAL_WHISPER_REMOTE;
+  assert.deepEqual(await ask(), {ready: true, remote: false, host: '127.0.0.1:8178'});
+  process.env.AIDEAL_WHISPER = 'https://speech.example.com/inference';
+  const refused = await ask();
+  assert.equal(refused.ready, false);
+  assert.match(refused.message, /AIDEAL_WHISPER_REMOTE=1/);
+  process.env.AIDEAL_WHISPER_REMOTE = '1';
+  assert.deepEqual(await ask(), {ready: true, remote: true, host: 'speech.example.com'});
+  assert.equal((await fetch(url + '/speech', {headers: {Origin: 'https://example.com'}})).status, 403);
 });

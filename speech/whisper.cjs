@@ -56,6 +56,17 @@ function destination(env = process.env) {
 }
 let warned = false;
 
+// What the page may know before it records: whether speech is set up correctly and whether a
+// recording would leave this computer, with the host it would go to.
+function capability(env = process.env) {
+  try {
+    const {endpoint, remote} = destination(env);
+    return {ready: true, remote, host: new URL(endpoint).host};
+  } catch (error) {
+    return {ready: false, remote: false, message: error.message};
+  }
+}
+
 // Send one recording to whisper-server and return the words it heard. Errors carry a message
 // that is safe to show the person. Redirects are refused, so a local server cannot pass the
 // recording on to somewhere else.
@@ -107,4 +118,4 @@ async function handle(req, send) {
   } catch (error) { send(error.status || 503, error.message); }
 }
 
-module.exports = {transcribe, handle, checkWav, clean, isLocal, destination, maxBytes, defaultEndpoint};
+module.exports = {transcribe, handle, capability, checkWav, clean, isLocal, destination, maxBytes, defaultEndpoint};
