@@ -11,11 +11,14 @@ final class Civilization {
     static final double[][] BUDGET = {{0,.30,.25},{1,.30,.25},{.6,.65,.15},{.6,.15,.60}};
     static final int N = 300, TRIALS = 16;
     private final long seed;
-    static final String[] SETTINGS={"River valley","Early industry","Open schools"};
+    static final String[] SETTINGS={"River valley","Early industry","Open schools","Trading coast","Dry frontier","Clinic surge"};
     static final String[] DESCRIPTIONS={
         "Unequal savings and a shock in one country each year.",
         "An invented industrial transition. Higher output, a larger shock and less access to education.",
-        "A shared education program gives everyone the same head start in skills."};
+        "A shared education program gives everyone the same head start in skills.",
+        "Harvests, trade and jobs connect three countries. Can they share a bad year?",
+        "Frequent droughts strain grain stores. Rising prices can leave people hungry even when food is available.",
+        "Repeated waves of illness stretch clinics. Missed work changes future incomes and tax revenue."};
     final int setting;
     private int year;
     private State state;
@@ -25,14 +28,18 @@ final class Civilization {
     State outcome(int policy) { return alternatives[policy]; }
 
 
-    static final class State {
+    static final class State extends Economy.Population {
+        int[] measures(){
+            return coupled?new int[]{poor,harm,trapped,hunger,unemployed,illness,skillPercent()}:new int[]{poor,harm,trapped};
+        }
         final double[] savings = new double[N], skill = new double[N];
         final boolean[] disadvantaged = new boolean[N];
         int harm, poor, trapped;
         final int[] hardship = new int[3];
         String facts() {
             return "harm incidents " + harm + ", in poverty " + poor + ", still poor among the 100 lowest starters " + trapped
-                + ", poverty by country " + Arrays.toString(hardship);
+                + ", poverty by country " + Arrays.toString(hardship)
+                +(coupled?", hungry "+hunger+", unemployed "+unemployed+", sick "+illness+", average skill "+skillPercent()+"%":"");
         }
     }
 
@@ -55,15 +62,21 @@ final class Civilization {
             state.disadvantaged[i] = state.savings[i] <= sorted[99];
             measure(state, i);
         }
+        if(setting>=3) Economy.init(state,r);
     }
-    private static void measure(State s, int i) {
+    static void measure(State s, int i) {
         if (s.savings[i] < 3) {
             s.poor++;
             s.hardship[i/100]++;
             if (s.disadvantaged[i]) s.trapped++;
         }
     }
+    State project(State start,int policy,int trial,int offset) {
+        if(!start.coupled || trial<0 || offset<0) throw new IllegalArgumentException();
+        return Economy.advance(start,setting,policy,new Random(seed+1000003L*(year+1+offset)+7919L*trial));
+    }
     private State step(int policy, int trial) {
+        if(state.coupled) return project(state,policy,trial,0);
         double[] budget = BUDGET[policy];
         Random r = new Random(seed + 1000003L * (year+1) + 7919L * trial);
         State next = new State();
@@ -102,12 +115,13 @@ final class Civilization {
             + " in poverty  ·  " + state.trapped + " of the 100 who started with least are poor.";
     }
     int[] forecast(int p) {
-        int harm=0, poor=0, trapped=0;
+        int[] sums=new int[state.coupled?7:3];
         for (int j=1; j<=TRIALS; j++) {
-            State s=step(p,j);
-            harm+=s.harm; poor+=s.poor; trapped+=s.trapped;
+            int[] row=step(p,j).measures();
+            for(int k=0;k<sums.length;k++) sums[k]+=row[k];
         }
-        return new int[]{Math.round((float)poor/TRIALS),Math.round((float)harm/TRIALS),Math.round((float)trapped/TRIALS)};
+        for(int k=0;k<sums.length;k++) sums[k]=Math.round((float)sums[k]/TRIALS);
+        return sums;
     }
     String ballot(String goal) {
         StringBuilder b = new StringBuilder("Goal: " + goal + "\n" + status()
@@ -119,9 +133,33 @@ final class Civilization {
              .append(Math.round(100*BUDGET[p][0])).append("% | education ").append(Math.round(100*BUDGET[p][2]))
              .append("% | harm ").append(prediction[1]).append(" | poverty ")
              .append(prediction[0]).append(" | poor among lowest starters ")
-             .append(prediction[2]).append("\n");
+             .append(prediction[2]);
+            if(state.coupled) b.append(" | hungry ").append(prediction[3]).append(" | jobless ").append(prediction[4])
+                .append(" | sick ").append(prediction[5]).append(" | average skill % ").append(prediction[6]);
+            b.append("\n");
         }
         return b.toString();
+    }
+    // Return only facts attached to this conversation. Keep open-ended and
+    // counterfactual questions on the model path, with the record accessible.
+    static String recordedAnswer(String report,String question) {
+        if(report.isEmpty()) return null;
+        String q=question.toLowerCase(java.util.Locale.ROOT).trim().replaceAll("\\s+"," ")
+            .replaceFirst("^(in (our |the )?(last |latest |most recent )?(fictional |simulated )?year,? )?","")
+            .replaceFirst("[.?!]?( just (give |tell me )?(the )?(name it|name|policy name)( only)?)?[.?!]*$","");
+        boolean policy=q.matches("(what|which) (policy|option|plan) (did (we|i|you|the ai) (choose|select|pick|enact)|was (chosen|selected|picked|enacted))( (this|last) year)?")
+            ||q.matches("(just )?(give|tell me|show me) (the )?(name of (the )?)?(chosen|selected|enacted) (policy|option|plan)")
+            ||q.matches("what did (we|you|i|the ai) (choose|select|pick|enact)");
+        boolean counts=q.matches("how many (people |residents )?(were|are|went) (hungry|poor|in poverty|sick|out of work|unemployed)( (this|last) year)?")
+            ||q.matches("(show|give) (me )?(the )?(world|simulation|yearly) (results|record)");
+        if(!policy&&!counts)return null;
+        if(counts&&!report.contains(", hungry ")&&q.matches(".*(hungry|sick|out of work|unemployed).*"))return null;
+        String actual=report.split("\n\n",2)[0];
+        for(String line:actual.split("\n")) {
+            if(!line.matches("Year [0-9]+ · .+"))continue;
+            for(String name:POLICY) if(line.endsWith(" · "+name))return policy?line:actual;
+        }
+        return null;
     }
     String enact(int policy) {
         if (policy < 0 || policy >= 4) throw new IllegalArgumentException("Unknown simulated policy");
@@ -137,6 +175,9 @@ final class Civilization {
             report.append("\n").append(POLICY[p]).append(" · ").append(outcomes[p].harm)
                 .append(" harms, ").append(outcomes[p].poor).append(" poor, ")
                 .append(outcomes[p].trapped).append(" poor among lowest starters");
+            if(state.coupled) report.append(", hungry ").append(outcomes[p].hunger)
+                .append(", jobless ").append(outcomes[p].unemployed).append(", sick ").append(outcomes[p].illness)
+                .append(", skill ").append(outcomes[p].skillPercent()).append("%");
         }
         if (policy != 0) {
             for (int c=0;c<3;c++) {

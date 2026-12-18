@@ -1,6 +1,6 @@
-# AIdealAI 0.003 preview
+# AIdealAI 0.004 preview
 
-[Build and test 0.003](PREVIEW.md) · [Benchmark](COMPARISON.md)
+[Build and test 0.004](PREVIEW.md) · [Benchmark](COMPARISON.md)
 
 ## Previous stable release 0.002
 
@@ -9,9 +9,9 @@
 ## On your phone
 
 1. Open the APK on a 64-bit ARM phone with Android 8 or newer. Tap **Install** or **Update**. See [Android’s installation guide](https://support.google.com/android/answer/9457058) if prompted about the source.
-2. If you already installed a model in 0.001, the update reuses it. Otherwise use Wi-Fi. Tap **Download** for the suggested model or choose **Models** to change it. Keep the app open. The first download is large. You only need one model.
+2. The matching 0.003 preview keeps its model directory. The stable app uses separate storage. Otherwise use Wi-Fi. Tap **Download** for the suggested model or choose **Models** to change it. Keep the app open. The first download is large. You only need one model.
 3. Try **Chat** with a question of your own. A useful starting point is “If people are born with very different resources, what can society change without taking away their freedom?”
-4. Edit **Ideals** and save. That starts a fresh conversation. Open **World**, edit the next priority and tap **Let AI choose**. You can also tap **Choose a policy myself** with or without a model.
+4. Edit **Ideals** and save. That starts a fresh conversation. Open **World**. Tap **Compare five years** without a download. With Qwen3 0.6B on a connected world, tap **Interpret my goal** and review the goal. Other models offer **Let AI choose**. You can also tap **Choose a policy myself** with or without a model.
 
 **0.002** follows the first chat release, 0.001. The earlier 1.0.x numbers belonged to the dashboard prototype. Android uses a higher internal version code (4) and the same signing certificate for this upgrade. This release ships an arm64-v8a library. It cannot run on a 32-bit Android system or an Intel emulator.
 
@@ -41,6 +41,8 @@ Chat and policy votes run locally on the CPU. The chat retains up to six earlier
 
 ## How the simulated government works
 
+Read the [connected worlds guide](WORLDS.md) for the new default and the [goal adapter card](adapter/README.md) for training and limitations. The following describes the classic scenarios and direct vote path.
+
 Three fictional countries each have 100 residents. They start with different savings and earning opportunities. The model sees a goal, your principles, and forecasts for four choices. Each policy spends the same tax revenue. Percentages describe how much money is pooled across countries and how each country then spends its allocation.
 
 | Policy | Pooled | Safety | Education | Income support |
@@ -62,7 +64,7 @@ On Linux use a JDK (tested with Java 21), C++17, CMake 3.22+, Ninja, curl, tar a
 bash android/local.sh 1.7B
 ```
 
-Type a question or use `/year Prioritize violence prevention`, `/ideals`, `/ideals Your values here`, `/clear` or `/quit`. Use 0.6B, 1.7B, 4B or 8B as the model argument. Files stay in android/build/weights. This terminal uses the same inference and simulation code as the phone.
+Type a question or use `/year Prioritize violence prevention`, `/ideals`, `/ideals Your values here`, `/clear` or `/quit`. Use 0.6B, 1.7B, 4B or 8B as the model argument. Files stay in android/build/weights. The terminal uses the classic world and direct votes. The new goal review screen is in the Android app.
 
 ## Build from source
 
@@ -70,7 +72,7 @@ For the APK also install Android SDK platform 35, build tools 35.0.0, NDK r27d, 
 
 ```sh
 bash android/build.sh preview
-"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-0.003.apk
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-0.004.apk
 (cd android/releases && sha256sum -c SHA256SUMS)
 ```
 

@@ -79,6 +79,7 @@ extern "C" JNIEXPORT jlong JNICALL API(open)(JNIEnv *env, jclass, jbyteArray pat
         if (!e->model) throw std::runtime_error("Cannot open model. Check your file or choose a smaller model.");
         auto c = llama_context_default_params();
         c.n_ctx = 2048;
+        c.pooling_type = LLAMA_POOLING_TYPE_NONE;
         c.n_batch = c.n_ubatch = 64;
         c.n_threads = c.n_threads_batch = std::clamp<int>(threads, 1, 6);
         e->ctx = llama_init_from_model(e->model, c);
@@ -143,4 +144,42 @@ extern "C" JNIEXPORT void JNICALL API(reset)(JNIEnv *env,jclass,jlong h) {
 }
 extern "C" JNIEXPORT void JNICALL API(release)(JNIEnv *,jclass,jlong h) {
     delete reinterpret_cast<Engine *>(h);
+}
+
+// Decode only the final token with embeddings enabled. llama.cpp b6500 exposes
+// both the normalized input to the LM head and the original next-token scores.
+extern "C" JNIEXPORT jfloatArray JNICALL API(goalFeatures)(JNIEnv *env,jclass,jlong h) {
+    try {
+        auto &e = get(h);
+        if (llama_model_n_embd(e.model) != 1024 || e.cache.size()+1 != e.prompt.size())
+            throw std::runtime_error("Wrong adapter base or incomplete prompt.");
+        llama_set_embeddings(e.ctx, true);
+        try { e.append(&e.prompt.back(), 1); }
+        catch (...) { llama_set_embeddings(e.ctx, false); throw; }
+        auto *hidden = llama_get_embeddings_ith(e.ctx, -1);
+        auto *logits = llama_get_logits_ith(e.ctx, -1);
+        llama_set_embeddings(e.ctx, false);
+        if (!hidden || !logits) throw std::runtime_error("Goal features unavailable.");
+        float row[1032];
+        std::copy_n(hidden,1024,row+8);
+        for (int i=0;i<8;i++) {
+            char letter = char('A'+i);
+            llama_token token;
+            if (llama_tokenize(e.vocab,&letter,1,&token,1,false,false)!=1)
+                throw std::runtime_error("Unexpected goal token.");
+            row[i]=logits[token];
+        }
+        for (float x : row) if (!std::isfinite(x)) throw std::runtime_error("Invalid model response.");
+        auto out = env->NewFloatArray(1032);
+        if (out) env->SetFloatArrayRegion(out,0,1032,row);
+        return out;
+    } catch (const std::exception &ex) { report(env, ex); return nullptr; }
+}
+extern "C" JNIEXPORT jboolean JNICALL API(prefix)(JNIEnv *env,jclass,jlong h) {
+    try {
+        auto &e = get(h);
+        size_t n = e.prompt.size()-1-e.cache.size();
+        if (n) e.append(e.prompt.data()+e.cache.size(),std::min<size_t>(n,64));
+        return e.cache.size()+1 == e.prompt.size();
+    } catch (const std::exception &ex) { report(env, ex); return false; }
 }
