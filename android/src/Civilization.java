@@ -45,6 +45,7 @@ final class Civilization {
             Generations g=generations;
             return g==null?"":", children "+g.children+", children in poverty "+g.poorChildren+
                 ", retired "+g.seniors+", births "+g.births+", deaths "+g.deaths+", moved countries "+g.moved+
+                ", attending school "+g.inSchool+" of "+g.schoolAge+", sharing housing "+g.displaced+", repeat care delays "+g.waitingAgain+
                 ", now above poverty among adults born poor during this run "+g.escapedOrigin+" of "+g.firstAdults;
         }
         String facts() {

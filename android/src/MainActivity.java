@@ -217,7 +217,7 @@ public final class MainActivity extends Studio {
         sub(start,"300 people. Three countries. How would you divide one year’s budget?",8);
         action(start,"arrow","Explore without a model",true,12,()->show(WORLD));
         text(body,"Start with a local AI",23,ink,true,compactPhone()?13:23);
-        sub(body,"Choose Qwen3 0.6B for tuned chat and World goals. All models support private chat.",7);
+        sub(body,"Qwen3 0.6B includes the English and Hebrew chat adapter and World goals. Chat runs on this phone.",7);
         LinearLayout choice=row(body,17);
         choice.setBackground(box(surface,18,stroke));inset(choice,14,13);
         icon(choice,"layers",accent,tint,42,23);gap(choice,12);
@@ -281,6 +281,12 @@ public final class MainActivity extends Studio {
             list=list.subList(browse,Math.min(list.size(),browse+16));
         }else{
             link(body,"back","All lessons",()->{input.setText("");browse=0;show(LIBRARY);});
+            String phrase=Conversation.translate(search);
+            if(phrase!=null){
+                LinearLayout phrasebook=card(body,9,14);
+                caption(phrasebook,"PHRASEBOOK",0);text(phrasebook,phrase,20,ink,true,9);
+                return;
+            }
             String calculation=Reasoning.answer(search);
             if(calculation!=null){
                 LinearLayout checked=card(body,9,14);
@@ -416,9 +422,12 @@ public final class MainActivity extends Studio {
         String fact=Civilization.recordedAnswer(thread.world,q);
         Memory.Match recall=chats.recall(q,history);
         String calculated=fact==null&&recall.answer==null?Reasoning.answer(q):null;
-        String label=fact!=null?"World record":recall.answer!=null?recall.source:model().label+(tuned()?" · Tuned":"");
-        if(calculated!=null){fact=calculated;label="Checked steps";}
+        String translated=Conversation.translate(q);
+        String local=Conversation.local(q,history);
+        String label=calculated!=null?"Checked steps":fact!=null?"World record":recall.answer!=null?recall.source:translated!=null?"Phrasebook":local!=null?"Chat helper":model().label+(tuned()?" · Tuned":"");
+        if(calculated!=null){fact=calculated;}
         if(fact==null)fact=recall.answer;
+        if(fact==null)fact=translated!=null?translated:local;
         body.removeAllViews();if(!thread.turns.isEmpty()||!thread.world.isEmpty())chat(true);
         user(q);TextView output=response(label);output.setText("…");bottom();
         if(fact!=null){
@@ -433,6 +442,8 @@ public final class MainActivity extends Studio {
                 boolean follow=!scroll.canScrollVertically(1)||body.getHeight()-scroll.getHeight()-scroll.getScrollY()<dp(60);
                 output.setText(partial);if(follow)bottom();
             }),this::stopped,(int)System.nanoTime());
+            if(q.matches(".*[א-ת].*")&&!q.contains("חזור")&&Conversation.clean(reply).equals(Conversation.clean(q)))
+                reply="לא הבנתי מספיק כדי לענות. אפשר לנסח את השאלה אחרת או לתת דוגמה?";
             String answer=reply+(engine.clipped?"\n\n[Reply limit reached]":"");
             return ()->complete(q,answer,label,output,true);
         },err->{
@@ -722,6 +733,8 @@ public final class MainActivity extends Studio {
             text(area,"Country "+(c+1),17,ink,true,0);
             text(area,r.hungry+" hungry   ·   "+r.sick+" sick   ·   "+r.jobless+" out of work",14,accent,true,7);
             Generations g=now.generations;
+            if(g!=null)sub(area,g.families[c]+" households   ·   "+g.housing[c]+" homes   ·   "+g.building[c]+" due next year\n"
+                +g.enrolled[c]+" of "+g.students[c]+" at school   ·   "+g.seats[c]+" places",7);
             if(g!=null)sub(area,g.size[c]+" residents   ·   "+g.inflow[c]+" arrived   ·   "+g.outflow[c]+" left",6);
             sub(area,"Harvest "+number(r.crop)+"   ·   "+(r.trade<0?"Sent ":"Received ")+number(Math.abs(r.trade))
                 +"\nFood reserves "+number(r.reserve)+"   ·   Price "+number(r.price)
@@ -780,6 +793,7 @@ public final class MainActivity extends Studio {
             text(r,Civilization.POLICY[path.policy],14,selected?accent:ink,selected,0);
             put(r,type(path.children==0?"—":path.childRate()+"%",14,ink,true),WRAP,WRAP,0);
             meter(chart,path.childRate(),100,selected?accent:blue,5);
+            sub(chart,(path.pupils>0?Math.round(100.*path.places/path.pupils)+"% school attendance   ·   ":"")+path.delays+" repeat waits for care",5);
             sub(chart,"At the end, "+path.above+" of "+path.adults+" adults born poor in this run are above the line.",5);
         }
         sub(chart,"Counts can differ because family size and survival change. This is one simulated history.",12);
@@ -808,6 +822,13 @@ public final class MainActivity extends Studio {
         else{
             text(panel,g.escapedOrigin+" of "+g.firstAdults+" adults born poor in this run are now above the poverty line",15,ink,true,12);
             meter(panel,g.escapedOrigin,g.firstAdults,accent,8);
+        }
+        if(society.year()>0){
+            line(panel,14);caption(panel,"SCHOOLS AND CARE",12);
+            text(panel,g.inSchool+" of "+g.schoolAge+" school-age children attended",16,ink,true,7);
+            meter(panel,g.inSchool,g.schoolAge,blue,7);
+            sub(panel,g.displaced+" households sharing housing   ·   "+g.waitingAgain+" residents missed care again",8);
+            sub(panel,g.caregivers+" workers reduced hours for care   ·   "+number(g.pensions)+" paid in pensions",6);
         }
         if(!years.isEmpty()&&years.get(years.size()-1).comparison!=null)
             generationComparison(years.get(years.size()-1));

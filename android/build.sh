@@ -38,7 +38,7 @@ cp build/*-license.txt "$tmp/assets/"
 "$tools/aapt2" link "${rename[@]}" -I "$android_jar" --manifest AndroidManifest.xml -A "$tmp/assets" \
     -o "$tmp/app.apk" "$tmp/resources.zip"
 java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -source 8 -target 8 -g:none \
-    -bootclasspath "$android_jar:$tools/core-lambda-stubs.jar" -d "$tmp/compiled" src/{MainActivity,DashboardActivity,Weights,LocalAI,ChatWeights,Outlook,GoalWeights,GoalAdapter,GoalWords,GoalExamples,Memory,Knowledge,Reasoning,Economy,Generations,Civilization,Art,Studio,Chats}.java
+    -bootclasspath "$android_jar:$tools/core-lambda-stubs.jar" -d "$tmp/compiled" src/{MainActivity,DashboardActivity,Weights,LocalAI,ChatWeights,Outlook,GoalWeights,GoalAdapter,GoalWords,GoalExamples,Memory,Knowledge,Reasoning,Conversation,Economy,Generations,Civilization,Art,Studio,Chats}.java
 "$tools/d8" --release --min-api 26 --lib "$android_jar" --output "$tmp/dex" "$tmp"/compiled/io/github/stepenkoanatoli/aidealai/*.class
 (cd "$tmp/dex" && zip -q -X -0 ../app.apk classes.dex)
 (cd "$tmp" && zip -q -X -9 app.apk lib/*/libaideal.so)

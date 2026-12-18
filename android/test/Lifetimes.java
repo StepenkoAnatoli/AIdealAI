@@ -13,10 +13,20 @@ public class Lifetimes {
         require(g.poorChildren<=s.poor&&g.escapedOrigin<=g.firstAdults);
         require(g.birthsPoor<=g.births);
         require(Arrays.stream(s.hardship).sum()==s.poor);
+        equal(g.pensions,g.pensionPool);
+        require(g.pensions>=0&&g.careCost>=0&&g.waitingAgain<=s.missedCare);
+        require(g.caregivers<=g.workersTotal-s.unemployed);
+        require(Arrays.stream(g.families).sum()==g.homes.size()&&Arrays.stream(g.shared).sum()==g.displaced);
+        require(Arrays.stream(g.enrolled).sum()==g.inSchool&&Arrays.stream(g.students).sum()==g.schoolAge);
+        require(g.inSchool<=g.schoolAge&&g.schoolAge<=g.children);
         double tax=0,funds=0,paid=0,trade=0;
         int missed=0;
         for(int c=0;c<3;c++){
             Economy.Region r=s.regions[c];
+            require(g.shared[c]==Math.max(0,g.families[c]-g.housing[c]));
+            require(g.enrolled[c]<=Math.min(g.students[c],g.seats[c]));
+            int planned=old.generations.housing[c]+old.generations.building[c];
+            require(g.housing[c]==planned||g.housing[c]==planned-1);
             require(g.size[c]>=0&&g.workers[c]<=g.size[c]&&r.jobless<=g.workers[c]);
             require(g.workers[c]-r.jobless<=r.jobs);
             require(r.consumed<=g.size[c]+1e-6&&r.treated<=r.clinics&&r.treated<=r.patients);

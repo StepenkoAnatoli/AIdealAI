@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p build/check
-java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -d build/check src/{LocalAI,ChatWeights,Weights,Outlook,GoalWeights,GoalAdapter,GoalWords,GoalExamples,Memory,Knowledge,Reasoning,Economy,Generations,Civilization}.java test/{PhoneModels,Scenarios,AdapterChecks,Systems,Lifetimes,LongRun,Remember,Checks,Exercise,Priorities,Learn,Ballots,Export,Replay}.java
+java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -d build/check src/{LocalAI,ChatWeights,Weights,Outlook,GoalWeights,GoalAdapter,GoalWords,GoalExamples,Memory,Knowledge,Reasoning,Conversation,Economy,Generations,Civilization}.java test/{PhoneModels,Scenarios,AdapterChecks,Systems,Lifetimes,LongRun,Remember,Checks,Exercise,Priorities,Learn,Ballots,Export,Replay}.java
 java -Xmx256m -cp build/check io.github.stepenkoanatoli.aidealai.Checks
 java -Xmx256m -cp build/check io.github.stepenkoanatoli.aidealai.AdapterChecks
 java -Xmx256m -cp build/check io.github.stepenkoanatoli.aidealai.Systems

@@ -1,6 +1,6 @@
-# AIdealAI 0.006 preview
+# AIdealAI 0.007 preview
 
-[Build and test 0.006](PREVIEW.md) · [Benchmark](COMPARISON.md)
+[Build and test 0.007](PREVIEW.md) · [Benchmark](COMPARISON.md)
 
 ## Previous stable release 0.002
 
@@ -8,8 +8,8 @@
 
 ## On your phone
 
-1. Open the APK on a 64-bit ARM phone with Android 8 or newer. Tap **Install**. See [Android’s installation guide](https://support.google.com/android/answer/9457058) if prompted about the source.
-2. The supplied preview can update the matching 0.005 installation. Keep earlier separate installations to retain their data. Use Wi-Fi and choose **Qwen3 0.6B** for both trained adapters. Tap **Download** for the suggested model or choose **Models** to change it. Keep the app open. The first download is large. You only need one model.
+1. Open the APK on an ARM64, ARMv7 or x86-64 device with Android 8 or newer. Tap **Install**. See [Android’s installation guide](https://support.google.com/android/answer/9457058) if prompted about the source.
+2. This preview installs separately and starts with empty storage. Keep earlier separate installations to retain their data. Use Wi-Fi and choose **Qwen3 0.6B** for both trained adapters. Tap **Download** for the suggested model or choose **Models** to change it. Keep the app open. The first download is large. You only need one model.
 3. Try **Chat** with a question of your own. A useful starting point is “If people are born with very different resources, what can society change without taking away their freedom?”
 4. Edit **Ideals** and save. That starts a fresh conversation. Open **World**. Tap **Compare five years** without a download. With Qwen3 0.6B on a connected world, tap **Interpret my goal** and review the goal. Other models offer **Let AI choose**. You can also tap **Choose a policy myself** with or without a model.
 
@@ -68,11 +68,11 @@ Type a question or use `/year Prioritize violence prevention`, `/ideals`, `/idea
 
 ## Build from source
 
-For the APK also install Android SDK platform 35, build tools 35.0.0, NDK r27d, Python 3.10+ and zip. Set ANDROID_HOME and ANDROID_NDK_HOME. The download script verifies the [llama.cpp b6500](https://github.com/ggml-org/llama.cpp/tree/b6500) source archive. If using an existing copy, set LLAMA_SRC to its absolute path. The build includes its license and the JSON library notice in the APK.
+For the APK also install Android SDK platform 35, build tools 35.0.0, NDK r27d, Node 22+, Python 3.10+ and zip. Set ANDROID_HOME and ANDROID_NDK_HOME. The download script verifies the [llama.cpp b6500](https://github.com/ggml-org/llama.cpp/tree/b6500) source archive. If using an existing copy, set LLAMA_SRC to its absolute path. The build includes its license and the JSON library notice in the APK.
 
 ```sh
 bash android/build.sh preview
-"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-0.006.apk
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-0.007.apk
 (cd android/releases && sha256sum -c SHA256SUMS)
 ```
 

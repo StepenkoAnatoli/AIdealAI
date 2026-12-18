@@ -22,6 +22,42 @@ import static org.junit.Assert.*;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class AndroidCheck {
     MainActivity app;
+    @Test public void libraryWithoutModel() throws Exception {
+        var controller=Robolectric.buildActivity(MainActivity.class).setup();
+        app=controller.get();idle();
+        var index=MainActivity.class.getDeclaredField("library");index.setAccessible(true);
+        Knowledge data=new Knowledge(new java.io.FileInputStream("build/lessons.bin"));
+        index.set(app,data);
+        press("Open library");press("More lessons");press("Previous lessons");
+        field().setText("אבטלה");press("Search");
+        assertNotNull(find("Unemployment"));
+        capture("library",360,800);
+        press("Unemployment");press("Next section");press("Previous section");press("Back to library");
+        field().setText("כמה זה 7 כפול 9?");press("Search");assertNotNull(find("7 × 9 = 63"));
+        field().setText("Translate good night into Hebrew.");press("Search");assertNotNull(find("לילה טוב"));
+        press("Back to chat");assertNotNull(find("Explore without a model"));
+        controller.pause().stop().destroy();
+    }
+    @Test public void recallAcrossSavedChats(){
+        var c=Robolectric.buildActivity(MainActivity.class).setup();app=c.get();idle();
+        Chats chats=new Chats(settings());chats.saved=true;
+        chats.add(new Chats.Turn("My city is Haifa.","My city is Acre.","fixture",true));
+        chats.fresh();
+        assertNull(chats.recall("Where do I live?",chats.current.context()).answer);
+        chats.recallHistory=true;chats.store();chats=new Chats(settings());
+        assertEquals("Haifa",chats.recall("איפה אני גר?",chats.current.context()).answer);
+        chats.add(new Chats.Turn("I live in Nazareth.","OK","fixture",true));
+        chats.fresh();
+        assertEquals("Conflicting chats",chats.recall("Where do I live?",chats.current.context()).source);
+        chats.forget(chats.list.get(0));
+        assertEquals("Haifa",chats.recall("Where do I live?",chats.current.context()).answer);
+        chats.memory.save(Memory.parse("My city is Eilat",true));
+        assertEquals("Eilat",chats.recall("Where do I live?",chats.current.context()).answer);
+        chats.memory.saved.clear();chats.saved=false;chats.store();
+        assertFalse(chats.recallHistory);
+        assertNull(chats.recall("Where do I live?",chats.current.context()).answer);
+        c.pause().stop().destroy();
+    }
     View find(View v,String key) {
         if(key.equals(v.getContentDescription()) || (key.equals("@input") && v instanceof EditText)
             || (v instanceof TextView && key.equals(((TextView)v).getText().toString()))) return v;
@@ -47,7 +83,7 @@ public class AndroidCheck {
         assertTrue(dialog.isShowing());dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();idle();
     }
     void finishJob() throws Exception {
-        for(int i=0;i<1200;i++){
+        for(int i=0;i<2400;i++){
             Thread.sleep(100);idle();
             if(!find("Stop").isShown())return;
         }

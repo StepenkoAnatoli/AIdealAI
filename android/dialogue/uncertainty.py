@@ -2,7 +2,7 @@
 import numpy as np
 import csv
 from pathlib import Path
-for name in ('test','external'):
+for name in ('test','external','reason','hebrew','talk'):
     with Path('dialogue/'+name+'7.csv').open() as f:
         rows=np.array([[float(x[k]) for k in ['tokens','base','previous','current']] for x in csv.DictReader(f)])
     rng=np.random.default_rng(606)

@@ -13,6 +13,9 @@ with ZipFile(apk) as z:
     assert z.read("assets/app.html") == build().encode()
     assert not any(name.endswith((".p12", ".keystore", ".pem")) for name in z.namelist())
     assert z.read("lib/arm64-v8a/libaideal.so")[:5] == b"\x7fELF\x02"
+    assert z.read("lib/armeabi-v7a/libaideal.so")[:5] == b"\x7fELF\x01"
+    assert z.read("lib/x86_64/libaideal.so")[:5] == b"\x7fELF\x02"
+    assert int.from_bytes(z.read("assets/lessons.bin")[:4],"big")==7
     assert "assets/llama-license.txt" in z.namelist()
     html = z.read("assets/app.html")
 

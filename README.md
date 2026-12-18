@@ -1,4 +1,4 @@
-# AIdealAI · 0.006 preview
+# AIdealAI · 0.007 preview
 
 **Can a society prevent cruelty and give people born into poverty more freedom to shape their lives?**
 
@@ -7,6 +7,12 @@ AIdealAI is a local conversational AI for exploring that question. Talk about an
 [Previous stable APK · 0.002](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-0.002.apk) · [Setup and desktop version](android/README.md) · [Results and failures](android/RESULTS.md)
 
 ![AIdealAI Android screens showing chat, a local reply and policy comparisons in dark mode](android/preview.png)
+
+## Offline library and conversation
+
+Open **Knowledge library** from the home screen or use the book beside a reply. Search in English or try a Hebrew topic such as אבטלה. The [library](knowledge/README.md) has 188 full English lessons in 87 subjects. Its wider curriculum lists 580 subjects. The Android app combines [Claude’s keyword and semantic search](search/README.md) into a local index of 2,039 sections. It shows the actual text separately from generated chat. Tap a match to read the section, navigate the lesson and see its source labels.
+
+Try **15% of 240**, **כמה זה 7 כפול 9?** or **Translate good night into Hebrew** in library search. These helpers also run in chat. In Chat history, approve facts for long-term recall or enable optional lookups across saved conversations. See [how recall works](android/MEMORY.md) and [the new adapter results](android/dialogue/NEW.md).
 
 ## Try the new world
 
@@ -20,7 +26,7 @@ For the [trained AIdealAI adapter](android/adapter/README.md), select **Models �
 
 ## Start on your phone
 
-The 0.006 phone preview uses the same package and signer as the supplied 0.005 preview. Update in place to retain saved chats and models. Versions through 0.004 have separate storage. Choose **Qwen3 0.6B** for both adapters. See [preview builds and tests](android/PREVIEW.md). For a fresh install, choose one language model on Wi-Fi or tap **Explore without a model** to try the simulation first. Try **4B** (2.50 GB) on a phone with enough RAM or **1.7B** (1.11 GB) for a smaller download. The largest option is **8B** (5.03 GB). Once the model is downloaded, chat and simulation work offline without an account, server or paid key. Requires 64-bit ARM Android 8 or newer.
+The 0.007 preview installs separately with new app storage. Leave older versions installed to retain their data. Choose **Qwen3 0.6B** for both adapters. See [preview builds and tests](android/PREVIEW.md). For a fresh install, choose one language model on Wi-Fi or tap **Explore without a model** to try the simulation first. Try **4B** (2.50 GB) on a phone with enough RAM or **1.7B** (1.11 GB) for a smaller download. The largest option is **8B** (5.03 GB). Once the model is downloaded, chat and simulation work offline without an account, server or paid key. Requires Android 8 or later on ARM64, ARMv7 or x86-64.
 
 - **Chat** generates replies locally. Copy or retry a reply and reopen earlier conversations from the history icon. Chats last for the session unless you turn on **Save on this phone**. For [cross-chat memory](android/MEMORY.md), try “Remember my project is Orion”. Approve the fact, start a new conversation, then ask “What is my project?”
 - **Ideals** starts with compassion, equal worth, prevention of violence, opportunity, international cooperation and freedom to disagree. You can edit these principles. Ask the AI to argue against your assumptions too.
@@ -36,6 +42,8 @@ The AI can govern the simulation one year at a time. It cannot govern real peopl
 The language model uses existing [Qwen3](https://huggingface.co/Qwen/Qwen3-8B-GGUF) weights through [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/b6500). Our code supplies the interface, editable principles, local conversation memory, simulation and policy comparisons. The principles steer the model through instructions. It may ignore them or invent facts. This release does not train a new foundation model or promise that an AI can end violence. Our approach to oversight draws on [UNESCO’s AI ethics recommendation](https://www.unesco.org/en/artificial-intelligence/recommendation-ethics).
 
 ## How we will measure improvement
+
+**0.007** adds a searchable offline library, bilingual chat training and opt-in recall across conversations. Families now face housing shortages, school limits, caregiving costs and repeat waits for health care.
 
 **0.006** expands conversation training from 101 to 762 reference responses. It adds editable cross-chat memory, a changing population and a 25-year comparison. [Preview checks](android/PREVIEW.md) · [Conversation training and evaluation](android/dialogue/README.md)
 

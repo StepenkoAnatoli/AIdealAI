@@ -15,4 +15,4 @@ python3 dialogue/public_eval.py "$public"
 bash dialogue/run.sh "$base" Collect train7 dev7 hebrew reason talk test external
 python3 dialogue/fit.py
 python3 dialogue/compare.py
-bash dialogue/run.sh "$base" Sample >build/samples7.tsv
+bash dialogue/run.sh "$base" Probe >build/samples7.tsv
