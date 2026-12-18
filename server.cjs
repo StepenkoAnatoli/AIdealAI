@@ -21,6 +21,9 @@ function createServer(endpoint='http://127.0.0.1:11434/api/chat') {
       return send(200,fs.readFileSync(path.join(__dirname,'index.html')),'text/html');
     if(req.method==='GET' && req.url==='/world.html')
       return send(200,fs.readFileSync(path.join(__dirname,'world.html')),'text/html');
+    // Optional voice input through a local whisper.cpp server. See speech/README.md.
+    if(req.method==='POST' && req.url.split('?')[0]==='/transcribe')
+      return require('./speech/whisper.cjs').handle(req,send);
     if(req.method!=='POST'||req.url!=='/chat') return send(404,'Unknown route');
     if(req.headers['content-type']!=='application/json') return send(415,'Expected JSON');
     let messages;

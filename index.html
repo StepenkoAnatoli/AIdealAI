@@ -55,7 +55,7 @@ button:disabled{opacity:.6}
 <small id="status" role="status">Local model · Changing the world clears chat.</small>
 <form id="ask">
 <textarea id="question" rows="2" maxlength="2000" required aria-label="Message AIdealAI" placeholder="Which village benefits most from sharing?"></textarea>
-<div class="row"><span>Current results included</span><button id="send">Send</button></div>
+<div class="row"><span>Current results included</span><span><button id="mic" type="button" aria-pressed="false" title="Speak your message. A local Whisper server turns it into text you can check before sending.">Speak</button> <button id="send">Send</button></span></div>
 </form>
 </section>
 <details><summary>How the simulation works</summary>
@@ -220,6 +220,82 @@ el('ask').onsubmit=async event=>{
     if(current===revision) el('status').textContent=error.message;
   } finally {
     if(current===revision) el('send').disabled=false;
+  }
+};
+// speech:begin
+// Voice input. Records up to 60 seconds, turns it into a 16 kHz WAV here in the
+// browser and asks the local server to transcribe it with whisper.cpp. The words go into the
+// message box so the person can check and edit them. Nothing is sent to the model until Send.
+function downsample(samples, rate, target=16000){
+  if(rate===target) return Float32Array.from(samples);
+  const ratio=rate/target, out=new Float32Array(Math.floor(samples.length/ratio));
+  for(let i=0;i<out.length;i++){
+    const start=Math.floor(i*ratio), end=Math.max(start+1,Math.floor((i+1)*ratio));
+    let sum=0;
+    for(let j=start;j<end && j<samples.length;j++) sum+=samples[j];
+    out[i]=sum/(Math.min(end,samples.length)-start);
+  }
+  return out;
+}
+function encodeWav(samples, rate=16000){
+  const view=new DataView(new ArrayBuffer(44+samples.length*2));
+  const text=(at,s)=>{for(let i=0;i<s.length;i++) view.setUint8(at+i,s.charCodeAt(i));};
+  text(0,'RIFF'); view.setUint32(4,36+samples.length*2,true); text(8,'WAVE');
+  text(12,'fmt '); view.setUint32(16,16,true); view.setUint16(20,1,true); view.setUint16(22,1,true);
+  view.setUint32(24,rate,true); view.setUint32(28,rate*2,true); view.setUint16(32,2,true); view.setUint16(34,16,true);
+  text(36,'data'); view.setUint32(40,samples.length*2,true);
+  samples.forEach((n,i)=>view.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,n))*32767),true));
+  return view.buffer;
+}
+// speech:end
+let recording=null;
+async function stopRecording(){
+  const {stream,context,node,chunks,timer}=recording;
+  recording=null;
+  clearTimeout(timer);
+  node.disconnect();
+  stream.getTracks().forEach(track=>track.stop());
+  await context.close();
+  el('mic').textContent='Speak';
+  el('mic').setAttribute('aria-pressed','false');
+  const length=chunks.reduce((n,c)=>n+c.length,0), all=new Float32Array(length);
+  chunks.reduce((at,c)=>(all.set(c,at),at+c.length),0);
+  const current=revision;
+  el('mic').disabled=true;
+  el('status').textContent='Turning your recording into text on this computer…';
+  try {
+    const response=await fetch('/transcribe',{method:'POST',headers:{'Content-Type':'audio/wav'},
+      body:encodeWav(downsample(all,context.sampleRate))});
+    const words=await response.text();
+    if(!response.ok) throw Error(words);
+    if(current!==revision) return;
+    const box=el('question');
+    box.value=(box.value.trim()?box.value.trim()+' ':'')+words;
+    el('status').textContent='Check the text, then press Send.';
+  } catch(error){
+    el('status').textContent=error.message;
+  } finally {
+    el('mic').disabled=offline;
+  }
+}
+el('mic').disabled=offline;
+el('mic').onclick=async()=>{
+  if(recording) return stopRecording();
+  const media=typeof navigator!=='undefined' && navigator.mediaDevices;
+  const Context=window.AudioContext||window.webkitAudioContext;
+  if(!media || !Context){el('status').textContent='This browser cannot record audio. Type your message instead.';return;}
+  try {
+    const stream=await media.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+    const context=new Context(), source=context.createMediaStreamSource(stream);
+    const node=context.createScriptProcessor(4096,1,1), chunks=[];
+    node.onaudioprocess=e=>chunks.push(Float32Array.from(e.inputBuffer.getChannelData(0)));
+    source.connect(node); node.connect(context.destination);
+    recording={stream,context,node,chunks,timer:setTimeout(()=>recording&&stopRecording(),60000)};
+    el('mic').textContent='Stop';
+    el('mic').setAttribute('aria-pressed','true');
+    el('status').textContent='Listening. Press Stop when you are done (60 seconds at most).';
+  } catch {
+    el('status').textContent='No microphone access. Allow the microphone for this page or type instead.';
   }
 };
 function render(){
