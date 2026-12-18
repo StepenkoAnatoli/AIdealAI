@@ -184,6 +184,7 @@ let world, history=[], revision=0;
 const offline=window.location?.protocol==='file:';
 function resetChat(){
   revision++;
+  cancelSpeech();
   history=[];
   el('log').textContent='';
   el('send').disabled=offline;
@@ -248,54 +249,105 @@ function encodeWav(samples, rate=16000){
   return view.buffer;
 }
 // speech:end
-let recording=null;
-async function stopRecording(){
-  const {stream,context,node,chunks,timer}=recording;
-  recording=null;
-  clearTimeout(timer);
-  node.disconnect();
-  stream.getTracks().forEach(track=>track.stop());
-  await context.close();
+// One recording at a time. "speech" owns every resource it acquired, so Stop, a failed start
+// and a world change can always release the microphone. It also remembers the conversation it
+// belongs to: words from a recording made before the world changed are thrown away.
+let speech=null;
+function releaseSpeech(owned){
+  try { owned.node?.disconnect(); } catch {}
+  owned.stream?.getTracks().forEach(track=>track.stop());
+  clearTimeout(owned.timer);
+  const closing=owned.context?.close();
+  owned.context=null;
+  return closing||Promise.resolve();
+}
+function cancelSpeech(){
+  if(!speech) return;
+  const owned=speech;
+  speech=null;
+  releaseSpeech(owned);
   el('mic').textContent='Speak';
   el('mic').setAttribute('aria-pressed','false');
+  el('mic').disabled=offline;
+}
+// Put dictated words after what is already in the box without going past its maxlength, which
+// browsers count in UTF-16 units, as String length does. The existing draft is never cut, and a
+// cut never splits a character. Returns how many characters of the dictation did not fit.
+function insertWords(box, words){
+  const limit=box.maxLength>0?box.maxLength:2000;
+  const before=box.value.trim(), joiner=before?' ':'';
+  const room=limit-(before+joiner).length;
+  if(words.length<=room){box.value=before+joiner+words; return 0;}
+  const chars=Array.from(words);
+  if(room<=0) return chars.length;
+  let kept='';
+  for(const c of chars){ if(kept.length+c.length>room) break; kept+=c; }
+  const cut=kept.lastIndexOf(' ');
+  if(cut>room/2) kept=kept.slice(0,cut);
+  kept=kept.trimEnd();
+  box.value=before+joiner+kept;
+  return chars.length-Array.from(kept).length;
+}
+async function stopRecording(){
+  const owned=speech;
+  if(!owned || owned.state!=='recording') return;
+  owned.state='transcribing';
+  el('mic').textContent='Speak';
+  el('mic').setAttribute('aria-pressed','false');
+  el('mic').disabled=true;
+  const rate=owned.context.sampleRate, chunks=owned.chunks;
+  await releaseSpeech(owned);
   const length=chunks.reduce((n,c)=>n+c.length,0), all=new Float32Array(length);
   chunks.reduce((at,c)=>(all.set(c,at),at+c.length),0);
-  const current=revision;
-  el('mic').disabled=true;
   el('status').textContent='Turning your recording into text on this computer…';
   try {
     const response=await fetch('/transcribe',{method:'POST',headers:{'Content-Type':'audio/wav'},
-      body:encodeWav(downsample(all,context.sampleRate))});
+      body:encodeWav(downsample(all,rate))});
     const words=await response.text();
+    if(speech!==owned || owned.revision!==revision) return;
     if(!response.ok) throw Error(words);
-    if(current!==revision) return;
-    const box=el('question');
-    box.value=(box.value.trim()?box.value.trim()+' ':'')+words;
-    el('status').textContent='Check the text, then press Send.';
+    const left=insertWords(el('question'),words);
+    const remote=response.headers?.get?.('X-AIdeal-Speech')==='remote'
+      ?' Your recording went to the speech server set in AIDEAL_WHISPER, outside this computer.':'';
+    el('status').textContent=(left
+      ?'Only part of what you said fit in the message box ('+(el('question').maxLength>0?el('question').maxLength:2000).toLocaleString('en')+' characters at most). '+left+(left===1?' character was':' characters were')+' left out.'
+      :'Check the text, then press Send.')+remote;
   } catch(error){
-    el('status').textContent=error.message;
+    if(speech===owned && owned.revision===revision) el('status').textContent=error.message;
   } finally {
-    el('mic').disabled=offline;
+    if(speech===owned){speech=null; el('mic').disabled=offline;}
   }
 }
 el('mic').disabled=offline;
 el('mic').onclick=async()=>{
-  if(recording) return stopRecording();
+  if(speech) return speech.state==='recording'?stopRecording():undefined;
   const media=typeof navigator!=='undefined' && navigator.mediaDevices;
   const Context=window.AudioContext||window.webkitAudioContext;
   if(!media || !Context){el('status').textContent='This browser cannot record audio. Type your message instead.';return;}
+  // Claim the slot before the first await so a second click cannot open a second microphone.
+  const owned=speech={state:'starting',revision,chunks:[]};
+  el('mic').disabled=true;
   try {
-    const stream=await media.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
-    const context=new Context(), source=context.createMediaStreamSource(stream);
-    const node=context.createScriptProcessor(4096,1,1), chunks=[];
-    node.onaudioprocess=e=>chunks.push(Float32Array.from(e.inputBuffer.getChannelData(0)));
-    source.connect(node); node.connect(context.destination);
-    recording={stream,context,node,chunks,timer:setTimeout(()=>recording&&stopRecording(),60000)};
+    owned.stream=await media.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+    if(speech!==owned) return releaseSpeech(owned);
+    owned.context=new Context();
+    const source=owned.context.createMediaStreamSource(owned.stream);
+    owned.node=owned.context.createScriptProcessor(4096,1,1);
+    owned.node.onaudioprocess=e=>{if(owned.state==='recording') owned.chunks.push(Float32Array.from(e.inputBuffer.getChannelData(0)));};
+    source.connect(owned.node); owned.node.connect(owned.context.destination);
+    owned.timer=setTimeout(stopRecording,60000);
+    owned.state='recording';
     el('mic').textContent='Stop';
     el('mic').setAttribute('aria-pressed','true');
+    el('mic').disabled=false;
     el('status').textContent='Listening. Press Stop when you are done (60 seconds at most).';
   } catch {
-    el('status').textContent='No microphone access. Allow the microphone for this page or type instead.';
+    releaseSpeech(owned);
+    if(speech===owned){
+      speech=null;
+      el('mic').disabled=offline;
+      el('status').textContent='No microphone access. Allow the microphone for this page or type instead.';
+    }
   }
 };
 function render(){

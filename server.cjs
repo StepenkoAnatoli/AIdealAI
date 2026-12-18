@@ -10,8 +10,8 @@ Use current data for numbers. Distinguish measured results from guesses. Never c
 
 function createServer(endpoint='http://127.0.0.1:11434/api/chat') {
   return http.createServer(async (req,res)=>{
-    function send(status,body,type='text/plain'){
-      res.writeHead(status,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store'});
+    function send(status,body,type='text/plain',headers={}){
+      res.writeHead(status,{...headers,'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store'});
       res.end(body);
     }
     const host = '127.0.0.1:'+req.socket.localPort;
