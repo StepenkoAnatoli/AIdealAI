@@ -1,0 +1,74 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const http = require('http');
+const crypto = require('crypto');
+const k = require('./tool.cjs');
+
+test('the library passes its own check', () => {
+  assert.deepStrictEqual(k.check(k.load()), []);
+});
+
+test('every subject cites known sources and the map covers all 11 broad fields', () => {
+  const lib = k.load();
+  assert.strictEqual(lib.index.fields.length, 11);
+  for (const e of lib.subjects) for (const id of e.subject.sources) assert.ok(lib.byId.has(id), id);
+});
+
+test('corpus chunks carry their subject, sources and no reference lists', () => {
+  const rows = k.corpus(k.load());
+  assert.ok(rows.length > 100);
+  for (const r of rows) {
+    assert.ok(r.text.length > 0 && r.sources.length > 0 && /^\d{4}\//.test(r.id));
+    assert.notStrictEqual(r.section, 'Sources and further reading');
+  }
+  assert.strictEqual(new Set(rows.map((r) => r.id)).size, rows.length);
+});
+
+test('fetch plan never includes link-only, mixed or unverified sources', () => {
+  const lib = k.load();
+  for (const opts of [{}, { includeNc: true, large: true }]) {
+    for (const s of k.plan(lib, opts)) assert.strictEqual(s.class, 'open', s.id);
+  }
+  assert.ok(k.plan(lib, {}).every((s) => s.class === 'open' && !s.large));
+});
+
+test('fetch downloads, records sha256 and refuses a wrong size', async () => {
+  const body = Buffer.from('public domain text\n');
+  const server = http.createServer((req, res) => {
+    if (req.url === '/moved') { res.writeHead(302, { location: '/a.txt' }); return res.end(); }
+    res.writeHead(200); res.end(body);
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'knowledge-'));
+  const mk = (bytes) => ({ sources: { sources: [
+    { id: 'pd', class: 'open', licence: 'PD', files: [{ url: `${base}/moved`, bytes }] },
+    { id: 'nd', class: 'link-only', licence: 'ND', files: [{ url: `${base}/nd.txt`, bytes: 1 }] },
+  ] }, root: dir });
+  try {
+    const got = await k.fetchAll(mk(body.length), { cacheDir: dir }, () => {});
+    assert.deepStrictEqual(got.sources, ['pd']);
+    const entry = got.manifest[`${base}/moved`];
+    assert.strictEqual(entry.sha256, crypto.createHash('sha256').update(body).digest('hex'));
+    assert.strictEqual(fs.readFileSync(path.join(dir, 'pd', 'moved'), 'utf8'), body.toString());
+    await assert.rejects(k.fetchAll(mk(999), { cacheDir: fs.mkdtempSync(path.join(os.tmpdir(), 'knowledge-')) }, () => {}), /expected 999 bytes/);
+  } finally {
+    server.close();
+  }
+});
+
+test('every subject has a school-to-doctorate path that covers exactly its levels', () => {
+  const lib = k.load();
+  for (const e of lib.subjects) {
+    const key = `${e.detailed.code}/${e.subject.slug}`;
+    const stages = lib.syllabus[key];
+    assert.ok(Array.isArray(stages) && stages.length > 0, key);
+    const lv = stages.flatMap((s) => s.levels).sort((a, b) => a - b);
+    assert.deepStrictEqual(lv, [...e.subject.levels].sort((a, b) => a - b), key);
+    for (const s of stages) assert.ok(s.topics.length >= 4, `${key} ${s.stage}`);
+  }
+});
