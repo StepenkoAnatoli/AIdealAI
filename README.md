@@ -12,6 +12,8 @@ AIdealAI is a local conversational AI for exploring that question. Talk about an
 
 Open **World → Compare five years**. Change the priority from Balance to Health, then to Poverty. Look at how often the leading policy beat the runner-up across the same 16 futures. You can leave without advancing the world or run one year and compare all four alternatives. In **Change scenario**, try **Rent squeeze** with food trade turned off. Watch who falls behind on bills. Undo, change trade to 100% and retry the same policy. You can also vary the clinic share of safety spending. [How the connected worlds work](android/WORLDS.md)
 
+Without a model download, enter one English priority in a connected world and tap **Read goal offline**. This word-based reader matched 83 of 120 test requests. It is easy to confuse, so check the goal and change it if necessary.
+
 For the [trained AIdealAI adapter](android/adapter/README.md), select **Models → Qwen3 0.6B** (397 MB), open a connected world, enter a priority in English and tap **Interpret my goal**. Review the label and change it if needed. On 120 synthetic requests, the 0.005 adapter matched 105 intended goals, compared with 84 for 0.004 and 36 for the frozen model. Some requests still confuse the model, especially competing priorities. A separate [chat adapter](android/dialogue/README.md) learns from short conversations. Switch it off under Models for a comparison. Model-free comparison stays available.
 
 ## Start on your phone

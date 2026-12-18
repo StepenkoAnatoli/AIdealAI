@@ -44,9 +44,12 @@ public class AdapterChecks {
                 require(freq[i]==(split.equals("contrast")?(focus?12:0):split.equals("train5")?(focus?98:66):split.equals("fresh")&&focus?30:10));
             }
         }
-        verify("fresh",36,84,105);
-        verify("test",19,62,76);
-        verify("contrast",12,4,11);
+        String examples=Files.readString(Paths.get("adapter/train.tsv")).trim()+"\n"+Files.readString(Paths.get("adapter/dev.tsv")).trim();
+        require(GoalExamples.DATA.trim().equals(examples));
+        require(GoalWords.scores("12345")==null);
+        verify("fresh",36,84,105,83);
+        verify("test",19,62,76,62);
+        verify("contrast",12,4,11,8);
         Set<String> context=new HashSet<>();
         for(String split:new String[]{"train","dev","test"}){
             for(String rowText:Files.readAllLines(Paths.get("dialogue/"+split+".tsv"))){
@@ -73,7 +76,7 @@ public class AdapterChecks {
         }
         System.out.println("Both weight digests, splits, 450 recorded test tokens and 64 paired chat outputs verified.");
     }
-    static void verify(String split,int frozen,int old,int trained)throws Exception{
+    static void verify(String split,int frozen,int old,int trained,int words)throws Exception{
         var prompts=Files.readAllLines(Paths.get("adapter/"+split+".tsv"));
         var a=Files.readAllLines(Paths.get("adapter/old-"+split+".csv"));
         var b=Files.readAllLines(Paths.get("adapter/new-"+split+".csv"));
@@ -83,11 +86,13 @@ public class AdapterChecks {
             String[] x=a.get(i).split(","),y=b.get(i).split(",");
             require(Integer.parseInt(y[0])==i&&prompts.get(i-1).startsWith(y[1]+"\t"));
             for(int k=0;k<3;k++)require(x[k].equals(y[k]));
+            double[] wordScores=GoalWords.scores(prompts.get(i-1).split("\t",2)[1]);
+            if(wordScores!=null&&GoalAdapter.best(wordScores)==Integer.parseInt(y[1]))words--;
             if(x[1].equals(x[2]))frozen--;
             if(x[1].equals(x[3]))old--;
             if(y[1].equals(y[3])){trained--;hits[Integer.parseInt(y[1])]++;}
         }
-        require(frozen==0&&old==0&&trained==0);
+        require(frozen==0&&old==0&&trained==0&&words==0);
         if(split.equals("fresh"))require(Arrays.equals(hits,new int[]{27,8,7,8,8,29,9,9}));
         System.out.println(split+" hits "+Arrays.toString(hits));
     }

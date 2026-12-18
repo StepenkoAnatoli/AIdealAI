@@ -41,7 +41,7 @@ public final class MainActivity extends Studio {
     private Civilization society=new Civilization(seed,3);
     private Outlook projection;
     private int focus, interpreted;
-    private boolean adapted, close;
+    private boolean adapted, close, wordsOnly;
     private static final String[] BURDEN={"People in poverty","Harm incidents","Still poor among the 100 lowest starters",
         "People going hungry","People out of work","Sick residents","Skill gap to 100%","Mean of seven burdens"};
     private static final class Year {
@@ -427,11 +427,14 @@ public final class MainActivity extends Studio {
             link(body,"trend","View forecast and countries",()->show(DETAILS));
         }
         priority=caption(body,"YEAR "+(year+1)+(ready()?"  /  PRIORITY":"  /  DECISION"),19);
-        if(ready()){
+        if(ready()||now.coupled){
             LinearLayout field=card(body,9,12);
             input=field(goal,"What should change next year?",4,320);
             put(field,input,FULL,WRAP,0);
-            if(selected==0&&now.coupled){
+            if(!ready()){
+                sub(body,"No model needed. Try one goal in English, such as “Reduce poverty”. Check the suggested label.",9);
+                action(body,"star","Read goal offline",false,12,()->plan(true));
+            } else if(selected==0&&now.coupled){
                 sub(body,"AIdealAI adapter  ·  Describe your priority in English. Check the interpretation before running a year.",9);
                 action(body,"star","Interpret my goal",true,12,()->plan(true));
             } else {
@@ -463,7 +466,7 @@ public final class MainActivity extends Studio {
         line(body,12);
         link(body,"book","How the simulation works",()->alert("About this world",
             society.current().coupled?
-            "Each country has 100 residents. Harvests feed local markets and trading partners. Grain left over can spoil. If prices rise, low savings can mean missed meals. Hunger and untreated illness make work harder to find.\n\n23% of income funds safety, education and grants. Half the safety budget funds clinics. Education raises future skills. Poverty means savings below three units. Low trust raises risk.\n\nThese are invented relationships. Compare five years to test an assumption. You decide whether to advance one year. The world lasts for this session.":
+            "Each country has 100 residents. Harvests feed local markets and trading partners. Grain left over can spoil. If prices rise, low savings can mean missed meals. Hunger and untreated illness make work harder to find.\n\n23% of income funds safety, education and grants. "+care+"% of safety funds go to clinics. Households share 55% of net earnings and grants. Unpaid bills carry over with interest. Education raises future skills. Poverty means savings below three units. Low trust raises risk.\n\nThese are invented relationships. Compare five years to test an assumption. You decide whether to advance one year. The world lasts for this session.":
             "Each country starts with 100 people. Savings and opportunities differ. A yearly shock hits one country. Each policy divides the same tax revenue between safety, education and income support.\n\nSafety spending lowers the chance of a harm incident by assumption. Education increases future earning power. People with fewer than three savings units count as poor.\n\nThe AI sees 16 trials, then picks one policy. The final year uses a separate draw. These fictional results cannot predict real policy effects."));
         link(body,"earth","Other research and villages",()->startActivity(new Intent(this,DashboardActivity.class)));
     }
@@ -605,15 +608,22 @@ public final class MainActivity extends Studio {
         hideKeys();
         final String request=infer?input.getText().toString().trim():"";
         if(infer&&request.isEmpty()){say("Set a priority first.");return;}
+        final boolean localWords=infer&&!ready();
         task(infer?"Reading your priority…":"Projecting five years…",()->{
-            double[] scores=infer?GoalAdapter.scores(engine().goalInput(request,this::stopped),request):null;
+            double[] scores=null;
+            if(infer){
+                scores=localWords?GoalWords.scores(request):GoalAdapter.scores(engine().goalInput(request,this::stopped),request);
+                if(scores==null)throw new IllegalArgumentException("Try another English goal or select Compare five years.");
+            }
+            final double[] resultScores=scores;
             if(stopped())throw new CancellationException();
             Outlook result=new Outlook(society);
             return ()->{
                 projection=result;
                 adapted=infer;
-                focus=interpreted=infer?GoalAdapter.best(scores):7;
-                close=infer&&GoalAdapter.closeCall(scores);
+                wordsOnly=localWords;
+                focus=interpreted=infer?GoalAdapter.best(resultScores):7;
+                close=infer&&GoalAdapter.closeCall(resultScores);
                 show(PLAN);
             };
         },this::say);
@@ -622,10 +632,10 @@ public final class MainActivity extends Studio {
         title(body,"Five-year outlook");
         sub(body,"Years "+(society.year()+1)+"–"+(society.year()+5)+"   ·   "+Civilization.SETTINGS[society.setting]+"   ·   Seed "+seed,6);
         if(adapted){
-            caption(body,"AIDEALAI  /  QWEN3 0.6B",15);
+            caption(body,wordsOnly?"OFFLINE WORD MATCH":"AIDEALAI  /  QWEN3 0.6B",15);
             text(body,"“"+goal.trim()+"”",16,ink,false,6);
             text(body,"Interpreted as "+GoalAdapter.LABELS[interpreted],16,accent,true,8);
-            sub(body,close?"Two goals scored close together. Check the interpretation.":"Check the goal before running the year.",5);
+            sub(body,wordsOnly?"Matched by wording only. Review the goal below.":close?"Two goals scored close together. Check the interpretation.":"Check the goal before running the year.",5);
         }
         action(body,"balance","Goal  ·  "+GoalAdapter.LABELS[focus],false,13,()->
             new AlertDialog.Builder(this).setTitle("Compare a priority")

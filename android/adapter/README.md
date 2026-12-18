@@ -28,6 +28,18 @@ A separate [stress test](contrast.tsv) asks which priority should win in 12 pair
 
 On the previously seen 80-item benchmark the same comparison gave 19, [62](old-test.csv) and [76](new-test.csv) correct. This set informed the choice to focus on health and poverty. Keep it for regression checks. The older train.py and predictions.csv are historical files for 0.004.
 
+## Offline option
+
+[PR #4](https://github.com/StepenkoAnatoli/AIdealAI/pull/4) contributed a [naive Bayes reader](../src/GoalWords.java). Tap **Read goal offline** in a connected world without a downloaded model. It uses words, adjacent word pairs and four-character fragments from 400 original training and 80 development examples. Run `python3 adapter/examples.py` from android/ to embed them. The reader is separate from both Qwen adapters. If the reader recognizes no words or fragments, the app suggests rephrasing or choosing a goal manually.
+
+| Benchmark | Word reader only | 0.005 with proposed tie-break | 0.005 as shipped with Qwen |
+| --- | ---: | ---: | ---: |
+| Previous | 62/80 | 72/80 | 76/80 |
+| New | 83/120 | 106/120 | 105/120 |
+| Competing priorities | 8/24 | 12/24 | 11/24 |
+
+The proposed tie-break replaces the adapter prediction when the top score gap is below one and the word reader knows at least one feature. It helped 0.004 on the original test (62 to 64) but reduced 0.005 there. The app keeps Qwen predictions intact. The offline suite replays the word reader on all three splits.
+
 ## Reproduce from the repository root
 
 Use the host prerequisites in [the build guide](../README.md), Python with NumPy, and the exact GGUF above as BASE. To reproduce the older scorer, run Score and GoalAdapter from the 0.004 checkout with build/fresh.bin and adapter/fresh.tsv from this checkout as its two arguments.

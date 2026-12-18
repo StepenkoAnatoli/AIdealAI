@@ -12,7 +12,7 @@ The phone preview and stable app store downloads and chats separately. Leave the
 
 ## Phone walkthrough
 
-Open Chat and choose Explore without a model. Start **Trading coast** and compare five-year outlooks without a download. Use Change scenario to try Rent squeeze, Dry frontier and Clinic surge or select a classic scenario. See [the simulation assumptions](WORLDS.md). Select Qwen3 0.6B to try [the goal adapter](adapter/README.md) in a connected world.
+Open Chat and choose Explore without a model. Start **Trading coast** and compare five-year outlooks without a download. Type a single English priority and choose **Read goal offline** to try the word reader. Use Change scenario to try Rent squeeze, Dry frontier and Clinic surge or select a classic scenario. See [the simulation assumptions](WORLDS.md). Select Qwen3 0.6B to try [the goal adapter](adapter/README.md) in a connected world.
 
 The three classic scenarios remain available. Early industry scales initial skill by 0.65, multiplies earnings by 1.16 and changes the annual shock cost from 0.85 to 1.5. Open schools equalizes starting skill at 0.55. River valley retains the original equations. These are illustrative assumptions, not historical reconstructions. In World, choose a policy, compare counts, inspect Year by year and undo. Reset clears the current run and allows a scenario change. Timeline data is session-only.
 
@@ -35,7 +35,7 @@ Physical installation, real keyboard resizing, on-device speed, RAM pressure, re
 
 ## Preview identification
 
-The phone build SHA-256 is `63099b34c489860c3b7cf5018229f7bd4679afa3562604dd9bb7002b500fe9b7`. The certificate SHA-256 is `b290de4c358c900fdf1c00a09113ab4813cf9cae0b8f2750f738e692ee1e42ce`. API 26 verification produced a warning about the later v3 signature scheme. The signature check succeeded. The emulator build SHA-256 is `91849e3a7ea39dcc02f7240f4d4d4a32413d8852d7882839a7c7ff5d3dbaea89`. A fresh local signing key produces different digests.
+The phone build SHA-256 is `e6cafada7abd2b8d5e603d5f37ccf6a38e91e7d5054b1243b94944cda21db82f`. The certificate SHA-256 is `b290de4c358c900fdf1c00a09113ab4813cf9cae0b8f2750f738e692ee1e42ce`. API 26 verification produced a warning about the later v3 signature scheme. The signature check succeeded. The emulator build SHA-256 is `f919a85a4bbe33daf1963ebafe5b39d4d7cc590fb37f4c3c92bfe8146c198fb5`. A fresh local signing key produces different digests.
 
 Under Models, open Compare models and scroll below the storage chart to see the six desktop results. The smallest Qwen variant uses a trained goal interpreter on connected worlds. Classic worlds retain the direct vote warning. The model remains available for local conversation and supervised experiments.
 

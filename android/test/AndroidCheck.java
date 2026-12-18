@@ -76,6 +76,9 @@ public class AndroidCheck {
     @Test public void connectedWorld() throws Exception {
         var controller=Robolectric.buildActivity(MainActivity.class).setup();app=controller.get();idle();
         press("World");assertNotNull(find(Civilization.DESCRIPTIONS[3]));capture("coast",360,800);
+        field().setText("Reduce poverty");press("Read goal offline");finishJob();
+        assertNotNull(find("OFFLINE WORD MATCH"));assertNotNull(find("Interpreted as Poverty"));
+        press("Back without changes");assertNotNull(find("Year 0"));
         press("Change scenario");press("Change seed  ·  42");press("Start Dry frontier");
         press("Compare five years");finishJob();assertNotNull(find("Goal  ·  Balance"));
         press("Choose another policy");press("One federation");
