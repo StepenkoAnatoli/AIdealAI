@@ -1,0 +1,1196 @@
+{
+ "checked": "2026-12-18",
+ "classes": {
+  "open": "Public domain or a licence that allows copying, changing and commercial use with attribution (CC0, CC BY, CC BY-SA, GFDL, PSF, MIT). Fetched by default.",
+  "noncommercial": "Allows reuse and changes only for noncommercial purposes (CC BY-NC, CC BY-NC-SA). Fetched only with --include-nc.",
+  "mixed": "Licence varies per item. Never fetched in bulk; pick items whose own licence is open.",
+  "link-only": "No derivatives, all rights reserved or terms that forbid AI use. Cite and link, never copy or fetch.",
+  "unverified": "The licence could not be read on the publisher's own page. Not fetched until someone checks it."
+ },
+ "sources": [
+  {
+   "id": "wikipedia-en",
+   "name": "English Wikipedia (Wikimedia's cleaned parquet export, 2023-11-01)",
+   "home": "https://en.wikipedia.org",
+   "licence": "CC-BY-SA-4.0 OR GFDL",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://en.wikipedia.org/wiki/Wikipedia:Copyrights",
+   "note": "Wikipedia text is CC BY-SA 4.0 and GFDL today. The 2023-11-01 export's dataset card lists CC BY-SA 3.0 and GFDL. Either way, attribution and share-alike apply. Sizes read from the Hugging Face file listing on 2026-12-18. The full XML dump (enwiki-latest-pages-articles-multistream.xml.bz2, 27,131,096,080 bytes on 2026-12-03) is newer but needs parsing.",
+   "files": [
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00000-of-00041.parquet",
+     "bytes": 420296449
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00001-of-00041.parquet",
+     "bytes": 351448367
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00002-of-00041.parquet",
+     "bytes": 329024669
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00003-of-00041.parquet",
+     "bytes": 330779424
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00004-of-00041.parquet",
+     "bytes": 306945391
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00005-of-00041.parquet",
+     "bytes": 243974056
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00006-of-00041.parquet",
+     "bytes": 266288728
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00007-of-00041.parquet",
+     "bytes": 228195804
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00008-of-00041.parquet",
+     "bytes": 247687191
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00009-of-00041.parquet",
+     "bytes": 227378231
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00010-of-00041.parquet",
+     "bytes": 233604795
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00011-of-00041.parquet",
+     "bytes": 231748583
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00012-of-00041.parquet",
+     "bytes": 239222511
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00013-of-00041.parquet",
+     "bytes": 241146961
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00014-of-00041.parquet",
+     "bytes": 222798405
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00015-of-00041.parquet",
+     "bytes": 234578705
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00016-of-00041.parquet",
+     "bytes": 503153575
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00017-of-00041.parquet",
+     "bytes": 230813705
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00018-of-00041.parquet",
+     "bytes": 231055386
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00019-of-00041.parquet",
+     "bytes": 195276969
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00020-of-00041.parquet",
+     "bytes": 225141733
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00021-of-00041.parquet",
+     "bytes": 216445587
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00022-of-00041.parquet",
+     "bytes": 201995404
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00023-of-00041.parquet",
+     "bytes": 212615391
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00024-of-00041.parquet",
+     "bytes": 220729597
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00025-of-00041.parquet",
+     "bytes": 221292721
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00026-of-00041.parquet",
+     "bytes": 208188233
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00027-of-00041.parquet",
+     "bytes": 213980716
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00028-of-00041.parquet",
+     "bytes": 188376392
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00029-of-00041.parquet",
+     "bytes": 217775627
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00030-of-00041.parquet",
+     "bytes": 203945186
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00031-of-00041.parquet",
+     "bytes": 215470925
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00032-of-00041.parquet",
+     "bytes": 214242576
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00033-of-00041.parquet",
+     "bytes": 202706223
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00034-of-00041.parquet",
+     "bytes": 219010799
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00035-of-00041.parquet",
+     "bytes": 224459876
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00036-of-00041.parquet",
+     "bytes": 610276598
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00037-of-00041.parquet",
+     "bytes": 674143674
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00038-of-00041.parquet",
+     "bytes": 538231796
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00039-of-00041.parquet",
+     "bytes": 464851854
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.en/train-00040-of-00041.parquet",
+     "bytes": 421630218
+    }
+   ],
+   "large": true
+  },
+  {
+   "id": "wikipedia-simple",
+   "name": "Simple English Wikipedia (parquet, 2023-11-01)",
+   "home": "https://simple.wikipedia.org",
+   "licence": "CC-BY-SA-4.0 OR GFDL",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://en.wikipedia.org/wiki/Wikipedia:Copyrights",
+   "note": "Plain-language articles. A good first corpus for a small on-device model.",
+   "files": [
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.simple/train-00000-of-00001.parquet",
+     "bytes": 156885218
+    }
+   ]
+  },
+  {
+   "id": "wikipedia-he",
+   "name": "Hebrew Wikipedia (parquet, 2023-11-01)",
+   "home": "https://he.wikipedia.org",
+   "licence": "CC-BY-SA-4.0 OR GFDL",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://en.wikipedia.org/wiki/Wikipedia:Copyrights",
+   "note": "Same licence as all Wikipedias.",
+   "files": [
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.he/train-00000-of-00004.parquet",
+     "bytes": 327847409
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.he/train-00001-of-00004.parquet",
+     "bytes": 241884759
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.he/train-00002-of-00004.parquet",
+     "bytes": 204811665
+    },
+    {
+     "url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/20231101.he/train-00003-of-00004.parquet",
+     "bytes": 204640165
+    }
+   ],
+   "large": true
+  },
+  {
+   "id": "wikidata",
+   "name": "Wikidata",
+   "home": "https://www.wikidata.org",
+   "licence": "CC0-1.0",
+   "class": "open",
+   "kind": "data",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+   "note": "Structured facts (dates, places, people, quantities). Dumps are large; query a subset instead."
+  },
+  {
+   "id": "wikibooks",
+   "name": "Wikibooks",
+   "home": "https://en.wikibooks.org",
+   "licence": "CC-BY-SA-4.0 OR GFDL",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://en.wikibooks.org/wiki/Wikibooks:Copyrights",
+   "note": "Open textbooks of uneven quality. Check each book before relying on it."
+  },
+  {
+   "id": "wiktionary",
+   "name": "Wiktionary",
+   "home": "https://en.wiktionary.org",
+   "licence": "CC-BY-SA-4.0 OR GFDL",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://en.wiktionary.org/wiki/Wiktionary:Copyrights",
+   "note": "Dictionary and etymology for all languages."
+  },
+  {
+   "id": "wikisource",
+   "name": "Wikisource",
+   "home": "https://en.wikisource.org",
+   "licence": "CC-BY-SA-4.0 OR GFDL",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://en.wikisource.org/wiki/Wikisource:Copyright_policy",
+   "note": "Hosted works must be public domain or freely licensed. Primary sources such as constitutions and treaties."
+  },
+  {
+   "id": "gutenberg-smith-wealth",
+   "name": "Adam Smith, The Wealth of Nations (1776)",
+   "home": "https://www.gutenberg.org/ebooks/3300",
+   "licence": "public-domain-US",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.gutenberg.org/ebooks/3300",
+   "note": " Project Gutenberg marks it public domain in the USA; check local law elsewhere. Strip the Project Gutenberg header and licence if the text is redistributed without their trademark.",
+   "files": [
+    {
+     "url": "https://www.gutenberg.org/ebooks/3300.txt.utf-8",
+     "bytes_approx": 2400000
+    }
+   ]
+  },
+  {
+   "id": "gutenberg-ricardo",
+   "name": "David Ricardo, On the Principles of Political Economy and Taxation (1817)",
+   "home": "https://www.gutenberg.org/ebooks/33310",
+   "licence": "public-domain-US",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.gutenberg.org/ebooks/33310",
+   "note": " Project Gutenberg marks it public domain in the USA; check local law elsewhere. Strip the Project Gutenberg header and licence if the text is redistributed without their trademark.",
+   "files": [
+    {
+     "url": "https://www.gutenberg.org/ebooks/33310.txt.utf-8",
+     "bytes_approx": 698000
+    }
+   ]
+  },
+  {
+   "id": "gutenberg-malthus",
+   "name": "Thomas Robert Malthus, An Essay on the Principle of Population",
+   "home": "https://www.gutenberg.org/ebooks/4239",
+   "licence": "public-domain-US",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.gutenberg.org/ebooks/4239",
+   "note": " Project Gutenberg marks it public domain in the USA; check local law elsewhere. Strip the Project Gutenberg header and licence if the text is redistributed without their trademark.",
+   "files": [
+    {
+     "url": "https://www.gutenberg.org/ebooks/4239.txt.utf-8",
+     "bytes_approx": 336000
+    }
+   ]
+  },
+  {
+   "id": "gutenberg-thucydides",
+   "name": "Thucydides, History of the Peloponnesian War (tr. Richard Crawley)",
+   "home": "https://www.gutenberg.org/ebooks/7142",
+   "licence": "public-domain-US",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.gutenberg.org/ebooks/7142",
+   "note": " Project Gutenberg marks it public domain in the USA; check local law elsewhere. Strip the Project Gutenberg header and licence if the text is redistributed without their trademark.",
+   "files": [
+    {
+     "url": "https://www.gutenberg.org/ebooks/7142.txt.utf-8",
+     "bytes_approx": 1200000
+    }
+   ]
+  },
+  {
+   "id": "gutenberg-herodotus-1",
+   "name": "Herodotus, Histories, volume 1 (tr. G. C. Macaulay)",
+   "home": "https://www.gutenberg.org/ebooks/2707",
+   "licence": "public-domain-US",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.gutenberg.org/ebooks/2707",
+   "note": " Project Gutenberg marks it public domain in the USA; check local law elsewhere. Strip the Project Gutenberg header and licence if the text is redistributed without their trademark.",
+   "files": [
+    {
+     "url": "https://www.gutenberg.org/ebooks/2707.txt.utf-8",
+     "bytes_approx": 894000
+    }
+   ]
+  },
+  {
+   "id": "perseus",
+   "name": "Perseus Digital Library texts (Greek and Latin classics with translations)",
+   "home": "https://www.perseus.tufts.edu",
+   "licence": "CC-BY-SA-3.0-US",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.perseus.tufts.edu/hopper/opensource/download",
+   "note": "Whole archive 447 MB; the Greek and Roman texts alone are about 125 MB.",
+   "files": [
+    {
+     "url": "https://www.perseus.tufts.edu/hopper/opensource/downloads/texts/hopper-texts.tar.gz",
+     "bytes_approx": 447000000
+    }
+   ]
+  },
+  {
+   "id": "tatoeba",
+   "name": "Tatoeba sentence pairs",
+   "home": "https://tatoeba.org",
+   "licence": "CC-BY-2.0-FR",
+   "class": "open",
+   "kind": "data",
+   "checked": "2026-12-18",
+   "checked_at": "https://tatoeba.org/en/downloads",
+   "note": "Sentences and translations in hundreds of languages. Part is also CC0. Audio licences vary per contributor and are excluded.",
+   "files": [
+    {
+     "url": "https://downloads.tatoeba.org/exports/sentences.tar.bz2"
+    }
+   ]
+  },
+  {
+   "id": "universal-dependencies",
+   "name": "Universal Dependencies 2.19 treebanks",
+   "home": "https://universaldependencies.org",
+   "licence": "per-treebank",
+   "class": "mixed",
+   "kind": "data",
+   "checked": "2026-12-18",
+   "checked_at": "https://lindat.mff.cuni.cz/repository/items/61f02553-e2e1-41d7-a6d2-20741bc19845",
+   "note": "Grammar-annotated sentences for 100+ languages. 661.26 MB archive. Each treebank has its own LICENSE.txt, some NC; filter before use."
+  },
+  {
+   "id": "openintro-statistics",
+   "name": "OpenIntro Statistics",
+   "home": "https://www.openintro.org/book/os/",
+   "licence": "CC-BY-SA-3.0",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.openintro.org/license/",
+   "note": "Derivatives may not use OpenIntro's name or branding as endorsement."
+  },
+  {
+   "id": "hefferon-linear-algebra",
+   "name": "Jim Hefferon, Linear Algebra",
+   "home": "https://hefferon.net/linearalgebra",
+   "licence": "GFDL OR CC-BY-SA-2.5",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://jheffero.w3.uvm.edu/linearalgebra/",
+   "note": "LaTeX source at https://gitlab.com/jim.hefferon/linear-algebra"
+  },
+  {
+   "id": "active-calculus",
+   "name": "Matt Boelkins, Active Calculus",
+   "home": "https://activecalculus.org",
+   "licence": "CC-BY-SA-2.0",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://activecalculus.org/",
+   "note": "Source at https://github.com/active-calculus/. The LibreTexts copy is tagged CC BY-SA 4.0."
+  },
+  {
+   "id": "proofwiki",
+   "name": "ProofWiki",
+   "home": "https://proofwiki.org",
+   "licence": "CC-BY-SA-3.0 OR GFDL",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://proofwiki.org/wiki/ProofWiki:Copyrights",
+   "note": "Formal proofs of mathematical results."
+  },
+  {
+   "id": "light-and-matter",
+   "name": "Benjamin Crowell, Light and Matter (physics)",
+   "home": "https://www.lightandmatter.com/lm/",
+   "licence": "CC-BY-SA-3.0-US",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.lightandmatter.com/",
+   "note": "Introductory physics series with LaTeX source."
+  },
+  {
+   "id": "arxiv",
+   "name": "arXiv preprints",
+   "home": "https://arxiv.org",
+   "licence": "per-paper",
+   "class": "mixed",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://info.arxiv.org/help/license/index.html",
+   "note": "Only papers under CC BY, CC BY-SA or CC0 allow reuse with changes. The default arXiv licence does not. Filter on each paper's licence field."
+  },
+  {
+   "id": "usgs",
+   "name": "US Geological Survey publications and data",
+   "home": "https://www.usgs.gov",
+   "licence": "public-domain-US",
+   "class": "open",
+   "kind": "data",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+   "note": "Except material marked as copyrighted."
+  },
+  {
+   "id": "nasa",
+   "name": "NASA media and information",
+   "home": "https://www.nasa.gov",
+   "licence": "public-domain-US",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+   "note": "Except third-party material and NASA insignia. The insignia may not be used in AI training."
+  },
+  {
+   "id": "noaa-nws",
+   "name": "US National Weather Service pages",
+   "home": "https://www.weather.gov",
+   "licence": "public-domain-US",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.weather.gov/disclaimer",
+   "note": "Other NOAA offices publish their own terms."
+  },
+  {
+   "id": "nasa-ntrs",
+   "name": "NASA Technical Reports Server",
+   "home": "https://ntrs.nasa.gov",
+   "licence": "per-document",
+   "class": "mixed",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://sti.nasa.gov/disclaimers/",
+   "note": "Reports by government employees are public domain; contractor and grantee reports often are not."
+  },
+  {
+   "id": "pubchem",
+   "name": "PubChem",
+   "home": "https://pubchem.ncbi.nlm.nih.gov",
+   "licence": "unverified",
+   "class": "unverified",
+   "kind": "data",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.ncbi.nlm.nih.gov/home/about/policies/",
+   "note": "Facts and identifiers are generally reusable; depositor text may not be. PubChem's own licence page could not be read."
+  },
+  {
+   "id": "nist-codata",
+   "name": "NIST CODATA fundamental physical constants",
+   "home": "https://physics.nist.gov/cuu/Constants/",
+   "licence": "US-SRD-copyright",
+   "class": "link-only",
+   "kind": "data",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.nist.gov/open/copyright-fair-use-and-licensing-statements-srd-data-software-and-technical-series-publications",
+   "note": "Standard Reference Data 121 under 15 U.S.C. 290e. Cite values; do not mirror the tables."
+  },
+  {
+   "id": "feynman-lectures",
+   "name": "The Feynman Lectures on Physics (online edition)",
+   "home": "https://www.feynmanlectures.caltech.edu",
+   "licence": "all-rights-reserved",
+   "class": "link-only",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.feynmanlectures.caltech.edu",
+   "note": "Free to read online only. No download right."
+  },
+  {
+   "id": "book-of-proof",
+   "name": "Richard Hammack, Book of Proof",
+   "home": "https://www.people.vcu.edu/~rhammack/BookOfProof/",
+   "licence": "CC-BY-NC-ND-4.0",
+   "class": "link-only",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.people.vcu.edu/~rhammack/BookOfProof/",
+   "note": "No derivatives."
+  },
+  {
+   "id": "nlab",
+   "name": "nLab",
+   "home": "https://ncatlab.org",
+   "licence": "no-licence",
+   "class": "link-only",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://ncatlab.org/nlab/show/HomePage",
+   "note": "No formal licence statement."
+  },
+  {
+   "id": "ipcc-ar6",
+   "name": "IPCC Sixth Assessment Report",
+   "home": "https://www.ipcc.ch/report/ar6/wg1/",
+   "licence": "all-rights-reserved",
+   "class": "link-only",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.ipcc.ch/copyright/",
+   "note": "Short unaltered excerpts with credit only."
+  },
+  {
+   "id": "libretexts",
+   "name": "LibreTexts",
+   "home": "https://libretexts.org",
+   "licence": "per-page",
+   "class": "mixed",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://libretexts.org/terms-of-service",
+   "note": "Every page carries its own licence; some are NC or undeclared. Check each book's Detailed Licensing page."
+  },
+  {
+   "id": "d2l",
+   "name": "Dive into Deep Learning",
+   "home": "https://d2l.ai",
+   "licence": "CC-BY-SA-4.0 (text); modified MIT (code)",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://d2l.ai/",
+   "note": "PyTorch edition PDF is about 75 MB.",
+   "files": [
+    {
+     "url": "https://d2l.ai/pdf/Dive-into-Deep-Learning-pytorch.pdf",
+     "bytes_approx": 75000000
+    }
+   ]
+  },
+  {
+   "id": "open-data-structures",
+   "name": "Pat Morin, Open Data Structures",
+   "home": "https://opendatastructures.org",
+   "licence": "CC-BY-2.5-CA",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://github.com/patmorin/ods/blob/master/COPYING",
+   "note": "Java, C++ and Python editions. Source at https://github.com/patmorin/ods"
+  },
+  {
+   "id": "mdn",
+   "name": "MDN Web Docs",
+   "home": "https://developer.mozilla.org",
+   "licence": "CC-BY-SA-2.5-or-later (prose); CC0-1.0 or MIT (code)",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Attrib_copyright_license",
+   "note": "Source at https://github.com/mdn/content"
+  },
+  {
+   "id": "python-docs",
+   "name": "Python documentation",
+   "home": "https://docs.python.org/3/",
+   "licence": "PSF-2.0 (text); PSF-2.0 OR 0BSD (examples)",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://docs.python.org/3/license.html",
+   "note": "Keep the PSF notice when redistributing."
+  },
+  {
+   "id": "sicp",
+   "name": "Abelson and Sussman, Structure and Interpretation of Computer Programs, 2nd ed.",
+   "home": "https://mitpress.mit.edu/sites/default/files/sicp/index.html",
+   "licence": "CC-BY-SA-4.0 (to confirm)",
+   "class": "unverified",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://library.oapen.org/handle/20.500.12657/26092",
+   "note": "OAPEN's record links CC BY-SA 4.0. MIT Press's own page could not be read automatically."
+  },
+  {
+   "id": "think-python-2e",
+   "name": "Allen Downey, Think Python 2e",
+   "home": "https://greenteapress.com/wp/think-python-2e/",
+   "licence": "CC-BY-NC-3.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://greenteapress.com/wp/think-python-2e/"
+  },
+  {
+   "id": "pro-git",
+   "name": "Scott Chacon and Ben Straub, Pro Git",
+   "home": "https://git-scm.com/book/en/v2",
+   "licence": "CC-BY-NC-SA-3.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://git-scm.com/book/en/v2",
+   "note": "Source at https://github.com/progit/progit2"
+  },
+  {
+   "id": "artint-3e",
+   "name": "Poole and Mackworth, Artificial Intelligence: Foundations of Computational Agents, 3e",
+   "home": "https://artint.info",
+   "licence": "CC-BY-NC-ND-4.0",
+   "class": "link-only",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://artint.info/3e/html/ArtInt3e.html",
+   "note": "No derivatives."
+  },
+  {
+   "id": "udl",
+   "name": "Simon Prince, Understanding Deep Learning",
+   "home": "https://udlbook.github.io/udlbook/",
+   "licence": "CC-BY-NC-ND-4.0 (repository)",
+   "class": "link-only",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://github.com/udlbook/udlbook",
+   "note": "No derivatives."
+  },
+  {
+   "id": "murphy-pml",
+   "name": "Kevin Murphy, Probabilistic Machine Learning",
+   "home": "https://probml.github.io/pml-book/",
+   "licence": "CC-BY-NC-ND",
+   "class": "link-only",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://probml.github.io/pml-book/book1.html",
+   "note": "No derivatives."
+  },
+  {
+   "id": "deeplearningbook",
+   "name": "Goodfellow, Bengio and Courville, Deep Learning",
+   "home": "https://www.deeplearningbook.org",
+   "licence": "all-rights-reserved",
+   "class": "link-only",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.deeplearningbook.org",
+   "note": "Read online only."
+  },
+  {
+   "id": "osha-1926",
+   "name": "US OSHA construction safety standards, 29 CFR 1926",
+   "home": "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1926",
+   "licence": "public-domain-US",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.dol.gov/general/aboutdol/copyright",
+   "note": "US rules only. Building and safety rules differ by country; Israeli standards are not open."
+  },
+  {
+   "id": "icc-codes",
+   "name": "International Code Council building codes",
+   "home": "https://codes.iccsafe.org",
+   "licence": "all-rights-reserved; no LLM use",
+   "class": "link-only",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://codes.iccsafe.org/llms.txt",
+   "note": "The publisher forbids use for language-model training or reproduction."
+  },
+  {
+   "id": "otl-essential-mechanics",
+   "name": "Venkataraman, Essential Mechanics: Statics and Strength of Materials",
+   "home": "https://open.umn.edu/opentextbooks/textbooks/1494",
+   "licence": "CC-BY",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://open.umn.edu/opentextbooks/textbooks/1494"
+  },
+  {
+   "id": "otl-engineering-statics",
+   "name": "Engineering Statics: Open and Interactive",
+   "home": "https://open.umn.edu/opentextbooks/textbooks/1047",
+   "licence": "CC-BY-NC-SA",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://open.umn.edu/opentextbooks/textbooks/1047"
+  },
+  {
+   "id": "otl-construction-contracting",
+   "name": "Construction Contracting: Business and Legal Principles, 2e",
+   "home": "https://open.umn.edu/opentextbooks/textbooks/1219",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://open.umn.edu/opentextbooks/textbooks/1219"
+  },
+  {
+   "id": "fao-publications",
+   "name": "FAO publications",
+   "home": "https://openknowledge.fao.org",
+   "licence": "CC-BY-4.0 (from July 2024); CC-BY-NC-SA-3.0-IGO (2018-2024)",
+   "class": "mixed",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://openknowledge.fao.org/bitstreams/6e7af061-3928-4c55-99c5-6b5e4cb8e3f0/download",
+   "note": "Check each item's licence."
+  },
+  {
+   "id": "faostat",
+   "name": "FAOSTAT food and agriculture statistics",
+   "home": "https://www.fao.org/faostat",
+   "licence": "CC-BY-4.0 with FAO terms",
+   "class": "open",
+   "kind": "data",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.fao.org/contact-us/terms/db-terms-of-use",
+   "note": "Not to promote a commercial enterprise. Third-party data excluded."
+  },
+  {
+   "id": "mit-ocw",
+   "name": "MIT OpenCourseWare",
+   "home": "https://ocw.mit.edu",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/",
+   "note": "Lecture notes, problem sets and exams for most MIT departments."
+  },
+  {
+   "id": "yale-oyc",
+   "name": "Open Yale Courses",
+   "home": "https://oyc.yale.edu",
+   "licence": "CC-BY-NC-SA-3.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://oyc.yale.edu/terms",
+   "note": "Third-party content excluded."
+  },
+  {
+   "id": "openstax-economics",
+   "name": "OpenStax, Principles of Economics 3e",
+   "home": "https://openstax.org/details/books/principles-economics-3e",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://openstax.org/books/principles-economics-3e/pages/preface",
+   "note": "OpenStax allows noncommercial use with AI tools if attributed and adaptations share the licence."
+  },
+  {
+   "id": "openstax-macro",
+   "name": "OpenStax, Principles of Macroeconomics 3e",
+   "home": "https://openstax.org/details/books/principles-macroeconomics-3e",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://help.openstax.org/s/article/Licensing-information-of-OpenStax-textbooks"
+  },
+  {
+   "id": "openstax-micro",
+   "name": "OpenStax, Principles of Microeconomics 3e",
+   "home": "https://openstax.org/details/books/principles-microeconomics-3e",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://help.openstax.org/s/article/Licensing-information-of-OpenStax-textbooks"
+  },
+  {
+   "id": "openstax-us-history",
+   "name": "OpenStax, U.S. History",
+   "home": "https://openstax.org/details/books/us-history",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://help.openstax.org/s/article/Licensing-information-of-OpenStax-textbooks"
+  },
+  {
+   "id": "openstax-world-history-1",
+   "name": "OpenStax, World History, Volume 1: to 1500",
+   "home": "https://openstax.org/details/books/world-history-volume-1",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://openstax.org/books/world-history-volume-1/pages/preface"
+  },
+  {
+   "id": "openstax-world-history-2",
+   "name": "OpenStax, World History, Volume 2: from 1400",
+   "home": "https://openstax.org/details/books/world-history-volume-2",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://help.openstax.org/s/article/Licensing-information-of-OpenStax-textbooks"
+  },
+  {
+   "id": "openstax-biology",
+   "name": "OpenStax, Biology 2e",
+   "home": "https://openstax.org/details/books/biology-2e",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://openstax.org/books/biology-2e/pages/preface"
+  },
+  {
+   "id": "openstax-university-physics",
+   "name": "OpenStax, University Physics",
+   "home": "https://openstax.org/details/books/university-physics-volume-1",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://openstax.org/books/university-physics-volume-1/pages/preface"
+  },
+  {
+   "id": "openstax-anatomy",
+   "name": "OpenStax, Anatomy and Physiology 2e",
+   "home": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://openstax.org/books/anatomy-and-physiology-2e/pages/preface"
+  },
+  {
+   "id": "openstax-american-government",
+   "name": "OpenStax, American Government 3e",
+   "home": "https://openstax.org/details/books/american-government-3e",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://help.openstax.org/s/article/Licensing-information-of-OpenStax-textbooks"
+  },
+  {
+   "id": "openstax-sociology",
+   "name": "OpenStax, Introduction to Sociology 3e",
+   "home": "https://openstax.org/details/books/introduction-sociology-3e",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://help.openstax.org/s/article/Licensing-information-of-OpenStax-textbooks"
+  },
+  {
+   "id": "openstax-psychology",
+   "name": "OpenStax, Psychology 2e",
+   "home": "https://openstax.org/details/books/psychology-2e",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://help.openstax.org/s/article/Licensing-information-of-OpenStax-textbooks"
+  },
+  {
+   "id": "openstax-political-science",
+   "name": "OpenStax, Introduction to Political Science",
+   "home": "https://openstax.org/details/books/introduction-political-science",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://help.openstax.org/s/article/Licensing-information-of-OpenStax-textbooks"
+  },
+  {
+   "id": "openstax-anthropology",
+   "name": "OpenStax, Introduction to Anthropology",
+   "home": "https://openstax.org/details/books/introduction-anthropology",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://help.openstax.org/s/article/Licensing-information-of-OpenStax-textbooks"
+  },
+  {
+   "id": "otl-mcafee",
+   "name": "R. Preston McAfee, Introduction to Economic Analysis",
+   "home": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-economic-analysis",
+   "licence": "CC-BY-NC-SA",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://open.umn.edu/opentextbooks/textbooks/introduction-to-economic-analysis"
+  },
+  {
+   "id": "core-econ",
+   "name": "CORE Econ, The Economy",
+   "home": "https://books.core-econ.org/the-economy/index.html",
+   "licence": "CC-BY-NC-ND-4.0",
+   "class": "link-only",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://books.core-econ.org/the-economy/index.html",
+   "note": "No derivatives. Excellent to read, cannot be adapted."
+  },
+  {
+   "id": "world-bank-wdi",
+   "name": "World Bank World Development Indicators",
+   "home": "https://datacatalog.worldbank.org/search/dataset/0037712/World-Development-Indicators",
+   "licence": "CC-BY-4.0",
+   "class": "open",
+   "kind": "data",
+   "checked": "2026-12-18",
+   "checked_at": "https://datacatalog.worldbank.org/search/dataset/0037712/World-Development-Indicators",
+   "note": "Over 1,500 indicators for 200+ economies. The repository already pins archived WDI releases in world/sources.json."
+  },
+  {
+   "id": "maddison-2023",
+   "name": "Maddison Project Database 2023",
+   "home": "https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023",
+   "licence": "CC-BY-4.0",
+   "class": "open",
+   "kind": "data",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023",
+   "note": "Long-run GDP per person and population for 169 countries up to 2022."
+  },
+  {
+   "id": "pwt-11",
+   "name": "Penn World Table 11.0",
+   "home": "https://www.rug.nl/ggdc/productivity/pwt/",
+   "licence": "CC-BY-4.0",
+   "class": "open",
+   "kind": "data",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.rug.nl/ggdc/productivity/pwt/",
+   "note": "185 countries, 1950-2023: output, capital, productivity, prices."
+  },
+  {
+   "id": "owid",
+   "name": "Our World in Data",
+   "home": "https://ourworldindata.org",
+   "licence": "CC-BY-4.0 (OWID's own work); third-party data varies",
+   "class": "mixed",
+   "kind": "data",
+   "checked": "2026-12-18",
+   "checked_at": "https://ourworldindata.org/faqs",
+   "note": "Use only series OWID produced, or check the original provider's licence."
+  },
+  {
+   "id": "seshat",
+   "name": "Seshat Global History Databank",
+   "home": "https://seshatdatabank.info",
+   "licence": "unverified",
+   "class": "unverified",
+   "kind": "data",
+   "checked": "2026-12-18",
+   "checked_at": "https://seshatdatabank.info/data",
+   "note": "Coded data on past societies. Licence not stated on the data page."
+  },
+  {
+   "id": "ilostat",
+   "name": "ILOSTAT labour statistics",
+   "home": "https://ilostat.ilo.org",
+   "licence": "unverified",
+   "class": "unverified",
+   "kind": "data",
+   "checked": "2026-12-18",
+   "checked_at": "https://ilostat.ilo.org/data/bulk/",
+   "note": "Terms page returned 404 on 2026-12-18."
+  },
+  {
+   "id": "fred",
+   "name": "FRED economic data (St. Louis Fed)",
+   "home": "https://fred.stlouisfed.org",
+   "licence": "per-series; bans ML training",
+   "class": "link-only",
+   "kind": "data",
+   "checked": "2026-12-18",
+   "checked_at": "https://fred.stlouisfed.org/legal/",
+   "note": "Terms forbid use to develop or train machine learning or language models."
+  },
+  {
+   "id": "imf-data",
+   "name": "IMF data and publications",
+   "home": "https://www.imf.org",
+   "licence": "attribution; bans bulk download and LLM training",
+   "class": "link-only",
+   "kind": "data",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.imf.org/en/about/copyright-and-terms",
+   "note": "Needs explicit permission for automated bulk download or LLM training."
+  },
+  {
+   "id": "smarthistory",
+   "name": "Smarthistory (art history)",
+   "home": "https://smarthistory.org",
+   "licence": "CC-BY-NC-SA-4.0",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://smarthistory.org/about/"
+  },
+  {
+   "id": "sep",
+   "name": "Stanford Encyclopedia of Philosophy",
+   "home": "https://plato.stanford.edu",
+   "licence": "all-rights-reserved",
+   "class": "link-only",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://plato.stanford.edu/info.html"
+  },
+  {
+   "id": "iep",
+   "name": "Internet Encyclopedia of Philosophy",
+   "home": "https://iep.utm.edu",
+   "licence": "all-rights-reserved",
+   "class": "link-only",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://iep.utm.edu/home/about/"
+  },
+  {
+   "id": "who-data",
+   "name": "WHO datasets (data.who.int)",
+   "home": "https://data.who.int",
+   "licence": "CC-BY-4.0 with WHO terms",
+   "class": "open",
+   "kind": "data",
+   "checked": "2026-12-18",
+   "checked_at": "https://data.who.int/about/data/terms-and-conditions"
+  },
+  {
+   "id": "who-publications",
+   "name": "WHO publications",
+   "home": "https://www.who.int",
+   "licence": "CC-BY-NC-SA-3.0-IGO (ICD-11: CC-BY-ND-3.0-IGO)",
+   "class": "noncommercial",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.who.int/about/policies/publishing/copyright"
+  },
+  {
+   "id": "medlineplus",
+   "name": "MedlinePlus",
+   "home": "https://medlineplus.gov",
+   "licence": "public-domain-US (NLM parts only)",
+   "class": "mixed",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://medlineplus.gov/about/using/usingcontent/",
+   "note": "Health-topic summaries are public domain. The A.D.A.M. encyclopedia and drug monographs are copyrighted."
+  },
+  {
+   "id": "statpearls",
+   "name": "StatPearls (NCBI Bookshelf)",
+   "home": "https://www.ncbi.nlm.nih.gov/books/NBK430685/",
+   "licence": "CC-BY-NC-ND-4.0",
+   "class": "link-only",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.ncbi.nlm.nih.gov/books/NBK430685/",
+   "note": "No derivatives."
+  },
+  {
+   "id": "us-code",
+   "name": "United States Code",
+   "home": "https://uscode.house.gov",
+   "licence": "public-domain-US",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://uscode.house.gov/download.html",
+   "note": "US government works have no copyright (17 U.S.C. 105). All titles download as XML or PDF zips."
+  },
+  {
+   "id": "eur-lex",
+   "name": "EUR-Lex (EU law)",
+   "home": "https://eur-lex.europa.eu",
+   "licence": "reuse allowed (Decision 2011/833/EU); CC-BY-4.0 editorial; CC0-1.0 metadata",
+   "class": "open",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://eur-lex.europa.eu/content/legal-notice/legal-notice.html",
+   "note": "Some documents excepted, such as International Accounting Standards."
+  },
+  {
+   "id": "udhr",
+   "name": "Universal Declaration of Human Rights (OHCHR translations)",
+   "home": "https://www.ohchr.org",
+   "licence": "reproduction with a link back; no open licence",
+   "class": "link-only",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.ohchr.org/en/human-rights/universal-declaration/universal-declaration-human-rights/about-universal-declaration-human-rights-translation-project",
+   "note": "Quote with a link to OHCHR."
+  },
+  {
+   "id": "internet-archive",
+   "name": "Internet Archive",
+   "home": "https://archive.org",
+   "licence": "per-item",
+   "class": "mixed",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://archive.org/about/terms",
+   "note": "No blanket licence."
+  },
+  {
+   "id": "library-of-congress",
+   "name": "Library of Congress collections",
+   "home": "https://www.loc.gov",
+   "licence": "per-item",
+   "class": "mixed",
+   "kind": "text",
+   "checked": "2026-12-18",
+   "checked_at": "https://www.loc.gov/legal/",
+   "note": "Check each item's rights statement. Limit crawling to 10 requests a minute."
+  }
+ ]
+}

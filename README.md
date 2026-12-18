@@ -43,6 +43,8 @@ The language model uses existing [Qwen3](https://huggingface.co/Qwen/Qwen3-8B-GG
 
 Hunger, health, water and electricity are applications of the wider project. The archived experiments below have their own models and methods. The Android app links to them under **World**.
 
+The [knowledge library](knowledge/README.md) maps 577 school, vocational and university subjects to openly licensed sources, with 59 full lessons so far in economics, history, mathematics, sciences, programming, AI and the building trades.
+
 [Run the hunger model in Colab](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/HungerGPU.ipynb) · [Test results](world/STABILITY.md) · [Research guide](world/README.md) · [Download the offline dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html)
 
 We study where food shortages, gaps in essential health services, drinking water and electricity access intersect. The dashboard compares historical forecasts with published outcomes and gives local teams questions to investigate. Download and open `world.html` on its own or use the world indicators link from the local app.

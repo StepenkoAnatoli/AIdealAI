@@ -1,0 +1,79 @@
+# AIdealAI knowledge library
+
+A library of what people learn at school, in vocational training and at university, arranged so that AIdealAI can look things up (retrieval) or be trained on it. Everything here is either written for this repo in our own words, or a link to an openly licensed source that `tool.cjs fetch` can download on your machine. Copyrighted text is never copied in.
+
+## What is here
+
+| Path | What it is |
+|---|---|
+| `index.json` | The subject map: 11 broad fields, 29 narrow, 80 detailed, 577 subjects, each with school or university levels and suggested sources |
+| `sources.json` | 88 sources, each with its licence, licence class, the page where the licence was checked, and file URLs and sizes where it can be downloaded |
+| `fields/` | One folder per field and subject. Filled subjects hold full lessons (`NN-topic.md`); every folder has a generated `README.md` |
+| `tool.cjs` | Checker, README builder, corpus builder and downloader (Node, no dependencies) |
+| `knowledge.test.cjs` | Tests, run with `node --test knowledge/knowledge.test.cjs` |
+
+Generated and downloaded files go in `build/` and `cache/`, which git ignores.
+
+## How subjects are arranged
+
+The backbone is UNESCO's **ISCED Fields of Education and Training 2013 (ISCED-F 2013)**, the scheme UNESCO, the OECD and Eurostat use to classify every school, vocational and university programme. Its 11 broad fields run from 00 Generic programmes to 10 Services, so it covers trades (building, welding, hairdressing, driving) as well as academic subjects. Levels use **ISCED 2011**: 1 primary, 2 lower secondary, 3 upper secondary, 4 and 5 vocational and short tertiary, 6 bachelor's, 7 master's, 8 doctorate.
+
+Our own judgement, not UNESCO's, decided these placements, and they are marked in `index.json`:
+
+- Artificial intelligence, machine learning and data engineering sit under 0613 Software and applications development; data science sits under 0542 Statistics. ISCED-F has no separate code for them.
+- The building trades (carpentry, masonry, plumbing, roofing and so on) sit under 0732 Building and civil engineering, electricians under 0713, welding and metal trades under 0715, and motor mechanics under 0716.
+
+## Lessons
+
+59 lessons, about 169,000 words, fill 18 subjects:
+
+- **Economics:** 7 lessons, from scarcity to how GDP and poverty are measured
+- **History:** 8 lessons, from historical method and prehistory to today
+- **Mathematics:** arithmetic, fractions, algebra, functions, geometry, trigonometry, calculus (2), linear algebra, logic and proof
+- **Statistics:** probability, and statistics and data
+- **Physics:** 7 lessons, plus astronomy
+- **Chemistry:** 3 lessons; **Biology:** 3 lessons
+- **Programming:** 4 lessons; **Algorithms:** 2 lessons
+- **Artificial intelligence:** 5 lessons, including how small models run on phones
+- **Building trades:** 5 lessons; **Civil engineering:** 1; **Electrician:** 1 (safety and principles only)
+
+Each lesson has the same shape: teaching sections, worked examples, common mistakes, key terms, check-yourself questions with answers, and sources. Facts were limited to well-established ones; dates, constants and statistics that the writer was not sure of were checked against official or academic pages, and anything that could not be confirmed was left out or marked as approximate or debated. Every calculation and every program output was re-run. Contested topics give each side as its own supporters and critics would. Safety topics teach principles and say that local codes and licensed professionals apply.
+
+## Licence classes
+
+| Class | Meaning | Fetched by default |
+|---|---|---|
+| `open` | Public domain, CC0, CC BY, CC BY-SA, GFDL, MIT or similar: reuse allowed with attribution | yes |
+| `noncommercial` | CC BY-NC or CC BY-NC-SA, for example all OpenStax books: allowed only while AIdealAI stays noncommercial | only with `--include-nc` |
+| `mixed` | Licence varies per item (arXiv, LibreTexts, Internet Archive): check each item | no |
+| `link-only` | All rights reserved, no-derivatives, or terms that forbid AI use (FRED, IMF, ICC codes, Feynman Lectures): link and read only | never |
+| `unverified` | We could not find a clear licence statement | never |
+
+Each source's licence was read on its own official page on 2026-12-18; `checked_at` in `sources.json` says which page. Two surprises: OpenStax books are CC BY-NC-SA 4.0, not CC BY, and FRED and the IMF forbid use of their data for AI training.
+
+## Using it
+
+```
+node knowledge/tool.cjs check      # validate everything
+node knowledge/tool.cjs build      # regenerate the README.md files after editing index.json or adding lessons
+node knowledge/tool.cjs corpus     # write build/corpus.jsonl: one chunk per lesson section, with its sources
+node knowledge/tool.cjs stats      # counts
+node knowledge/tool.cjs fetch --dry-run              # see what would download
+node knowledge/tool.cjs fetch                        # open sources, about 0.68 GB
+node knowledge/tool.cjs fetch --large                # adds English and Hebrew Wikipedia, about 12.6 GB more
+node knowledge/tool.cjs fetch --source wikipedia-he  # one source
+```
+
+Downloads go to `cache/<source>/` with a `manifest.json` recording size, sha256 and licence of each file.
+
+## Adding a lesson
+
+1. Pick a subject from `index.json` (or add one there).
+2. Write `fields/<broad>/<detailed>/<subject>/NN-topic.md` in the format of the existing lessons. The front matter's `subject` is `<detailed code>/<subject slug>`, and `sources` uses ids from `sources.json`.
+3. Run `node knowledge/tool.cjs build` and `node knowledge/tool.cjs check`.
+
+## Open questions
+
+- Should noncommercial sources (OpenStax and others) be fetched? That is fine only while AIdealAI stays noncommercial.
+- Retrieval or training: `corpus.jsonl` suits retrieval on the phone; training data would need a different cut.
+- Hebrew: the map and lessons are in English. Hebrew Wikipedia is listed; Hebrew lessons and Israeli law are not written yet.
