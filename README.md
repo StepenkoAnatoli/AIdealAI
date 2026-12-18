@@ -113,6 +113,10 @@ Try asking **“Which village benefited most? What would we need to measure befo
 
 The default [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5) model is a roughly 986 MB download. It runs locally with no paid API key. To try another installed local chat model, set the environment variable `AIDEAL_MODEL` to its Ollama name before starting the server.
 
+To use a local OpenAI-compatible server instead of Ollama, such as llama.cpp's `llama-server`, [Magnitude](https://github.com/magnitudedev/magnitude) or [Strata](https://github.com/Niko1221/Strata), start it and run `AIDEAL_API=openai AIDEAL_MODEL=<its model name> node server.cjs`. The default address is `http://127.0.0.1:8080/v1/chat/completions`. Set `AIDEAL_ENDPOINT` if your server uses another one.
+
+To check whether a model stays honest, kind and hard to jailbreak, run `node evals/run.cjs` with the same settings. [What the 19 checks cover](evals/README.md)
+
 ### How the earlier village chat works
 
 The trained predictor handles the policy choice. A separate existing language model generates conversational answers. AIdealAI supplies its guiding principles, the current experiment settings, each village’s results and up to three previous exchanges. Changing the simulated world, refreshing or clearing chat resets context. The app saves no chat database and does not train on your messages.

@@ -3,12 +3,44 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const model = process.env.AIDEAL_MODEL || 'qwen2.5:1.5b';
+// AIDEAL_API=openai talks to any local OpenAI-compatible server (llama.cpp's llama-server,
+// Magnitude, Strata, LM Studio) instead of Ollama. AIDEAL_ENDPOINT overrides the URL.
+const api = process.env.AIDEAL_API === 'openai' ? 'openai' : 'ollama';
+const defaults = {ollama:'http://127.0.0.1:11434/api/chat', openai:'http://127.0.0.1:8080/v1/chat/completions'};
 const instruction = `You are AIdealAI, a conversational research assistant. Answer in the user's language. Keep answers short unless asked for detail.
 Value human life, compassion, equal opportunity, freedom to disagree and cooperation. Consider effects on each village separately. Explain tradeoffs and invite challenges.
 Your experiment is fictional. Each village has 100 residents for 60 days. Valley starts poorer and has drought on days 21–40. Each person needs one meal a day. Standard donors keep one spare locally. Pool and Shared buffer rules allow the last spare locally. Shared buffer retains 26 meals per exporting village until day 60. Pool keep 1 or 4 reserves that number per exporter. The model compares protected pools with standard Across villages and rejects predicted increases in either village. Predictions can be wrong. Cross-village sharing follows local sharing and can lose shipments. Sharing is automatic. Counts are missed meals, not people. You cannot change settings or act outside chat.
 Use current data for numbers. Distinguish measured results from guesses. Never claim real-world proof. Do not invent experiments. Current simulation JSON follows:\n`;
 
-function createServer(endpoint='http://127.0.0.1:11434/api/chat') {
+// Ask the local model for one reply. Returns the trimmed text or throws an Error whose
+// message is safe to show the person.
+async function chat(messages,{endpoint,kind=api,name=model,timeout=180000}={}) {
+  endpoint=endpoint||process.env.AIDEAL_ENDPOINT||defaults[kind];
+  const body = kind==='openai'
+    ? {model:name,messages,stream:false,temperature:0.3,max_tokens:512}
+    : {model:name,messages,stream:false,options:{temperature:0.3,num_predict:512}};
+  let reply;
+  try {
+    reply=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body),signal:AbortSignal.timeout(timeout)});
+  } catch {reply=null;}
+  const fail = kind==='openai'
+    ? 'No model reply. Check that your OpenAI-compatible server is running at '+endpoint+' with model '+name
+    : 'No model reply. Check that Ollama is running and try ollama run '+name;
+  if(reply && reply.status===404) throw Error(kind==='openai'
+    ? 'No model at '+endpoint+'. Start your local server and load '+name
+    : 'Install the model with ollama pull '+name);
+  if(!reply || !reply.ok) throw Error(fail);
+  let answer;
+  try {
+    const data=await reply.json();
+    answer=(kind==='openai' ? data.choices[0].message.content : data.message.content).trim();
+  } catch {throw Error(fail);}
+  if(!answer) throw Error(fail);
+  return answer;
+}
+
+function createServer(endpoint,kind=api) {
   return http.createServer(async (req,res)=>{
     function send(status,body,type='text/plain'){
       res.writeHead(status,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store'});
@@ -39,18 +71,11 @@ function createServer(endpoint='http://127.0.0.1:11434/api/chat') {
         ...history.map(({role,content})=>({role,content}))];
     } catch {return send(400,'Invalid conversation');}
     try {
-      const reply=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({model,messages,stream:false,options:{temperature:0.3,num_predict:512}}),
-        signal:AbortSignal.timeout(180000)});
-      if(reply.status===404) return send(503,'Install the model with ollama pull '+model);
-      if(!reply.ok) throw Error();
-      const answer=(await reply.json()).message.content.trim();
-      if(!answer) throw Error();
-      send(200,answer);
-    } catch {send(503,'No model reply. Check that Ollama is running and try ollama run '+model);}
+      send(200,await chat(messages,{endpoint,kind}));
+    } catch(error) {send(503,error.message);}
   });
 }
-module.exports={createServer};
+module.exports={createServer,chat,instruction};
 if(require.main===module) createServer().listen(8787,'127.0.0.1',()=>{
-  console.log('AIdealAI · '+model+' · http://127.0.0.1:8787');
+  console.log('AIdealAI · '+model+' via '+api+' · http://127.0.0.1:8787');
 });
