@@ -13,7 +13,7 @@ def read(split):
             assert 1<=n<=64
             rows.append(np.fromfile(f,'>f4',n*(1026+count)).reshape(n,-1))
     lengths=[len(r) for r in rows]
-    assert len(lengths)==len(Path('dialogue/'+split+'.tsv').read_text().splitlines())
+    assert len(lengths)==len(Path(('build/' if split in ['train6','external'] else 'dialogue/')+split+'.tsv').read_text().splitlines())
     data=np.vstack(rows).astype('f')
     assert np.isfinite(data).all()
     print(split,'replies',len(rows),'tokens',len(data),'base NLL',-data[:,1].mean())
@@ -46,8 +46,9 @@ def fit(train,dev):
     b=np.zeros((p.shape[1],8),'f')
     m,v=[[np.zeros_like(t) for t in [a,b]] for _ in range(2)]
     best=np.inf
-    for step in range(1,101):
-        j=rng.choice(len(x),256,replace=False)
+    for step in range(1,401):
+        # Preserve broad original tasks alongside structured follow-ups.
+        j=np.r_[rng.choice(len(x),192,replace=False),rng.choice(1540,64,replace=False)]
         z=x[j]@a
         d=z@b.T
         mass=p[j]*np.exp(d.clip(-2,2))
@@ -59,7 +60,7 @@ def fit(train,dev):
             m[i]=.9*m[i]+.1*g
             v[i]=.999*v[i]+.001*g*g
             w-=.003*(m[i]/(1-.9**step))/(np.sqrt(v[i]/(1-.999**step))+1e-8)
-        if step%5==0:
+        if step%10==0:
             raw=a.copy()
             raw[:-1]/=scale[:,None]
             raw[-1]-=mean@raw[:-1]
@@ -80,21 +81,9 @@ def emit(ids,strength,packed):
         ' +\n'.join('        "'+text[i:i+108]+'"' for i in range(0,len(text),108))))
 
 if __name__=='__main__':
-    ids,train,_=read('train')
+    ids,train,_=read('train6')
     subset,dev,_=read('dev')
     assert np.array_equal(ids,subset)
     step,strength,packed,a,b=fit(train,dev)
     print('step',step,'strength',strength,'NLL train',nll(train,a,b,strength).mean(),'dev',nll(dev,a,b,strength).mean())
     emit(ids,strength,packed)
-    subset,q,lengths=read('test')
-    assert np.array_equal(ids,subset)
-    loss=nll(q,a,b,strength)
-    base=-q[-1]
-    print('test adapted NLL',loss.mean(),'ppl',np.exp(base.mean()),np.exp(loss.mean()))
-    with open('dialogue/results.csv','w') as out:
-        print('id,tokens,base_nll_sum,adapted_nll_sum',file=out)
-        start=0
-        for i,n in enumerate(lengths):
-            idx=slice(start,start+n)
-            print(i+1,n,round(float(base[idx].sum()),6),round(float(loss[idx].sum()),6),sep=',',file=out)
-            start+=n

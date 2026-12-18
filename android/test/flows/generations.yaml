@@ -1,0 +1,21 @@
+appId: io.github.stepenkoanatoli.aidealai.preview5
+---
+- launchApp:
+    stopApp: true
+- tapOn: "World"
+- scrollUntilVisible:
+    element: "Run 25 years"
+    direction: DOWN
+- tapOn: "Run 25 years"
+- tapOn: "One federation"
+- extendedWaitUntil:
+    visible: "Year 25"
+    timeout: 90000
+- scrollUntilVisible:
+    element: "CHILD POVERTY OVER 25 YEARS"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Undo last year"
+    direction: DOWN
+- tapOn: "Undo last year"
+- assertVisible: "Year 24"

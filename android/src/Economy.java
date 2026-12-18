@@ -23,7 +23,11 @@ final class Economy {
         final double[] debt=new double[N];
         double skillSum;
         boolean coupled;
-        int skillPercent(){ return (int)Math.round(100*skillSum/N); }
+        Generations generations;
+        int people(){return generations==null?N:generations.count;}
+        int countrySize(int i){return generations==null?100:generations.size[i];}
+        int cohort(){return generations==null?100:generations.lowOrigin;}
+        int skillPercent(){return (int)Math.round(100*skillSum/Math.max(1,people()));}
     }
     static void init(Civilization.State s,Random r) {
         s.coupled=true;

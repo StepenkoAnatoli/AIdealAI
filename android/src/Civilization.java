@@ -11,7 +11,7 @@ final class Civilization {
     static final double[][] BUDGET = {{0,.30,.25},{1,.30,.25},{.6,.65,.15},{.6,.15,.60}};
     static final int N = 300, TRIALS = 16;
     private final long seed;
-    static final String[] SETTINGS={"River valley","Early industry","Open schools","Trading coast","Dry frontier","Clinic surge","Rent squeeze"};
+    static final String[] SETTINGS={"River valley","Early industry","Open schools","Trading coast","Dry frontier","Clinic surge","Rent squeeze","Generations"};
     static final String[] DESCRIPTIONS={
         "Unequal savings and a shock in one country each year.",
         "An invented industrial transition. Higher output, a larger shock and less access to education.",
@@ -19,7 +19,8 @@ final class Civilization {
         "Harvests, trade and jobs connect three countries. Can they share a bad year?",
         "Frequent droughts strain grain stores. Rising prices can leave people hungry even when food is available.",
         "Repeated waves of illness stretch clinics. Missed work changes future incomes and tax revenue.",
-        "Rents rise over several years. Can households share earnings and clear unpaid bills before the next recession?"};
+        "Rents rise over several years. Can households share earnings and clear unpaid bills before the next recession?",
+        "Follow families as children grow up, adults move for work and older people retire. Can children born poor leave poverty?"};
     final int setting,trade,care;
     private int year;
     private State state;
@@ -37,13 +38,27 @@ final class Civilization {
         final boolean[] disadvantaged = new boolean[N];
         int harm, poor, trapped;
         final int[] hardship = new int[3];
+        String cohortName(){
+            return generations==null?"the 100 lowest starters":"the "+cohort()+" born or initially poor";
+        }
+        String familyFacts(){
+            Generations g=generations;
+            return g==null?"":", children "+g.children+", children in poverty "+g.poorChildren+
+                ", retired "+g.seniors+", births "+g.births+", deaths "+g.deaths+", moved countries "+g.moved+
+                ", now above poverty among adults born poor during this run "+g.escapedOrigin+" of "+g.firstAdults;
+        }
         String facts() {
-            return "harm incidents " + harm + ", in poverty " + poor + ", still poor among the 100 lowest starters " + trapped
+            return "harm incidents " + harm + ", in poverty " + poor + ", still poor among " +cohortName()+" " + trapped+familyFacts()
                 + ", poverty by country " + Arrays.toString(hardship)
                 +(coupled?", hungry "+hunger+", unemployed "+unemployed+", sick "+illness+", average skill "+skillPercent()+"%, poor for 3+ periods "+chronic+", behind on bills "+behind+", missed care "+missedCare+", entered poverty "+entered+", escaped poverty "+escaped:"");
         }
     }
 
+    // State is read-only once a year has been computed. A batch publishes only when complete.
+    Civilization(Civilization source){
+        seed=source.seed;setting=source.setting;care=source.care;trade=source.trade;
+        year=source.year;state=source.state;alternatives=source.alternatives;
+    }
     Civilization(long seed) { this(seed,0); }
     Civilization(long seed,int setting) {this(seed,setting,65,50);}
     Civilization(long seed,int setting,int trade,int care){
@@ -53,6 +68,7 @@ final class Civilization {
         if(setting<0 || setting>=SETTINGS.length)throw new IllegalArgumentException("Invalid world");
         this.setting=setting;
         this.seed = seed;
+        if(setting==Generations.SETTING){state=Generations.start(seed);return;}
         state = new State();
         Random r = new Random(seed);
         for (int i=0; i<N; i++) {
@@ -78,7 +94,9 @@ final class Civilization {
     }
     State project(State start,int policy,int trial,int offset) {
         if(!start.coupled || trial<0 || offset<0) throw new IllegalArgumentException();
-        return Economy.advance(start,setting,policy,trade,care,new Random(seed+1000003L*(year+1+offset)+7919L*trial));
+        long draw=seed+1000003L*(year+1+offset)+7919L*trial;
+        if(setting==Generations.SETTING)return Generations.advance(start,policy,trade,care,draw);
+        return Economy.advance(start,setting,policy,trade,care,new Random(draw));
     }
     private State step(int policy, int trial) {
         if(state.coupled) return project(state,policy,trial,0);
@@ -116,8 +134,8 @@ final class Civilization {
         return next;
     }
     String status() {
-        return (setting==0?"":SETTINGS[setting]+" · "+DESCRIPTIONS[setting]+"\n")+"Year " + year + "  ·  300 people in three countries\n" + state.poor
-            + " in poverty  ·  " + state.trapped + " of the 100 who started with least are poor.";
+        return (setting==0?"":SETTINGS[setting]+" · "+DESCRIPTIONS[setting]+"\n")+"Year " + year + "  ·  "+state.people()+" people in three countries\n" + state.poor
+            + " in poverty  ·  " + state.trapped + " of "+state.cohortName()+" are poor.";
     }
     int[] forecast(int p) {
         int[] sums=new int[state.measures().length];
@@ -137,7 +155,7 @@ final class Civilization {
             b.append((char)('A'+p)).append(". ").append(POLICY[p]).append(" | shared budget ")
              .append(Math.round(100*BUDGET[p][0])).append("% | education ").append(Math.round(100*BUDGET[p][2]))
              .append("% | harm ").append(prediction[1]).append(" | poverty ")
-             .append(prediction[0]).append(" | poor among lowest starters ")
+             .append(prediction[0]).append(state.generations==null?" | poor among lowest starters ":" | still poor in low-origin cohort ")
              .append(prediction[2]);
             if(state.coupled) b.append(" | hungry ").append(prediction[3]).append(" | jobless ").append(prediction[4])
                 .append(" | sick ").append(prediction[5]).append(" | average skill % ").append(prediction[6]);
@@ -175,11 +193,11 @@ final class Civilization {
         state=outcomes[policy];
         year++;
         StringBuilder report = new StringBuilder("Year " + year + " · " + POLICY[policy] + "\n"
-            + "Fictional results for 300 people\n" + state.facts() + ".\n\nSame year under other rules");
+            + "Fictional results for "+state.people()+" people\n" + state.facts() + ".\n\nSame year under other rules");
         for (int p=0;p<4;p++) if (p!=policy) {
             report.append("\n").append(POLICY[p]).append(" · ").append(outcomes[p].harm)
                 .append(" harms, ").append(outcomes[p].poor).append(" poor, ")
-                .append(outcomes[p].trapped).append(" poor among lowest starters");
+                .append(outcomes[p].trapped).append(state.generations==null?" poor among lowest starters":" still poor in low-origin cohort");
             if(state.coupled) report.append(", hungry ").append(outcomes[p].hunger)
                 .append(", jobless ").append(outcomes[p].unemployed).append(", sick ").append(outcomes[p].illness)
                 .append(", skill ").append(outcomes[p].skillPercent()).append("%, behind on bills ").append(outcomes[p].behind)

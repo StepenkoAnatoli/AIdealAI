@@ -1,4 +1,4 @@
-# AIdealAI 0.005 preview
+# AIdealAI 0.006 preview
 
 Build with the SDK, NDK r27d and Java prerequisites in README.md. From the repo root run one of these.
 
@@ -12,7 +12,7 @@ The phone preview and stable app store downloads and chats separately. Leave the
 
 ## Phone walkthrough
 
-Open Chat and choose Explore without a model. Start **Trading coast** and compare five-year outlooks without a download. Type a single English priority and choose **Read goal offline** to try the word reader. Use Change scenario to try Rent squeeze, Dry frontier and Clinic surge or select a classic scenario. See [the simulation assumptions](WORLDS.md). Select Qwen3 0.6B to try [the goal adapter](adapter/README.md) in a connected world.
+Open Chat and choose Explore without a model. Start **Generations** and choose **Run 25 years**. Compare the share of childhood years in poverty across the four policies. A separate five-year outlook also works without a download. Type a single English priority and choose **Read goal offline** to try the word reader. Use Change scenario to try Rent squeeze, Dry frontier and Clinic surge or select a classic scenario. See [the simulation assumptions](WORLDS.md). Select Qwen3 0.6B to try [the goal adapter](adapter/README.md) in a connected world.
 
 The three classic scenarios remain available. Early industry scales initial skill by 0.65, multiplies earnings by 1.16 and changes the annual shock cost from 0.85 to 1.5. Open schools equalizes starting skill at 0.55. River valley retains the original equations. These are illustrative assumptions, not historical reconstructions. In World, choose a policy, compare counts, inspect Year by year and undo. Reset clears the current run and allows a scenario change. Timeline data is session-only.
 
@@ -27,15 +27,15 @@ Models shows storage requirements and partial downloads. Compare models shows re
 
 ## Recorded local checks
 
-The ARM and x86-64 builds passed signature validation at API 26, 33, 35 and 36, zip alignment and 16 KB ELF LOAD alignment. The cross-compiler feature probe warned about armv8-a on the x86 host. The build targeted armv8-a and the packaged library identified as AArch64. Seven Android 13 Robolectric tests passed on Linux, including a real 0.6B reply, cancelled retry, AI vote, fixtures for switching models after restart, 150% Hebrew text, short layouts, partial download removal and manual scenarios. Dashboard checks passed at four viewport sizes. The Node tests passed, including 126 dashboard answer checks. The 1,000-step deterministic replay and file tests passed. Connected scenarios passed 16,000 simulated years with 64,000 outcomes, plus a separate 19,200-year policy sweep. The new Android tests cover goal recognition, correction, cancellation before enactment, history deletion, simulation record retrieval, a new seed and all connected scenarios. No emulator or real phone was used.
+The ARM and x86-64 builds passed signature validation at API 26, 33, 35 and 36, zip alignment and 16 KB ELF LOAD alignment. The cross-compiler feature probe warned about armv8-a on the x86 host. The build targeted armv8-a and the packaged library identified as AArch64. Nine Android 13 Robolectric tests passed on Linux, including a real 0.6B reply, cancelled retry, AI vote, fixtures for switching models after restart, 150% Hebrew text, short layouts, partial download removal and manual scenarios. Dashboard checks passed at four viewport sizes. The Node tests passed, including 126 dashboard answer checks. The 1,000-step deterministic replay and file tests passed. Connected scenarios passed 16,000 simulated years with 64,000 outcomes, plus a separate 19,200-year policy sweep. The new Android tests cover goal recognition, correction, cancellation before enactment, history deletion, simulation record retrieval, a new seed and all connected scenarios. The Generations suite additionally covers 6,000 fixed-policy years, 6,000 years under changing governments and 48,000 one-year outcomes. Memory checks cover fact review, correction, deletion, persistence and a legacy 20-turn history fixture. No emulator or real phone was used.
 
-The final build is version code 8. The old preview signer was unavailable. The new package installs alongside previous versions. Leave them installed to retain their data. Download Qwen3 0.6B again for the [chat adapter](dialogue/README.md) and World goals.
+The phone package, signer and increasing version code (8 to 9) allow an update of the supplied 0.005 build. Retain existing installations and choose Update. Fresh installs need a model for conversation. Select Qwen3 0.6B for both adapters. No model is required to compare outcomes in World.
 
 Physical installation, real keyboard resizing, on-device speed, RAM pressure, real network interruptions, emulator boot and Maestro playback remain unverified. The local preview signer is distinct from the original. No private signing material is included.
 
 ## Preview identification
 
-The phone build SHA-256 is `e6cafada7abd2b8d5e603d5f37ccf6a38e91e7d5054b1243b94944cda21db82f`. The certificate SHA-256 is `b290de4c358c900fdf1c00a09113ab4813cf9cae0b8f2750f738e692ee1e42ce`. API 26 verification produced a warning about the later v3 signature scheme. The signature check succeeded. The emulator build SHA-256 is `f919a85a4bbe33daf1963ebafe5b39d4d7cc590fb37f4c3c92bfe8146c198fb5`. A fresh local signing key produces different digests.
+The phone build SHA-256 is `38d44041e021b4b8a6f2fb5c7c30bc53485ff6f9bec30b37459b802660623d5d`. The certificate SHA-256 is `b290de4c358c900fdf1c00a09113ab4813cf9cae0b8f2750f738e692ee1e42ce`. API 26 verification produced a warning about the later v3 signature scheme. The signature check succeeded. The emulator build SHA-256 is `17d3c5d0f9734107690be17ec761e7e12fee21cc72793585ebdfa8f43b5b4fd9`. A fresh local signing key produces different digests.
 
 Under Models, open Compare models and scroll below the storage chart to see the six desktop results. The smallest Qwen variant uses a trained goal interpreter on connected worlds. Classic worlds retain the direct vote warning. The model remains available for local conversation and supervised experiments.
 

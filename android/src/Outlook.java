@@ -9,8 +9,9 @@ final class Outlook {
 
     static double[] burden(Civilization.State s) {
         if(!s.coupled) throw new IllegalArgumentException("Choose a linked world");
-        double[] b={s.poor/3.,s.harm/3.,s.trapped,s.hunger/3.,s.unemployed/3.,s.illness/3.,
-            100-100*s.skillSum/Civilization.N,0};
+        double n=Math.max(1,s.people())/100.;
+        double[] b={s.poor/n,s.harm/n,100.*s.trapped/Math.max(1,s.cohort()),s.hunger/n,s.unemployed/n,s.illness/n,
+            100-s.skillSum/n,0};
         for(int k=0;k<7;k++) b[7]+=b[k]/7;
         return b;
     }

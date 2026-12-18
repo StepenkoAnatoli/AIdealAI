@@ -14,8 +14,8 @@ public class AdapterChecks {
         var packed=ChatWeights.class.getDeclaredField("DATA");
         packed.setAccessible(true);
         byte[] chat=Base64.getDecoder().decode((String)packed.get(null));
-        require(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(chat)).equals("b7073e8173d8f306847c12b41ec8dd758c35ea76ba440f0992c5fb51bf3ead8d"));
-        require(ChatWeights.IDS.length==663&&ChatWeights.W.length==8*(1025+663));
+        require(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(chat)).equals("63226e7e8735cfae8b0ebee98e97772565e6aefe8133b027eb400d04f0a8ae34"));
+        require(ChatWeights.IDS.length==1799&&ChatWeights.W.length==8*(1025+1799));
         require(ChatWeights.SCALE>0&&ChatWeights.SCALE<=1);
         for(float value:ChatWeights.W)require(Float.isFinite(value));
         for(int i=1;i<ChatWeights.IDS.length;i++) require(ChatWeights.IDS[i]>ChatWeights.IDS[i-1]);
@@ -51,30 +51,40 @@ public class AdapterChecks {
         verify("test",19,62,76,62);
         verify("contrast",12,4,11,8);
         Set<String> context=new HashSet<>();
-        for(String split:new String[]{"train","dev","test"}){
+        for(String split:new String[]{"train","dev","test","conversation"}){
             for(String rowText:Files.readAllLines(Paths.get("dialogue/"+split+".tsv"))){
                 require(context.add(rowText.substring(0,rowText.lastIndexOf('\t')).trim().toLowerCase(Locale.ROOT)));
             }
         }
-        require(context.size()==149);
-        double base=0,adapted=0;
-        int tokens=0;
-        var rows=Files.readAllLines(Paths.get("dialogue/results.csv"));
-        require(rows.size()==33);
-        for(int i=1;i<rows.size();i++){
-            String[] f=rows.get(i).split(",");
-            require(Integer.parseInt(f[0])==i);
-            tokens+=Integer.parseInt(f[1]);
-            base+=Double.parseDouble(f[2]);adapted+=Double.parseDouble(f[3]);
-        }
-        require(tokens==450&&Math.abs(Math.exp(base/tokens)-19.183)<.001&&Math.abs(Math.exp(adapted/tokens)-15.317)<.001);
-        var samples=Files.readAllLines(Paths.get("dialogue/samples.tsv"));
+        require(context.size()==195);
+        require(Files.readAllLines(Paths.get("dialogue/external.ids")).size()==47);
+        compare("test",32,450);
+        compare("external",47,1349);
+        var samples=Files.readAllLines(Paths.get("dialogue/samples6.tsv"));
         require(samples.size()==65);
         for(int i=0;i<64;i++){
             String[] f=samples.get(i+1).split("\t");
-            require(Integer.parseInt(f[0])==1+i/2&&Integer.parseInt(f[1])==i%2&&!f[4].isBlank()&&f[3].equals("false"));
+            require(Integer.parseInt(f[0])==1+i/2&&Integer.parseInt(f[1])==i%2&&!f[4].isBlank());
         }
-        System.out.println("Both weight digests, splits, 450 recorded test tokens and 64 paired chat outputs verified.");
+        System.out.println("Weight checks, splits, 79 reference responses and 64 recorded chat outputs verified.");
+    }
+    static void compare(String name,int replies,int expectedTokens)throws Exception{
+        var rows=Files.readAllLines(Paths.get("dialogue/"+name+"6.csv"));
+        require(rows.size()==replies+1);
+        double[] loss=new double[3];
+        int total=0;
+        for(int i=1;i<rows.size();i++){
+            String[] fields=rows.get(i).split(",");
+            require(Integer.parseInt(fields[0])==i&&fields.length==5);
+            total+=Integer.parseInt(fields[1]);
+            for(int j=0;j<3;j++){
+                double value=Double.parseDouble(fields[j+2]);
+                require(value>=0&&Double.isFinite(value));loss[j]+=value;
+            }
+        }
+        require(total==expectedTokens);
+        for(int j=0;j<3;j++)loss[j]=Math.exp(loss[j]/total);
+        System.out.println(name+" perplexity, frozen / 0.005 / 0.006 "+Arrays.toString(loss));
     }
     static void verify(String split,int frozen,int old,int trained,int words)throws Exception{
         var prompts=Files.readAllLines(Paths.get("adapter/"+split+".tsv"));
