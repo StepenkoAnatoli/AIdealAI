@@ -14,7 +14,7 @@ public class Score {
                 for(int i=0;i<row.length;i++) row[i]=in.readFloat();
                 double[] raw=new double[8];
                 for(int i=0;i<8;i++) raw[i]=row[i];
-                double[] scores=GoalAdapter.scores(row);
+                double[] scores=GoalAdapter.scores(row,line.split("\t",2)[1]);
                 int before=GoalAdapter.best(raw), after=GoalAdapter.best(scores);
                 if(before==expected) baseline++;
                 if(after==expected) correct++;

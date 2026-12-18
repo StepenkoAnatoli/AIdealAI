@@ -11,15 +11,16 @@ final class Civilization {
     static final double[][] BUDGET = {{0,.30,.25},{1,.30,.25},{.6,.65,.15},{.6,.15,.60}};
     static final int N = 300, TRIALS = 16;
     private final long seed;
-    static final String[] SETTINGS={"River valley","Early industry","Open schools","Trading coast","Dry frontier","Clinic surge"};
+    static final String[] SETTINGS={"River valley","Early industry","Open schools","Trading coast","Dry frontier","Clinic surge","Rent squeeze"};
     static final String[] DESCRIPTIONS={
         "Unequal savings and a shock in one country each year.",
         "An invented industrial transition. Higher output, a larger shock and less access to education.",
         "A shared education program gives everyone the same head start in skills.",
         "Harvests, trade and jobs connect three countries. Can they share a bad year?",
         "Frequent droughts strain grain stores. Rising prices can leave people hungry even when food is available.",
-        "Repeated waves of illness stretch clinics. Missed work changes future incomes and tax revenue."};
-    final int setting;
+        "Repeated waves of illness stretch clinics. Missed work changes future incomes and tax revenue.",
+        "Rents rise over several years. Can households share earnings and clear unpaid bills before the next recession?"};
+    final int setting,trade,care;
     private int year;
     private State state;
     private State[] alternatives;
@@ -30,7 +31,7 @@ final class Civilization {
 
     static final class State extends Economy.Population {
         int[] measures(){
-            return coupled?new int[]{poor,harm,trapped,hunger,unemployed,illness,skillPercent()}:new int[]{poor,harm,trapped};
+            return coupled?new int[]{poor,harm,trapped,hunger,unemployed,illness,skillPercent(),chronic,behind,missedCare,entered,escaped}:new int[]{poor,harm,trapped};
         }
         final double[] savings = new double[N], skill = new double[N];
         final boolean[] disadvantaged = new boolean[N];
@@ -39,12 +40,16 @@ final class Civilization {
         String facts() {
             return "harm incidents " + harm + ", in poverty " + poor + ", still poor among the 100 lowest starters " + trapped
                 + ", poverty by country " + Arrays.toString(hardship)
-                +(coupled?", hungry "+hunger+", unemployed "+unemployed+", sick "+illness+", average skill "+skillPercent()+"%":"");
+                +(coupled?", hungry "+hunger+", unemployed "+unemployed+", sick "+illness+", average skill "+skillPercent()+"%, poor for 3+ periods "+chronic+", behind on bills "+behind+", missed care "+missedCare+", entered poverty "+entered+", escaped poverty "+escaped:"");
         }
     }
 
     Civilization(long seed) { this(seed,0); }
-    Civilization(long seed,int setting) {
+    Civilization(long seed,int setting) {this(seed,setting,65,50);}
+    Civilization(long seed,int setting,int trade,int care){
+        if(trade<0||trade>100||care<0||care>100)throw new IllegalArgumentException("Invalid share");
+        this.trade=trade;
+        this.care=care;
         if(setting<0 || setting>=SETTINGS.length)throw new IllegalArgumentException("Invalid world");
         this.setting=setting;
         this.seed = seed;
@@ -73,7 +78,7 @@ final class Civilization {
     }
     State project(State start,int policy,int trial,int offset) {
         if(!start.coupled || trial<0 || offset<0) throw new IllegalArgumentException();
-        return Economy.advance(start,setting,policy,new Random(seed+1000003L*(year+1+offset)+7919L*trial));
+        return Economy.advance(start,setting,policy,trade,care,new Random(seed+1000003L*(year+1+offset)+7919L*trial));
     }
     private State step(int policy, int trial) {
         if(state.coupled) return project(state,policy,trial,0);
@@ -115,7 +120,7 @@ final class Civilization {
             + " in poverty  ·  " + state.trapped + " of the 100 who started with least are poor.";
     }
     int[] forecast(int p) {
-        int[] sums=new int[state.coupled?7:3];
+        int[] sums=new int[state.measures().length];
         for (int j=1; j<=TRIALS; j++) {
             int[] row=step(p,j).measures();
             for(int k=0;k<sums.length;k++) sums[k]+=row[k];
@@ -177,7 +182,8 @@ final class Civilization {
                 .append(outcomes[p].trapped).append(" poor among lowest starters");
             if(state.coupled) report.append(", hungry ").append(outcomes[p].hunger)
                 .append(", jobless ").append(outcomes[p].unemployed).append(", sick ").append(outcomes[p].illness)
-                .append(", skill ").append(outcomes[p].skillPercent()).append("%");
+                .append(", skill ").append(outcomes[p].skillPercent()).append("%, behind on bills ").append(outcomes[p].behind)
+                .append(", missed care ").append(outcomes[p].missedCare).append(", persistently poor ").append(outcomes[p].chronic);
         }
         if (policy != 0) {
             for (int c=0;c<3;c++) {

@@ -1,16 +1,19 @@
-# Connected worlds in 0.004
+# Connected worlds in 0.005
 
-There are 300 working-age residents and three countries. Everyone keeps their own savings, skill, employment, hunger, illness and original economic cohort. For the same seed all three connected scenarios start from identical conditions. Use **Change scenario** at year zero to change the seed. Undo replays previous choices and the same events. Runs last for this app session.
+There are 300 working-age residents and three countries. Everyone keeps their own savings, skill, employment, hunger, illness and original economic cohort. For the same seed all four connected scenarios start from identical conditions. Use **Change scenario** at year zero to change the seed. Undo replays previous choices and the same events. Runs last for this app session.
 
 ## Annual sequence
 
 1. A country's harvest depends on last year's skill and illness, a random yield and drought. Drought cuts production by 40%. Its annual probability starts at 14% or 42% in Dry frontier, rising by 18 percentage points after a dry year. An illness wave has 8.5% probability, or 36% in Clinic surge.
-2. Fifteen percent of last year's grain stock spoils. Regions share 25–90% of the smaller of total deficits and surpluses, proportional to each country's shortage or surplus. Greater budget pooling also increases trade by assumption. Price varies inversely with supply, bounded from 0.8 to 2.2 units.
-3. Skills, unemployment history, trust, previous illness, missed meals and shocks influence employment. Wages depend on skills and health. Residents out of work have subsistence income. Savings depreciate by 6%. A 23% levy funds public services. Each resident has one claim unit plus two if previously poor, two if currently unemployed and one if previously hungry. Pooled funding and local support use those weights.
-4. Half the safety share funds prevention and half buys clinic capacity. Illness can persist, worsened by hunger, injury or a wave. Each region uses a freshly shuffled queue for care and food. Treatment raises assumed recovery from 16% to 78%. Residents consume at most one annual food unit if they can afford it. Under 0.9 counts as hungry. Up to 20 surplus units go into the next year's reserve.
-5. Living expenses and shocks reduce savings, floored at zero. Fewer than three units counts as poor. Schooling has diminishing returns and suffers when people are sick or hungry. Trust responds gradually to harm, hunger, poverty and joblessness. Low trust raises next year's risk.
+2. Fifteen percent of last year's grain stock spoils. Regions share 0%, 65% (default) or 100% of the smaller of total deficits and surpluses, proportional to each country's shortage or surplus. Use the trade control independently of budget pooling. Price varies inversely with supply, bounded from 0.8 to 2.2 units.
+3. Skills, unemployment history, trust, previous illness, missed meals and shocks influence employment. Regions have a 9% chance of recession, rising to 55% if already in one. A recession removes 16 job slots. Last year’s arrears and unemployment reduce vacancies, skills raise them. Eligible workers compete for finite positions in random order. Wages depend on skills and health. Residents out of work have subsistence income. Savings depreciate by 6%. A 23% levy funds public services. Each resident has one claim unit plus two if previously poor, two if currently unemployed and one if previously hungry. Pooled funding and local support use those weights.
+4. Each country has 16 single adults living alone, 18 pairs and 12 four-adult households. Each adult keeps 45% of after-tax income and grants. The household shares the rest equally. Savings and debt stay individual.
+5. Clinics get 20%, 50% or 80% of safety money. Prevention receives the balance. Capacity starts at 13 and moves 35% toward current funding each year. Visits are limited by both staffing and funding. Missed care counts patients without a visit. Simulated recovery probabilities are 78% with a visit and 16% without. Hunger, injury and illness can raise next year's risk.
+6. Independent lotteries assign treatment and food. People buy up to one unit of grain, limited by cash and stocks. Under 0.9 counts as hungry. Regions store up to 20 units for next year.
+7. The rent index moves 30% toward a target of 1.62 in Rent squeeze or 1.02 elsewhere, adjusted for local employment. Rent per person is multiplied by 1.17, 1 or 0.91 according to household size. Residents pay food costs first, then other bills and existing arrears with 4% interest. Unpaid balances carry forward up to six units per adult. Excess losses are recorded as write-offs.
+8. Poverty means savings below three units. The persistent count requires three consecutive readings, including the initial observation. Entries and exits compare adjacent readings. Poor health and hunger limit learning. Trust responds to harm, hunger, poverty and joblessness.
 
-See the [equations](src/Economy.java) and [budgets](src/Civilization.java). The framework deliberately omits births, death, migration, debt, market clearing, international cash settlement, political legitimacy and many other institutions. The values are invented. Combining trade and pooling advantages in the same package makes it impossible to isolate their individual effects from this comparison.
+All parameters are fictional. [Economic equations](src/Economy.java) and [budgets](src/Civilization.java) use simplified accounting. Households are fixed. There are no births, deaths, migration, lenders, rent recipients, international payments or market clearing. Simulated prices and recovery rates provide scenarios for discussion only.
 
 ## Decisions under uncertainty
 
@@ -20,7 +23,7 @@ One-year forecasts use 16 draws and an unseen trial zero for the actual year. Ea
 
 ## What changed under stress
 
-[The fixed-policy sweep](test/scenarios.csv) covers 100 matched seeds (500–599), three scenarios, four policies and 12 years per run. These are annual averages over 1,200 observations per row. In Dry frontier, the federation averaged 39.55 hungry and 16.97 sick. The safety pact averaged 49.16 hungry and 9.93 sick. In Clinic surge, the education compact raised mean skill to 77.04% but left 60.93 sick on average, compared with 51.27% and 17.76 under the safety pact. These tradeoffs follow from the formulas.
+[The fixed-policy sweep](test/scenarios.csv) covers 100 matched seeds (500–599), four connected scenarios, four policies and 12 years per run. Each row is an annual average over 1,200 observations using the default controls. In Clinic surge, the safety pact averaged 11.64 missed visits and 117.32 residents in poverty. The federation averaged 40.71 missed visits and 77.45 in poverty. Under independent budgets the Rent squeeze scenario averaged 35.65 people behind on bills, compared with 12.17 in Trading coast. These results reflect the assumed costs and budgets.
 
 To reproduce after running the offline suite, from android/ run
 
@@ -29,4 +32,4 @@ java -Xmx256m -cp build/check io.github.stepenkoanatoli.aidealai.Scenarios > bui
 diff test/scenarios.csv build/scenarios.csv
 ```
 
-The separate invariant suite cycles policies for 40 years in each of 300 seeded worlds. It checks all 48,000 one-year alternatives for budget and grain conservation, treatment limits, cohort counts, bounds, common shocks and deterministic replay. It also checks that drought and clinic stress increase their respective burdens in aggregate. The original three scenarios remain available for replay of published results.
+The separate invariant suite cycles policies for 40 years in each of 400 seeded worlds. It checks all 64,000 one-year alternatives for budget, household cash, debt and grain accounting, treatment limits, cohort counts, bounds, common shocks and deterministic replay. It also checks that drought and clinic stress increase their respective burdens in aggregate. The original three scenarios remain available for replay of published results.

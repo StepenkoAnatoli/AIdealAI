@@ -5,9 +5,9 @@ import java.util.Locale;
 /** Same 100 starting seeds for every policy. Report person counts per year, not terminal stocks. */
 public final class Scenarios {
     public static void main(String[] args) {
-        System.out.println("scenario,policy,poor,harm,poorAmongLowest100,hungry,unemployed,sick,skillPercent");
-        for(int setting=3;setting<=5;setting++) for(int p=0;p<4;p++){
-            double[] totals=new double[7];
+        System.out.println("scenario,policy,poor,harm,poorAmongLowest100,hungry,unemployed,sick,skillPercent,persistentPoor,arrears,missedCare,entered,escaped");
+        for(int setting=3;setting<=6;setting++) for(int p=0;p<4;p++){
+            double[] totals=new double[12];
             for(int seed=500;seed<600;seed++){
                 Civilization w=new Civilization(seed,setting);
                 for(int y=0;y<12;y++){
