@@ -19,6 +19,7 @@ Part of 023 Languages, in 02 Arts and humanities.
 | Sociolinguistics | 6, 7, 8 | sourced |
 | Historical linguistics | 6, 7, 8 | sourced |
 | Computational linguistics | 6, 7, 8 | sourced |
+| [Humour and comedy](humour-and-comedy/README.md) | 1, 2, 3, 6, 7, 8 | filled |
 
 ## Sources for this field
 
@@ -27,3 +28,4 @@ Part of 023 Languages, in 02 Arts and humanities.
 - [Internet Archive](https://archive.org) — per-item (mixed)
 - [Universal Dependencies 2.19 treebanks](https://universaldependencies.org) — per-treebank (mixed)
 - [Wiktionary](https://en.wiktionary.org) — CC-BY-SA-4.0 OR GFDL (open)
+- [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

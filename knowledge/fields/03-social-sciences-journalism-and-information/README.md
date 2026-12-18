@@ -5,7 +5,7 @@
 
 - [0311 Economics](0311-economics/README.md): Economics, Microeconomics, Macroeconomics, Econometrics, Development economics, Labour economics, Public economics and taxation, International economics, Behavioural economics, Game theory, Environmental and resource economics, Economic history, Health economics
 - [0312 Political sciences and civics](0312-political-sciences-and-civics/README.md): Civics and government, Political science, International relations, Comparative politics, Public policy, Public administration, Human rights, Peace and conflict studies, Elections and democracy, Geopolitics
-- [0313 Psychology](0313-psychology/README.md): Psychology, Developmental psychology, Cognitive psychology, Social psychology, Clinical psychology, Neuroscience and behaviour, Personality, Research methods in psychology, Wellbeing and positive psychology
+- [0313 Psychology](0313-psychology/README.md): Psychology, Developmental psychology, Cognitive psychology, Social psychology, Clinical psychology, Neuroscience and behaviour, Personality, Research methods in psychology, Wellbeing and positive psychology, Emotions and motivation
 - [0314 Sociology and cultural studies](0314-sociology-and-cultural-studies/README.md): Sociology, Anthropology, Cultural studies, Demography, Criminology, Gender studies, Urban studies, Migration studies, Human geography, Area studies
 
 ## 032 Journalism and information

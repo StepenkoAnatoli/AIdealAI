@@ -18,4 +18,4 @@
 ## 023 Languages
 
 - [0231 Language acquisition](0231-language-acquisition/README.md): English, Hebrew, Other languages, Arabic, Russian, Spanish, French, German, Mandarin Chinese, Sign languages, Translation and interpreting
-- [0232 Literature and linguistics](0232-literature-and-linguistics/README.md): Literature, Linguistics, Poetry, The novel, Drama and playwriting, Creative writing, Literary theory, World literature, Hebrew literature, Phonetics and phonology, Syntax and semantics, Sociolinguistics, Historical linguistics, Computational linguistics
+- [0232 Literature and linguistics](0232-literature-and-linguistics/README.md): Literature, Linguistics, Poetry, The novel, Drama and playwriting, Creative writing, Literary theory, World literature, Hebrew literature, Phonetics and phonology, Syntax and semantics, Sociolinguistics, Historical linguistics, Computational linguistics, Humour and comedy

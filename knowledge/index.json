@@ -2020,6 +2020,25 @@
           "universal-dependencies",
           "wiktionary"
          ]
+        },
+        {
+         "slug": "humour-and-comedy",
+         "name": "Humour and comedy",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus",
+          "internet-archive",
+          "wikibooks"
+         ],
+         "note": "Jokes in the lessons are written for this library or are traditional public-domain riddles; copyrighted routines are never copied."
         }
        ]
       }
@@ -2546,6 +2565,18 @@
         {
          "slug": "positive-psychology",
          "name": "Wellbeing and positive psychology",
+         "levels": [
+          3,
+          6,
+          7
+         ],
+         "sources": [
+          "openstax-psychology"
+         ]
+        },
+        {
+         "slug": "emotions-and-motivation",
+         "name": "Emotions and motivation",
          "levels": [
           3,
           6,

@@ -6,7 +6,7 @@ A library of what people learn at school, in vocational training and at universi
 
 | Path | What it is |
 |---|---|
-| `index.json` | The subject map: 11 broad fields, 29 narrow, 80 detailed, 577 subjects, each with school or university levels and suggested sources |
+| `index.json` | The subject map: 11 broad fields, 29 narrow, 80 detailed, 579 subjects, each with school or university levels and suggested sources |
 | `sources.json` | 88 sources, each with its licence, licence class, the page where the licence was checked, and file URLs and sizes where it can be downloaded |
 | `fields/` | One folder per field and subject. Filled subjects hold full lessons (`NN-topic.md`); every folder has a generated `README.md` |
 | `tool.cjs` | Checker, README builder, corpus builder and downloader (Node, no dependencies) |
@@ -25,16 +25,19 @@ Our own judgement, not UNESCO's, decided these placements, and they are marked i
 
 ## Lessons
 
-59 lessons, about 169,000 words, fill 18 subjects:
+139 lessons, about 410,000 words, fill 75 subjects:
 
 - **Economics:** 7 lessons, from scarcity to how GDP and poverty are measured
 - **History:** 8 lessons, from historical method and prehistory to today
-- **Mathematics:** arithmetic, fractions, algebra, functions, geometry, trigonometry, calculus (2), linear algebra, logic and proof
+- **Mathematics:** arithmetic, algebra, geometry, trigonometry, calculus (4), linear algebra (3), proof, number theory, abstract algebra, combinatorics, graph theory, set theory, real and complex analysis, differential equations (2), numerical analysis, optimisation, topology, probability theory and the maths of cryptography
 - **Statistics:** probability, and statistics and data
-- **Physics:** 7 lessons, plus astronomy
+- **Physics:** mechanics, electromagnetism, optics, fluids, acoustics, quantum mechanics (2), relativity (2), statistical mechanics, nuclear and particle physics, condensed matter, plasma and medical physics, with astronomy, astrophysics, cosmology and planetary science
 - **Chemistry:** 3 lessons; **Biology:** 3 lessons
-- **Programming:** 4 lessons; **Algorithms:** 2 lessons
+- **Coding and computing:** programming (8), algorithms (2), web development (3), software engineering (2), mobile apps, computer architecture, operating systems (2), compilers, distributed and embedded systems, SQL and database design, networks, cybersecurity, system administration, cryptography, theory of computation (2) and quantum computing
 - **Artificial intelligence:** 5 lessons, including how small models run on phones
+- **Psychology:** 10 lessons: what psychology is, research methods and the replication crisis, memory and thinking, brain and behaviour, emotions and motivation, lifespan development, social psychology, personality, mental health and wellbeing. Studies that failed to replicate or are disputed are labelled as such, and the mental health lessons point to emergency services and crisis lines and give no diagnosis
+- **Humour:** 4 lessons on how humour works, kinds of jokes, writing and telling jokes (and when not to joke), and 64 original, family-friendly jokes. No comedian's material is copied, and no joke targets a group of people
+- **Ethics:** 4 lessons on ethical theories, honesty, kindness and compassion, and benefiting humanity, plus one on what makes an AI helpful, honest and harmless, drawing on UNESCO's 2021 Recommendation and the OECD AI principles
 - **Building trades:** 5 lessons; **Civil engineering:** 1; **Electrician:** 1 (safety and principles only)
 
 Each lesson has the same shape: teaching sections, worked examples, common mistakes, key terms, check-yourself questions with answers, and sources. Facts were limited to well-established ones; dates, constants and statistics that the writer was not sure of were checked against official or academic pages, and anything that could not be confirmed was left out or marked as approximate or debated. Every calculation and every program output was re-run. Contested topics give each side as its own supporters and critics would. Safety topics teach principles and say that local codes and licensed professionals apply.
