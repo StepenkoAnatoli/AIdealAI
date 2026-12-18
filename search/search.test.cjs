@@ -1,0 +1,134 @@
+// Run with: node --test search/search.test.cjs
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { tokenize, BM25, LSA, rrf, symmetricEigen, Searcher, loadCorpus, sameLesson } = require('./search.cjs');
+const { firstRight, evaluate, missingLabels, paired } = require('./eval.cjs');
+
+const row = (id, lesson, section, text) => ({ id, field: '0000', subject: id.split('/')[1], lesson, section, levels: [3], sources: [], text });
+const ROWS = [
+  row('0533/fluid-dynamics/01-fluids#lift', 'Fluids', 'Lift', 'Air flowing over a wing is turned downward, so the wing is pushed up. This lift keeps an aircraft flying. Pressure falls where the air speeds up.'),
+  row('0533/fluid-dynamics/01-fluids#pressure', 'Fluids', 'Pressure', 'Pressure in a still liquid grows with depth. Divers feel it in their ears.'),
+  row('0511/biology/03-how-living-things-work#heart', 'How Living Things Work', 'Circulation', 'The heart is a muscle that pumps blood through arteries and veins to carry oxygen to every cell.'),
+  row('0511/biology/01-cells#division', 'Cells', 'Cell division', 'In mitosis a cell copies its chromosomes and splits into two identical daughter cells.'),
+  row('0612/sql/01-sql-queries#where', 'SQL queries', 'Filtering rows', 'SELECT name FROM customers WHERE city = \'London\' returns only the customers in London.'),
+  row('0612/sql/01-sql-queries#join', 'SQL queries', 'Joins', 'A JOIN combines rows from two tables, such as customers and their orders, on a shared key.'),
+];
+
+test('tokenize drops stop words, accents and plural s', () => {
+  assert.deepEqual(tokenize('What are the Schrödinger cats doing in Dijkstra\'s classes?'), ['schrodinger', 'cat', 'dijkstra', 'class']);
+  assert.deepEqual(tokenize('Studies of bodies, boxes, matches and cases'), ['study', 'body', 'box', 'match', 'case']);
+  assert.deepEqual(tokenize('class bus analysis glass'), ['class', 'bus', 'analysis', 'glass']);
+});
+
+test('BM25 scores match rank_bm25 BM25Okapi, including the negative-idf floor', () => {
+  // Reference values from rank_bm25 0.2.2: BM25Okapi(docs).get_scores(query)
+  const docs = [['cat', 'sat', 'mat'], ['dog', 'sat', 'log'], ['cat', 'cat', 'dog'], ['bird', 'flew'], ['cat', 'bird']];
+  const bm = new BM25(docs);
+  const close = (got, want) => want.forEach((w, i) => assert.ok(Math.abs(got[i] - w) < 1e-9, `doc ${i}: ${got[i]} vs ${w}`));
+  close(bm.scores(['cat', 'sat']), [0.4472509032, 0.3146862645, 0.1929474847, 0, 0.1581672514]);
+  close(bm.scores(['bird', 'dog', 'dog']), [0, 0.6293725289, 0.6293725289, 0.3754625816, 0.3754625816]);
+});
+
+test('symmetricEigen recovers eigenpairs, largest first', () => {
+  const A = [[4, 1, 0], [1, 3, 1], [0, 1, 2]];
+  const { values, vectors } = symmetricEigen(A);
+  assert.ok(values[0] >= values[1] && values[1] >= values[2]);
+  values.forEach((lambda, k) => {
+    const v = vectors[k];
+    const Av = A.map((r) => r.reduce((s, x, j) => s + x * v[j], 0));
+    Av.forEach((x, i) => assert.ok(Math.abs(x - lambda * v[i]) < 1e-9));
+  });
+  assert.ok(Math.abs(values.reduce((a, b) => a + b) - 9) < 1e-9); // trace
+});
+
+test('LSA links words that share contexts and is deterministic', () => {
+  const docs = [
+    'car engine fuel road', 'automobile engine fuel road', 'car wheel road driver', 'automobile wheel driver',
+    'cat milk fur pet', 'kitten milk fur pet', 'cat whiskers pet', 'kitten whiskers fur',
+  ].map(tokenize);
+  const a = new LSA(docs, { dims: 2, minDf: 1 });
+  const b = new LSA(docs, { dims: 2, minDf: 1 });
+  assert.deepEqual(Array.from(a.embed('automobile')), Array.from(b.embed('automobile')));
+  const sim = (x, y) => x.reduce((s, v, i) => s + v * y[i], 0);
+  const q = a.embed('automobile');
+  // "car wheel road driver" never says automobile but is about the same thing
+  assert.ok(sim(q, a.docVectors[2]) > sim(q, a.docVectors[6]));
+  assert.ok(Math.abs(sim(q, q) - 1) < 1e-6);
+});
+
+test('rrf adds 1/(k + rank) across rankings', () => {
+  // 0: 1/61 + 1/62, 2: 1/63 + 1/61, 1: 1/62 + 1/63
+  assert.deepEqual(rrf([[0, 1, 2], [2, 0, 1]], 60), [0, 2, 1]);
+  assert.deepEqual(rrf([[5], [7]], 60), [5, 7]); // ties keep the smaller index first
+});
+
+test('search returns whole lessons with their best passage in every mode', async () => {
+  const s = await Searcher.create(ROWS, { lsa: { dims: 4, minDf: 1 } });
+  for (const mode of ['bm25', 'vector', 'hybrid']) {
+    const hits = await s.search('customers in London', { mode, limit: 3 });
+    assert.equal(hits[0].lesson, '0612/sql/01-sql-queries', mode);
+    assert.equal(new Set(hits.map((h) => h.lesson)).size, hits.length);
+  }
+  const [top] = await s.search('Why does an aircraft wing get pushed up?');
+  assert.equal(top.lesson, '0533/fluid-dynamics/01-fluids');
+  assert.equal(top.section, 'Lift');
+  await assert.rejects(s.search('x', { mode: 'rerank' }), /needs a reranker/);
+  await assert.rejects(s.search('x', { mode: 'other' }), /Unknown mode/);
+});
+
+test('rerank reorders only the top passages and accepts any embedder', async () => {
+  const words = ['heart', 'blood', 'cell', 'customer', 'wing', 'pressure'];
+  const embedder = { // bag-of-words stand-in for MiniLM
+    name: 'fake',
+    async embedDocs(texts) { return texts.map((t) => this.vec(t)); },
+    async embedQuery(t) { return this.vec(t); },
+    vec(t) { const v = Float32Array.from(words, (w) => (t.toLowerCase().includes(w) ? 1 : 0)); const n = Math.hypot(...v) || 1; return v.map((x) => x / n); },
+  };
+  const calls = [];
+  const reranker = { name: 'fake', async score(q, texts) { calls.push(texts.length); return texts.map((t) => (t.includes('mitosis') ? 1 : 0)); } };
+  const s = await Searcher.create(ROWS, { embedder, reranker, rerankTop: 3 });
+  const plain = await s.ranking('cell blood', 'hybrid');
+  const reranked = await s.ranking('cell blood', 'rerank');
+  assert.deepEqual(calls, [3]);
+  assert.equal(reranked.length, plain.length);
+  assert.deepEqual(reranked.slice(3), plain.slice(3));
+  assert.deepEqual(new Set(reranked.slice(0, 3)), new Set(plain.slice(0, 3)));
+  assert.equal(ROWS[reranked[0]].section, 'Cell division');
+});
+
+test('evaluation counts the first right lesson, ties to labels without field codes', async () => {
+  assert.ok(sameLesson('0612/sql/01-sql-queries', 'sql/01-sql-queries'));
+  assert.ok(!sameLesson('0612/nosql/01-sql-queries', 'sql/01-sql-queries'));
+  assert.equal(firstRight(['a/x', 'b/y'], ['y']), 2);
+  assert.equal(firstRight(['a/x'], ['z']), Infinity);
+  const questions = [
+    { q: 'customers in London', lessons: ['sql/01-sql-queries'] },
+    { q: 'how blood moves round the body', lessons: ['biology/03-how-living-things-work'] },
+  ];
+  assert.deepEqual(missingLabels(ROWS, [...questions, { q: 'x', lessons: ['gone/01-old'] }]), ['gone/01-old']);
+  const s = await Searcher.create(ROWS, { lsa: { dims: 4, minDf: 1 } });
+  const [bm25, hybrid] = await evaluate([{ name: 'b', searcher: s, mode: 'bm25' }, { name: 'h', searcher: s, mode: 'hybrid' }], questions);
+  assert.equal(bm25.top1, 2);
+  assert.equal(bm25.mrr, 1);
+  assert.deepEqual(paired(hybrid, bm25), { gained: 0, lost: 2 - hybrid.top1 });
+});
+
+test('loadCorpus reads a corpus.jsonl file', () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'search-')), 'corpus.jsonl');
+  fs.writeFileSync(file, ROWS.map((r) => JSON.stringify(r)).join('\n') + '\n');
+  assert.deepEqual(loadCorpus(file), ROWS);
+});
+
+test('the labelled questions are well formed', () => {
+  const { questions } = require('./questions.json');
+  assert.ok(questions.length >= 50);
+  assert.equal(new Set(questions.map((q) => q.q)).size, questions.length);
+  for (const q of questions) {
+    assert.ok(q.q.trim() && q.lessons.length);
+    for (const l of q.lessons) assert.match(l, /^[a-z0-9-]+\/\d\d-[a-z0-9-]+$/);
+  }
+});
