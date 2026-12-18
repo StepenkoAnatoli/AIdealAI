@@ -22,7 +22,7 @@ final class Weights {
     final long size;
     Weights(String variant, String owner, long size, String hash) {
         label = "Qwen3 " + variant.split("-")[0];
-        String base = "Qwen3-" + variant;
+        String base = owner.isEmpty() ? variant : "Qwen3-" + variant;
         name = base+"-Q4_K_M.gguf";
         url = "https://huggingface.co/"+owner+"/"+base+"-GGUF/resolve/main/"+name;
         this.hash = hash;

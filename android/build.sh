@@ -12,18 +12,29 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/assets" "$tmp/compiled" "$tmp/dex"
 python3 package_app.py "$tmp/assets/app.html"
-bash native/build.sh arm64
-mkdir -p "$tmp/lib/arm64-v8a"
-cp build/libaideal.so "$tmp/lib/arm64-v8a/"
+abi=arm64-v8a
+target=arm64
+suffix=""
+rename=()
+case "${1:-release}" in
+  release) ;;
+  preview|emulator)
+    rename=(--rename-manifest-package io.github.stepenkoanatoli.aidealai.preview)
+    if [[ "$1" == emulator ]]; then abi=x86_64; target=x86_64; suffix="-x86_64"; fi ;;
+  *) echo "Choose release, preview or emulator" >&2; exit 2 ;;
+esac
+bash native/build.sh "$target"
+mkdir -p "$tmp/lib/$abi"
+cp "build/$target/libaideal-stripped.so" "$tmp/lib/$abi/libaideal.so"
 cp build/*-license.txt "$tmp/assets/"
 "$tools/aapt2" compile --dir res -o "$tmp/resources.zip"
-"$tools/aapt2" link -I "$android_jar" --manifest AndroidManifest.xml -A "$tmp/assets" \
+"$tools/aapt2" link "${rename[@]}" -I "$android_jar" --manifest AndroidManifest.xml -A "$tmp/assets" \
     -o "$tmp/app.apk" "$tmp/resources.zip"
 java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -source 8 -target 8 -g:none \
     -bootclasspath "$android_jar:$tools/core-lambda-stubs.jar" -d "$tmp/compiled" src/{MainActivity,DashboardActivity,Weights,LocalAI,Civilization,Art,Studio,Chats}.java
 "$tools/d8" --release --min-api 26 --lib "$android_jar" --output "$tmp/dex" "$tmp"/compiled/io/github/stepenkoanatoli/aidealai/*.class
 (cd "$tmp/dex" && zip -q -X -0 ../app.apk classes.dex)
-(cd "$tmp" && zip -q -X -9 app.apk lib/arm64-v8a/libaideal.so)
+(cd "$tmp" && zip -q -X -9 app.apk lib/$abi/libaideal.so)
 "$tools/zipalign" -f 4 "$tmp/app.apk" "$tmp/aligned.apk"
 
 # Create a unique local signer once. Never ship these files as application assets.
@@ -37,10 +48,10 @@ if [[ ! -e "$keys/aidealai.p12" && ! -e "$keys/password" ]]; then
             -validity 10950 -dname "CN=AIdealAI Android App"
     )
 fi
-apk="$out/AIdealAI-0.002.apk"
+apk="$out/AIdealAI-0.003${suffix}.apk"
 "$tools/apksigner" sign --ks "$keys/aidealai.p12" --ks-key-alias aidealai \
     --ks-pass "file:$keys/password" --v4-signing-enabled false --out "$apk" "$tmp/aligned.apk"
 "$tools/apksigner" verify --verbose --print-certs "$apk"
 "$tools/zipalign" -c 4 "$apk"
-"$tools/aapt2" dump badging "$apk" | head -n 12
+"$tools/aapt2" dump badging "$apk" | sed -n '1,12p'
 sha256sum "$apk"

@@ -1,4 +1,8 @@
-# AIdealAI 0.002
+# AIdealAI 0.003 preview
+
+[Build and test 0.003](PREVIEW.md) · [Benchmark](COMPARISON.md)
+
+## Previous stable release 0.002
 
 [Download the Android app](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-0.002.apk) · [Checksums](releases/SHA256SUMS) · [Test results](RESULTS.md)
 
@@ -65,12 +69,12 @@ Type a question or use `/year Prioritize violence prevention`, `/ideals`, `/idea
 For the APK also install Android SDK platform 35, build tools 35.0.0, NDK r27d, Python 3.10+ and zip. Set ANDROID_HOME and ANDROID_NDK_HOME. The download script verifies the [llama.cpp b6500](https://github.com/ggml-org/llama.cpp/tree/b6500) source archive. If using an existing copy, set LLAMA_SRC to its absolute path. The build includes its license and the JSON library notice in the APK.
 
 ```sh
-bash android/build.sh
-"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-0.002.apk
+bash android/build.sh preview
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-0.003.apk
 (cd android/releases && sha256sum -c SHA256SUMS)
 ```
 
-The package is `io.github.stepenkoanatoli.aidealai`. Published signer SHA-256 is `561d448b7b5cff37dc74490429f499cf1ef6a22f0b355ba303f2cb11b4640e0b`. A new local build creates a separate signer under `$HOME/.aidealai-android` or AIDEAL_KEYS. Keep your key private and backed up. Android requires the same signer for in-place updates.
+For a release build without the preview argument, the package is `io.github.stepenkoanatoli.aidealai`. Published signer SHA-256 is `561d448b7b5cff37dc74490429f499cf1ef6a22f0b355ba303f2cb11b4640e0b`. A new local build creates a separate signer under `$HOME/.aidealai-android` or AIDEAL_KEYS. Keep your key private and backed up. Android requires the same signer for in-place updates.
 
 ## Verify
 

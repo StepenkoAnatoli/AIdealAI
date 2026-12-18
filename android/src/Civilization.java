@@ -11,6 +11,12 @@ final class Civilization {
     static final double[][] BUDGET = {{0,.30,.25},{1,.30,.25},{.6,.65,.15},{.6,.15,.60}};
     static final int N = 300, TRIALS = 16;
     private final long seed;
+    static final String[] SETTINGS={"River valley","Early industry","Open schools"};
+    static final String[] DESCRIPTIONS={
+        "Unequal savings and a shock in one country each year.",
+        "An invented industrial transition. Higher output, a larger shock and less access to education.",
+        "A shared education program gives everyone the same head start in skills."};
+    final int setting;
     private int year;
     private State state;
     private State[] alternatives;
@@ -30,13 +36,18 @@ final class Civilization {
         }
     }
 
-    Civilization(long seed) {
+    Civilization(long seed) { this(seed,0); }
+    Civilization(long seed,int setting) {
+        if(setting<0 || setting>=SETTINGS.length)throw new IllegalArgumentException("Invalid world");
+        this.setting=setting;
         this.seed = seed;
         state = new State();
         Random r = new Random(seed);
         for (int i=0; i<N; i++) {
             state.savings[i] = 1 + (2 + 6*(i/100))*r.nextDouble();
             state.skill[i] = .10 + .40*r.nextDouble() + .11*(i/100);
+            if(setting==1)state.skill[i]*=.65;
+            if(setting==2)state.skill[i]=.55;
         }
         double[] sorted = state.savings.clone();
         Arrays.sort(sorted);
@@ -63,6 +74,7 @@ final class Civilization {
             int c = i/100;
             next.disadvantaged[i] = state.disadvantaged[i];
             incomes[i] = 1.5 + 3.2*state.skill[i] + .07*state.savings[i] + 1.7*r.nextDouble();
+            if(setting==1)incomes[i]*=1.16;
             local[c] += .23*incomes[i];
             total += .23*incomes[i];
             if (state.savings[i] < 3) need[c]++;
@@ -79,14 +91,14 @@ final class Civilization {
             boolean hurt = r.nextDouble() < risk;
             if (hurt) next.harm++;
             next.savings[i] = Math.max(0,state.savings[i] + .77*incomes[i] + support
-                - 3.2 - (c==shock?.85:0) - (hurt?2:0));
+                - 3.2 - (c==shock?(setting==1?1.5:.85):0) - (hurt?2:0));
             next.skill[i] = Math.min(1, state.skill[i] + .26*services*budget[2]);
             measure(next,i);
         }
         return next;
     }
     String status() {
-        return "Year " + year + "  ·  300 people in three countries\n" + state.poor
+        return (setting==0?"":SETTINGS[setting]+" · "+DESCRIPTIONS[setting]+"\n")+"Year " + year + "  ·  300 people in three countries\n" + state.poor
             + " in poverty  ·  " + state.trapped + " of the 100 who started with least are poor.";
     }
     int[] forecast(int p) {

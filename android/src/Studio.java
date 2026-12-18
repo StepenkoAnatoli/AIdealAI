@@ -19,14 +19,14 @@ abstract class Studio extends Activity {
     static final int FULL=-1,WRAP=-2;
     void palette(boolean dark) {
         night=dark;
-        bg=dark?0xff101c1d:0xfff7f8f4;
-        ink=dark?0xfff2f6ef:0xff152f2c;
-        muted=dark?0xffa8beb8:0xff566c66;
-        surface=dark?0xff1a2a2b:0xffffffff;
-        stroke=dark?0xff304343:0xffdfe7e0;
-        accent=dark?0xff93e3c8:0xff106653;
+        bg=dark?0xff0e1822:0xfff5f7fb;
+        ink=dark?0xfff2f6ef:0xff132942;
+        muted=dark?0xffa8beb8:0xff536379;
+        surface=dark?0xff182636:0xffffffff;
+        stroke=dark?0xff344557:0xffdce4ed;
+        accent=dark?0xff7be2cf:0xff00695f;
         onAccent=dark?0xff092f27:0xffffffff;
-        tint=dark?0xff203f38:0xffdef1e7;
+        tint=dark?0xff183f40:0xffdcf4ee;
         warm=dark?0xff453526:0xffffecd0;
         amber=dark?0xffffce90:0xff975215;
         sky=dark?0xff20384b:0xffe5edfc;
@@ -132,10 +132,10 @@ abstract class Studio extends Activity {
     EditText field(String contents,String hint,int lines,int limit){
         EditText e=new EditText(this);
         e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES|InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-        e.setTextSize(16);e.setTextColor(ink);e.setHintTextColor(muted);e.setBackground(null);
+        e.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);e.setTextSize(16);e.setTextColor(ink);e.setHintTextColor(muted);e.setBackground(null);
         e.setMaxLines(lines);e.setFilters(new InputFilter[]{new InputFilter.LengthFilter(limit)});
         e.setHint(hint);e.setText(contents);e.setSelection(e.length());e.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
-        e.setMinHeight(dp(46));e.setLineSpacing(dp(4),1);e.setPadding(0,dp(6),0,dp(6));
+        e.setMinHeight(dp(48));e.setLineSpacing(dp(4),1);e.setPadding(0,dp(6),0,dp(6));
         e.setVerticalScrollBarEnabled(true);return e;
     }
     // The illustration always sits behind real text and never receives focus.
@@ -172,7 +172,8 @@ abstract class Studio extends Activity {
             int width=Math.round((r-l)*Math.min(1f,Math.max(0,val)/(float)Math.max(1,max)));
             if(level.getLayoutParams().width!=width) {
                 level.getLayoutParams().width=width;
-                level.layout(0,0,width,b-t);
+                int x=v.getLayoutDirection()==View.LAYOUT_DIRECTION_RTL?r-l-width:0;
+                level.layout(x,0,x+width,b-t);
             }
         });
     }

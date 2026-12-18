@@ -2,8 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p build/check
-java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -d build/check src/{LocalAI,Weights,Civilization}.java test/{Checks,Exercise,Priorities}.java
+java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -d build/check src/{LocalAI,Weights,Civilization}.java test/{Checks,Exercise,Priorities,Learn,Ballots,Export}.java
 java -cp build/check io.github.stepenkoanatoli.aidealai.Checks
+java -Xmx256m -cp build/check io.github.stepenkoanatoli.aidealai.Learn
 if [[ "$#" -gt 0 ]]; then
   bash native/build.sh host
   for weight in "$@"; do

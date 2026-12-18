@@ -26,7 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class MainActivity extends Studio {
-    private static final int CHAT=0,WORLD=1,IDEALS=2,MODELS=3,HISTORY=4,DETAILS=5,PICK=6;
+    private static final int CHAT=0,WORLD=1,IDEALS=2,MODELS=3,HISTORY=4,DETAILS=5,PICK=6,SETTINGS=7,LOG=8,GUIDE=9;
     private static final String[] TABS={"Chat","World","Ideals","Models"};
     private static final String[] ICONS={"chat","earth","ideals","layers"};
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
@@ -40,6 +40,7 @@ public final class MainActivity extends Studio {
     private static final class Year {
         int policy;
         String actor,report;
+        int poor,harm,lowest;
         int[] forecast;
         Year(int p,String a,int[] f,String r){policy=p;actor=a;forecast=f;report=r;}
     }
@@ -79,7 +80,8 @@ public final class MainActivity extends Studio {
     }
     private void back(){
         if(busy){say("Use Stop to cancel the current task.");return;}
-        if(page==PICK||page==DETAILS){show(WORLD);return;}
+        if(page==GUIDE){show(MODELS);return;}
+        if(page==PICK||page==DETAILS||page==SETTINGS||page==LOG){show(WORLD);return;}
         if(page!=CHAT){show(CHAT);return;}
         if(!chats.current.turns.isEmpty()){newChat();return;}
         finish();
@@ -118,6 +120,9 @@ public final class MainActivity extends Studio {
                     action(body,"layers","Get a model to reply",true,10,()->show(MODELS));
                 }else welcome();break;
             case HISTORY: history();break;
+            case SETTINGS: scenarios();break;
+            case LOG: timeline();break;
+            case GUIDE: guide();break;
             case DETAILS: details(years.get(years.size()-1));break;
             case PICK: policies();break;
             case WORLD: world();break;
@@ -138,9 +143,10 @@ public final class MainActivity extends Studio {
         });
     }
     private void header(){
-        boolean subpage=page==PICK||page==DETAILS;
+        boolean subpage=page==PICK||page==DETAILS||page==LOG||page==SETTINGS;
         LinearLayout h=row(root,0);h.setPadding(dp(page==HISTORY||subpage?4:pad),dp(5),dp(7),dp(3));
-        if(subpage) tool(h,"back","Back to world",()->show(WORLD));
+        if(page==GUIDE) tool(h,"back","Back to models",()->show(MODELS));
+        else if(subpage) tool(h,"back","Back to world",()->show(WORLD));
         else if(page==HISTORY) tool(h,"back","Back to chat",()->show(CHAT));
         else{logo(h,34);gap(h,10);}
         LinearLayout brand=put(h,stack(false),0,WRAP,0);
@@ -151,7 +157,7 @@ public final class MainActivity extends Studio {
             ellipsis(choice);click(brand,()->show(MODELS));brand.setContentDescription("Switch model, "+model().label);
             tool(h,"new","New chat",this::newChat);
         }
-        if(page==WORLD&&society.year()>0) {
+        if(page==WORLD&&society.year()>0&&fontScale()<1.4f) {
             LinearLayout next=put(h,stack(true),WRAP,48,0);
             put(next,type("Next year",14,accent,true),WRAP,WRAP,0);
             icon(next,"down",accent,0,22,17);click(next,()->scroll.smoothScrollTo(0,priority.getTop()-dp(6)));
@@ -169,7 +175,7 @@ public final class MainActivity extends Studio {
         nav=row(root,0);nav.setBackgroundColor(surface);inset(nav,5,6);
         for(int i=0;i<4;i++){
             int dest=i;
-            boolean active=page==i||(i==CHAT&&page==HISTORY)||(i==WORLD&&(page==DETAILS||page==PICK));
+            boolean active=page==i||(i==CHAT&&page==HISTORY)||(i==WORLD&&(page==DETAILS||page==PICK||page==SETTINGS||page==LOG))||(i==MODELS&&page==GUIDE);
             LinearLayout item=put(nav,stack(false),0,WRAP,0);
             item.setGravity(Gravity.CENTER_HORIZONTAL);item.setMinimumHeight(dp(54));
             LinearLayout tile=put(item,stack(true),54,30,0);tile.setGravity(Gravity.CENTER);
@@ -181,9 +187,15 @@ public final class MainActivity extends Studio {
         }
     }
     private void welcome(){
-        landscape(body,"A world shaped\nby your ideals",null,false);
+        landscape(body,"What would\nyou change?",null,false);
+        LinearLayout start=card(body,12,14);
+        LinearLayout labelRow=row(start,0);
+        icon(labelRow,"earth",accent,tint,36,21);gap(labelRow,11);
+        text(labelRow,"Run a society",20,ink,true,0);
+        sub(start,"300 people. Three countries. How would you divide one year’s budget?",8);
+        action(start,"arrow","Explore without a model",true,12,()->show(WORLD));
         text(body,"Start with a local AI",23,ink,true,compactPhone()?13:23);
-        sub(body,"Download one model to chat and explore decisions in a simulated world.",7);
+        sub(body,"For private chat and AI decisions, choose one download.",7);
         LinearLayout choice=row(body,17);
         choice.setBackground(box(surface,18,stroke));inset(choice,14,13);
         icon(choice,"layers",accent,tint,42,23);gap(choice,12);
@@ -195,7 +207,7 @@ public final class MainActivity extends Studio {
         LinearLayout info=row(body,12);info.setGravity(Gravity.CENTER);
         icon(info,"shield",muted,0,17,16);gap(info,5);
         put(info,type("Chat stays on this device",13,muted,false),WRAP,WRAP,0);
-        link(body,"earth","Explore without a model",()->show(WORLD));
+        link(body,"balance","Compare models",()->show(GUIDE));
     }
     private void starter(String glyph,int fg,int fill,String prompt){
         LinearLayout r=row(body,9);r.setBackground(box(surface,17,stroke));inset(r,12,compactPhone()?8:12);
@@ -269,7 +281,7 @@ public final class MainActivity extends Studio {
         wrap.setPadding(dp(16),dp(4),dp(5),dp(4));
         input=field(chats.current.draft,"Ask anything…",4,1800);
         put(wrap,input,0,WRAP,0);gap(wrap,6);
-        Art.Icon send=icon(wrap,"send",onAccent,accent,46,23);
+        Art.Icon send=icon(wrap,"send",onAccent,accent,48,23);
         send.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);send.setContentDescription("Send");
         click(send,this::send);
     }
@@ -346,18 +358,23 @@ public final class MainActivity extends Studio {
     private void world(){
         int year=society.year();
         Year last=year==0?null:years.get(year-1);
-        landscape(body,"Year "+year,"3 countries   ·   300 residents",true);
+        landscape(body,"Year "+year,Civilization.SETTINGS[society.setting]+"  ·  300 residents",true);
+        if(year==0)link(body,"layers","Change scenario",()->show(SETTINGS));
         if(last!=null) {
             text(body,last.actor+" chose "+Civilization.POLICY[last.policy],18,ink,true,15);
-            sub(body,"Tap a measure to compare all four policies.",4);
-        } else sub(body,"Govern a fictional society. Run one year at a time and see who gains or loses.",14);
+            sub(body,"Select a measure to compare all four policies.",4);
+        } else sub(body,Civilization.DESCRIPTIONS[society.setting],14);
         Civilization.State now=society.current();
         LinearLayout stats=row(body,14);
         stat(stats,"In poverty",String.valueOf(now.poor),0,last!=null);
         gap(stats,8);
         stat(stats,"Harm incidents",last!=null?String.valueOf(now.harm):"—",1,last!=null);
         if(last!=null){
+            int prior=year==1?new Civilization(42,society.setting).current().poor:years.get(year-2).poor;
+            int diff=now.poor-prior;
+            text(body,diff==0?"Poverty count unchanged":Math.abs(diff)+(diff<0?" fewer":" more")+" in poverty since last year",14,diff>0?amber:accent,true,12);
             comparison(last);
+            link(body,"history","Year by year",()->show(LOG));
             if(ready())action(body,"chat","Discuss this year",false,12,()->{
                 remember();chats.fresh();chats.current.world=last.report;
                 chats.current.summary="Year "+year+"   ·   "+now.poor+" people in poverty   ·   "+now.harm+" harm incidents\n\n"
@@ -379,11 +396,11 @@ public final class MainActivity extends Studio {
         if(last!=null){
             link(body,"again","Undo last year",()->{
                 years.remove(years.size()-1);
-                society=new Civilization(42);for(Year y:years)society.enact(y.policy);
+                society=new Civilization(42,society.setting);for(Year y:years)society.enact(y.policy);
                 metric=0;show(WORLD);
             });
             link(body,null,"Reset world",()->confirm("Start at year 0?","This clears the simulation. Chats stay in your history.","Reset",()->{
-                years.clear();society=new Civilization(42);metric=0;show(WORLD);
+                years.clear();society=new Civilization(42,society.setting);metric=0;show(WORLD);
             }));
         }
         line(body,12);
@@ -500,8 +517,10 @@ public final class MainActivity extends Studio {
     }
     private void advance(int pick,String actor){
         int[] forecast=society.forecast(pick);
-        String report=actor+" chose "+Civilization.POLICY[pick]+"\n"+society.enact(pick);
-        years.add(new Year(pick,actor,forecast,report));metric=0; show(WORLD);
+        String report=actor+" chose "+Civilization.POLICY[pick]+" in "+Civilization.SETTINGS[society.setting]+"\n"+society.enact(pick);
+        Year record=new Year(pick,actor,forecast,report);
+        record.poor=society.current().poor; record.harm=society.current().harm; record.lowest=society.current().trapped;
+        years.add(record);metric=0; show(WORLD);
     }
     private void vote(){
         hideKeys(); goal=input.getText().toString().trim();
@@ -553,9 +572,53 @@ public final class MainActivity extends Studio {
     private String downloadLabel(Weights w){
         return (w.partial(dir).length()>0?"Resume":"Download")+"  ·  "+w.space();
     }
+    private void scenarios(){
+        title(body,"Choose a world");
+        sub(body,"Each scenario starts at year zero with the same random seed. These are fictional experiments.",8);
+        for(int i=0;i<Civilization.SETTINGS.length;i++){
+            final int id=i;
+            LinearLayout tile=card(body,14,16);
+            text(tile,Civilization.SETTINGS[i],19,ink,true,0);
+            sub(tile,Civilization.DESCRIPTIONS[i],7);
+            action(tile,"arrow","Start "+Civilization.SETTINGS[i],i==society.setting,14,()->{
+                society=new Civilization(42,id);metric=0;show(WORLD);
+            });
+        }
+    }
+    private void timeline(){
+        title(body,"Year by year");
+        sub(body,Civilization.SETTINGS[society.setting]+"  ·  Most recent first",7);
+        for(int i=years.size()-1;i>=0;i--){
+            Year y=years.get(i);
+            LinearLayout panel=card(body,12,16);
+            caption(panel,"YEAR "+(i+1),0);
+            text(panel,y.actor+" chose "+Civilization.POLICY[y.policy],18,ink,true,6);
+            text(panel,y.poor+" in poverty   ·   "+y.harm+" harm incidents",15,ink,false,9);
+            meter(panel,y.poor,300,blue,8);
+            sub(panel,y.lowest+" of the 100 lowest starters still in poverty",9);
+            meter(panel,y.lowest,100,amber,8);
+        }
+        link(body,"back","Back to results",()->show(WORLD));
+    }
+    private void guide(){
+        title(body,"Compare models");
+        sub(body,"Choose by storage and memory. A bigger model can still misread a priority.",8);
+        String[] uses={"Smallest download","Everyday chat","More detailed replies","High memory use"};
+        for(int i=0;i<4;i++){
+            Weights w=Weights.ALL[i]; LinearLayout panel=card(body,10,14);
+            LinearLayout h=row(panel,0);
+            text(h,w.label,17,ink,true,0);
+            put(h,type(w.space(),14,ink,true),WRAP,WRAP,0);
+            meter(panel,(int)(w.size/1000000),5028,i==suggested?accent:blue,9);
+            sub(panel,uses[i]+(i==suggested?"  ·  Suggested here":""),7);
+        }
+        sub(body,"Bars compare download sizes. The app checks the file before loading it. Leave extra space for Android.",12);
+        action(body,"layers","Choose a model",true,14,()->show(MODELS));
+    }
     private void models(){
         title(body,"Local models");
-        sub(body,"Choose a model to run on this phone. Larger models need more memory.",6);
+        sub(body,"Choose one download. You can switch later.",6);
+        link(body,"balance","Compare models",()->show(GUIDE));
         LinearLayout space=row(body,15);space.setBackground(box(tint,15,0));inset(space,13,13);
         icon(space,"phone",accent,0,21,20);gap(space,9);
         String memory=ram>0?String.format(Locale.US,"%.1f GB RAM   ·   ",ram/1e9):"";
@@ -571,6 +634,11 @@ public final class MainActivity extends Studio {
             else if(w.ready(dir))tag(top,"Installed",accent,tint);
             else put(top,type(w.space(),13,muted,true),WRAP,WRAP,0);
             sub(panel,descriptions[i],8);
+            if(w.partial(dir).length()>0){
+                int pct=(int)Math.min(100,100*w.partial(dir).length()/w.size);
+                meter(panel,pct,100,accent,9);
+                text(panel,pct+"% saved on this phone",14,accent,true,5);
+            }
             LinearLayout actions=row(panel,9);
             LinearLayout main=put(actions,stack(false),0,WRAP,0);
             String label=w.ready(dir)?(active?"Open chat":"Use model")+"  ·  "+w.space():downloadLabel(w);
@@ -579,7 +647,7 @@ public final class MainActivity extends Studio {
             });
             if(w.file(dir).exists()||w.partial(dir).exists())tool(actions,"delete","Remove "+w.label,()->remove(i));
         }
-        sub(body,"AIdealAI 0.002  ·  Qwen3  ·  Q4_K_M\nModels from Qwen and Unsloth on Hugging Face. Local inference by llama.cpp.",20);
+        sub(body,"AIdealAI 0.003  ·  Qwen3  ·  Q4_K_M\nModels from Qwen and Unsloth on Hugging Face. Local inference by llama.cpp.",20);
     }
     private void select(int i){
         if(i!=selected)worker.execute(this::unload);

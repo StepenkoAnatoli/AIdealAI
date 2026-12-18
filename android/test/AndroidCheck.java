@@ -89,6 +89,31 @@ public class AndroidCheck {
         restored.saved=false;restored.store();assertFalse(settings().contains("threads"));
         controller.pause().stop().destroy();
     }
+    @Test public void modelSwitchAndRestart() throws Exception {
+        var c=Robolectric.buildActivity(MainActivity.class).setup();
+        app=c.get();idle();
+        // Sparse size-only fixtures exercise navigation, never inference.
+        for(int i=0;i<2;i++){
+            Weights w=Weights.ALL[i];
+            try(java.io.RandomAccessFile f=new java.io.RandomAccessFile(w.file(app.getFilesDir()),"rw")){
+                f.setLength(w.size);
+            }
+        }
+        press("Models");
+        int first=settings().getInt("model",0)==1?0:1;
+        if(find("Open chat  ·  1.11 GB")!=null)first=0;
+        press("Use model  ·  "+Weights.ALL[first].space());
+        assertNotNull(find("Switch model, "+Weights.ALL[first].label));
+        press("Models");press("Use model  ·  "+Weights.ALL[1-first].space());
+        c.pause().stop().destroy();
+        var next=Robolectric.buildActivity(MainActivity.class).setup();
+        app=next.get();idle();
+        assertNotNull(find("Switch model, "+Weights.ALL[1-first].label));
+        field().setText("Draft");
+        capture("compact-chat",320,290);
+        assertTrue(field().isShown());assertTrue(find("Send").isShown());
+        next.pause().stop().destroy();
+    }
     @Test public void chatAndVote() throws Exception {
         var controller=Robolectric.buildActivity(MainActivity.class).setup();app=controller.get();idle();
         Weights w=Weights.ALL[0];
@@ -111,6 +136,56 @@ public class AndroidCheck {
         press("Discuss this year");assertTrue(field().getText().toString().contains("Who lost out in year 1?"));
         press("Chat history");press("Delete chat");confirm();assertTrue(new Chats(settings()).list.isEmpty());
         press("Save on this phone");confirm();assertFalse(settings().contains("threads"));
+        controller.pause().stop().destroy();
+    }
+    private void capture(String name,int w,int h) throws Exception {
+        View v=app.findViewById(android.R.id.content);
+        int width=app.dp(w), height=app.dp(h);
+        v.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),
+                  View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));
+        v.layout(0,0,width,height);
+        if(h>=315)assertTrue(find("Models").isShown());
+        if(System.getProperty("screens")!=null){
+            android.graphics.Bitmap b=android.graphics.Bitmap.createBitmap(width,height,android.graphics.Bitmap.Config.ARGB_8888);
+            v.draw(new android.graphics.Canvas(b));
+            try(java.io.FileOutputStream f=new java.io.FileOutputStream(new File(System.getProperty("screens"),name+".png"))){
+                b.compress(android.graphics.Bitmap.CompressFormat.PNG,100,f);
+            }
+        }
+    }
+    @Test public void layoutsAndScenarios() throws Exception {
+        var controller=Robolectric.buildActivity(MainActivity.class).setup();
+        app=controller.get();idle();
+        capture("home",360,800);
+        press("Compare models");capture("guide",320,640);
+        press("Choose a model");press("Chat");press("Explore without a model");
+        press("Change scenario");press("Start Early industry");
+        press("Choose a policy myself");press("Education compact");
+        capture("results",360,800);
+        press("Year by year");assertNotNull(find("You chose Education compact"));
+        press("Back to results");press("Undo last year");
+        assertNotNull(find(Civilization.DESCRIPTIONS[1]));
+        press("Change scenario");press("Start Open schools");press("Dark theme");
+        capture("schools",412,856);
+        press("Models");
+        Weights w=Weights.ALL[0];
+        try(java.io.RandomAccessFile f=new java.io.RandomAccessFile(w.partial(app.getFilesDir()),"rw")){
+            f.setLength(w.size/2);
+        }
+        press("World");press("Models");assertNotNull(find("50% saved on this phone"));
+        press("Remove Qwen3 0.6B");confirm();finishJob();assertFalse(w.partial(app.getFilesDir()).exists());
+        controller.pause().stop().destroy();
+    }
+    @Test @Config(qualifiers="he-rIL-ldrtl-w320dp-h620dp-xhdpi")
+    public void rtlLargeText() throws Exception {
+        RuntimeEnvironment.setFontScale(1.5f);
+        var controller=Robolectric.buildActivity(MainActivity.class).setup();
+        app=controller.get();idle();
+        app.findViewById(android.R.id.content).setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        press("Ideals");field().setText("שלום לכולם");capture("rtl",320,620);
+        press("Save principles");assertEquals("שלום לכולם",settings().getString("ideals",""));
+        press("World");capture("wide",740,360);
+        press("Choose a policy myself");press("One federation");assertNotNull(find("Year 1"));
         controller.pause().stop().destroy();
     }
 }

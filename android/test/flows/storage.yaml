@@ -1,0 +1,13 @@
+appId: io.github.stepenkoanatoli.aidealai.preview
+---
+- launchApp
+- tapOn: "Models"
+- tapOn: "Compare models"
+- assertVisible: "Qwen3 0.6B"
+- scrollUntilVisible:
+    element: "Qwen3 8B"
+    direction: DOWN
+- tapOn: "Back to models"
+- assertVisible: "Local models"
+- tapOn: "Ideals"
+- assertVisible: "Guiding principles"
