@@ -29,8 +29,8 @@ Our own judgement, not UNESCO's, decided these placements, and they are marked i
 
 - **Economics:** 7 lessons, from scarcity to how GDP and poverty are measured
 - **History:** 8 lessons, from historical method and prehistory to today
-- **Mathematics:** arithmetic, algebra, geometry, trigonometry, calculus (4), linear algebra (3), proof, number theory, abstract algebra, combinatorics, graph theory, set theory, real and complex analysis, differential equations (2), numerical analysis, optimisation, topology, probability theory and the maths of cryptography
-- **Statistics:** probability, and statistics and data
+- **Mathematics:** arithmetic, algebra, geometry, trigonometry, calculus (4), linear algebra (3), proof, number theory, abstract algebra, combinatorics, graph theory, set theory, real and complex analysis, differential equations (2), numerical analysis, optimisation, topology and the maths of cryptography
+- **Statistics:** probability, statistics and data, and probability theory
 - **Physics:** mechanics, electromagnetism, optics, fluids, acoustics, quantum mechanics (2), relativity (2), statistical mechanics, nuclear and particle physics, condensed matter, plasma and medical physics, with astronomy, astrophysics, cosmology and planetary science
 - **Chemistry:** 3 lessons; **Biology:** 3 lessons
 - **Coding and computing:** programming (8), algorithms (2), web development (3), software engineering (2), mobile apps, computer architecture, operating systems (2), compilers, distributed and embedded systems, SQL and database design, networks, cybersecurity, system administration, cryptography, theory of computation (2) and quantum computing
