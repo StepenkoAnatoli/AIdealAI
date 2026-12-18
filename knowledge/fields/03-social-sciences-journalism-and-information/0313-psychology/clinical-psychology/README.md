@@ -9,6 +9,46 @@
 - [Psychopathology and Assessment](02-psychopathology-and-assessment.md)
 - [Psychotherapy Research](03-psychotherapy-research.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Classification of mental disorders
+- Anxiety disorders
+- Mood disorders
+- Psychosis
+- Personality disorders
+- Psychological assessment
+- Psychological therapies
+
+Written: [01](01-mental-health.md), [02](02-psychopathology-and-assessment.md)
+
+### Master's (level 7)
+
+- Cognitive behavioural therapy
+- Psychodynamic approaches
+- Family and systemic therapy
+- Clinical assessment
+- Neuropsychology
+- Supervised clinical practice
+
+Written: [02](02-psychopathology-and-assessment.md), [03](03-psychotherapy-research.md)
+
+### Doctorate (level 8)
+
+- Diagnostic classification debates
+- Transdiagnostic approaches
+- Digital interventions
+- Psychotherapy effectiveness
+- Prevention
+- Clinical trials and outcome measurement
+
+Written: [03](03-psychotherapy-research.md)
+
+
 ## Sources
 
-- [OpenStax, Psychology 2e](https://openstax.org/details/books/psychology-2e) — CC-BY-NC-SA-4.0 (noncommercial)
+- [William James, The Principles of Psychology, volume 1 (1890)](https://www.gutenberg.org/ebooks/57628) — public-domain-US (open)
+- [William James, The Principles of Psychology, volume 2 (1890)](https://www.gutenberg.org/ebooks/57634) — public-domain-US (open)

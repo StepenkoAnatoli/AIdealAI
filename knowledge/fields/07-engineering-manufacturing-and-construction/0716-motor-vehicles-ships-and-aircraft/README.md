@@ -5,14 +5,14 @@ Part of 071 Engineering and engineering trades, in 07 Engineering, manufacturing
 
 | Subject | Levels | Status |
 |---|---|---|
-| Vehicle, ship and aircraft engineering | 3, 4, 5, 6, 7, 8 | sourced |
-| Automotive mechanics | 3, 4, 5 | sourced |
-| Electric vehicles | 3, 4, 5 | sourced |
-| Aerospace engineering | 6, 7, 8 | sourced |
-| Aircraft maintenance | 3, 4, 5 | sourced |
-| Marine engineering | 6, 7, 8 | sourced |
-| Naval architecture | 6, 7, 8 | sourced |
-| Railway engineering | 6, 7, 8 | sourced |
+| [Vehicle, ship and aircraft engineering](vehicles/README.md) | 3, 4, 5, 6, 7, 8 | sourced |
+| [Automotive mechanics](automotive-mechanics/README.md) | 3, 4, 5 | sourced |
+| [Electric vehicles](electric-vehicles/README.md) | 3, 4, 5 | sourced |
+| [Aerospace engineering](aerospace-engineering/README.md) | 6, 7, 8 | sourced |
+| [Aircraft maintenance](aircraft-maintenance/README.md) | 3, 4, 5 | sourced |
+| [Marine engineering](marine-engineering/README.md) | 6, 7, 8 | sourced |
+| [Naval architecture](naval-architecture/README.md) | 6, 7, 8 | sourced |
+| [Railway engineering](railway-engineering/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

@@ -14,11 +14,75 @@
 - [The Modern World, 1800 to 1945](07-modern-1800-1945.md)
 - [The Contemporary World, 1945 to Today](08-contemporary-1945-today.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Primary and lower secondary (levels 1, 2)
+
+- Past and present
+- Family and local history
+- Ancient civilisations
+- Kings, queens and leaders
+- Life long ago
+- Timelines and chronology
+- Using historical sources
+
+Written: [01](01-historical-method.md), [02](02-prehistory.md), [03](03-ancient-civilisations.md), [04](04-classical-empires.md), [05](05-world-500-1500.md), [06](06-early-modern-1500-1800.md), [07](07-modern-1800-1945.md), [08](08-contemporary-1945-today.md)
+
+### Upper secondary (level 3)
+
+- Industrial revolution
+- Revolutions and nation states
+- The First World War
+- The interwar years and dictatorships
+- The Second World War and the Holocaust
+- The Cold War
+- Decolonisation
+- Source analysis and historical writing
+
+Written: [01](01-historical-method.md), [02](02-prehistory.md), [03](03-ancient-civilisations.md), [04](04-classical-empires.md), [05](05-world-500-1500.md), [06](06-early-modern-1500-1800.md), [07](07-modern-1800-1945.md), [08](08-contemporary-1945-today.md)
+
+### Bachelor's (level 6)
+
+- Historiography
+- Ancient history
+- Medieval history
+- Early modern history
+- Modern world history
+- Historical research skills
+- Dissertation
+
+Written: [01](01-historical-method.md), [02](02-prehistory.md), [03](03-ancient-civilisations.md), [04](04-classical-empires.md), [05](05-world-500-1500.md), [06](06-early-modern-1500-1800.md), [07](07-modern-1800-1945.md), [08](08-contemporary-1945-today.md)
+
+### Master's (level 7)
+
+- Theory and philosophy of history
+- Archival research
+- Palaeography and languages
+- Oral history
+- Digital history
+- Thematic research seminars
+
+Written: none yet
+
+### Doctorate (level 8)
+
+- Global and transnational history
+- Debates on causation and contingency
+- Memory, commemoration and public history
+- Environmental history
+- Quantitative and digital methods
+- Archival and critical source methods
+
+Written: none yet
+
+
 ## Sources
 
-- [OpenStax, World History, Volume 1: to 1500](https://openstax.org/details/books/world-history-volume-1) — CC-BY-NC-SA-4.0 (noncommercial)
-- [OpenStax, World History, Volume 2: from 1400](https://openstax.org/details/books/world-history-volume-2) — CC-BY-NC-SA-4.0 (noncommercial)
-- [OpenStax, U.S. History](https://openstax.org/details/books/us-history) — CC-BY-NC-SA-4.0 (noncommercial)
+- [Boundless, World History (Lumen Learning copy)](https://courses.lumenlearning.com/tc3-boundless-worldhistory/) — CC-BY-SA-4.0 (open)
+- [Berger et al., World History: Cultures, States, and Societies to 1500 (University of North Georgia Press)](https://ung.edu/university-press/books/world-history-cultures-states-societies-to-1500.php) — CC-BY-SA-4.0 (open)
+- [The American Yawp (Locke and Wright, eds.)](https://www.americanyawp.com) — CC-BY-SA-4.0 (open)
 - [Herodotus, Histories, volume 1 (tr. G. C. Macaulay)](https://www.gutenberg.org/ebooks/2707) — public-domain-US (open)
 - [Thucydides, History of the Peloponnesian War (tr. Richard Crawley)](https://www.gutenberg.org/ebooks/7142) — public-domain-US (open)
 - [Perseus Digital Library texts (Greek and Latin classics with translations)](https://www.perseus.tufts.edu) — CC-BY-SA-3.0-US (open)

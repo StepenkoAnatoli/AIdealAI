@@ -10,6 +10,37 @@
 - [Sequences and series](03-sequences-and-series.md)
 - [Multivariable calculus](04-multivariable-calculus.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Upper secondary (level 3)
+
+- Limits and gradients
+- Differentiation from first principles
+- Rules of differentiation
+- Stationary points and optimisation
+- Integration as anti-differentiation
+- Definite integrals and area
+- Kinematics using calculus
+- Simple differential equations
+
+Written: [01](01-limits-and-derivatives.md), [02](02-integrals.md), [03](03-sequences-and-series.md)
+
+### Bachelor's (level 6)
+
+- Rigorous limits and continuity
+- Mean value theorem
+- Taylor series
+- Techniques of integration
+- Multivariable calculus
+- Vector calculus
+- Convergence of sequences and series
+- First and second order ordinary differential equations
+
+Written: [01](01-limits-and-derivatives.md), [02](02-integrals.md), [03](03-sequences-and-series.md), [04](04-multivariable-calculus.md)
+
+
 ## Sources
 
 - [Matt Boelkins, Active Calculus](https://activecalculus.org) — CC-BY-SA-2.0 (open)

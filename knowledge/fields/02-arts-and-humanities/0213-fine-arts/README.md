@@ -5,15 +5,15 @@ Part of 021 Arts, in 02 Arts and humanities.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Visual art and art history | 1, 2, 3, 6, 7, 8 | sourced |
-| Drawing and painting | 1, 2, 3, 6, 7, 8 | sourced |
-| Sculpture | 1, 2, 3, 6, 7, 8 | sourced |
-| Printmaking | 3, 4, 5 | sourced |
-| Art history: ancient to medieval | 6, 7, 8 | sourced |
-| Art history: Renaissance to today | 6, 7, 8 | sourced |
-| World art traditions | 6, 7, 8 | sourced |
+| [Visual art and art history](visual-art/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Drawing and painting](drawing-and-painting/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Sculpture](sculpture/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Printmaking](printmaking/README.md) | 3, 4, 5 | sourced |
+| [Art history: ancient to medieval](art-history-ancient-to-medieval/README.md) | 6, 7, 8 | sourced |
+| [Art history: Renaissance to today](art-history-modern/README.md) | 6, 7, 8 | sourced |
+| [World art traditions](world-art-traditions/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 
-- [Smarthistory (art history)](https://smarthistory.org) — CC-BY-NC-SA-4.0 (noncommercial)
+- [Boundless, Art History (LibreTexts edition)](https://human.libretexts.org/Bookshelves/Art/Art_History_and_Theory/Art_History_(Boundless)) — CC-BY-SA-4.0 (open)
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

@@ -8,6 +8,45 @@
 - [Lifespan Development](01-lifespan-development.md)
 - [Language and Social Understanding in Development](02-language-and-social-understanding.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Prenatal and infant development
+- Cognitive development
+- Language development
+- Social and emotional development
+- Adolescence
+- Adulthood and ageing
+
+Written: [01](01-lifespan-development.md), [02](02-language-and-social-understanding.md)
+
+### Master's (level 7)
+
+- Developmental neuroscience
+- Developmental disorders
+- Attachment research
+- Theory of mind
+- Lifespan development
+- Longitudinal designs
+
+Written: [02](02-language-and-social-understanding.md)
+
+### Doctorate (level 8)
+
+- Nature and nurture debates
+- Early adversity and resilience
+- Digital media and development
+- Cross-cultural development
+- Cognitive ageing
+- Cohort study methods
+
+Written: none yet
+
+
 ## Sources
 
-- [OpenStax, Psychology 2e](https://openstax.org/details/books/psychology-2e) — CC-BY-NC-SA-4.0 (noncommercial)
+- [William James, The Principles of Psychology, volume 1 (1890)](https://www.gutenberg.org/ebooks/57628) — public-domain-US (open)
+- [William James, The Principles of Psychology, volume 2 (1890)](https://www.gutenberg.org/ebooks/57634) — public-domain-US (open)

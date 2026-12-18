@@ -5,13 +5,13 @@ Part of 021 Arts, in 02 Arts and humanities.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Design principles | 3, 4, 5, 6 | sourced |
-| Graphic design | 3, 4, 5 | sourced |
-| Industrial and product design | 6, 7, 8 | sourced |
-| Interior design | 3, 4, 5 | sourced |
-| Fashion design | 3, 4, 5 | sourced |
-| UX and interface design | 6, 7, 8 | sourced |
-| Typography | 3, 4, 5 | sourced |
+| [Design principles](design/README.md) | 3, 4, 5, 6 | sourced |
+| [Graphic design](graphic-design/README.md) | 3, 4, 5 | sourced |
+| [Industrial and product design](industrial-design/README.md) | 6, 7, 8 | sourced |
+| [Interior design](interior-design/README.md) | 3, 4, 5 | sourced |
+| [Fashion design](fashion-design/README.md) | 3, 4, 5 | sourced |
+| [UX and interface design](ux-and-interface-design/README.md) | 6, 7, 8 | sourced |
+| [Typography](typography/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

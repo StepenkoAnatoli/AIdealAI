@@ -5,17 +5,17 @@ Part of 023 Languages, in 02 Arts and humanities.
 
 | Subject | Levels | Status |
 |---|---|---|
-| English | 1, 2, 3, 6, 7, 8 | sourced |
-| Hebrew | 1, 2, 3, 6, 7, 8 | sourced |
-| Other languages | 1, 2, 3, 6, 7, 8 | sourced |
-| Arabic | 1, 2, 3, 6, 7, 8 | sourced |
-| Russian | 1, 2, 3, 6, 7, 8 | sourced |
-| Spanish | 1, 2, 3, 6, 7, 8 | sourced |
-| French | 1, 2, 3, 6, 7, 8 | sourced |
-| German | 1, 2, 3, 6, 7, 8 | sourced |
-| Mandarin Chinese | 1, 2, 3, 6, 7, 8 | sourced |
-| Sign languages | 1, 2, 3, 6, 7, 8 | sourced |
-| Translation and interpreting | 6, 7, 8 | sourced |
+| [English](english/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Hebrew](hebrew/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Other languages](other-languages/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Arabic](arabic/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Russian](russian/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Spanish](spanish/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [French](french/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [German](german/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Mandarin Chinese](mandarin-chinese/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Sign languages](sign-languages/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Translation and interpreting](translation-and-interpreting/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

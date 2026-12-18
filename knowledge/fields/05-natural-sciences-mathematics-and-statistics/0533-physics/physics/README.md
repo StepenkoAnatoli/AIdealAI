@@ -12,11 +12,92 @@
 - [Electricity and Magnetism](05-electricity-and-magnetism.md)
 - [Heat and Thermodynamics](06-heat-and-thermodynamics.md)
 - [Modern Physics](07-modern-physics.md)
+- [Science for Young Explorers](08-science-for-young-explorers.md)
+
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Primary (level 1)
+
+- Pushes and pulls
+- Light and shadows
+- Sound and hearing
+- Magnets
+- Simple electrical circuits
+- Floating and sinking
+- Earth, Sun and Moon
+
+Written: [08](08-science-for-young-explorers.md)
+
+### Lower secondary (level 2)
+
+- Forces and motion
+- Energy stores and transfers
+- Pressure
+- Waves, light and sound
+- Electricity and circuits
+- Magnetism and electromagnets
+- Particle model of matter
+- Heat transfer
+
+Written: [01](01-measurement-and-units.md), [02](02-motion-and-forces.md), [03](03-energy-and-momentum.md), [04](04-waves-sound-and-light.md), [05](05-electricity-and-magnetism.md)
+
+### Upper secondary (level 3)
+
+- Kinematics and Newton's laws
+- Work, energy and power
+- Momentum
+- Circular motion and gravitation
+- Oscillations and waves
+- Electric fields and circuits
+- Magnetic fields and induction
+- Thermal physics
+- Atomic and nuclear physics
+
+Written: [01](01-measurement-and-units.md), [02](02-motion-and-forces.md), [03](03-energy-and-momentum.md), [04](04-waves-sound-and-light.md), [05](05-electricity-and-magnetism.md), [06](06-heat-and-thermodynamics.md), [07](07-modern-physics.md)
+
+### Bachelor's (level 6)
+
+- Classical mechanics
+- Electromagnetism
+- Thermodynamics and statistical physics
+- Quantum mechanics
+- Special relativity
+- Optics
+- Mathematical methods for physics
+- Laboratory and computational physics
+
+Written: [02](02-motion-and-forces.md), [03](03-energy-and-momentum.md), [04](04-waves-sound-and-light.md), [05](05-electricity-and-magnetism.md), [06](06-heat-and-thermodynamics.md), [07](07-modern-physics.md)
+
+### Master's (level 7)
+
+- Introduction to quantum field theory
+- Advanced statistical mechanics
+- Condensed matter physics
+- Particle physics
+- General relativity
+- Computational physics
+- Research project methods
+
+Written: none yet
+
+### Doctorate (level 8)
+
+- Physics beyond the Standard Model
+- Quantum materials
+- Nature of dark matter and dark energy
+- Quantum information and foundations
+- Theoretical, computational and experimental methods
+
+Written: none yet
+
 
 ## Sources
 
 - [Benjamin Crowell, Light and Matter (physics)](https://www.lightandmatter.com/lm/) — CC-BY-SA-3.0-US (open)
-- [OpenStax, University Physics](https://openstax.org/details/books/university-physics-volume-1) — CC-BY-NC-SA-4.0 (noncommercial)
+- [Jeffrey W. Schnick, Calculus-Based Physics (LibreTexts edition)](https://phys.libretexts.org/Bookshelves/University_Physics/Book%3A_Calculus-Based_Physics_(Schnick)/) — CC-BY-SA-2.5 (open)
+- [Martin, Neary, Rinaldo and Woodman, Introductory Physics: Building Models to Describe Our World (LibreTexts edition)](https://phys.libretexts.org/Bookshelves/University_Physics/Book:_Introductory_Physics_-_Building_Models_to_Describe_Our_World_(Martin_Neary_Rinaldo_and_Woodman)) — CC-BY-SA-4.0 (open)
 - [MIT OpenCourseWare](https://ocw.mit.edu) — CC-BY-NC-SA-4.0 (noncommercial)
 - [The Feynman Lectures on Physics (online edition)](https://www.feynmanlectures.caltech.edu) — all-rights-reserved (link-only)
 - [NIST CODATA fundamental physical constants](https://physics.nist.gov/cuu/Constants/) — US-SRD-copyright (link-only)

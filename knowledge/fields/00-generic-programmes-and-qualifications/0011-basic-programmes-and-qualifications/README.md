@@ -5,8 +5,8 @@ Part of 001 Basic programmes and qualifications, in 00 Generic programmes and qu
 
 | Subject | Levels | Status |
 |---|---|---|
-| General knowledge for everyday life | 1, 2 | sourced |
-| Everyday civic and life knowledge | 1, 2, 3 | sourced |
+| [General knowledge for everyday life](general-knowledge/README.md) | 1, 2 | sourced |
+| [Everyday civic and life knowledge](civic-and-life-knowledge/README.md) | 1, 2, 3 | sourced |
 
 ## Sources for this field
 

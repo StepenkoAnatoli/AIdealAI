@@ -6,16 +6,16 @@ Part of 054 Mathematics and statistics, in 05 Natural sciences, mathematics and 
 | Subject | Levels | Status |
 |---|---|---|
 | [Statistics and probability](statistics/README.md) | 3, 6, 7, 8 | filled |
-| Data science | 6, 7, 8 | sourced |
+| [Data science](data-science/README.md) | 6, 7, 8 | sourced |
 | [Probability theory](probability-theory/README.md) | 6, 7, 8 | filled |
-| Statistical inference | 6, 7, 8 | sourced |
-| Regression and modelling | 6, 7, 8 | sourced |
-| Bayesian statistics | 6, 7, 8 | sourced |
-| Experimental design | 6, 7, 8 | sourced |
-| Survey methods | 6, 7, 8 | sourced |
-| Time series | 6, 7, 8 | sourced |
-| Biostatistics | 6, 7, 8 | sourced |
-| Data visualisation | 3, 6, 7 | sourced |
+| [Statistical inference](statistical-inference/README.md) | 6, 7, 8 | sourced |
+| [Regression and modelling](regression-and-modelling/README.md) | 6, 7, 8 | sourced |
+| [Bayesian statistics](bayesian-statistics/README.md) | 6, 7, 8 | sourced |
+| [Experimental design](experimental-design/README.md) | 6, 7, 8 | sourced |
+| [Survey methods](survey-methods/README.md) | 6, 7, 8 | sourced |
+| [Time series](time-series/README.md) | 6, 7, 8 | sourced |
+| [Biostatistics](biostatistics/README.md) | 6, 7, 8 | sourced |
+| [Data visualisation](data-visualisation/README.md) | 3, 6, 7 | sourced |
 
 ## Sources for this field
 

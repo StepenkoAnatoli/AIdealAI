@@ -6,26 +6,26 @@ Part of 022 Humanities (except languages), in 02 Arts and humanities.
 | Subject | Levels | Status |
 |---|---|---|
 | [History](history/README.md) | 1, 2, 3, 6, 7, 8 | filled |
-| Archaeology | 6, 7, 8 | sourced |
-| Jewish history | 1, 2, 3, 6, 7, 8 | sourced |
-| History of the Middle East | 6, 7, 8 | sourced |
-| History of Europe | 6, 7, 8 | sourced |
-| History of Africa | 6, 7, 8 | sourced |
-| History of Asia | 6, 7, 8 | sourced |
-| History of the Americas | 6, 7, 8 | sourced |
-| History of Oceania | 6, 7, 8 | sourced |
-| History of science and technology | 6, 7, 8 | sourced |
-| Military history | 6, 7, 8 | sourced |
-| Economic and social history | 6, 7, 8 | sourced |
-| History of ideas | 6, 7, 8 | sourced |
-| Genealogy and local history | 1, 2, 3, 6, 7, 8 | sourced |
-| Museum and heritage studies | 6, 7, 8 | sourced |
+| [Archaeology](archaeology/README.md) | 6, 7, 8 | sourced |
+| [Jewish history](jewish-history/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [History of the Middle East](history-of-the-middle-east/README.md) | 6, 7, 8 | sourced |
+| [History of Europe](history-of-europe/README.md) | 6, 7, 8 | sourced |
+| [History of Africa](history-of-africa/README.md) | 6, 7, 8 | sourced |
+| [History of Asia](history-of-asia/README.md) | 6, 7, 8 | sourced |
+| [History of the Americas](history-of-the-americas/README.md) | 6, 7, 8 | sourced |
+| [History of Oceania](history-of-oceania/README.md) | 6, 7, 8 | sourced |
+| [History of science and technology](history-of-science-and-technology/README.md) | 6, 7, 8 | sourced |
+| [Military history](military-history/README.md) | 6, 7, 8 | sourced |
+| [Economic and social history](economic-and-social-history/README.md) | 6, 7, 8 | sourced |
+| [History of ideas](history-of-ideas/README.md) | 6, 7, 8 | sourced |
+| [Genealogy and local history](genealogy-and-local-history/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Museum and heritage studies](museum-and-heritage-studies/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 
-- [OpenStax, World History, Volume 1: to 1500](https://openstax.org/details/books/world-history-volume-1) — CC-BY-NC-SA-4.0 (noncommercial)
-- [OpenStax, World History, Volume 2: from 1400](https://openstax.org/details/books/world-history-volume-2) — CC-BY-NC-SA-4.0 (noncommercial)
-- [OpenStax, U.S. History](https://openstax.org/details/books/us-history) — CC-BY-NC-SA-4.0 (noncommercial)
+- [Boundless, World History (Lumen Learning copy)](https://courses.lumenlearning.com/tc3-boundless-worldhistory/) — CC-BY-SA-4.0 (open)
+- [Berger et al., World History: Cultures, States, and Societies to 1500 (University of North Georgia Press)](https://ung.edu/university-press/books/world-history-cultures-states-societies-to-1500.php) — CC-BY-SA-4.0 (open)
+- [The American Yawp (Locke and Wright, eds.)](https://www.americanyawp.com) — CC-BY-SA-4.0 (open)
 - [Herodotus, Histories, volume 1 (tr. G. C. Macaulay)](https://www.gutenberg.org/ebooks/2707) — public-domain-US (open)
 - [Thucydides, History of the Peloponnesian War (tr. Richard Crawley)](https://www.gutenberg.org/ebooks/7142) — public-domain-US (open)
 - [Perseus Digital Library texts (Greek and Latin classics with translations)](https://www.perseus.tufts.edu) — CC-BY-SA-3.0-US (open)
@@ -33,5 +33,5 @@ Part of 022 Humanities (except languages), in 02 Arts and humanities.
 - [Seshat Global History Databank](https://seshatdatabank.info) — unverified (unverified)
 - [Maddison Project Database 2023](https://www.rug.nl/ggdc/historicaldevelopment/maddison/releases/maddison-project-database-2023) — CC-BY-4.0 (open)
 - [Open Yale Courses](https://oyc.yale.edu) — CC-BY-NC-SA-3.0 (noncommercial)
-- [OpenStax, Introduction to Anthropology](https://openstax.org/details/books/introduction-anthropology) — CC-BY-NC-SA-4.0 (noncommercial)
+- [Cultural Anthropology (Evans), LibreTexts](https://socialsci.libretexts.org/Bookshelves/Anthropology/Cultural_Anthropology/Cultural_Anthropology_(Evans)) — CC-BY-SA-4.0 (open)
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

@@ -13,8 +13,37 @@ Building codes are national and mostly copyrighted. Placement of each trade is o
 - [Plumbing and Water](04-plumbing-and-water.md)
 - [Construction Site Safety](05-site-safety.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Upper secondary (level 3)
+
+- Site safety
+- Hand and power tools
+- Measuring and marking
+- Carpentry basics
+- Bricklaying basics
+- Plumbing basics
+- Reading drawings
+
+Written: [01](01-how-a-building-is-built.md), [02](02-carpentry-and-timber.md), [03](03-concrete-and-masonry.md), [04](04-plumbing-and-water.md), [05](05-site-safety.md)
+
+### Vocational and short tertiary (levels 4, 5)
+
+- Framing and joinery
+- Masonry walls
+- Pipework and drainage
+- Building regulations
+- Working at height
+- Estimating materials
+- Licensing and local codes apply
+
+Written: [01](01-how-a-building-is-built.md), [02](02-carpentry-and-timber.md), [03](03-concrete-and-masonry.md), [04](04-plumbing-and-water.md), [05](05-site-safety.md)
+
+
 ## Sources
 
 - [US OSHA construction safety standards, 29 CFR 1926](https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1926) — public-domain-US (open)
-- [Construction Contracting: Business and Legal Principles, 2e](https://open.umn.edu/opentextbooks/textbooks/1219) — CC-BY-NC-SA-4.0 (noncommercial)
+- [US Federal Acquisition Regulation (FAR, 48 CFR chapter 1)](https://www.acquisition.gov/far) — public-domain-US (open)
 - [International Code Council building codes](https://codes.iccsafe.org) — all-rights-reserved; no LLM use (link-only)

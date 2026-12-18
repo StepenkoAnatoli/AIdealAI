@@ -8,6 +8,49 @@
 - [Algorithms and complexity](01-algorithms-and-complexity.md)
 - [Searching, sorting and graph algorithms](02-searching-and-sorting.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Asymptotic analysis and big-O
+- Arrays, linked lists, stacks and queues
+- Trees and balanced search trees
+- Hash tables
+- Sorting and searching
+- Graph algorithms
+- Greedy algorithms and dynamic programming
+- Introduction to NP-completeness
+
+Written: [01](01-algorithms-and-complexity.md), [02](02-searching-and-sorting.md)
+
+### Master's (level 7)
+
+- Network flow and matching
+- Randomised algorithms
+- Approximation algorithms
+- Amortised analysis
+- Advanced data structures
+- Linear programming
+- Parallel and external-memory algorithms
+- Online algorithms
+
+Written: none yet
+
+### Doctorate (level 8)
+
+- Fine-grained complexity
+- Parameterised algorithms
+- Streaming and sublinear algorithms
+- Algorithmic game theory
+- Open questions on P versus NP
+- Algorithms with predictions
+- Proof techniques and lower bounds
+
+Written: none yet
+
+
 ## Sources
 
 - [Pat Morin, Open Data Structures](https://opendatastructures.org) — CC-BY-2.5-CA (open)

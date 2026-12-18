@@ -5,10 +5,10 @@ Part of 072 Manufacturing and processing, in 07 Engineering, manufacturing and c
 
 | Subject | Levels | Status |
 |---|---|---|
-| Mining and extraction | 3, 4, 5, 6 | sourced |
-| Mining engineering | 6, 7, 8 | sourced |
-| Quarrying | 3, 4, 5 | sourced |
-| Oil and gas extraction | 6, 7, 8 | sourced |
+| [Mining and extraction](mining/README.md) | 3, 4, 5, 6 | sourced |
+| [Mining engineering](mining-engineering/README.md) | 6, 7, 8 | sourced |
+| [Quarrying](quarrying/README.md) | 3, 4, 5 | sourced |
+| [Oil and gas extraction](oil-and-gas-extraction/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

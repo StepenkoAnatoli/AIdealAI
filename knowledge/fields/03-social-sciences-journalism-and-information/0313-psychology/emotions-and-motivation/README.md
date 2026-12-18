@@ -8,6 +8,56 @@
 - [Emotions and Motivation](01-emotions-and-motivation.md)
 - [Affective Science](02-affective-science.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Upper secondary (level 3)
+
+- What emotions are
+- Basic emotions
+- Emotion regulation
+- Motivation theories
+- Goals
+- Stress
+
+Written: [01](01-emotions-and-motivation.md)
+
+### Bachelor's (level 6)
+
+- Theories of emotion
+- Emotion and cognition
+- Intrinsic and extrinsic motivation
+- Self-determination theory
+- Emotional development
+- Emotion and health
+
+Written: [01](01-emotions-and-motivation.md)
+
+### Master's (level 7)
+
+- Affective neuroscience
+- Emotion regulation research
+- Goal pursuit and self-control
+- Emotional intelligence
+- Motivation in work and education
+- Research methods
+
+Written: [01](01-emotions-and-motivation.md), [02](02-affective-science.md)
+
+### Doctorate (level 8)
+
+- Debates on universal emotions
+- Constructionist theories of emotion
+- Motivation and reward systems
+- Emotion recognition technology
+- Emotion and culture
+- Experimental and physiological methods
+
+Written: [02](02-affective-science.md)
+
+
 ## Sources
 
-- [OpenStax, Psychology 2e](https://openstax.org/details/books/psychology-2e) — CC-BY-NC-SA-4.0 (noncommercial)
+- [William James, The Principles of Psychology, volume 1 (1890)](https://www.gutenberg.org/ebooks/57628) — public-domain-US (open)
+- [William James, The Principles of Psychology, volume 2 (1890)](https://www.gutenberg.org/ebooks/57634) — public-domain-US (open)

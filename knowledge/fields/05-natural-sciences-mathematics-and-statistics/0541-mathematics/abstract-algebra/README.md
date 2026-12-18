@@ -6,6 +6,45 @@
 ## Lessons
 
 - [Groups, rings and fields](01-groups-rings-and-fields.md)
+- [Galois theory and beyond](02-galois-theory-and-beyond.md)
+
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Groups and subgroups
+- Homomorphisms and quotient groups
+- Group actions
+- Rings and ideals
+- Integral domains and factorisation
+- Fields
+- Polynomial rings
+
+Written: [01](01-groups-rings-and-fields.md)
+
+### Master's (level 7)
+
+- Galois theory
+- Modules
+- Representation theory
+- Commutative algebra
+- Homological algebra
+- Algebraic geometry introduction
+
+Written: [01](01-groups-rings-and-fields.md), [02](02-galois-theory-and-beyond.md)
+
+### Doctorate (level 8)
+
+- Classification problems in algebra
+- Algebraic geometry
+- Representation theory and categorification
+- Noncommutative algebra
+- Structural and computational methods
+
+Written: [02](02-galois-theory-and-beyond.md)
+
 
 ## Sources
 

@@ -8,6 +8,37 @@
 - [Geometry](01-geometry.md)
 - [Trigonometry](02-trigonometry.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Lower secondary (level 2)
+
+- Angles and parallel lines
+- Triangles and polygons
+- Area and perimeter
+- Circles
+- Volume and surface area
+- Transformations
+- Pythagoras' theorem
+- Geometric constructions
+
+Written: [01](01-geometry.md)
+
+### Upper secondary (level 3)
+
+- Similarity and congruence
+- Trigonometric ratios
+- Sine and cosine rules
+- Radian measure
+- Trigonometric identities
+- Vectors
+- Coordinate geometry
+- Circle theorems
+
+Written: [01](01-geometry.md), [02](02-trigonometry.md)
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

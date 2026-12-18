@@ -60,3 +60,15 @@ test('fetch downloads, records sha256 and refuses a wrong size', async () => {
     server.close();
   }
 });
+
+test('every subject has a school-to-doctorate path that covers exactly its levels', () => {
+  const lib = k.load();
+  for (const e of lib.subjects) {
+    const key = `${e.detailed.code}/${e.subject.slug}`;
+    const stages = lib.syllabus[key];
+    assert.ok(Array.isArray(stages) && stages.length > 0, key);
+    const lv = stages.flatMap((s) => s.levels).sort((a, b) => a - b);
+    assert.deepStrictEqual(lv, [...e.subject.levels].sort((a, b) => a - b), key);
+    for (const s of stages) assert.ok(s.topics.length >= 4, `${key} ${s.stage}`);
+  }
+});

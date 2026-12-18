@@ -7,6 +7,43 @@
 
 - [Counting](01-counting.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Counting principles
+- Permutations and combinations
+- Pigeonhole principle
+- Inclusion–exclusion
+- Generating functions
+- Recurrences
+
+Written: [01](01-counting.md)
+
+### Master's (level 7)
+
+- Extremal combinatorics
+- Probabilistic method
+- Algebraic combinatorics
+- Enumerative combinatorics
+- Ramsey theory
+- Combinatorial designs
+
+Written: none yet
+
+### Doctorate (level 8)
+
+- Bounds on Ramsey numbers
+- Open extremal problems
+- Additive combinatorics
+- Random discrete structures
+- Algebraic and probabilistic methods
+
+Written: none yet
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

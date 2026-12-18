@@ -9,6 +9,46 @@
 - [Privacy, data and fairness](02-privacy-data-and-fairness.md)
 - [AI alignment research](03-ai-alignment-research.md)
 - [Ethics of technology](04-ethics-of-technology.md)
+- [Honest advice and sycophancy](05-honest-advice-and-sycophancy.md)
+
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Technology and values
+- Privacy
+- Algorithms and bias
+- Automation and work
+- Responsibility and accountability
+- Social media ethics
+- Professional ethics for engineers
+
+Written: [01](01-ai-that-helps-people.md), [02](02-privacy-data-and-fairness.md), [04](04-ethics-of-technology.md), [05](05-honest-advice-and-sycophancy.md)
+
+### Master's (level 7)
+
+- Fairness in machine learning
+- Explainability
+- Surveillance
+- Data governance
+- AI regulation
+- Autonomous systems
+
+Written: [01](01-ai-that-helps-people.md), [02](02-privacy-data-and-fairness.md), [03](03-ai-alignment-research.md), [04](04-ethics-of-technology.md), [05](05-honest-advice-and-sycophancy.md)
+
+### Doctorate (level 8)
+
+- AI alignment and safety debates
+- Moral status of AI systems
+- Power and concentration in technology
+- Long-term risks of technology
+- Value-sensitive design
+- Normative and empirical methods
+
+Written: [03](03-ai-alignment-research.md), [04](04-ethics-of-technology.md), [05](05-honest-advice-and-sycophancy.md)
+
 
 ## Sources
 

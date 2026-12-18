@@ -7,6 +7,50 @@
 
 - [Security fundamentals](01-security-fundamentals.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Confidentiality, integrity and availability
+- Threats, vulnerabilities and risk
+- Authentication and access control
+- Applied cryptography basics
+- Network and web application security
+- Secure coding practice
+- Security operations and incident response
+- Law, ethics and responsible disclosure
+
+Written: [01](01-security-fundamentals.md)
+
+### Master's (level 7)
+
+- Threat modelling methods
+- Malware analysis and reverse engineering
+- Digital forensics
+- Penetration testing within legal authorisation
+- Security architecture and zero trust
+- Cloud and container security
+- Security governance and standards
+- Privacy engineering
+
+Written: none yet
+
+### Doctorate (level 8)
+
+- Formal methods for security proofs
+- Software vulnerability discovery research
+- Security of machine learning systems
+- Usable security and human factors
+- Hardware and side-channel security
+- Debates on surveillance, encryption and lawful access
+- Measurement studies and empirical methods
+- Security economics and incentives
+
+Written: none yet
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

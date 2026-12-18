@@ -5,10 +5,10 @@ Part of 032 Journalism and information, in 03 Social sciences, journalism and in
 
 | Subject | Levels | Status |
 |---|---|---|
-| Finding and judging sources | 2, 3, 6 | sourced |
-| Archives and records | 6, 7, 8 | sourced |
-| Cataloguing and knowledge organisation | 6, 7, 8 | sourced |
-| Digital libraries | 6, 7, 8 | sourced |
+| [Finding and judging sources](information-literacy/README.md) | 2, 3, 6 | sourced |
+| [Archives and records](archives-and-records/README.md) | 6, 7, 8 | sourced |
+| [Cataloguing and knowledge organisation](knowledge-organisation/README.md) | 6, 7, 8 | sourced |
+| [Digital libraries](digital-libraries/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

@@ -7,10 +7,48 @@
 
 - [Plasmas and Fusion Energy](01-plasmas-and-fusion-energy.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- What a plasma is
+- Single particle motion in fields
+- Debye shielding
+- Fluid description of plasmas
+- Waves in plasmas
+- Plasma diagnostics
+
+Written: [01](01-plasmas-and-fusion-energy.md)
+
+### Master's (level 7)
+
+- Kinetic theory of plasmas
+- Magnetohydrodynamics
+- Plasma instabilities
+- Magnetic confinement fusion
+- Space plasmas
+- Laser–plasma interactions
+
+Written: [01](01-plasmas-and-fusion-energy.md)
+
+### Doctorate (level 8)
+
+- Achieving sustained fusion confinement
+- Plasma turbulence
+- Magnetic reconnection
+- Astrophysical plasmas
+- Simulation and diagnostic methods
+
+Written: none yet
+
+
 ## Sources
 
 - [Benjamin Crowell, Light and Matter (physics)](https://www.lightandmatter.com/lm/) — CC-BY-SA-3.0-US (open)
-- [OpenStax, University Physics](https://openstax.org/details/books/university-physics-volume-1) — CC-BY-NC-SA-4.0 (noncommercial)
+- [Jeffrey W. Schnick, Calculus-Based Physics (LibreTexts edition)](https://phys.libretexts.org/Bookshelves/University_Physics/Book%3A_Calculus-Based_Physics_(Schnick)/) — CC-BY-SA-2.5 (open)
+- [Martin, Neary, Rinaldo and Woodman, Introductory Physics: Building Models to Describe Our World (LibreTexts edition)](https://phys.libretexts.org/Bookshelves/University_Physics/Book:_Introductory_Physics_-_Building_Models_to_Describe_Our_World_(Martin_Neary_Rinaldo_and_Woodman)) — CC-BY-SA-4.0 (open)
 - [MIT OpenCourseWare](https://ocw.mit.edu) — CC-BY-NC-SA-4.0 (noncommercial)
 - [The Feynman Lectures on Physics (online edition)](https://www.feynmanlectures.caltech.edu) — all-rights-reserved (link-only)
 - [NIST CODATA fundamental physical constants](https://physics.nist.gov/cuu/Constants/) — US-SRD-copyright (link-only)

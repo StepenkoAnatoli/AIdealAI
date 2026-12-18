@@ -5,14 +5,14 @@ Part of 071 Engineering and engineering trades, in 07 Engineering, manufacturing
 
 | Subject | Levels | Status |
 |---|---|---|
-| Electrical engineering and power | 6, 7, 8 | sourced |
+| [Electrical engineering and power](electrical-engineering/README.md) | 6, 7, 8 | sourced |
 | [Electrician trade](electrician/README.md) | 3, 4, 5 | filled |
-| Power systems and the grid | 6, 7, 8 | sourced |
-| Renewable energy | 3, 6, 7 | sourced |
-| Solar installation | 3, 4, 5 | sourced |
-| Batteries and energy storage | 6, 7, 8 | sourced |
-| Nuclear engineering | 6, 7, 8 | sourced |
-| Heating, ventilation and air conditioning | 3, 4, 5 | sourced |
+| [Power systems and the grid](power-systems/README.md) | 6, 7, 8 | sourced |
+| [Renewable energy](renewable-energy/README.md) | 3, 6, 7 | sourced |
+| [Solar installation](solar-installation/README.md) | 3, 4, 5 | sourced |
+| [Batteries and energy storage](batteries-and-storage/README.md) | 6, 7, 8 | sourced |
+| [Nuclear engineering](nuclear-engineering/README.md) | 6, 7, 8 | sourced |
+| [Heating, ventilation and air conditioning](hvac/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

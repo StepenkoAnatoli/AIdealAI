@@ -5,8 +5,8 @@ Part of 011 Education, in 01 Education.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Early childhood development | 5, 6 | sourced |
-| Play-based learning | 6, 7, 8 | sourced |
+| [Early childhood development](early-childhood/README.md) | 5, 6 | sourced |
+| [Play-based learning](play-and-learning/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

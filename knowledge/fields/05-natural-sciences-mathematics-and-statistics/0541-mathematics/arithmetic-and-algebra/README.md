@@ -10,6 +10,51 @@
 - [Algebra and Equations](03-algebra-and-equations.md)
 - [Functions and Graphs](04-functions-and-graphs.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Primary (level 1)
+
+- Counting and place value
+- Addition and subtraction
+- Multiplication and division
+- Fractions
+- Decimals
+- Measurement and money
+- Number patterns
+- Solving word problems
+
+Written: [01](01-numbers-and-arithmetic.md), [02](02-fractions-ratios-and-percentages.md)
+
+### Lower secondary (level 2)
+
+- Negative numbers
+- Ratio and proportion
+- Percentages
+- Powers and roots
+- Algebraic expressions
+- Linear equations
+- Sequences
+- Graphs of linear functions
+- Inequalities
+
+Written: [01](01-numbers-and-arithmetic.md), [02](02-fractions-ratios-and-percentages.md), [03](03-algebra-and-equations.md), [04](04-functions-and-graphs.md)
+
+### Upper secondary (level 3)
+
+- Quadratic equations
+- Polynomials
+- Functions and their graphs
+- Exponentials and logarithms
+- Simultaneous equations
+- Arithmetic and geometric series
+- Binomial expansion
+- Introduction to complex numbers
+
+Written: [03](03-algebra-and-equations.md), [04](04-functions-and-graphs.md)
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

@@ -8,6 +8,37 @@
 - [Automata and computability](01-automata-and-computability.md)
 - [Complexity and P versus NP](02-complexity-and-p-vs-np.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Master's (level 7)
+
+- Finite automata and regular languages
+- Context-free grammars
+- Turing machines
+- Decidability and the halting problem
+- Time and space complexity classes
+- NP-completeness and reductions
+- Randomised complexity
+- Introduction to computability logic
+
+Written: [01](01-automata-and-computability.md), [02](02-complexity-and-p-vs-np.md)
+
+### Doctorate (level 8)
+
+- Circuit complexity
+- Interactive and probabilistically checkable proofs
+- Quantum complexity theory
+- Pseudorandomness and derandomisation
+- The P versus NP question and barriers
+- Hardness of approximation
+- Communication and proof complexity
+- Proof methods in theoretical computer science
+
+Written: none yet
+
+
 ## Sources
 
 - [MIT OpenCourseWare](https://ocw.mit.edu) — CC-BY-NC-SA-4.0 (noncommercial)

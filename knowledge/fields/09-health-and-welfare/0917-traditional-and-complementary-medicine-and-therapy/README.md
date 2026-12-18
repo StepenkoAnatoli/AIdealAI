@@ -5,8 +5,8 @@ Part of 091 Health, in 09 Health and welfare.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Traditional and complementary medicine | 6 | sourced |
-| Evidence and complementary therapies | 6, 7, 8 | sourced |
+| [Traditional and complementary medicine](complementary-medicine/README.md) | 6 | sourced |
+| [Evidence and complementary therapies](evidence-and-complementary-therapies/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

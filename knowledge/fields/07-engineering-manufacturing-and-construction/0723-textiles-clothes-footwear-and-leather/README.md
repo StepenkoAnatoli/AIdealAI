@@ -5,10 +5,10 @@ Part of 072 Manufacturing and processing, in 07 Engineering, manufacturing and c
 
 | Subject | Levels | Status |
 |---|---|---|
-| Textiles | 3, 4, 5 | sourced |
-| Tailoring and garment making | 3, 4, 5 | sourced |
-| Textile technology | 6, 7, 8 | sourced |
-| Leather and footwear | 3, 4, 5 | sourced |
+| [Textiles](textiles/README.md) | 3, 4, 5 | sourced |
+| [Tailoring and garment making](tailoring/README.md) | 3, 4, 5 | sourced |
+| [Textile technology](textile-technology/README.md) | 6, 7, 8 | sourced |
+| [Leather and footwear](leather-and-footwear/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

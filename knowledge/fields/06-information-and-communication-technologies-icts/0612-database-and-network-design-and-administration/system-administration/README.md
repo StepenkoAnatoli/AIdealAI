@@ -7,6 +7,36 @@
 
 - [The Linux command line](01-the-linux-command-line.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Upper secondary (level 3)
+
+- What a server does
+- Installing an operating system
+- The Linux command line basics
+- Files, directories and permissions
+- Users and groups
+- Installing software with a package manager
+- Basic troubleshooting
+
+Written: [01](01-the-linux-command-line.md)
+
+### Vocational and short tertiary (levels 4, 5)
+
+- Shell scripting and automation
+- Processes, services and system startup
+- Storage, partitions and file systems
+- Networking configuration and SSH
+- Logs and monitoring
+- Backups and disaster recovery
+- Patching and hardening servers
+- Virtual machines and containers
+
+Written: none yet
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

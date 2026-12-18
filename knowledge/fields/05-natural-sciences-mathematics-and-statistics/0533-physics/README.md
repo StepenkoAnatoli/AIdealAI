@@ -16,7 +16,7 @@ Part of 053 Physical sciences, in 05 Natural sciences, mathematics and statistic
 | [Nuclear and particle physics](nuclear-and-particle-physics/README.md) | 6, 7, 8 | filled |
 | [Condensed matter physics](condensed-matter-physics/README.md) | 6, 7, 8 | filled |
 | [Plasma physics](plasma-physics/README.md) | 6, 7, 8 | filled |
-| Biophysics | 6, 7, 8 | sourced |
+| [Biophysics](biophysics/README.md) | 6, 7, 8 | sourced |
 | [Medical physics](medical-physics/README.md) | 6, 7, 8 | filled |
 | [Cosmology](cosmology/README.md) | 6, 7, 8 | filled |
 | [Planetary science](planetary-science/README.md) | 6, 7, 8 | filled |
@@ -27,7 +27,8 @@ Part of 053 Physical sciences, in 05 Natural sciences, mathematics and statistic
 ## Sources for this field
 
 - [Benjamin Crowell, Light and Matter (physics)](https://www.lightandmatter.com/lm/) — CC-BY-SA-3.0-US (open)
-- [OpenStax, University Physics](https://openstax.org/details/books/university-physics-volume-1) — CC-BY-NC-SA-4.0 (noncommercial)
+- [Jeffrey W. Schnick, Calculus-Based Physics (LibreTexts edition)](https://phys.libretexts.org/Bookshelves/University_Physics/Book%3A_Calculus-Based_Physics_(Schnick)/) — CC-BY-SA-2.5 (open)
+- [Martin, Neary, Rinaldo and Woodman, Introductory Physics: Building Models to Describe Our World (LibreTexts edition)](https://phys.libretexts.org/Bookshelves/University_Physics/Book:_Introductory_Physics_-_Building_Models_to_Describe_Our_World_(Martin_Neary_Rinaldo_and_Woodman)) — CC-BY-SA-4.0 (open)
 - [MIT OpenCourseWare](https://ocw.mit.edu) — CC-BY-NC-SA-4.0 (noncommercial)
 - [The Feynman Lectures on Physics (online edition)](https://www.feynmanlectures.caltech.edu) — all-rights-reserved (link-only)
 - [NIST CODATA fundamental physical constants](https://physics.nist.gov/cuu/Constants/) — US-SRD-copyright (link-only)

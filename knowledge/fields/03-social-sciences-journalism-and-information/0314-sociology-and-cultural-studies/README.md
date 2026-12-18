@@ -5,18 +5,18 @@ Part of 031 Social and behavioural sciences, in 03 Social sciences, journalism a
 
 | Subject | Levels | Status |
 |---|---|---|
-| Sociology | 3, 6, 7, 8 | sourced |
-| Anthropology | 6, 7, 8 | sourced |
-| Cultural studies | 6, 7, 8 | sourced |
-| Demography | 6, 7, 8 | sourced |
-| Criminology | 6, 7, 8 | sourced |
-| Gender studies | 6, 7, 8 | sourced |
-| Urban studies | 6, 7, 8 | sourced |
-| Migration studies | 6, 7, 8 | sourced |
-| Human geography | 1, 2, 3, 6, 7, 8 | sourced |
-| Area studies | 6, 7, 8 | sourced |
+| [Sociology](sociology/README.md) | 3, 6, 7, 8 | sourced |
+| [Anthropology](anthropology/README.md) | 6, 7, 8 | sourced |
+| [Cultural studies](cultural-studies/README.md) | 6, 7, 8 | sourced |
+| [Demography](demography/README.md) | 6, 7, 8 | sourced |
+| [Criminology](criminology/README.md) | 6, 7, 8 | sourced |
+| [Gender studies](gender-studies/README.md) | 6, 7, 8 | sourced |
+| [Urban studies](urban-studies/README.md) | 6, 7, 8 | sourced |
+| [Migration studies](migration-studies/README.md) | 6, 7, 8 | sourced |
+| [Human geography](human-geography/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Area studies](area-studies/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 
-- [OpenStax, Introduction to Sociology 3e](https://openstax.org/details/books/introduction-sociology-3e) — CC-BY-NC-SA-4.0 (noncommercial)
-- [OpenStax, Introduction to Anthropology](https://openstax.org/details/books/introduction-anthropology) — CC-BY-NC-SA-4.0 (noncommercial)
+- [Boundless, Sociology (LibreTexts edition)](https://socialsci.libretexts.org/Bookshelves/Sociology/Introduction_to_Sociology/Sociology_(Boundless)) — CC-BY-SA (open)
+- [Cultural Anthropology (Evans), LibreTexts](https://socialsci.libretexts.org/Bookshelves/Anthropology/Cultural_Anthropology/Cultural_Anthropology_(Evans)) — CC-BY-SA-4.0 (open)

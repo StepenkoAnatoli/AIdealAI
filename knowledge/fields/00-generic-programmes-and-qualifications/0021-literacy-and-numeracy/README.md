@@ -5,12 +5,12 @@ Part of 002 Literacy and numeracy, in 00 Generic programmes and qualifications.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Reading and writing | 1, 2 | sourced |
-| Basic arithmetic | 1, 2 | sourced |
-| Phonics and early reading | 1, 2, 3 | sourced |
-| Handwriting and spelling | 1, 2, 3 | sourced |
-| Numeracy for adults | 3, 4, 5 | sourced |
-| Digital literacy | 1, 2, 3 | sourced |
+| [Reading and writing](reading-and-writing/README.md) | 1, 2 | sourced |
+| [Basic arithmetic](basic-arithmetic/README.md) | 1, 2 | sourced |
+| [Phonics and early reading](phonics-and-early-reading/README.md) | 1, 2, 3 | sourced |
+| [Handwriting and spelling](handwriting-and-spelling/README.md) | 1, 2, 3 | sourced |
+| [Numeracy for adults](numeracy-for-adults/README.md) | 3, 4, 5 | sourced |
+| [Digital literacy](digital-literacy/README.md) | 1, 2, 3 | sourced |
 
 ## Sources for this field
 

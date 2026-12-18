@@ -5,12 +5,12 @@ Part of 041 Business and administration, in 04 Business, administration and law.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Marketing | 5, 6 | sourced |
-| Digital marketing | 3, 4, 5 | sourced |
-| Consumer behaviour | 6, 7, 8 | sourced |
-| Market research | 6, 7, 8 | sourced |
-| Branding | 6, 7, 8 | sourced |
-| Sales | 3, 4, 5 | sourced |
+| [Marketing](marketing/README.md) | 5, 6 | sourced |
+| [Digital marketing](digital-marketing/README.md) | 3, 4, 5 | sourced |
+| [Consumer behaviour](consumer-behaviour/README.md) | 6, 7, 8 | sourced |
+| [Market research](market-research/README.md) | 6, 7, 8 | sourced |
+| [Branding](branding/README.md) | 6, 7, 8 | sourced |
+| [Sales](sales/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

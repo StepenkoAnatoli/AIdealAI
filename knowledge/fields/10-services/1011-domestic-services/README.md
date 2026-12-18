@@ -5,10 +5,10 @@ Part of 101 Personal services, in 10 Services.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Cooking and home skills | 2, 3 | sourced |
-| Cooking | 1, 2, 3, 6, 7, 8 | sourced |
-| Household management | 1, 2, 3, 6, 7, 8 | sourced |
-| Cleaning | 3, 4, 5 | sourced |
+| [Cooking and home skills](home-skills/README.md) | 2, 3 | sourced |
+| [Cooking](cooking/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Household management](household-management/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Cleaning](cleaning/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

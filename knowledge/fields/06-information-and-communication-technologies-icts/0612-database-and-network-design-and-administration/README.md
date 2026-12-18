@@ -5,15 +5,15 @@ Part of 061 Information and Communication Technologies (ICTs), in 06 Information
 
 | Subject | Levels | Status |
 |---|---|---|
-| Databases | 3, 4, 5, 6 | sourced |
-| Computer networks and security | 3, 4, 5, 6 | sourced |
+| [Databases](databases/README.md) | 3, 4, 5, 6 | sourced |
+| [Computer networks and security](networks/README.md) | 3, 4, 5, 6 | sourced |
 | [SQL](sql/README.md) | 3, 4, 5 | filled |
 | [Database design](database-design/README.md) | 6, 7, 8 | filled |
 | [System administration and Linux](system-administration/README.md) | 3, 4, 5 | filled |
-| Cloud computing | 6, 7, 8 | sourced |
+| [Cloud computing](cloud-computing/README.md) | 6, 7, 8 | sourced |
 | [Cybersecurity](cybersecurity/README.md) | 6, 7, 8 | filled |
 | [Network protocols and the internet](network-protocols/README.md) | 6, 7, 8 | filled |
-| DevOps and deployment | 6, 7, 8 | sourced |
+| [DevOps and deployment](devops/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

@@ -5,10 +5,10 @@ Part of 071 Engineering and engineering trades, in 07 Engineering, manufacturing
 
 | Subject | Levels | Status |
 |---|---|---|
-| Environmental engineering | 6, 7, 8 | sourced |
-| Water and wastewater treatment | 6, 7, 8 | sourced |
-| Waste management and recycling | 3, 4, 5 | sourced |
-| Air quality engineering | 6, 7, 8 | sourced |
+| [Environmental engineering](environmental-engineering/README.md) | 6, 7, 8 | sourced |
+| [Water and wastewater treatment](water-and-wastewater-treatment/README.md) | 6, 7, 8 | sourced |
+| [Waste management and recycling](waste-management-and-recycling/README.md) | 3, 4, 5 | sourced |
+| [Air quality engineering](air-quality-engineering/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

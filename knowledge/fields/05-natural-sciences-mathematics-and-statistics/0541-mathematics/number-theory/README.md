@@ -6,6 +6,45 @@
 ## Lessons
 
 - [Number theory](01-number-theory.md)
+- [Analytic and algebraic number theory](02-analytic-and-algebraic-number-theory.md)
+
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Divisibility and the Euclidean algorithm
+- Prime numbers
+- Congruences and modular arithmetic
+- Quadratic reciprocity
+- Diophantine equations
+- Arithmetic functions
+- Continued fractions
+
+Written: [01](01-number-theory.md)
+
+### Master's (level 7)
+
+- Algebraic number theory
+- Analytic number theory
+- Elliptic curves
+- p-adic numbers
+- Modular forms
+- Sieve methods
+
+Written: [02](02-analytic-and-algebraic-number-theory.md)
+
+### Doctorate (level 8)
+
+- Riemann hypothesis and zeta functions
+- Birch and Swinnerton-Dyer conjecture
+- Langlands programme
+- Additive combinatorics and prime patterns
+- Analytic, algebraic and computational methods
+
+Written: [02](02-analytic-and-algebraic-number-theory.md)
+
 
 ## Sources
 

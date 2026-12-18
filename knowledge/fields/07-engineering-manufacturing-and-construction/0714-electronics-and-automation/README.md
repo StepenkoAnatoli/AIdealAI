@@ -5,16 +5,16 @@ Part of 071 Engineering and engineering trades, in 07 Engineering, manufacturing
 
 | Subject | Levels | Status |
 |---|---|---|
-| Electronics and robotics | 3, 4, 5, 6, 7, 8 | sourced |
-| Analog electronics | 6, 7, 8 | sourced |
-| Digital electronics | 6, 7, 8 | sourced |
-| Microcontrollers and Arduino | 3, 6, 7 | sourced |
-| Control systems | 6, 7, 8 | sourced |
-| Robotics | 6, 7, 8 | sourced |
-| Telecommunications | 6, 7, 8 | sourced |
-| Signal processing | 6, 7, 8 | sourced |
-| Semiconductors and chip design | 6, 7, 8 | sourced |
-| Electronics repair | 3, 4, 5 | sourced |
+| [Electronics and robotics](electronics/README.md) | 3, 4, 5, 6, 7, 8 | sourced |
+| [Analog electronics](analog-electronics/README.md) | 6, 7, 8 | sourced |
+| [Digital electronics](digital-electronics/README.md) | 6, 7, 8 | sourced |
+| [Microcontrollers and Arduino](microcontrollers/README.md) | 3, 6, 7 | sourced |
+| [Control systems](control-systems/README.md) | 6, 7, 8 | sourced |
+| [Robotics](robotics/README.md) | 6, 7, 8 | sourced |
+| [Telecommunications](telecommunications/README.md) | 6, 7, 8 | sourced |
+| [Signal processing](signal-processing/README.md) | 6, 7, 8 | sourced |
+| [Semiconductors and chip design](semiconductors-and-chips/README.md) | 6, 7, 8 | sourced |
+| [Electronics repair](electronics-repair/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

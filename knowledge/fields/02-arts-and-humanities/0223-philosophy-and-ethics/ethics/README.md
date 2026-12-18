@@ -14,6 +14,68 @@ Central to AIdealAI's ideals: compassion, equal worth, prevention of violence.
 - [Right and wrong for children](05-right-and-wrong-for-children.md)
 - [Metaethics](06-metaethics.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Primary and lower secondary (levels 1, 2)
+
+- Right and wrong
+- Fairness and sharing
+- Telling the truth
+- Kindness and empathy
+- Rules and why we have them
+- Caring for animals and nature
+
+Written: [02](02-honesty.md), [03](03-kindness-and-compassion.md), [05](05-right-and-wrong-for-children.md)
+
+### Upper secondary (level 3)
+
+- Consequentialism
+- Duty-based ethics
+- Virtue ethics
+- Moral dilemmas
+- Rights and justice
+- Applied ethics: medicine, environment and business
+- Moral reasoning
+
+Written: [01](01-what-ethics-is.md), [02](02-honesty.md), [03](03-kindness-and-compassion.md), [04](04-benefiting-humanity.md)
+
+### Bachelor's (level 6)
+
+- Normative ethics
+- Metaethics
+- History of ethics
+- Applied ethics
+- Moral psychology
+- Ethics and religion
+- Political ethics
+
+Written: [01](01-what-ethics-is.md), [02](02-honesty.md), [03](03-kindness-and-compassion.md), [04](04-benefiting-humanity.md)
+
+### Master's (level 7)
+
+- Contemporary moral theory
+- Moral realism and anti-realism
+- Moral responsibility
+- Global justice
+- Population ethics
+- Ethics of risk
+
+Written: [04](04-benefiting-humanity.md), [06](06-metaethics.md)
+
+### Doctorate (level 8)
+
+- Moral uncertainty
+- Moral status debates
+- Ethics and evolution
+- Experimental moral psychology
+- Ethics of emerging technologies
+- Reflective equilibrium and formal methods
+
+Written: [06](06-metaethics.md)
+
+
 ## Sources
 
 - [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu) — all-rights-reserved (link-only)

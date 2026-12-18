@@ -5,9 +5,9 @@ Part of 091 Health, in 09 Health and welfare.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Pharmacy | 6, 7, 8 | sourced |
-| Pharmaceutics | 6, 7, 8 | sourced |
-| Using medicines safely | 1, 2, 3, 6, 7, 8 | sourced |
+| [Pharmacy](pharmacy/README.md) | 6, 7, 8 | sourced |
+| [Pharmaceutics](pharmaceutics/README.md) | 6, 7, 8 | sourced |
+| [Using medicines safely](medicines-safety/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
 
 ## Sources for this field
 

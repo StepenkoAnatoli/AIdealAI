@@ -5,20 +5,20 @@ Part of 023 Languages, in 02 Arts and humanities.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Literature | 1, 2, 3, 6, 7, 8 | sourced |
-| Linguistics | 6, 7, 8 | sourced |
-| Poetry | 1, 2, 3, 6, 7, 8 | sourced |
-| The novel | 1, 2, 3, 6, 7, 8 | sourced |
-| Drama and playwriting | 1, 2, 3, 6, 7, 8 | sourced |
-| Creative writing | 1, 2, 3, 6, 7, 8 | sourced |
-| Literary theory | 6, 7, 8 | sourced |
-| World literature | 6, 7, 8 | sourced |
-| Hebrew literature | 1, 2, 3, 6, 7, 8 | sourced |
-| Phonetics and phonology | 6, 7, 8 | sourced |
-| Syntax and semantics | 6, 7, 8 | sourced |
-| Sociolinguistics | 6, 7, 8 | sourced |
-| Historical linguistics | 6, 7, 8 | sourced |
-| Computational linguistics | 6, 7, 8 | sourced |
+| [Literature](literature/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Linguistics](linguistics/README.md) | 6, 7, 8 | sourced |
+| [Poetry](poetry/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [The novel](the-novel/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Drama and playwriting](drama-and-playwriting/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Creative writing](creative-writing/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Literary theory](literary-theory/README.md) | 6, 7, 8 | sourced |
+| [World literature](world-literature/README.md) | 6, 7, 8 | sourced |
+| [Hebrew literature](hebrew-literature/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Phonetics and phonology](phonetics-and-phonology/README.md) | 6, 7, 8 | sourced |
+| [Syntax and semantics](syntax-and-semantics/README.md) | 6, 7, 8 | sourced |
+| [Sociolinguistics](sociolinguistics/README.md) | 6, 7, 8 | sourced |
+| [Historical linguistics](historical-linguistics/README.md) | 6, 7, 8 | sourced |
+| [Computational linguistics](computational-linguistics/README.md) | 6, 7, 8 | sourced |
 | [Humour and comedy](humour-and-comedy/README.md) | 1, 2, 3, 6, 7, 8 | filled |
 
 ## Sources for this field

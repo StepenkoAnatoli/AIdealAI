@@ -7,6 +7,43 @@
 
 - [Sets and infinity](01-sets-and-infinity.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Propositional logic
+- Predicate logic
+- Naive set theory
+- Cardinal and ordinal numbers
+- Axioms of set theory
+- Proof systems
+
+Written: [01](01-sets-and-infinity.md)
+
+### Master's (level 7)
+
+- Model theory
+- Computability theory
+- Gödel's incompleteness theorems
+- Axiomatic set theory
+- Proof theory
+- Forcing
+
+Written: [01](01-sets-and-infinity.md)
+
+### Doctorate (level 8)
+
+- Large cardinal axioms
+- Independence results
+- Debates on the foundations of mathematics
+- Applications of model theory
+- Forcing and inner model methods
+
+Written: none yet
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

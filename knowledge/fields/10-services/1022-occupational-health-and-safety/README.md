@@ -5,10 +5,10 @@ Part of 102 Hygiene and occupational health services, in 10 Services.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Workplace safety | 3, 4, 5 | sourced |
-| Risk assessment | 3, 4, 5 | sourced |
-| Ergonomics | 6, 7, 8 | sourced |
-| Fire safety | 3, 4, 5 | sourced |
+| [Workplace safety](workplace-safety/README.md) | 3, 4, 5 | sourced |
+| [Risk assessment](risk-assessment/README.md) | 3, 4, 5 | sourced |
+| [Ergonomics](ergonomics/README.md) | 6, 7, 8 | sourced |
+| [Fire safety](fire-safety/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

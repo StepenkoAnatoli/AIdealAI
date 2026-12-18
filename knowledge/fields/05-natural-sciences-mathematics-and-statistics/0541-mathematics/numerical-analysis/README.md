@@ -7,6 +7,43 @@
 
 - [Numerical methods](01-numerical-methods.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Floating point arithmetic and rounding error
+- Root finding
+- Interpolation and approximation
+- Numerical integration
+- Direct methods for linear systems
+- Numerical methods for ODEs
+
+Written: [01](01-numerical-methods.md)
+
+### Master's (level 7)
+
+- Finite element method
+- Finite difference method
+- Iterative solvers
+- Spectral methods
+- Numerical optimisation
+- Error analysis
+
+Written: none yet
+
+### Doctorate (level 8)
+
+- Scientific computing at scale
+- Uncertainty quantification
+- Structure-preserving algorithms
+- Randomised numerical linear algebra
+- Convergence and stability analysis
+
+Written: none yet
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

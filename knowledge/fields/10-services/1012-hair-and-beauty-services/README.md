@@ -5,9 +5,9 @@ Part of 101 Personal services, in 10 Services.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Hair and beauty | 3, 4, 5 | sourced |
-| Hairdressing | 3, 4, 5 | sourced |
-| Beauty therapy | 3, 4, 5 | sourced |
+| [Hair and beauty](hair-and-beauty/README.md) | 3, 4, 5 | sourced |
+| [Hairdressing](hairdressing/README.md) | 3, 4, 5 | sourced |
+| [Beauty therapy](beauty-therapy/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

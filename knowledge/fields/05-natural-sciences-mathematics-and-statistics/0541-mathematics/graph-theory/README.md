@@ -7,6 +7,44 @@
 
 - [Graphs](01-graphs.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Graphs and their properties
+- Trees
+- Connectivity
+- Eulerian and Hamiltonian graphs
+- Planar graphs
+- Graph colouring
+- Matchings
+
+Written: [01](01-graphs.md)
+
+### Master's (level 7)
+
+- Extremal graph theory
+- Random graphs
+- Spectral graph theory
+- Network flows
+- Graph algorithms
+- Structural graph theory
+
+Written: none yet
+
+### Doctorate (level 8)
+
+- Graph minors and structure
+- Graph limits
+- Open colouring conjectures
+- Theory of complex networks
+- Probabilistic and algebraic methods
+
+Written: none yet
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

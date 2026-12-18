@@ -7,6 +7,43 @@
 
 - [Topology](01-topology.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Topological spaces
+- Continuity and homeomorphism
+- Connectedness
+- Compactness
+- Metric topology
+- Quotient spaces
+
+Written: none yet
+
+### Master's (level 7)
+
+- Fundamental group
+- Covering spaces
+- Homology
+- Manifolds
+- Cohomology
+- Knot theory
+
+Written: [01](01-topology.md)
+
+### Doctorate (level 8)
+
+- Low-dimensional topology
+- Homotopy theory
+- Topological data analysis
+- Geometric topology
+- Algebraic and geometric methods
+
+Written: none yet
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

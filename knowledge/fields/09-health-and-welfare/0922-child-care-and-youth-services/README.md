@@ -5,11 +5,13 @@ Part of 092 Welfare, in 09 Health and welfare.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Child care and youth services | 3, 4, 5 | sourced |
-| Parenting | 1, 2, 3, 6, 7, 8 | sourced |
-| Youth work | 3, 4, 5 | sourced |
-| Child protection | 3, 4, 5 | sourced |
+| [Child care and youth services](child-care/README.md) | 3, 4, 5 | sourced |
+| [Parenting](parenting/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Youth work](youth-work/README.md) | 3, 4, 5 | sourced |
+| [Child protection](child-protection/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 
 - [WHO publications](https://www.who.int) — CC-BY-NC-SA-3.0-IGO (ICD-11: CC-BY-ND-3.0-IGO) (noncommercial)
+- [NCI SEER Training Modules: Anatomy and Physiology](https://training.seer.cancer.gov/anatomy/) — public-domain-US (open)
+- [CDC and ATSDR web content](https://www.cdc.gov) — public-domain-US (open)

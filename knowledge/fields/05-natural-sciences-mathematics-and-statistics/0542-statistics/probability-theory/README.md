@@ -7,6 +7,44 @@
 
 - [Random variables and limit theorems](01-random-variables-and-limits.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Sample spaces and events
+- Conditional probability
+- Discrete and continuous random variables
+- Expectation and variance
+- Joint distributions
+- Limit theorems
+- Markov chains
+
+Written: [01](01-random-variables-and-limits.md)
+
+### Master's (level 7)
+
+- Measure-theoretic probability
+- Martingales
+- Brownian motion
+- Stochastic processes
+- Large deviations
+- Stochastic calculus
+
+Written: [01](01-random-variables-and-limits.md)
+
+### Doctorate (level 8)
+
+- Random matrices
+- Percolation and random graphs
+- Stochastic partial differential equations
+- Concentration of measure
+- Proof techniques in probability
+
+Written: none yet
+
+
 ## Sources
 
 - [OpenIntro Statistics](https://www.openintro.org/book/os/) — CC-BY-SA-3.0 (open)

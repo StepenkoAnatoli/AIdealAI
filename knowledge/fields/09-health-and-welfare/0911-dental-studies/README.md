@@ -5,9 +5,9 @@ Part of 091 Health, in 09 Health and welfare.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Dentistry | 6, 7, 8 | sourced |
-| Oral health | 1, 2, 3, 6, 7, 8 | sourced |
-| Dental hygiene | 3, 4, 5 | sourced |
+| [Dentistry](dentistry/README.md) | 6, 7, 8 | sourced |
+| [Oral health](oral-health/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Dental hygiene](dental-hygiene/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

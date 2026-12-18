@@ -5,11 +5,11 @@ Part of 052 Environment, in 05 Natural sciences, mathematics and statistics.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Environmental and climate science | 1, 2, 3, 6, 7, 8 | sourced |
-| Climate science | 1, 2, 3, 6, 7, 8 | sourced |
-| Pollution and its control | 1, 2, 3, 6, 7, 8 | sourced |
-| Sustainability | 1, 2, 3, 6, 7, 8 | sourced |
-| Energy and the environment | 1, 2, 3, 6, 7, 8 | sourced |
+| [Environmental and climate science](environmental-science/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Climate science](climate-science/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Pollution and its control](pollution/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Sustainability](sustainability/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Energy and the environment](energy-and-environment/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
 
 ## Sources for this field
 

@@ -5,10 +5,10 @@ Part of 041 Business and administration, in 04 Business, administration and law.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Retail and sales | 3, 4, 5 | sourced |
-| E-commerce | 3, 4, 5 | sourced |
-| Customer service | 3, 4, 5 | sourced |
-| Import and export | 3, 4, 5 | sourced |
+| [Retail and sales](retail/README.md) | 3, 4, 5 | sourced |
+| [E-commerce](e-commerce/README.md) | 3, 4, 5 | sourced |
+| [Customer service](customer-service/README.md) | 3, 4, 5 | sourced |
+| [Import and export](import-and-export/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

@@ -5,10 +5,10 @@ Part of 084 Veterinary, in 08 Agriculture, forestry, fisheries and veterinary.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Veterinary science | 6, 7, 8 | sourced |
-| Animal health | 3, 4, 5 | sourced |
-| Veterinary nursing | 3, 4, 5 | sourced |
-| Pet care | 1, 2, 3, 6, 7, 8 | sourced |
+| [Veterinary science](veterinary/README.md) | 6, 7, 8 | sourced |
+| [Animal health](animal-health/README.md) | 3, 4, 5 | sourced |
+| [Veterinary nursing](veterinary-nursing/README.md) | 3, 4, 5 | sourced |
+| [Pet care](pet-care/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
 
 ## Sources for this field
 

@@ -5,11 +5,11 @@ Part of 021 Arts, in 02 Arts and humanities.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Crafts and making | 3, 4, 5 | sourced |
-| Woodworking crafts | 3, 4, 5 | sourced |
-| Pottery and ceramics | 3, 4, 5 | sourced |
-| Jewellery making | 3, 4, 5 | sourced |
-| Sewing and textile crafts | 3, 4, 5 | sourced |
+| [Crafts and making](crafts/README.md) | 3, 4, 5 | sourced |
+| [Woodworking crafts](woodworking-crafts/README.md) | 3, 4, 5 | sourced |
+| [Pottery and ceramics](pottery-and-ceramics/README.md) | 3, 4, 5 | sourced |
+| [Jewellery making](jewellery-making/README.md) | 3, 4, 5 | sourced |
+| [Sewing and textile crafts](sewing-and-textile-crafts/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

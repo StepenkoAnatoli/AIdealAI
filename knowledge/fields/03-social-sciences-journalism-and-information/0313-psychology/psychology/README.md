@@ -9,6 +9,69 @@
 - [Feelings, Friends and the Mind](02-feelings-friends-and-the-mind.md)
 - [Philosophy and History of Psychology](03-philosophy-and-history-of-psychology.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Primary and lower secondary (levels 1, 2)
+
+- Feelings and emotions
+- How we remember
+- Making friends
+- Our senses
+- Growing up
+- Kindness and helping
+
+Written: [02](02-feelings-friends-and-the-mind.md)
+
+### Upper secondary (level 3)
+
+- Approaches in psychology
+- Memory
+- Social influence
+- Attachment
+- Psychopathology
+- Biopsychology
+- Research methods and statistics
+
+Written: [01](01-what-psychology-is.md)
+
+### Bachelor's (level 6)
+
+- Cognitive psychology
+- Developmental psychology
+- Social psychology
+- Biological psychology
+- Personality and individual differences
+- Abnormal psychology
+- Statistics and research design
+
+Written: [01](01-what-psychology-is.md)
+
+### Master's (level 7)
+
+- Advanced research methods
+- Clinical psychology
+- Cognitive neuroscience
+- Health psychology
+- Organisational psychology
+- Psychometrics
+
+Written: [03](03-philosophy-and-history-of-psychology.md)
+
+### Doctorate (level 8)
+
+- Replication and open science
+- Consciousness research
+- Mental health interventions
+- Computational psychiatry
+- Culture and psychology
+- Experimental, longitudinal and computational methods
+
+Written: [03](03-philosophy-and-history-of-psychology.md)
+
+
 ## Sources
 
-- [OpenStax, Psychology 2e](https://openstax.org/details/books/psychology-2e) — CC-BY-NC-SA-4.0 (noncommercial)
+- [William James, The Principles of Psychology, volume 1 (1890)](https://www.gutenberg.org/ebooks/57628) — public-domain-US (open)
+- [William James, The Principles of Psychology, volume 2 (1890)](https://www.gutenberg.org/ebooks/57634) — public-domain-US (open)

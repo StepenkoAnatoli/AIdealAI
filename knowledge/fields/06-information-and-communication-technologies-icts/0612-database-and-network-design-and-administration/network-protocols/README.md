@@ -7,6 +7,50 @@
 
 - [How the internet works](01-how-the-internet-works.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Layered protocol architecture
+- Ethernet and link-layer protocols
+- IP addressing and routing
+- TCP and UDP
+- DNS, HTTP and email protocols
+- TLS and secure channels
+- Packet capture and analysis
+- Wireless and mobile networking
+
+Written: [01](01-how-the-internet-works.md)
+
+### Master's (level 7)
+
+- Inter-domain routing and BGP
+- Congestion control algorithms
+- Modern transport protocols such as QUIC
+- Content delivery networks
+- Quality of service and traffic engineering
+- Programmable networks
+- Protocol design and specification
+- Internet governance and standards bodies
+
+Written: none yet
+
+### Doctorate (level 8)
+
+- Internet measurement methods
+- Routing security and robustness
+- Network verification and formal analysis
+- Future internet architectures
+- Data centre networking research
+- Debates on net neutrality and censorship resistance
+- Simulation and emulation of networks
+- Satellite and space networking
+
+Written: none yet
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

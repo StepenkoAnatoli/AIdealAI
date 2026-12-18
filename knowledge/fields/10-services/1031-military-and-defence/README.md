@@ -5,9 +5,9 @@ Part of 103 Security services, in 10 Services.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Military history and defence | 6, 7 | sourced |
-| Strategy and international security | 6, 7, 8 | sourced |
-| Arms control and disarmament | 6, 7, 8 | sourced |
+| [Military history and defence](defence/README.md) | 6, 7 | sourced |
+| [Strategy and international security](strategy-and-international-security/README.md) | 6, 7, 8 | sourced |
+| [Arms control and disarmament](arms-control/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

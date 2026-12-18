@@ -12,6 +12,62 @@ ISCED-F has no separate AI code; universities usually report AI programmes under
 - [Neural networks and deep learning](03-neural-networks-and-deep-learning.md)
 - [Language models and transformers](04-language-models-and-transformers.md)
 - [AI safety and ethics](05-ai-safety-and-ethics.md)
+- [Open models and open data](06-open-models-and-open-data.md)
+
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Upper secondary (level 3)
+
+- What AI is and its history
+- Rules versus learning from data
+- Search and problem solving
+- Classification with simple examples
+- Training and test data
+- Bias and fairness
+- AI in society and work
+
+Written: [01](01-what-ai-is.md), [02](02-machine-learning-basics.md), [05](05-ai-safety-and-ethics.md)
+
+### Bachelor's (level 6)
+
+- Intelligent agents
+- Uninformed and heuristic search
+- Logic and knowledge representation
+- Probabilistic reasoning
+- Supervised learning
+- Neural networks
+- Planning
+- AI ethics
+
+Written: [01](01-what-ai-is.md), [02](02-machine-learning-basics.md), [03](03-neural-networks-and-deep-learning.md), [04](04-language-models-and-transformers.md), [05](05-ai-safety-and-ethics.md), [06](06-open-models-and-open-data.md)
+
+### Master's (level 7)
+
+- Deep learning architectures
+- Reinforcement learning
+- Probabilistic graphical models
+- Natural language processing
+- Computer vision
+- Multi-agent systems
+- Evaluation and experimental design
+- Responsible AI deployment
+
+Written: [03](03-neural-networks-and-deep-learning.md), [04](04-language-models-and-transformers.md), [05](05-ai-safety-and-ethics.md), [06](06-open-models-and-open-data.md)
+
+### Doctorate (level 8)
+
+- Generalisation and learning theory
+- Reasoning in large models
+- Alignment and safety of AI systems
+- Interpretability
+- Debates on scaling and capabilities
+- Neurosymbolic approaches
+- Benchmark design and evaluation methods
+
+Written: none yet
+
 
 ## Sources
 

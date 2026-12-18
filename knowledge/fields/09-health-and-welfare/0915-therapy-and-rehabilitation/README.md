@@ -5,11 +5,11 @@ Part of 091 Health, in 09 Health and welfare.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Therapy and rehabilitation | 6 | sourced |
-| Physiotherapy | 6, 7, 8 | sourced |
-| Occupational therapy | 6, 7, 8 | sourced |
-| Speech and language therapy | 6, 7, 8 | sourced |
-| Mental health support | 3, 4, 5 | sourced |
+| [Therapy and rehabilitation](rehabilitation/README.md) | 6 | sourced |
+| [Physiotherapy](physiotherapy/README.md) | 6, 7, 8 | sourced |
+| [Occupational therapy](occupational-therapy/README.md) | 6, 7, 8 | sourced |
+| [Speech and language therapy](speech-therapy/README.md) | 6, 7, 8 | sourced |
+| [Mental health support](mental-health-support/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

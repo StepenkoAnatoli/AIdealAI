@@ -7,6 +7,46 @@
 
 - [Justice and the state](01-justice-and-the-state.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Authority and legitimacy
+- Social contract theories
+- Liberty
+- Equality
+- Justice
+- Democracy
+- Rights
+- Major political ideologies
+
+Written: [01](01-justice-and-the-state.md)
+
+### Master's (level 7)
+
+- Contemporary theories of justice
+- Republicanism
+- Libertarianism
+- Communitarianism
+- Feminist political thought
+- Global justice
+
+Written: [01](01-justice-and-the-state.md)
+
+### Doctorate (level 8)
+
+- Democratic theory debates
+- Justice between generations
+- Migration and borders
+- Political realism and moralism
+- Ideal and non-ideal theory
+- Analytic and historical methods
+
+Written: none yet
+
+
 ## Sources
 
 - [Perseus Digital Library texts (Greek and Latin classics with translations)](https://www.perseus.tufts.edu) — CC-BY-SA-3.0-US (open)

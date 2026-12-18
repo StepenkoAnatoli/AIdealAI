@@ -6,25 +6,22 @@ Part of 031 Social and behavioural sciences, in 03 Social sciences, journalism a
 | Subject | Levels | Status |
 |---|---|---|
 | [Economics](economics/README.md) | 3, 6, 7, 8 | filled |
-| Microeconomics | 3, 6, 7 | sourced |
-| Macroeconomics | 3, 6, 7 | sourced |
-| Econometrics | 6, 7, 8 | sourced |
-| Development economics | 6, 7, 8 | sourced |
-| Labour economics | 6, 7, 8 | sourced |
-| Public economics and taxation | 6, 7, 8 | sourced |
-| International economics | 6, 7, 8 | sourced |
-| Behavioural economics | 6, 7, 8 | sourced |
-| Game theory | 6, 7, 8 | sourced |
-| Environmental and resource economics | 6, 7, 8 | sourced |
-| Economic history | 6, 7, 8 | sourced |
-| Health economics | 6, 7, 8 | sourced |
+| [Microeconomics](microeconomics/README.md) | 3, 6, 7 | sourced |
+| [Macroeconomics](macroeconomics/README.md) | 3, 6, 7 | sourced |
+| [Econometrics](econometrics/README.md) | 6, 7, 8 | sourced |
+| [Development economics](development-economics/README.md) | 6, 7, 8 | sourced |
+| [Labour economics](labour-economics/README.md) | 6, 7, 8 | sourced |
+| [Public economics and taxation](public-economics/README.md) | 6, 7, 8 | sourced |
+| [International economics](international-economics/README.md) | 6, 7, 8 | sourced |
+| [Behavioural economics](behavioural-economics/README.md) | 6, 7, 8 | sourced |
+| [Game theory](game-theory/README.md) | 6, 7, 8 | sourced |
+| [Environmental and resource economics](environmental-economics/README.md) | 6, 7, 8 | sourced |
+| [Economic history](economic-history/README.md) | 6, 7, 8 | sourced |
+| [Health economics](health-economics/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 
-- [OpenStax, Principles of Economics 3e](https://openstax.org/details/books/principles-economics-3e) — CC-BY-NC-SA-4.0 (noncommercial)
-- [OpenStax, Principles of Macroeconomics 3e](https://openstax.org/details/books/principles-macroeconomics-3e) — CC-BY-NC-SA-4.0 (noncommercial)
-- [OpenStax, Principles of Microeconomics 3e](https://openstax.org/details/books/principles-microeconomics-3e) — CC-BY-NC-SA-4.0 (noncommercial)
-- [R. Preston McAfee, Introduction to Economic Analysis](https://open.umn.edu/opentextbooks/textbooks/introduction-to-economic-analysis) — CC-BY-NC-SA (noncommercial)
+- [Boundless, Economics (LibreTexts edition)](https://socialsci.libretexts.org/Bookshelves/Economics/Introductory_Comprehensive_Economics/Economics_(Boundless)) — CC-BY-SA-4.0 (open)
 - [CORE Econ, The Economy](https://books.core-econ.org/the-economy/index.html) — CC-BY-NC-ND-4.0 (link-only)
 - [MIT OpenCourseWare](https://ocw.mit.edu) — CC-BY-NC-SA-4.0 (noncommercial)
 - [Open Yale Courses](https://oyc.yale.edu) — CC-BY-NC-SA-3.0 (noncommercial)

@@ -13,12 +13,60 @@
 - [History of Economic Thought](06-history-of-economic-thought.md)
 - [Economic Data and Measurement](07-economic-data-and-measurement.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Upper secondary (level 3)
+
+- Scarcity and choice
+- Supply and demand
+- Elasticity
+- Market failure
+- Inflation and unemployment
+- Economic growth
+- International trade
+
+Written: [01](01-what-economics-studies.md), [02](02-microeconomics.md), [03](03-macroeconomics.md), [04](04-money-banking-and-finance.md), [05](05-international-trade-and-development.md), [06](06-history-of-economic-thought.md), [07](07-economic-data-and-measurement.md)
+
+### Bachelor's (level 6)
+
+- Microeconomic theory
+- Macroeconomic theory
+- Mathematics for economics
+- Statistics and econometrics
+- Public economics
+- International economics
+- Economic history
+
+Written: [01](01-what-economics-studies.md), [02](02-microeconomics.md), [03](03-macroeconomics.md), [04](04-money-banking-and-finance.md), [05](05-international-trade-and-development.md), [06](06-history-of-economic-thought.md), [07](07-economic-data-and-measurement.md)
+
+### Master's (level 7)
+
+- Advanced microeconomics
+- Advanced macroeconomics
+- Advanced econometrics
+- Game theory
+- Development economics
+- Research methods
+
+Written: none yet
+
+### Doctorate (level 8)
+
+- Growth and inequality
+- Monetary policy debates
+- Behavioural economics
+- Climate economics
+- Causal inference
+- Theoretical and empirical methods
+
+Written: none yet
+
+
 ## Sources
 
-- [OpenStax, Principles of Economics 3e](https://openstax.org/details/books/principles-economics-3e) — CC-BY-NC-SA-4.0 (noncommercial)
-- [OpenStax, Principles of Macroeconomics 3e](https://openstax.org/details/books/principles-macroeconomics-3e) — CC-BY-NC-SA-4.0 (noncommercial)
-- [OpenStax, Principles of Microeconomics 3e](https://openstax.org/details/books/principles-microeconomics-3e) — CC-BY-NC-SA-4.0 (noncommercial)
-- [R. Preston McAfee, Introduction to Economic Analysis](https://open.umn.edu/opentextbooks/textbooks/introduction-to-economic-analysis) — CC-BY-NC-SA (noncommercial)
+- [Boundless, Economics (LibreTexts edition)](https://socialsci.libretexts.org/Bookshelves/Economics/Introductory_Comprehensive_Economics/Economics_(Boundless)) — CC-BY-SA-4.0 (open)
 - [CORE Econ, The Economy](https://books.core-econ.org/the-economy/index.html) — CC-BY-NC-ND-4.0 (link-only)
 - [MIT OpenCourseWare](https://ocw.mit.edu) — CC-BY-NC-SA-4.0 (noncommercial)
 - [Open Yale Courses](https://oyc.yale.edu) — CC-BY-NC-SA-3.0 (noncommercial)

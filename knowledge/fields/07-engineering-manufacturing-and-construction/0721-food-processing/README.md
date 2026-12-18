@@ -5,11 +5,11 @@ Part of 072 Manufacturing and processing, in 07 Engineering, manufacturing and c
 
 | Subject | Levels | Status |
 |---|---|---|
-| Food processing and safety | 3, 4, 5 | sourced |
-| Food science | 6, 7, 8 | sourced |
-| Food safety and hygiene | 3, 4, 5 | sourced |
-| Baking | 3, 4, 5 | sourced |
-| Brewing and fermentation | 3, 4, 5 | sourced |
+| [Food processing and safety](food-processing/README.md) | 3, 4, 5 | sourced |
+| [Food science](food-science/README.md) | 6, 7, 8 | sourced |
+| [Food safety and hygiene](food-safety/README.md) | 3, 4, 5 | sourced |
+| [Baking](baking/README.md) | 3, 4, 5 | sourced |
+| [Brewing and fermentation](brewing-and-fermentation/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

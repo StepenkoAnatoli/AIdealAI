@@ -8,6 +8,46 @@
 - [People in Groups](01-people-in-groups.md)
 - [Social Cognition and Intergroup Relations](02-social-cognition-and-intergroup-relations.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Social cognition
+- Attitudes
+- Persuasion
+- Conformity and obedience
+- Group processes
+- Prejudice
+- Prosocial behaviour
+
+Written: [01](01-people-in-groups.md)
+
+### Master's (level 7)
+
+- Intergroup relations
+- Social identity
+- Close relationships
+- Applied social psychology
+- Culture and the self
+- Experimental methods
+
+Written: [02](02-social-cognition-and-intergroup-relations.md)
+
+### Doctorate (level 8)
+
+- Replication debates
+- Polarisation
+- Social media and behaviour
+- Moral psychology
+- Reducing prejudice
+- Field experiments and computational methods
+
+Written: [02](02-social-cognition-and-intergroup-relations.md)
+
+
 ## Sources
 
-- [OpenStax, Psychology 2e](https://openstax.org/details/books/psychology-2e) — CC-BY-NC-SA-4.0 (noncommercial)
+- [William James, The Principles of Psychology, volume 1 (1890)](https://www.gutenberg.org/ebooks/57628) — public-domain-US (open)
+- [William James, The Principles of Psychology, volume 2 (1890)](https://www.gutenberg.org/ebooks/57634) — public-domain-US (open)

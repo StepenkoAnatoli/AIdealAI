@@ -7,6 +7,35 @@
 
 - [SQL queries](01-sql-queries.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Upper secondary (level 3)
+
+- SELECT, FROM and WHERE
+- Sorting and limiting results
+- Comparison and logical operators
+- Inserting, updating and deleting rows
+- Simple aggregate functions
+- Creating a table
+
+Written: [01](01-sql-queries.md)
+
+### Vocational and short tertiary (levels 4, 5)
+
+- Inner and outer joins
+- GROUP BY and HAVING
+- Subqueries and common table expressions
+- Views and stored procedures
+- Constraints and referential integrity
+- Indexes and reading a query plan
+- Transactions and rollback
+- Preventing SQL injection with parameters
+
+Written: none yet
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

@@ -23,6 +23,8 @@ function load(root = ROOT) {
   const index = JSON.parse(fs.readFileSync(path.join(root, 'index.json'), 'utf8'));
   const sources = JSON.parse(fs.readFileSync(path.join(root, 'sources.json'), 'utf8'));
   const byId = new Map(sources.sources.map((s) => [s.id, s]));
+  const syllabusPath = path.join(root, 'syllabus.json');
+  const syllabus = fs.existsSync(syllabusPath) ? JSON.parse(fs.readFileSync(syllabusPath, 'utf8')) : {};
   const subjects = [];
   for (const b of index.fields) {
     const bdir = `fields/${b.code}-${slug(b.name)}`;
@@ -31,7 +33,7 @@ function load(root = ROOT) {
       for (const s of d.subjects) subjects.push({ broad: b, narrow: n, detailed: d, subject: s, dir: `${ddir}/${s.slug}`, ddir, bdir });
     }
   }
-  return { root, index, sources, byId, subjects };
+  return { root, index, sources, byId, subjects, syllabus };
 }
 
 function frontMatter(text) {
@@ -103,12 +105,24 @@ function build(lib) {
         for (const s of d.subjects) {
           const e = lib.subjects.find((x) => x.subject === s && x.detailed === d);
           const st = status(lib, e, ls);
-          dl.push(`| ${st === 'filled' ? `[${s.name}](${s.slug}/README.md)` : s.name} | ${s.levels.join(', ')} | ${st} |`);
-          if (st !== 'filled') continue;
+          const path_ = lib.syllabus[`${d.code}/${s.slug}`];
+          dl.push(`| ${st === 'filled' || path_ ? `[${s.name}](${s.slug}/README.md)` : s.name} | ${s.levels.join(', ')} | ${st} |`);
+          if (st !== 'filled' && !path_) continue;
           const sl = [GENERATED, `# ${s.name}`, '', `${d.code} ${d.name}. Levels: ${s.levels.map(levelName).join(', ')}.`, ''];
           if (s.note) sl.push(s.note, '');
+          const mine = ls.filter((x) => x.entry === e);
           sl.push('## Lessons', '');
-          for (const l of ls.filter((x) => x.entry === e)) sl.push(`- [${l.fm ? l.fm.meta.title : l.name}](${l.name})`);
+          for (const l of mine) sl.push(`- [${l.fm ? l.fm.meta.title : l.name}](${l.name})`);
+          if (!mine.length) sl.push('None written yet.');
+          if (path_) {
+            sl.push('', '## Path from school to doctorate', '',
+              'The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.', '');
+            for (const st2 of path_) {
+              const written = mine.filter((l) => l.fm && Array.isArray(l.fm.meta.levels) && l.fm.meta.levels.some((x) => st2.levels.includes(x)));
+              sl.push(`### ${st2.stage} (level${st2.levels.length > 1 ? "s" : ""} ${st2.levels.join(", ")})`, '', ...st2.topics.map((t) => `- ${t}`), '',
+                written.length ? `Written: ${written.map((l) => `[${l.name.slice(0, 2)}](${l.name})`).join(', ')}` : 'Written: none yet', '');
+            }
+          }
           sl.push('', '## Sources', '', ...s.sources.map((id) => srcLine(lib, id)), '');
           files.set(`${e.dir}/README.md`, sl.join('\n'));
         }
@@ -141,6 +155,16 @@ function check(lib) {
     if ((s.files || []).length && s.class !== 'open') err(`sources.json: ${s.id} lists files but is ${s.class}; only open sources may be downloaded`);
   }
   for (const id of lib.index.everywhere) if (!lib.byId.has(id)) err(`index.json: unknown everywhere source ${id}`);
+  const keys = new Set(lib.subjects.map((e) => `${e.detailed.code}/${e.subject.slug}`));
+  for (const [key, stages] of Object.entries(lib.syllabus)) {
+    if (!keys.has(key)) { err(`syllabus.json: unknown subject ${key}`); continue; }
+    if (!Array.isArray(stages) || !stages.length) err(`syllabus.json: ${key} has no stages`);
+    else for (const st of stages) {
+      if (!st.stage || typeof st.stage !== 'string') err(`syllabus.json: ${key} stage without a name`);
+      if (!Array.isArray(st.levels) || !st.levels.length || st.levels.some((l) => !(l >= 0 && l <= 8))) err(`syllabus.json: ${key} bad levels`);
+      if (!Array.isArray(st.topics) || !st.topics.length || st.topics.some((t) => typeof t !== 'string' || !t.trim())) err(`syllabus.json: ${key} bad topics`);
+    }
+  }
   const codes = new Set();
   for (const e of lib.subjects) {
     const key = `${e.detailed.code}/${e.subject.slug}`;
@@ -214,7 +238,11 @@ function stats(lib) {
   return {
     broad: lib.index.fields.length,
     detailed: lib.index.fields.reduce((n, b) => n + b.narrow.reduce((m, x) => m + x.detailed.length, 0), 0),
-    subjects: lib.subjects.length, subjects_filled: filled, lessons: ls.length, lesson_words: words,
+    subjects: lib.subjects.length, subjects_filled: filled, subjects_with_path: Object.keys(lib.syllabus).length,
+    path_stages: Object.values(lib.syllabus).reduce((n, x) => n + x.length, 0),
+    path_stages_written: Object.entries(lib.syllabus).reduce((n, [key, x]) => n + x.filter((st) => ls.some((l) => `${l.entry.detailed.code}/${l.entry.subject.slug}` === key
+      && l.fm && Array.isArray(l.fm.meta.levels) && l.fm.meta.levels.some((v) => st.levels.includes(v)))).length, 0),
+    lessons: ls.length, lesson_words: words,
     sources: lib.sources.sources.length, sources_by_class: byClass,
     fetch_bytes_default: sizeOf((s) => s.class === 'open' && !s.large),
     fetch_bytes_large: sizeOf((s) => s.class === 'open' && s.large),

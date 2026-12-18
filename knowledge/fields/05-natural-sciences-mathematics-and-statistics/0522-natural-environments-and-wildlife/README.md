@@ -5,13 +5,13 @@ Part of 052 Environment, in 05 Natural sciences, mathematics and statistics.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Ecology and wildlife | 1, 2, 3, 6, 7, 8 | sourced |
-| Conservation biology | 6, 7, 8 | sourced |
-| Oceans and coasts | 1, 2, 3, 6, 7, 8 | sourced |
-| Forests and grasslands | 1, 2, 3, 6, 7, 8 | sourced |
-| Deserts and drylands | 1, 2, 3, 6, 7, 8 | sourced |
+| [Ecology and wildlife](ecology/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Conservation biology](conservation-biology/README.md) | 6, 7, 8 | sourced |
+| [Oceans and coasts](oceans-and-coasts/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Forests and grasslands](forests-and-grasslands/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Deserts and drylands](deserts/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
 
 ## Sources for this field
 
 - [US Geological Survey publications and data](https://www.usgs.gov) — public-domain-US (open)
-- [OpenStax, Biology 2e](https://openstax.org/details/books/biology-2e) — CC-BY-NC-SA-4.0 (noncommercial)
+- [Boundless, General Biology (LibreTexts edition)](https://bio.libretexts.org/Bookshelves/Introductory_and_General_Biology/General_Biology_(Boundless)) — CC-BY-SA-4.0 (open)

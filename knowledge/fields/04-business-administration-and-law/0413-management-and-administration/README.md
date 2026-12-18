@@ -5,15 +5,15 @@ Part of 041 Business and administration, in 04 Business, administration and law.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Management | 6, 7, 8 | sourced |
-| Entrepreneurship and starting a business | 3, 6, 7 | sourced |
-| Business strategy | 6, 7, 8 | sourced |
-| Operations and supply chain | 6, 7, 8 | sourced |
-| Human resources | 6, 7, 8 | sourced |
-| Project management | 6, 7, 8 | sourced |
-| Leadership | 6, 7, 8 | sourced |
-| Business ethics | 6, 7, 8 | sourced |
-| Nonprofit management | 6, 7, 8 | sourced |
+| [Management](management/README.md) | 6, 7, 8 | sourced |
+| [Entrepreneurship and starting a business](entrepreneurship/README.md) | 3, 6, 7 | sourced |
+| [Business strategy](strategy/README.md) | 6, 7, 8 | sourced |
+| [Operations and supply chain](operations-management/README.md) | 6, 7, 8 | sourced |
+| [Human resources](human-resources/README.md) | 6, 7, 8 | sourced |
+| [Project management](project-management/README.md) | 6, 7, 8 | sourced |
+| [Leadership](leadership/README.md) | 6, 7, 8 | sourced |
+| [Business ethics](business-ethics/README.md) | 6, 7, 8 | sourced |
+| [Nonprofit management](nonprofit-management/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

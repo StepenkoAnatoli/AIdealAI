@@ -6,22 +6,22 @@ Part of 051 Biological and related sciences, in 05 Natural sciences, mathematics
 | Subject | Levels | Status |
 |---|---|---|
 | [Biology](biology/README.md) | 1, 2, 3, 6, 7, 8 | filled |
-| Botany | 6, 7, 8 | sourced |
-| Zoology | 6, 7, 8 | sourced |
-| Microbiology | 6, 7, 8 | sourced |
-| Genetics | 6, 7, 8 | sourced |
-| Evolutionary biology | 6, 7, 8 | sourced |
-| Marine biology | 6, 7, 8 | sourced |
-| Neuroscience | 6, 7, 8 | sourced |
-| Immunology | 6, 7, 8 | sourced |
-| Cell biology | 6, 7, 8 | sourced |
-| Developmental biology | 6, 7, 8 | sourced |
-| Bioinformatics | 6, 7, 8 | sourced |
-| Biotechnology | 6, 7, 8 | sourced |
-| Mycology | 6, 7, 8 | sourced |
+| [Botany](botany/README.md) | 6, 7, 8 | sourced |
+| [Zoology](zoology/README.md) | 6, 7, 8 | sourced |
+| [Microbiology](microbiology/README.md) | 6, 7, 8 | sourced |
+| [Genetics](genetics/README.md) | 6, 7, 8 | sourced |
+| [Evolutionary biology](evolutionary-biology/README.md) | 6, 7, 8 | sourced |
+| [Marine biology](marine-biology/README.md) | 6, 7, 8 | sourced |
+| [Neuroscience](neuroscience/README.md) | 6, 7, 8 | sourced |
+| [Immunology](immunology/README.md) | 6, 7, 8 | sourced |
+| [Cell biology](cell-biology/README.md) | 6, 7, 8 | sourced |
+| [Developmental biology](developmental-biology/README.md) | 6, 7, 8 | sourced |
+| [Bioinformatics](bioinformatics/README.md) | 6, 7, 8 | sourced |
+| [Biotechnology](biotechnology/README.md) | 6, 7, 8 | sourced |
+| [Mycology](mycology/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 
-- [OpenStax, Biology 2e](https://openstax.org/details/books/biology-2e) — CC-BY-NC-SA-4.0 (noncommercial)
+- [Boundless, General Biology (LibreTexts edition)](https://bio.libretexts.org/Bookshelves/Introductory_and_General_Biology/General_Biology_(Boundless)) — CC-BY-SA-4.0 (open)
 - [LibreTexts](https://libretexts.org) — per-page (mixed)
 - [MIT OpenCourseWare](https://ocw.mit.edu) — CC-BY-NC-SA-4.0 (noncommercial)

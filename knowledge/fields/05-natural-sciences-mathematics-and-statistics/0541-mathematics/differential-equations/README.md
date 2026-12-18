@@ -8,6 +8,44 @@
 - [Ordinary differential equations](01-ordinary-differential-equations.md)
 - [Partial differential equations](02-partial-differential-equations.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- First order equations
+- Linear second order equations
+- Systems of equations
+- Laplace transforms
+- Series solutions
+- Introduction to PDEs
+- Fourier series
+
+Written: [01](01-ordinary-differential-equations.md), [02](02-partial-differential-equations.md)
+
+### Master's (level 7)
+
+- Dynamical systems
+- Stability theory
+- Sturm–Liouville theory
+- PDE theory
+- Numerical solution of differential equations
+- Bifurcation theory
+
+Written: [02](02-partial-differential-equations.md)
+
+### Doctorate (level 8)
+
+- Well-posedness of nonlinear PDEs
+- Navier–Stokes regularity problem
+- Nonlinear waves
+- Stochastic differential equations
+- Analytical and numerical methods
+
+Written: none yet
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

@@ -5,16 +5,16 @@ Part of 021 Arts, in 02 Arts and humanities.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Music theory and history | 1, 2, 3, 6, 7, 8 | sourced |
-| Theatre and dance | 1, 2, 3, 6, 7, 8 | sourced |
-| Music theory | 1, 2, 3, 6, 7, 8 | sourced |
-| Music history | 6, 7, 8 | sourced |
-| Playing an instrument | 1, 2, 3, 6, 7, 8 | sourced |
-| Singing | 1, 2, 3, 6, 7, 8 | sourced |
-| Composition | 6, 7, 8 | sourced |
-| Acting | 3, 4, 5 | sourced |
-| Dance | 1, 2, 3, 6, 7, 8 | sourced |
-| Film studies | 6, 7, 8 | sourced |
+| [Music theory and history](music/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Theatre and dance](theatre-and-dance/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Music theory](music-theory/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Music history](music-history/README.md) | 6, 7, 8 | sourced |
+| [Playing an instrument](playing-an-instrument/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Singing](singing/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Composition](composition/README.md) | 6, 7, 8 | sourced |
+| [Acting](acting/README.md) | 3, 4, 5 | sourced |
+| [Dance](dance/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Film studies](film-studies/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

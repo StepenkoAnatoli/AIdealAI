@@ -5,16 +5,16 @@ Part of 071 Engineering and engineering trades, in 07 Engineering, manufacturing
 
 | Subject | Levels | Status |
 |---|---|---|
-| Mechanical engineering | 6, 7, 8 | sourced |
-| Metalwork and welding | 3, 4, 5 | sourced |
-| Machining and CNC | 3, 4, 5 | sourced |
-| Engineering drawing and CAD | 3, 4, 5 | sourced |
-| Manufacturing processes | 6, 7, 8 | sourced |
-| Mechatronics | 6, 7, 8 | sourced |
-| Engineering thermodynamics | 6, 7, 8 | sourced |
-| Fluid mechanics | 6, 7, 8 | sourced |
-| Machine design | 6, 7, 8 | sourced |
-| 3D printing and additive manufacturing | 3, 4, 5 | sourced |
+| [Mechanical engineering](mechanical-engineering/README.md) | 6, 7, 8 | sourced |
+| [Metalwork and welding](metalwork-and-welding/README.md) | 3, 4, 5 | sourced |
+| [Machining and CNC](machining-and-cnc/README.md) | 3, 4, 5 | sourced |
+| [Engineering drawing and CAD](engineering-drawing-and-cad/README.md) | 3, 4, 5 | sourced |
+| [Manufacturing processes](manufacturing-processes/README.md) | 6, 7, 8 | sourced |
+| [Mechatronics](mechatronics/README.md) | 6, 7, 8 | sourced |
+| [Engineering thermodynamics](thermodynamics-engineering/README.md) | 6, 7, 8 | sourced |
+| [Fluid mechanics](fluid-mechanics/README.md) | 6, 7, 8 | sourced |
+| [Machine design](machine-design/README.md) | 6, 7, 8 | sourced |
+| [3D printing and additive manufacturing](3d-printing/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

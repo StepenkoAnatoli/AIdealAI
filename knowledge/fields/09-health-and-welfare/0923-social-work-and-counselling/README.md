@@ -5,11 +5,13 @@ Part of 092 Welfare, in 09 Health and welfare.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Social work | 6, 7, 8 | sourced |
-| Counselling | 6, 7, 8 | sourced |
-| Community work | 6, 7, 8 | sourced |
-| Social policy | 6, 7, 8 | sourced |
+| [Social work](social-work/README.md) | 6, 7, 8 | sourced |
+| [Counselling](counselling/README.md) | 6, 7, 8 | sourced |
+| [Community work](community-work/README.md) | 6, 7, 8 | sourced |
+| [Social policy](social-policy/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 
 - [WHO publications](https://www.who.int) — CC-BY-NC-SA-3.0-IGO (ICD-11: CC-BY-ND-3.0-IGO) (noncommercial)
+- [NCI SEER Training Modules: Anatomy and Physiology](https://training.seer.cancer.gov/anatomy/) — public-domain-US (open)
+- [CDC and ATSDR web content](https://www.cdc.gov) — public-domain-US (open)

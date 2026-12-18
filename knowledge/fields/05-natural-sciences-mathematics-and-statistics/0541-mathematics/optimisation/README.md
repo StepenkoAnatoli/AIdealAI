@@ -7,6 +7,43 @@
 
 - [Optimisation](01-optimisation.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Linear programming
+- Simplex method
+- Duality
+- Integer programming
+- Nonlinear optimisation
+- Network optimisation
+
+Written: [01](01-optimisation.md)
+
+### Master's (level 7)
+
+- Convex optimisation
+- Stochastic optimisation
+- Combinatorial optimisation
+- Optimal control
+- Large-scale methods
+- Robust optimisation
+
+Written: [01](01-optimisation.md)
+
+### Doctorate (level 8)
+
+- Nonconvex optimisation
+- Optimisation for machine learning
+- Complexity of optimisation algorithms
+- Bilevel and multi-objective optimisation
+- Convergence analysis and algorithm design
+
+Written: none yet
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

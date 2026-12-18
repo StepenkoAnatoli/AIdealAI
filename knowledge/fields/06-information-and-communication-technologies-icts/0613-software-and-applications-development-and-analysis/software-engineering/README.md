@@ -8,11 +8,55 @@
 - [Software design and architecture](01-design-and-architecture.md)
 - [Testing and software quality](02-testing-and-quality.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Software lifecycle models
+- Requirements engineering
+- Software design and UML
+- Design patterns
+- Testing strategies
+- Version control and code review
+- Agile methods
+- Project management
+
+Written: [01](01-design-and-architecture.md), [02](02-testing-and-quality.md)
+
+### Master's (level 7)
+
+- Software architecture
+- Formal specification
+- Software quality and metrics
+- Maintenance and refactoring
+- Safety-critical software
+- Software process improvement
+- DevOps and continuous delivery
+
+Written: [01](01-design-and-architecture.md)
+
+### Doctorate (level 8)
+
+- Empirical software engineering
+- Automated testing and repair
+- AI for software engineering
+- Technical debt research
+- Human factors in software teams
+- Formal verification in practice
+- Mining software repositories
+
+Written: none yet
+
+
 ## Sources
 
 - [Python documentation](https://docs.python.org/3/) — PSF-2.0 (text); PSF-2.0 OR 0BSD (examples) (open)
 - [MDN Web Docs](https://developer.mozilla.org) — CC-BY-SA-2.5-or-later (prose); CC0-1.0 or MIT (code) (open)
-- [Allen Downey, Think Python 2e](https://greenteapress.com/wp/think-python-2e/) — CC-BY-NC-3.0 (noncommercial)
+- [Swaroop C H, A Byte of Python (Python 3)](https://python.swaroopch.com/) — CC-BY-SA-4.0 (open)
+- [Miller, Ranum, Elkner, Wentworth, Downey, Meyers and Mitchell, How to Think Like a Computer Scientist: Interactive Edition (Python 3)](https://runestone.academy/ns/books/published/thinkcspy/index.html) — GFDL-1.3-or-later (open)
 - [Abelson and Sussman, Structure and Interpretation of Computer Programs, 2nd ed.](https://mitpress.mit.edu/sites/default/files/sicp/index.html) — CC-BY-SA-4.0 (to confirm) (unverified)
-- [Scott Chacon and Ben Straub, Pro Git](https://git-scm.com/book/en/v2) — CC-BY-NC-SA-3.0 (noncommercial)
+- [Software Carpentry, Version Control with Git](https://swcarpentry.github.io/git-novice/) — CC-BY-4.0 (open)
+- [GitHub Docs (github/docs repository)](https://docs.github.com) — CC-BY-4.0 (open)
 - [Pat Morin, Open Data Structures](https://opendatastructures.org) — CC-BY-2.5-CA (open)

@@ -8,6 +8,67 @@
 - [Wellbeing](01-wellbeing.md)
 - [Measuring Wellbeing](02-measuring-wellbeing.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Lower secondary (level 2)
+
+- What wellbeing means
+- Gratitude
+- Kindness
+- Personal strengths
+- Positive relationships
+- Mindfulness
+
+Written: [01](01-wellbeing.md)
+
+### Upper secondary (level 3)
+
+- Happiness and life satisfaction
+- Character strengths
+- Flow
+- Resilience
+- Hope and optimism
+- Meaning and purpose
+
+Written: [01](01-wellbeing.md)
+
+### Bachelor's (level 6)
+
+- Theories of wellbeing
+- Positive emotions
+- Positive psychology interventions
+- Positive education
+- Wellbeing at work
+- Measuring wellbeing
+
+Written: [01](01-wellbeing.md)
+
+### Master's (level 7)
+
+- Applied positive psychology
+- Coaching psychology
+- Positive organisational psychology
+- Wellbeing policy
+- Evaluating interventions
+- Research methods
+
+Written: [02](02-measuring-wellbeing.md)
+
+### Doctorate (level 8)
+
+- Debates on the science of happiness
+- Cross-cultural wellbeing
+- Wellbeing and inequality
+- Critiques of positive psychology
+- Measurement debates
+- Experimental and longitudinal methods
+
+Written: [02](02-measuring-wellbeing.md)
+
+
 ## Sources
 
-- [OpenStax, Psychology 2e](https://openstax.org/details/books/psychology-2e) — CC-BY-NC-SA-4.0 (noncommercial)
+- [William James, The Principles of Psychology, volume 1 (1890)](https://www.gutenberg.org/ebooks/57628) — public-domain-US (open)
+- [William James, The Principles of Psychology, volume 2 (1890)](https://www.gutenberg.org/ebooks/57634) — public-domain-US (open)

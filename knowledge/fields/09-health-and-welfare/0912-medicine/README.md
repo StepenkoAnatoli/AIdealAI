@@ -5,30 +5,32 @@ Part of 091 Health, in 09 Health and welfare.
 
 | Subject | Levels | Status |
 |---|---|---|
-| The human body | 1, 2, 3, 6, 7, 8 | sourced |
-| Medicine | 6, 7, 8 | sourced |
-| Anatomy | 6, 7, 8 | sourced |
-| Physiology | 6, 7, 8 | sourced |
-| Pathology | 6, 7, 8 | sourced |
-| Pharmacology | 6, 7, 8 | sourced |
-| Public health | 6, 7, 8 | sourced |
-| Epidemiology | 6, 7, 8 | sourced |
-| Internal medicine | 6, 7, 8 | sourced |
-| Surgery | 6, 7, 8 | sourced |
-| Paediatrics | 6, 7, 8 | sourced |
-| Psychiatry | 6, 7, 8 | sourced |
-| Obstetrics and gynaecology | 6, 7, 8 | sourced |
-| Emergency medicine | 6, 7, 8 | sourced |
-| First aid | 1, 2, 3, 6, 7, 8 | sourced |
-| Nutrition | 1, 2, 3, 6, 7, 8 | sourced |
-| Sleep and health | 1, 2, 3, 6, 7, 8 | sourced |
-| Medical ethics | 6, 7, 8 | sourced |
-| Global health | 6, 7, 8 | sourced |
+| [The human body](human-body/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Medicine](medicine/README.md) | 6, 7, 8 | sourced |
+| [Anatomy](anatomy/README.md) | 6, 7, 8 | sourced |
+| [Physiology](physiology/README.md) | 6, 7, 8 | sourced |
+| [Pathology](pathology/README.md) | 6, 7, 8 | sourced |
+| [Pharmacology](pharmacology/README.md) | 6, 7, 8 | sourced |
+| [Public health](public-health/README.md) | 6, 7, 8 | sourced |
+| [Epidemiology](epidemiology/README.md) | 6, 7, 8 | sourced |
+| [Internal medicine](internal-medicine/README.md) | 6, 7, 8 | sourced |
+| [Surgery](surgery/README.md) | 6, 7, 8 | sourced |
+| [Paediatrics](paediatrics/README.md) | 6, 7, 8 | sourced |
+| [Psychiatry](psychiatry/README.md) | 6, 7, 8 | sourced |
+| [Obstetrics and gynaecology](obstetrics-and-gynaecology/README.md) | 6, 7, 8 | sourced |
+| [Emergency medicine](emergency-medicine/README.md) | 6, 7, 8 | sourced |
+| [First aid](first-aid/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Nutrition](nutrition/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Sleep and health](sleep-and-health/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Medical ethics](medical-ethics/README.md) | 6, 7, 8 | sourced |
+| [Global health](global-health/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 
-- [OpenStax, Anatomy and Physiology 2e](https://openstax.org/details/books/anatomy-and-physiology-2e) — CC-BY-NC-SA-4.0 (noncommercial)
+- [Boundless, Anatomy and Physiology (LibreTexts edition)](https://med.libretexts.org/Bookshelves/Anatomy_and_Physiology/Anatomy_and_Physiology_(Boundless)) — CC-BY-SA-4.0 (open)
+- [NCI SEER Training Modules: Anatomy and Physiology](https://training.seer.cancer.gov/anatomy/) — public-domain-US (open)
 - [MedlinePlus](https://medlineplus.gov) — public-domain-US (NLM parts only) (mixed)
 - [WHO datasets (data.who.int)](https://data.who.int) — CC-BY-4.0 with WHO terms (open)
 - [WHO publications](https://www.who.int) — CC-BY-NC-SA-3.0-IGO (ICD-11: CC-BY-ND-3.0-IGO) (noncommercial)
+- [CDC and ATSDR web content](https://www.cdc.gov) — public-domain-US (open)
 - [StatPearls (NCBI Bookshelf)](https://www.ncbi.nlm.nih.gov/books/NBK430685/) — CC-BY-NC-ND-4.0 (link-only)

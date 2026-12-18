@@ -5,25 +5,25 @@ Part of 042 Law, in 04 Business, administration and law.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Law | 6, 7, 8 | sourced |
-| Constitutional law | 6, 7, 8 | sourced |
-| Criminal law | 6, 7, 8 | sourced |
-| Contract law | 6, 7, 8 | sourced |
-| Tort and civil liability | 6, 7, 8 | sourced |
-| Property law | 6, 7, 8 | sourced |
-| Family law | 6, 7, 8 | sourced |
-| Labour and employment law | 6, 7, 8 | sourced |
-| Company and commercial law | 6, 7, 8 | sourced |
-| International law | 6, 7, 8 | sourced |
-| Human rights law | 6, 7, 8 | sourced |
-| Intellectual property | 6, 7, 8 | sourced |
-| Tax law | 6, 7, 8 | sourced |
-| Environmental law | 6, 7, 8 | sourced |
-| Technology, privacy and data law | 6, 7, 8 | sourced |
-| Israeli law | 6, 7, 8 | sourced |
-| Legal reasoning and writing | 6, 7, 8 | sourced |
-| Jewish law (halakha) | 6, 7, 8 | sourced |
-| Islamic law | 6, 7, 8 | sourced |
+| [Law](law/README.md) | 6, 7, 8 | sourced |
+| [Constitutional law](constitutional-law/README.md) | 6, 7, 8 | sourced |
+| [Criminal law](criminal-law/README.md) | 6, 7, 8 | sourced |
+| [Contract law](contract-law/README.md) | 6, 7, 8 | sourced |
+| [Tort and civil liability](tort-law/README.md) | 6, 7, 8 | sourced |
+| [Property law](property-law/README.md) | 6, 7, 8 | sourced |
+| [Family law](family-law/README.md) | 6, 7, 8 | sourced |
+| [Labour and employment law](labour-law/README.md) | 6, 7, 8 | sourced |
+| [Company and commercial law](company-law/README.md) | 6, 7, 8 | sourced |
+| [International law](international-law/README.md) | 6, 7, 8 | sourced |
+| [Human rights law](human-rights-law/README.md) | 6, 7, 8 | sourced |
+| [Intellectual property](intellectual-property/README.md) | 6, 7, 8 | sourced |
+| [Tax law](tax-law/README.md) | 6, 7, 8 | sourced |
+| [Environmental law](environmental-law/README.md) | 6, 7, 8 | sourced |
+| [Technology, privacy and data law](technology-and-data-law/README.md) | 6, 7, 8 | sourced |
+| [Israeli law](israeli-law/README.md) | 6, 7, 8 | sourced |
+| [Legal reasoning and writing](legal-reasoning/README.md) | 6, 7, 8 | sourced |
+| [Jewish law (halakha)](jewish-law/README.md) | 6, 7, 8 | sourced |
+| [Islamic law](islamic-law/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

@@ -5,13 +5,13 @@ Part of 003 Personal skills and development, in 00 Generic programmes and qualif
 
 | Subject | Levels | Status |
 |---|---|---|
-| Study skills and learning how to learn | 2, 3 | sourced |
-| Personal finance basics | 2, 3 | sourced |
-| Critical thinking | 3, 6, 7 | sourced |
-| Communication and public speaking | 3, 6, 7 | sourced |
-| Time management and planning | 3, 6, 7 | sourced |
-| Wellbeing and resilience | 1, 2, 3 | sourced |
-| Careers and job seeking | 3, 6, 7 | sourced |
+| [Study skills and learning how to learn](study-skills/README.md) | 2, 3 | sourced |
+| [Personal finance basics](personal-finance/README.md) | 2, 3 | sourced |
+| [Critical thinking](critical-thinking/README.md) | 3, 6, 7 | sourced |
+| [Communication and public speaking](communication-skills/README.md) | 3, 6, 7 | sourced |
+| [Time management and planning](time-management/README.md) | 3, 6, 7 | sourced |
+| [Wellbeing and resilience](wellbeing-and-resilience/README.md) | 1, 2, 3 | sourced |
+| [Careers and job seeking](careers-and-job-seeking/README.md) | 3, 6, 7 | sourced |
 
 ## Sources for this field
 

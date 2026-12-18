@@ -7,6 +7,44 @@
 
 - [Real analysis](01-real-analysis.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Real number system
+- Sequences and series
+- Continuity
+- Differentiation
+- Riemann integration
+- Uniform convergence
+- Metric spaces
+
+Written: [01](01-real-analysis.md)
+
+### Master's (level 7)
+
+- Lebesgue measure and integration
+- Lp spaces
+- Banach and Hilbert spaces
+- Fourier analysis
+- Distributions
+- Spectral theory
+
+Written: [01](01-real-analysis.md)
+
+### Doctorate (level 8)
+
+- Harmonic analysis
+- Geometric measure theory
+- Regularity theory for PDEs
+- Analysis on metric spaces
+- Estimates and proof techniques
+
+Written: none yet
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

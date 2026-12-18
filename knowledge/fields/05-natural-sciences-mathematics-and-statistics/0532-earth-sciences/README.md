@@ -5,17 +5,17 @@ Part of 053 Physical sciences, in 05 Natural sciences, mathematics and statistic
 
 | Subject | Levels | Status |
 |---|---|---|
-| Earth science and geography | 1, 2, 3, 6, 7, 8 | sourced |
-| Geology | 1, 2, 3, 6, 7, 8 | sourced |
-| Mineralogy and petrology | 6, 7, 8 | sourced |
-| Oceanography | 6, 7, 8 | sourced |
-| Meteorology | 1, 2, 3, 6, 7, 8 | sourced |
-| Hydrology | 6, 7, 8 | sourced |
-| Earthquakes and volcanoes | 1, 2, 3, 6, 7, 8 | sourced |
-| Physical geography | 1, 2, 3, 6, 7, 8 | sourced |
-| Maps and GIS | 3, 6, 7 | sourced |
-| Soil science | 6, 7, 8 | sourced |
-| Paleontology | 6, 7, 8 | sourced |
+| [Earth science and geography](earth-science/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Geology](geology/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Mineralogy and petrology](mineralogy/README.md) | 6, 7, 8 | sourced |
+| [Oceanography](oceanography/README.md) | 6, 7, 8 | sourced |
+| [Meteorology](meteorology/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Hydrology](hydrology/README.md) | 6, 7, 8 | sourced |
+| [Earthquakes and volcanoes](seismology-and-volcanology/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Physical geography](physical-geography/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Maps and GIS](maps-and-gis/README.md) | 3, 6, 7 | sourced |
+| [Soil science](soil-science/README.md) | 6, 7, 8 | sourced |
+| [Paleontology](paleontology/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

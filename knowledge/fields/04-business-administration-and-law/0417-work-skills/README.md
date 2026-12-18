@@ -5,9 +5,9 @@ Part of 041 Business and administration, in 04 Business, administration and law.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Work skills | 3, 4, 5 | sourced |
-| Teamwork | 3, 4, 5 | sourced |
-| Negotiation | 6, 7, 8 | sourced |
+| [Work skills](work-skills/README.md) | 3, 4, 5 | sourced |
+| [Teamwork](teamwork/README.md) | 3, 4, 5 | sourced |
+| [Negotiation](negotiation/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

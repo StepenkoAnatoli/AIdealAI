@@ -5,15 +5,15 @@ Part of 022 Humanities (except languages), in 02 Arts and humanities.
 
 | Subject | Levels | Status |
 |---|---|---|
-| World religions | 1, 2, 3, 6, 7, 8 | sourced |
-| Judaism | 1, 2, 3, 6, 7, 8 | sourced |
-| Christianity | 1, 2, 3, 6, 7, 8 | sourced |
-| Islam | 1, 2, 3, 6, 7, 8 | sourced |
-| Hinduism | 1, 2, 3, 6, 7, 8 | sourced |
-| Buddhism | 1, 2, 3, 6, 7, 8 | sourced |
-| Sikhism and other traditions | 1, 2, 3, 6, 7, 8 | sourced |
-| Comparative religion | 6, 7, 8 | sourced |
-| Secularism and non-religious worldviews | 1, 2, 3, 6, 7, 8 | sourced |
+| [World religions](world-religions/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Judaism](judaism/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Christianity](christianity/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Islam](islam/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Hinduism](hinduism/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Buddhism](buddhism/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Sikhism and other traditions](sikhism-and-other-traditions/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Comparative religion](comparative-religion/README.md) | 6, 7, 8 | sourced |
+| [Secularism and non-religious worldviews](secularism-and-non-religious-views/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
 
 ## Sources for this field
 

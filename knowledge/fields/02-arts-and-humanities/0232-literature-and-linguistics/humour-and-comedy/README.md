@@ -18,6 +18,66 @@ Jokes in the lessons are written for this library or are traditional public-doma
 - [More jokes and comic writing](09-more-jokes-and-comic-writing.md)
 - [Humour studies as a research field](10-humour-studies-research.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Primary and lower secondary (levels 1, 2)
+
+- Jokes and riddles
+- Funny stories
+- Wordplay
+- Slapstick
+- Making others laugh kindly
+- Comic characters
+
+Written: [02](02-kinds-of-jokes.md), [04](04-jokes-collection.md), [08](08-humour-for-children.md), [09](09-more-jokes-and-comic-writing.md)
+
+### Upper secondary (level 3)
+
+- Satire
+- Irony
+- Comic timing
+- Comedy genres
+- Writing jokes
+- Humour and offence
+
+Written: [01](01-how-humour-works.md), [02](02-kinds-of-jokes.md), [03](03-writing-and-telling-jokes.md), [04](04-jokes-collection.md), [09](09-more-jokes-and-comic-writing.md)
+
+### Bachelor's (level 6)
+
+- Theories of humour
+- History of comedy
+- Stand-up
+- Comedy writing
+- Humour across cultures
+- Comedy in film and television
+
+Written: [01](01-how-humour-works.md), [02](02-kinds-of-jokes.md), [03](03-writing-and-telling-jokes.md), [04](04-jokes-collection.md), [05](05-linguistics-of-humour.md), [06](06-psychology-and-neuroscience-of-humour.md), [09](09-more-jokes-and-comic-writing.md)
+
+### Master's (level 7)
+
+- Psychology of humour
+- Linguistics of humour
+- Political satire
+- Comedy performance
+- Humour and health
+- Research methods
+
+Written: [05](05-linguistics-of-humour.md), [06](06-psychology-and-neuroscience-of-humour.md), [07](07-computational-humour.md), [10](10-humour-studies-research.md)
+
+### Doctorate (level 8)
+
+- Debates on humour and offence
+- Computational humour
+- Humour and cognition
+- Comedy and social change
+- Cross-cultural humour
+- Experimental and textual methods
+
+Written: [07](07-computational-humour.md), [10](10-humour-studies-research.md)
+
+
 ## Sources
 
 - [Wikisource](https://en.wikisource.org) — CC-BY-SA-4.0 OR GFDL (open)

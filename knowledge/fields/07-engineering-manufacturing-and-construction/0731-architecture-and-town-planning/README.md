@@ -5,13 +5,13 @@ Part of 073 Architecture and construction, in 07 Engineering, manufacturing and 
 
 | Subject | Levels | Status |
 |---|---|---|
-| Architecture and town planning | 6, 7, 8 | sourced |
-| Architectural design | 6, 7, 8 | sourced |
-| Urban planning | 6, 7, 8 | sourced |
-| Landscape architecture | 6, 7, 8 | sourced |
-| History of architecture | 6, 7, 8 | sourced |
-| Sustainable and green buildings | 6, 7, 8 | sourced |
-| Surveying | 3, 4, 5 | sourced |
+| [Architecture and town planning](architecture/README.md) | 6, 7, 8 | sourced |
+| [Architectural design](architectural-design/README.md) | 6, 7, 8 | sourced |
+| [Urban planning](urban-planning/README.md) | 6, 7, 8 | sourced |
+| [Landscape architecture](landscape-architecture/README.md) | 6, 7, 8 | sourced |
+| [History of architecture](history-of-architecture/README.md) | 6, 7, 8 | sourced |
+| [Sustainable and green buildings](sustainable-buildings/README.md) | 6, 7, 8 | sourced |
+| [Surveying](surveying/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

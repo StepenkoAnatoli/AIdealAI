@@ -5,12 +5,12 @@ Part of 011 Education, in 01 Education.
 
 | Subject | Levels | Status |
 |---|---|---|
-| How people learn | 6, 7, 8 | sourced |
-| Curriculum design and assessment | 6, 7, 8 | sourced |
-| Educational psychology | 6, 7, 8 | sourced |
-| Special and inclusive education | 6, 7, 8 | sourced |
-| History of education | 6, 7, 8 | sourced |
-| Online and distance learning | 6, 7, 8 | sourced |
+| [How people learn](learning-science/README.md) | 6, 7, 8 | sourced |
+| [Curriculum design and assessment](curriculum-and-assessment/README.md) | 6, 7, 8 | sourced |
+| [Educational psychology](educational-psychology/README.md) | 6, 7, 8 | sourced |
+| [Special and inclusive education](special-and-inclusive-education/README.md) | 6, 7, 8 | sourced |
+| [History of education](history-of-education/README.md) | 6, 7, 8 | sourced |
+| [Online and distance learning](online-and-distance-learning/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

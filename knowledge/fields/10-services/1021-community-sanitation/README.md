@@ -5,9 +5,9 @@ Part of 102 Hygiene and occupational health services, in 10 Services.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Water and sanitation | 3, 4, 5 | sourced |
-| Public hygiene | 3, 4, 5 | sourced |
-| Pest control | 3, 4, 5 | sourced |
+| [Water and sanitation](sanitation/README.md) | 3, 4, 5 | sourced |
+| [Public hygiene](public-hygiene/README.md) | 3, 4, 5 | sourced |
+| [Pest control](pest-control/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

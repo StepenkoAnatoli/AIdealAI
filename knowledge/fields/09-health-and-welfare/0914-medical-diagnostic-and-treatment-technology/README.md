@@ -5,12 +5,12 @@ Part of 091 Health, in 09 Health and welfare.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Medical technology | 5, 6 | sourced |
-| Medical imaging | 6, 7, 8 | sourced |
-| Laboratory medicine | 6, 7, 8 | sourced |
-| Paramedic practice | 3, 4, 5 | sourced |
-| Optometry | 6, 7, 8 | sourced |
-| Audiology | 6, 7, 8 | sourced |
+| [Medical technology](medical-technology/README.md) | 5, 6 | sourced |
+| [Medical imaging](medical-imaging/README.md) | 6, 7, 8 | sourced |
+| [Laboratory medicine](laboratory-medicine/README.md) | 6, 7, 8 | sourced |
+| [Paramedic practice](paramedic-practice/README.md) | 3, 4, 5 | sourced |
+| [Optometry](optometry/README.md) | 6, 7, 8 | sourced |
+| [Audiology](audiology/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

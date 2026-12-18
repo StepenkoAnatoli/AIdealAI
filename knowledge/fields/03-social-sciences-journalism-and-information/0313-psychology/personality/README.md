@@ -8,6 +8,45 @@
 - [Personality](01-personality.md)
 - [Personality Science](02-personality-science.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Trait theories
+- Psychodynamic theories
+- Humanistic theories
+- Social-cognitive theories
+- Personality assessment
+- Personality and behaviour
+
+Written: [01](01-personality.md)
+
+### Master's (level 7)
+
+- Five-factor model
+- Personality development
+- Personality disorders
+- Psychometrics
+- Behavioural genetics
+- Personality and health
+
+Written: [02](02-personality-science.md)
+
+### Doctorate (level 8)
+
+- Stability and change debates
+- Personality and culture
+- Genetic and environmental influences
+- Digital footprints and personality
+- Personality and life outcomes
+- Psychometric and longitudinal methods
+
+Written: [02](02-personality-science.md)
+
+
 ## Sources
 
-- [OpenStax, Psychology 2e](https://openstax.org/details/books/psychology-2e) — CC-BY-NC-SA-4.0 (noncommercial)
+- [William James, The Principles of Psychology, volume 1 (1890)](https://www.gutenberg.org/ebooks/57628) — public-domain-US (open)
+- [William James, The Principles of Psychology, volume 2 (1890)](https://www.gutenberg.org/ebooks/57634) — public-domain-US (open)

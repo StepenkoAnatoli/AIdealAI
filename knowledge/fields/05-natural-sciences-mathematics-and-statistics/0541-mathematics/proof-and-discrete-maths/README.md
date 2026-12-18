@@ -7,6 +7,35 @@
 
 - [Logic and proof](01-logic-and-proof.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Logic and methods of proof
+- Sets and functions
+- Mathematical induction
+- Counting principles
+- Introduction to graph theory
+- Relations and equivalence
+- Recurrence relations
+- Elementary number theory
+
+Written: [01](01-logic-and-proof.md)
+
+### Master's (level 7)
+
+- Advanced combinatorics
+- Design and analysis of algorithms
+- Formal logic and computability
+- Probabilistic method
+- Coding theory
+- Formal proof and proof assistants
+
+Written: none yet
+
+
 ## Sources
 
 - [ProofWiki](https://proofwiki.org) — CC-BY-SA-3.0 OR GFDL (open)

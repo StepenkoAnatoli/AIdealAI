@@ -5,12 +5,12 @@ Part of 101 Personal services, in 10 Services.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Sport and physical education | 1, 2, 3, 6, 7, 8 | sourced |
-| Sports coaching | 3, 4, 5 | sourced |
-| Sports science | 6, 7, 8 | sourced |
-| Exercise and fitness | 1, 2, 3, 6, 7, 8 | sourced |
-| Rules of major sports | 1, 2, 3, 6, 7, 8 | sourced |
-| Chess and mind sports | 1, 2, 3, 6, 7, 8 | sourced |
+| [Sport and physical education](sport/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Sports coaching](coaching/README.md) | 3, 4, 5 | sourced |
+| [Sports science](sports-science/README.md) | 6, 7, 8 | sourced |
+| [Exercise and fitness](exercise-and-fitness/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Rules of major sports](rules-of-sports/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
+| [Chess and mind sports](chess-and-mind-sports/README.md) | 1, 2, 3, 6, 7, 8 | sourced |
 
 ## Sources for this field
 

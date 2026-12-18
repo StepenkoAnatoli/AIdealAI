@@ -7,11 +7,54 @@
 
 - [Building Android apps](01-android-apps.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Mobile platforms and ecosystems
+- App lifecycle
+- User interface layouts
+- Native and cross-platform frameworks
+- Local storage and data sync
+- Using device sensors
+- Networking and APIs
+- Publishing to app stores
+
+Written: [01](01-android-apps.md)
+
+### Master's (level 7)
+
+- Mobile architecture patterns
+- Performance and battery efficiency
+- Mobile security and privacy
+- Offline-first design
+- On-device machine learning
+- Accessibility on mobile
+- Testing at scale
+
+Written: none yet
+
+### Doctorate (level 8)
+
+- Mobile privacy and permission research
+- Energy profiling methods
+- Context-aware computing
+- App store ecosystem analysis
+- Mobile human-computer interaction studies
+- Edge and on-device AI
+
+Written: none yet
+
+
 ## Sources
 
 - [Python documentation](https://docs.python.org/3/) — PSF-2.0 (text); PSF-2.0 OR 0BSD (examples) (open)
 - [MDN Web Docs](https://developer.mozilla.org) — CC-BY-SA-2.5-or-later (prose); CC0-1.0 or MIT (code) (open)
-- [Allen Downey, Think Python 2e](https://greenteapress.com/wp/think-python-2e/) — CC-BY-NC-3.0 (noncommercial)
+- [Swaroop C H, A Byte of Python (Python 3)](https://python.swaroopch.com/) — CC-BY-SA-4.0 (open)
+- [Miller, Ranum, Elkner, Wentworth, Downey, Meyers and Mitchell, How to Think Like a Computer Scientist: Interactive Edition (Python 3)](https://runestone.academy/ns/books/published/thinkcspy/index.html) — GFDL-1.3-or-later (open)
 - [Abelson and Sussman, Structure and Interpretation of Computer Programs, 2nd ed.](https://mitpress.mit.edu/sites/default/files/sicp/index.html) — CC-BY-SA-4.0 (to confirm) (unverified)
-- [Scott Chacon and Ben Straub, Pro Git](https://git-scm.com/book/en/v2) — CC-BY-NC-SA-3.0 (noncommercial)
+- [Software Carpentry, Version Control with Git](https://swcarpentry.github.io/git-novice/) — CC-BY-4.0 (open)
+- [GitHub Docs (github/docs repository)](https://docs.github.com) — CC-BY-4.0 (open)
 - [Pat Morin, Open Data Structures](https://opendatastructures.org) — CC-BY-2.5-CA (open)

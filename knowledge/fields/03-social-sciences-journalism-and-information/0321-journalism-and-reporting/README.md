@@ -5,12 +5,12 @@ Part of 032 Journalism and information, in 03 Social sciences, journalism and in
 
 | Subject | Levels | Status |
 |---|---|---|
-| Journalism and checking facts | 6, 7, 8 | sourced |
-| News writing | 6, 7, 8 | sourced |
-| Media literacy | 1, 2, 3 | sourced |
-| Fact-checking and verification | 6, 7, 8 | sourced |
-| Public relations | 6, 7, 8 | sourced |
-| Data journalism | 6, 7, 8 | sourced |
+| [Journalism and checking facts](journalism/README.md) | 6, 7, 8 | sourced |
+| [News writing](news-writing/README.md) | 6, 7, 8 | sourced |
+| [Media literacy](media-literacy/README.md) | 1, 2, 3 | sourced |
+| [Fact-checking and verification](fact-checking/README.md) | 6, 7, 8 | sourced |
+| [Public relations](public-relations/README.md) | 6, 7, 8 | sourced |
+| [Data journalism](data-journalism/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

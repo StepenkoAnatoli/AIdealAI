@@ -9,11 +9,55 @@
 - [JavaScript in the browser](02-javascript-in-the-browser.md)
 - [HTTP, APIs and servers](03-http-apis-and-servers.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Upper secondary (level 3)
+
+- How websites work
+- HTML structure
+- CSS styling and layout
+- Basic JavaScript
+- Responsive design
+- Accessibility basics
+- Publishing a simple site
+
+Written: [01](01-html-and-css.md), [02](02-javascript-in-the-browser.md), [03](03-http-apis-and-servers.md)
+
+### Bachelor's (level 6)
+
+- HTTP and the client-server model
+- Front-end frameworks
+- Server-side programming
+- REST APIs
+- Databases for web apps
+- Authentication and sessions
+- Web security vulnerabilities
+- Testing and deployment
+
+Written: [01](01-html-and-css.md), [02](02-javascript-in-the-browser.md), [03](03-http-apis-and-servers.md)
+
+### Master's (level 7)
+
+- Web application architecture
+- Performance optimisation
+- Progressive web apps
+- Real-time web technologies
+- Scalable back-end design
+- Advanced web security
+- Web standards and accessibility compliance
+
+Written: none yet
+
+
 ## Sources
 
 - [Python documentation](https://docs.python.org/3/) — PSF-2.0 (text); PSF-2.0 OR 0BSD (examples) (open)
 - [MDN Web Docs](https://developer.mozilla.org) — CC-BY-SA-2.5-or-later (prose); CC0-1.0 or MIT (code) (open)
-- [Allen Downey, Think Python 2e](https://greenteapress.com/wp/think-python-2e/) — CC-BY-NC-3.0 (noncommercial)
+- [Swaroop C H, A Byte of Python (Python 3)](https://python.swaroopch.com/) — CC-BY-SA-4.0 (open)
+- [Miller, Ranum, Elkner, Wentworth, Downey, Meyers and Mitchell, How to Think Like a Computer Scientist: Interactive Edition (Python 3)](https://runestone.academy/ns/books/published/thinkcspy/index.html) — GFDL-1.3-or-later (open)
 - [Abelson and Sussman, Structure and Interpretation of Computer Programs, 2nd ed.](https://mitpress.mit.edu/sites/default/files/sicp/index.html) — CC-BY-SA-4.0 (to confirm) (unverified)
-- [Scott Chacon and Ben Straub, Pro Git](https://git-scm.com/book/en/v2) — CC-BY-NC-SA-3.0 (noncommercial)
+- [Software Carpentry, Version Control with Git](https://swcarpentry.github.io/git-novice/) — CC-BY-4.0 (open)
+- [GitHub Docs (github/docs repository)](https://docs.github.com) — CC-BY-4.0 (open)
 - [Pat Morin, Open Data Structures](https://opendatastructures.org) — CC-BY-2.5-CA (open)

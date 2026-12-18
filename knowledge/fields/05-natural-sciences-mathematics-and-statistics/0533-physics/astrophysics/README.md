@@ -7,10 +7,47 @@
 
 - [Stars](01-stars.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Radiation and spectra
+- Stellar atmospheres
+- Stellar structure
+- Compact objects
+- Interstellar medium
+- Galaxies
+
+Written: [01](01-stars.md)
+
+### Master's (level 7)
+
+- Radiative transfer
+- Accretion physics
+- High-energy astrophysics
+- Galactic dynamics
+- Computational astrophysics
+
+Written: [01](01-stars.md)
+
+### Doctorate (level 8)
+
+- Growth of supermassive black holes
+- Star formation
+- Gravitational-wave sources
+- Supernova explosion mechanisms
+- Observational and simulation methods
+
+Written: none yet
+
+
 ## Sources
 
 - [Benjamin Crowell, Light and Matter (physics)](https://www.lightandmatter.com/lm/) — CC-BY-SA-3.0-US (open)
-- [OpenStax, University Physics](https://openstax.org/details/books/university-physics-volume-1) — CC-BY-NC-SA-4.0 (noncommercial)
+- [Jeffrey W. Schnick, Calculus-Based Physics (LibreTexts edition)](https://phys.libretexts.org/Bookshelves/University_Physics/Book%3A_Calculus-Based_Physics_(Schnick)/) — CC-BY-SA-2.5 (open)
+- [Martin, Neary, Rinaldo and Woodman, Introductory Physics: Building Models to Describe Our World (LibreTexts edition)](https://phys.libretexts.org/Bookshelves/University_Physics/Book:_Introductory_Physics_-_Building_Models_to_Describe_Our_World_(Martin_Neary_Rinaldo_and_Woodman)) — CC-BY-SA-4.0 (open)
 - [MIT OpenCourseWare](https://ocw.mit.edu) — CC-BY-NC-SA-4.0 (noncommercial)
 - [The Feynman Lectures on Physics (online edition)](https://www.feynmanlectures.caltech.edu) — all-rights-reserved (link-only)
 - [NIST CODATA fundamental physical constants](https://physics.nist.gov/cuu/Constants/) — US-SRD-copyright (link-only)

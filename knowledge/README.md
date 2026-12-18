@@ -6,8 +6,9 @@ A library of what people learn at school, in vocational training and at universi
 
 | Path | What it is |
 |---|---|
-| `index.json` | The subject map: 11 broad fields, 29 narrow, 80 detailed, 579 subjects, each with school or university levels and suggested sources |
-| `sources.json` | 88 sources, each with its licence, licence class, the page where the licence was checked, and file URLs and sizes where it can be downloaded |
+| `index.json` | The subject map: 11 broad fields, 29 narrow, 80 detailed, 580 subjects, each with school or university levels and suggested sources |
+| `syllabus.json` | For every subject, the topics a full course covers at each stage from primary school to doctorate |
+| `sources.json` | 110 sources, each with its licence, licence class, the page where the licence was checked, and file URLs and sizes where it can be downloaded |
 | `fields/` | One folder per field and subject. Filled subjects hold full lessons (`NN-topic.md`); every folder has a generated `README.md` |
 | `tool.cjs` | Checker, README builder, corpus builder and downloader (Node, no dependencies) |
 | `knowledge.test.cjs` | Tests, run with `node --test knowledge/knowledge.test.cjs` |
@@ -25,19 +26,20 @@ Our own judgement, not UNESCO's, decided these placements, and they are marked i
 
 ## Lessons
 
-165 lessons, about 486,000 words, fill 77 subjects. Levels run from primary school (ISCED 1) to doctorate (ISCED 8); psychology, ethics and humour now have lessons at every stage:
+188 lessons, about 553,000 words, fill 87 subjects. Levels run from primary school (ISCED 1) to doctorate (ISCED 8); psychology, ethics and humour have lessons at every stage, and maths, physics and computing now reach graduate and doctoral level:
 
 - **Economics:** 7 lessons, from scarcity to how GDP and poverty are measured
 - **History:** 8 lessons, from historical method and prehistory to today
-- **Mathematics:** arithmetic, algebra, geometry, trigonometry, calculus (4), linear algebra (3), proof, number theory, abstract algebra, combinatorics, graph theory, set theory, real and complex analysis, differential equations (2), numerical analysis, optimisation, topology and the maths of cryptography
+- **Mathematics:** arithmetic, algebra, geometry, trigonometry, calculus (4), linear algebra (3), proof, number theory (2), abstract algebra (2), combinatorics, graph theory, set theory, real and complex analysis, measure theory and functional analysis, differential geometry, Galois theory, analytic and algebraic number theory, puzzles and games for children, differential equations (2), numerical analysis, optimisation, topology and the maths of cryptography
 - **Statistics:** probability, statistics and data, and probability theory
-- **Physics:** mechanics, electromagnetism, optics, fluids, acoustics, quantum mechanics (2), relativity (2), statistical mechanics, nuclear and particle physics, condensed matter, plasma and medical physics, with astronomy, astrophysics, cosmology and planetary science
+- **Physics:** mechanics, electromagnetism, optics, fluids, acoustics, science for young explorers, quantum mechanics (3, up to quantum field theory), relativity (3, up to black holes and gravitational waves), statistical mechanics, nuclear and particle physics (2, up to the Standard Model and beyond), condensed matter (2, up to quantum materials), plasma and medical physics, with astronomy, astrophysics, cosmology and planetary science
 - **Chemistry:** 3 lessons; **Biology:** 3 lessons
-- **Coding and computing:** programming (8), algorithms (2), web development (3), software engineering (2), mobile apps, computer architecture, operating systems (2), compilers, distributed and embedded systems, SQL and database design, networks, cybersecurity, system administration, cryptography, theory of computation (2) and quantum computing
-- **Artificial intelligence:** 5 lessons, including how small models run on phones
+- **Coding and computing:** programming (9, from coding for kids), algorithms (2), web development (3), software engineering (2), mobile apps, computer architecture, operating systems (2), compilers, distributed and embedded systems, SQL and database design, networks, cybersecurity, system administration, cryptography, theory of computation (2) and quantum computing
+- **Artificial intelligence:** 6 lessons, including how small models run on phones and open models trained on open data; machine learning theory, training large models, natural language processing (with Hebrew) and reinforcement learning, one each
+- **AI engineering:** 4 lessons on building with language models: prompts and context, structured outputs and function calling; embeddings, hybrid search and retrieval (the way AIdealAI can search this library); agents, tools, memory and the Model Context Protocol; evaluation, observability and LLMOps. Also AI safety (guardrails, prompt injection, the EU AI Act and NIST framework) and data pipelines for machine learning
 - **Psychology:** 23 lessons, from a children's lesson on feelings and friendship through research methods, cognition, the brain, emotions, development, social psychology, personality, mental health and wellbeing, to graduate lessons on advanced statistics, cognitive science, psychotherapy research, the philosophy of psychology and doing doctoral research. Studies that failed to replicate or are disputed are labelled as such, and the mental health lessons point to emergency services and crisis lines and give no diagnosis
 - **Humour:** 10 lessons, from jokes and riddles for children to how humour works, kinds of jokes, writing and telling jokes (and when not to joke), the linguistics, psychology and neuroscience of humour, computational humour and humour research. About 155 original, family-friendly jokes. No comedian's material is copied, and no joke targets a group of people
-- **Ethics:** 12 lessons: right and wrong for children, ethical theories, honesty, kindness, benefiting humanity, metaethics, bioethics, justice and the state, and four on technology and AI (helpful AI, privacy and fairness, AI alignment research, ethics of technology), drawing on UNESCO's 2021 Recommendation and the OECD AI principles
+- **Ethics:** 13 lessons: right and wrong for children, ethical theories, honesty, kindness, benefiting humanity, metaethics, bioethics, justice and the state, and five on technology and AI (helpful AI, privacy and fairness, AI alignment research, ethics of technology), and honest advice versus flattery (why an assistant should not just agree), drawing on UNESCO's 2021 Recommendation and the OECD AI principles
 - **Building trades:** 5 lessons; **Civil engineering:** 1; **Electrician:** 1 (safety and principles only)
 
 Each lesson has the same shape: teaching sections, worked examples, common mistakes, key terms, check-yourself questions with answers, and sources. Facts were limited to well-established ones; dates, constants and statistics that the writer was not sure of were checked against official or academic pages, and anything that could not be confirmed was left out or marked as approximate or debated. Every calculation and every program output was re-run. Contested topics give each side as its own supporters and critics would. Safety topics teach principles and say that local codes and licensed professionals apply.
@@ -54,7 +56,11 @@ Each lesson has the same shape: teaching sections, worked examples, common mista
 
 Decided on 2026-12-18: AIdealAI uses only sources that are free to reuse for any purpose, so that it can be sold or licensed later. Only `open` sources are downloaded or go into the corpus; `tool.cjs check` fails if any other class lists files to download. The lessons are written in our own words and may name noncommercial books as further reading, but copy nothing from them.
 
-Each source's licence was read on its own official page on 2026-12-18; `checked_at` in `sources.json` says which page. Two surprises: OpenStax books are CC BY-NC-SA 4.0, not CC BY, and FRED and the IMF forbid use of their data for AI training.
+Each source's licence was read on its own official page on 2026-12-18; `checked_at` in `sources.json` says which page. Two surprises: OpenStax books are CC BY-NC-SA 4.0, not CC BY, and FRED and the IMF forbid use of their data for AI training. OpenStax's own pages also contradict each other (some older editions say CC BY 4.0, while the Economics 2e page says the books may not be used to train language models without permission), so subjects now point to replacements that allow any use instead: the Boundless books (economics, sociology, biology, anatomy, world history, art history), The American Yawp, an American government text from Lumen, Evans's cultural anthropology, two introductory physics books, A Byte of Python, How to Think Like a Computer Scientist, Software Carpentry's Git lesson, GitHub Docs, US government material (CDC, NCI, the Federal Acquisition Regulation) and William James's Principles of Psychology. No modern psychology or general political science textbook free for any use was found yet; MIT OpenCourseWare and Yale Open Courses have no equally broad open replacement.
+
+## Path from school to doctorate
+
+`syllabus.json` lists, for every subject and every stage it is taught at (primary, lower and upper secondary, vocational, bachelor's, master's, doctorate), the topics a full course covers: 1,802 stages in all. The topics were written from widely taught curricula in plain words, without copying any published syllabus; the doctorate stages name research areas, open questions and methods. Each subject's README shows its path and which stages already have written lessons (188 stages so far), so the path doubles as the list of lessons still to write.
 
 ## Using it
 

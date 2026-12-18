@@ -5,9 +5,9 @@ Part of 011 Education, in 01 Education.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Teaching methods | 6 | sourced |
-| Classroom management | 6, 7, 8 | sourced |
-| Primary school teaching | 6, 7, 8 | sourced |
+| [Teaching methods](teaching-methods/README.md) | 6 | sourced |
+| [Classroom management](classroom-management/README.md) | 6, 7, 8 | sourced |
+| [Primary school teaching](primary-teaching/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

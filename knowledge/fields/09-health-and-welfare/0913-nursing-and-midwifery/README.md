@@ -5,9 +5,9 @@ Part of 091 Health, in 09 Health and welfare.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Nursing | 5, 6 | sourced |
-| Midwifery | 6, 7, 8 | sourced |
-| Community nursing | 6, 7, 8 | sourced |
+| [Nursing](nursing/README.md) | 5, 6 | sourced |
+| [Midwifery](midwifery/README.md) | 6, 7, 8 | sourced |
+| [Community nursing](community-nursing/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

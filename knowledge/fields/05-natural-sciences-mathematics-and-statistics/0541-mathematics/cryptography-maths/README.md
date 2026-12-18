@@ -7,6 +7,43 @@
 
 - [The mathematics of cryptography](01-maths-of-cryptography.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Modular arithmetic
+- Classical ciphers
+- Primes and factorisation
+- Public-key cryptography
+- RSA
+- Discrete logarithms
+- Hash functions
+
+Written: [01](01-maths-of-cryptography.md)
+
+### Master's (level 7)
+
+- Elliptic curve cryptography
+- Lattice cryptography
+- Provable security
+- Zero-knowledge proofs
+- Cryptanalysis
+
+Written: none yet
+
+### Doctorate (level 8)
+
+- Post-quantum cryptography
+- Fully homomorphic encryption
+- Security proofs and their assumptions
+- Hardness of lattice and other problems
+- Formal verification of protocols
+
+Written: none yet
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

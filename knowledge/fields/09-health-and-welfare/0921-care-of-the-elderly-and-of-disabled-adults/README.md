@@ -5,10 +5,12 @@ Part of 092 Welfare, in 09 Health and welfare.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Care of older and disabled adults | 3, 4, 5 | sourced |
-| Caregiving | 3, 4, 5 | sourced |
-| Dementia care | 3, 4, 5 | sourced |
+| [Care of older and disabled adults](elderly-care/README.md) | 3, 4, 5 | sourced |
+| [Caregiving](caregiving/README.md) | 3, 4, 5 | sourced |
+| [Dementia care](dementia-care/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 
 - [WHO publications](https://www.who.int) — CC-BY-NC-SA-3.0-IGO (ICD-11: CC-BY-ND-3.0-IGO) (noncommercial)
+- [NCI SEER Training Modules: Anatomy and Physiology](https://training.seer.cancer.gov/anatomy/) — public-domain-US (open)
+- [CDC and ATSDR web content](https://www.cdc.gov) — public-domain-US (open)

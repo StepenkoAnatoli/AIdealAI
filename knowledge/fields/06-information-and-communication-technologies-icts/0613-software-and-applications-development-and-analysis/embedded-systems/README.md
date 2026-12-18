@@ -7,11 +7,53 @@
 
 - [Embedded systems and microcontrollers](01-embedded-and-microcontrollers.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Microcontroller architecture
+- Embedded C programming
+- Sensors and actuators
+- Interrupts and timers
+- Communication buses
+- Real-time constraints
+- Power management
+
+Written: [01](01-embedded-and-microcontrollers.md)
+
+### Master's (level 7)
+
+- Real-time operating systems
+- Embedded system design
+- Hardware-software co-design
+- Embedded security
+- Safety-critical embedded systems
+- Internet of Things
+- Testing embedded software
+
+Written: none yet
+
+### Doctorate (level 8)
+
+- Cyber-physical systems
+- Energy harvesting systems
+- Machine learning on tiny devices
+- Verification of embedded systems
+- Security of IoT
+- Research methods for embedded systems
+
+Written: none yet
+
+
 ## Sources
 
 - [Python documentation](https://docs.python.org/3/) — PSF-2.0 (text); PSF-2.0 OR 0BSD (examples) (open)
 - [MDN Web Docs](https://developer.mozilla.org) — CC-BY-SA-2.5-or-later (prose); CC0-1.0 or MIT (code) (open)
-- [Allen Downey, Think Python 2e](https://greenteapress.com/wp/think-python-2e/) — CC-BY-NC-3.0 (noncommercial)
+- [Swaroop C H, A Byte of Python (Python 3)](https://python.swaroopch.com/) — CC-BY-SA-4.0 (open)
+- [Miller, Ranum, Elkner, Wentworth, Downey, Meyers and Mitchell, How to Think Like a Computer Scientist: Interactive Edition (Python 3)](https://runestone.academy/ns/books/published/thinkcspy/index.html) — GFDL-1.3-or-later (open)
 - [Abelson and Sussman, Structure and Interpretation of Computer Programs, 2nd ed.](https://mitpress.mit.edu/sites/default/files/sicp/index.html) — CC-BY-SA-4.0 (to confirm) (unverified)
-- [Scott Chacon and Ben Straub, Pro Git](https://git-scm.com/book/en/v2) — CC-BY-NC-SA-3.0 (noncommercial)
+- [Software Carpentry, Version Control with Git](https://swcarpentry.github.io/git-novice/) — CC-BY-4.0 (open)
+- [GitHub Docs (github/docs repository)](https://docs.github.com) — CC-BY-4.0 (open)
 - [Pat Morin, Open Data Structures](https://opendatastructures.org) — CC-BY-2.5-CA (open)

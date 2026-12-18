@@ -10,23 +10,23 @@ Part of 054 Mathematics and statistics, in 05 Natural sciences, mathematics and 
 | [Calculus](calculus/README.md) | 3, 6 | filled |
 | [Linear algebra](linear-algebra/README.md) | 6 | filled |
 | [Proof and discrete mathematics](proof-and-discrete-maths/README.md) | 6, 7 | filled |
-| Advanced mathematics | 7, 8 | sourced |
+| [Advanced mathematics](advanced-mathematics/README.md) | 7, 8 | filled |
 | [Number theory](number-theory/README.md) | 6, 7, 8 | filled |
 | [Abstract algebra](abstract-algebra/README.md) | 6, 7, 8 | filled |
 | [Real analysis](real-analysis/README.md) | 6, 7, 8 | filled |
 | [Complex analysis](complex-analysis/README.md) | 6, 7, 8 | filled |
 | [Differential equations](differential-equations/README.md) | 6, 7, 8 | filled |
 | [Topology](topology/README.md) | 6, 7, 8 | filled |
-| Differential geometry | 6, 7, 8 | sourced |
+| [Differential geometry](differential-geometry/README.md) | 6, 7, 8 | filled |
 | [Combinatorics](combinatorics/README.md) | 6, 7, 8 | filled |
 | [Graph theory](graph-theory/README.md) | 6, 7, 8 | filled |
 | [Set theory and mathematical logic](set-theory-and-logic/README.md) | 6, 7, 8 | filled |
 | [Numerical analysis](numerical-analysis/README.md) | 6, 7, 8 | filled |
 | [Optimisation](optimisation/README.md) | 6, 7, 8 | filled |
-| Mathematical modelling | 6, 7, 8 | sourced |
+| [Mathematical modelling](mathematical-modelling/README.md) | 6, 7, 8 | sourced |
 | [Mathematics of cryptography](cryptography-maths/README.md) | 6, 7, 8 | filled |
-| History of mathematics | 6, 7, 8 | sourced |
-| Puzzles and recreational mathematics | 1, 2, 3, 6, 7, 8 | sourced |
+| [History of mathematics](history-of-mathematics/README.md) | 6, 7, 8 | sourced |
+| [Puzzles and recreational mathematics](recreational-maths/README.md) | 1, 2, 3, 6, 7, 8 | filled |
 
 ## Sources for this field
 

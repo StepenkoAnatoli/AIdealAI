@@ -5,10 +5,10 @@ Part of 071 Engineering and engineering trades, in 07 Engineering, manufacturing
 
 | Subject | Levels | Status |
 |---|---|---|
-| Chemical engineering | 6, 7, 8 | sourced |
-| Process engineering | 6, 7, 8 | sourced |
-| Petroleum and refining | 6, 7, 8 | sourced |
-| Pharmaceutical engineering | 6, 7, 8 | sourced |
+| [Chemical engineering](chemical-engineering/README.md) | 6, 7, 8 | sourced |
+| [Process engineering](process-engineering/README.md) | 6, 7, 8 | sourced |
+| [Petroleum and refining](petroleum-and-refining/README.md) | 6, 7, 8 | sourced |
+| [Pharmaceutical engineering](pharmaceutical-engineering/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

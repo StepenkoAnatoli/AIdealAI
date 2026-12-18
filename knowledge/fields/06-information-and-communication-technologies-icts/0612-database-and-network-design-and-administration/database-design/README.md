@@ -7,6 +7,50 @@
 
 - [Database design](01-database-design.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Requirements gathering for data
+- Conceptual, logical and physical models
+- Entity-relationship modelling
+- Functional dependencies and normal forms
+- Denormalisation trade-offs
+- Data warehouse and star schemas
+- Choosing relational or NoSQL stores
+- Schema migration and versioning
+
+Written: [01](01-database-design.md)
+
+### Master's (level 7)
+
+- Distributed and partitioned database design
+- Replication and consistency models
+- Physical design and index selection
+- Temporal and spatial data modelling
+- Graph and document data modelling
+- Data governance and lineage
+- Benchmarking database designs
+- Privacy-preserving data design
+
+Written: none yet
+
+### Doctorate (level 8)
+
+- Learned indexes and self-tuning databases
+- Query optimisation theory
+- Consistency and availability trade-offs at scale
+- Schema evolution and data integration research
+- Databases for machine learning workloads
+- Provenance and explainability of data
+- Experimental methods and benchmark design
+- Formal verification of database systems
+
+Written: none yet
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

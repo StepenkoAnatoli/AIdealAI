@@ -7,6 +7,45 @@
 
 - [Bioethics](01-bioethics.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Principles of bioethics
+- Informed consent
+- Confidentiality
+- Beginning-of-life issues
+- End-of-life issues
+- Research ethics
+- Resource allocation
+
+Written: [01](01-bioethics.md)
+
+### Master's (level 7)
+
+- Clinical ethics consultation
+- Genetics and genomics ethics
+- Public health ethics
+- Neuroethics
+- Global health ethics
+- Law and bioethics
+
+Written: [01](01-bioethics.md)
+
+### Doctorate (level 8)
+
+- Gene editing debates
+- Enhancement debates
+- Pandemic ethics
+- AI in medicine
+- Moral status of embryos and animals
+- Empirical and normative bioethics methods
+
+Written: none yet
+
+
 ## Sources
 
 - [Perseus Digital Library texts (Greek and Latin classics with translations)](https://www.perseus.tufts.edu) — CC-BY-SA-3.0-US (open)

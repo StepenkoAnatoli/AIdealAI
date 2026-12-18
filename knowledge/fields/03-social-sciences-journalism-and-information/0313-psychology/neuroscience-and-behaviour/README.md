@@ -8,6 +8,45 @@
 - [Brain and Behaviour](01-brain-and-behaviour.md)
 - [Methods in Cognitive Neuroscience](02-cognitive-neuroscience-methods.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Neurons and synapses
+- Brain anatomy
+- Neurotransmitters
+- Sensory systems
+- Motor systems
+- Brain and behaviour
+
+Written: [01](01-brain-and-behaviour.md), [02](02-cognitive-neuroscience-methods.md)
+
+### Master's (level 7)
+
+- Neuroimaging
+- Neuropsychology
+- Behavioural neuroscience
+- Neuroplasticity
+- Psychopharmacology
+- Computational neuroscience
+
+Written: [02](02-cognitive-neuroscience-methods.md)
+
+### Doctorate (level 8)
+
+- Neural basis of consciousness
+- Brain-computer interfaces
+- Neurodegeneration
+- Neural circuits and behaviour
+- Neuroethics
+- Imaging, electrophysiology and modelling methods
+
+Written: none yet
+
+
 ## Sources
 
-- [OpenStax, Psychology 2e](https://openstax.org/details/books/psychology-2e) — CC-BY-NC-SA-4.0 (noncommercial)
+- [William James, The Principles of Psychology, volume 1 (1890)](https://www.gutenberg.org/ebooks/57628) — public-domain-US (open)
+- [William James, The Principles of Psychology, volume 2 (1890)](https://www.gutenberg.org/ebooks/57634) — public-domain-US (open)

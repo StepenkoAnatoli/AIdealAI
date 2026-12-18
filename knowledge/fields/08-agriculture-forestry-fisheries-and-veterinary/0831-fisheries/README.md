@@ -5,9 +5,9 @@ Part of 083 Fisheries, in 08 Agriculture, forestry, fisheries and veterinary.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Fisheries | 3, 4, 5, 6 | sourced |
-| Aquaculture | 3, 4, 5 | sourced |
-| Fisheries management | 6, 7, 8 | sourced |
+| [Fisheries](fisheries/README.md) | 3, 4, 5, 6 | sourced |
+| [Aquaculture](aquaculture/README.md) | 3, 4, 5 | sourced |
+| [Fisheries management](fisheries-management/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

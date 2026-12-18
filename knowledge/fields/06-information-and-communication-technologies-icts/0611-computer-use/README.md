@@ -5,10 +5,10 @@ Part of 061 Information and Communication Technologies (ICTs), in 06 Information
 
 | Subject | Levels | Status |
 |---|---|---|
-| Using computers and the internet safely | 1, 2, 3 | sourced |
-| Office and productivity tools | 1, 2, 3 | sourced |
-| Online safety and privacy | 1, 2, 3 | sourced |
-| Using AI tools well | 1, 2, 3 | sourced |
+| [Using computers and the internet safely](computer-basics/README.md) | 1, 2, 3 | sourced |
+| [Office and productivity tools](office-and-productivity-tools/README.md) | 1, 2, 3 | sourced |
+| [Online safety and privacy](online-safety-and-privacy/README.md) | 1, 2, 3 | sourced |
+| [Using AI tools well](using-ai-tools/README.md) | 1, 2, 3 | sourced |
 
 ## Sources for this field
 

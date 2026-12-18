@@ -9,8 +9,86 @@
 - [Genetics and Evolution](02-genetics-and-evolution.md)
 - [How Living Things Work](03-how-living-things-work.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Primary (level 1)
+
+- Living and non-living things
+- Plants and how they grow
+- Animals and their habitats
+- The human body and keeping healthy
+- Life cycles
+- Food chains
+- Grouping living things
+
+Written: none yet
+
+### Lower secondary (level 2)
+
+- Cells and the microscope
+- Nutrition and digestion
+- Breathing and respiration
+- Reproduction in plants and animals
+- Photosynthesis
+- Ecosystems
+- Variation and inheritance
+- Health and disease
+
+Written: [01](01-cells.md), [02](02-genetics-and-evolution.md), [03](03-how-living-things-work.md)
+
+### Upper secondary (level 3)
+
+- Cell structure and transport
+- Biological molecules and enzymes
+- DNA and protein synthesis
+- Inheritance and genetic crosses
+- Evolution and natural selection
+- Homeostasis
+- Nervous and hormonal control
+- Populations and ecology
+- The immune system
+
+Written: [01](01-cells.md), [02](02-genetics-and-evolution.md), [03](03-how-living-things-work.md)
+
+### Bachelor's (level 6)
+
+- Molecular biology of the gene
+- Mendelian and population genetics
+- Cell structure and signalling
+- Animal and plant physiology
+- Ecology of populations and communities
+- Evolutionary theory
+- Microbiology
+- Statistics for biologists
+
+Written: [01](01-cells.md), [02](02-genetics-and-evolution.md), [03](03-how-living-things-work.md)
+
+### Master's (level 7)
+
+- Advanced molecular techniques
+- Genomics
+- Systems biology
+- Advanced ecology
+- Bioinformatics
+- Research design and scientific writing
+
+Written: none yet
+
+### Doctorate (level 8)
+
+- Origins of life
+- Gene regulation
+- Causes and consequences of biodiversity loss
+- Synthetic biology debates
+- Experimental and computational methods
+
+Written: none yet
+
+
 ## Sources
 
-- [OpenStax, Biology 2e](https://openstax.org/details/books/biology-2e) — CC-BY-NC-SA-4.0 (noncommercial)
+- [Boundless, General Biology (LibreTexts edition)](https://bio.libretexts.org/Bookshelves/Introductory_and_General_Biology/General_Biology_(Boundless)) — CC-BY-SA-4.0 (open)
 - [LibreTexts](https://libretexts.org) — per-page (mixed)
 - [MIT OpenCourseWare](https://ocw.mit.edu) — CC-BY-NC-SA-4.0 (noncommercial)

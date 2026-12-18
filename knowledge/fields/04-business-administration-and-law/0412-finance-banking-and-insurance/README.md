@@ -5,14 +5,14 @@ Part of 041 Business and administration, in 04 Business, administration and law.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Finance | 6, 7, 8 | sourced |
-| Corporate finance | 6, 7, 8 | sourced |
-| Investments | 6, 7, 8 | sourced |
-| Banking | 6, 7, 8 | sourced |
-| Insurance and risk | 6, 7, 8 | sourced |
-| Personal finance | 3, 6, 7 | sourced |
-| Financial markets | 6, 7, 8 | sourced |
-| Actuarial science | 6, 7, 8 | sourced |
+| [Finance](finance/README.md) | 6, 7, 8 | sourced |
+| [Corporate finance](corporate-finance/README.md) | 6, 7, 8 | sourced |
+| [Investments](investments/README.md) | 6, 7, 8 | sourced |
+| [Banking](banking/README.md) | 6, 7, 8 | sourced |
+| [Insurance and risk](insurance-and-risk/README.md) | 6, 7, 8 | sourced |
+| [Personal finance](personal-finance-advanced/README.md) | 3, 6, 7 | sourced |
+| [Financial markets](financial-markets/README.md) | 6, 7, 8 | sourced |
+| [Actuarial science](actuarial-science/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

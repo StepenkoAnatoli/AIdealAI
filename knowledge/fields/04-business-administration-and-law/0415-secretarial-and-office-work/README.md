@@ -5,9 +5,9 @@ Part of 041 Business and administration, in 04 Business, administration and law.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Office work | 3, 4, 5 | sourced |
-| Office software | 3, 4, 5 | sourced |
-| Business writing | 3, 4, 5 | sourced |
+| [Office work](office-work/README.md) | 3, 4, 5 | sourced |
+| [Office software](office-software/README.md) | 3, 4, 5 | sourced |
+| [Business writing](business-writing/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

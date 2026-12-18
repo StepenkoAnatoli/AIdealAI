@@ -5,9 +5,9 @@ Part of 011 Education, in 01 Education.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Teaching a specific subject | 6, 7 | sourced |
-| Teaching maths and science | 6, 7, 8 | sourced |
-| Teaching languages | 6, 7, 8 | sourced |
+| [Teaching a specific subject](subject-teaching/README.md) | 6, 7 | sourced |
+| [Teaching maths and science](teaching-maths-and-science/README.md) | 6, 7, 8 | sourced |
+| [Teaching languages](teaching-languages/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

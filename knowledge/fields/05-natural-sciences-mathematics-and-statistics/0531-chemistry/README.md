@@ -6,13 +6,13 @@ Part of 053 Physical sciences, in 05 Natural sciences, mathematics and statistic
 | Subject | Levels | Status |
 |---|---|---|
 | [Chemistry](chemistry/README.md) | 1, 2, 3, 6, 7, 8 | filled |
-| Organic chemistry | 6, 7, 8 | sourced |
-| Inorganic chemistry | 6, 7, 8 | sourced |
-| Physical chemistry | 6, 7, 8 | sourced |
-| Analytical chemistry | 6, 7, 8 | sourced |
-| Polymer chemistry | 6, 7, 8 | sourced |
-| Nuclear chemistry | 6, 7, 8 | sourced |
-| Green chemistry | 6, 7, 8 | sourced |
+| [Organic chemistry](organic-chemistry/README.md) | 6, 7, 8 | sourced |
+| [Inorganic chemistry](inorganic-chemistry/README.md) | 6, 7, 8 | sourced |
+| [Physical chemistry](physical-chemistry/README.md) | 6, 7, 8 | sourced |
+| [Analytical chemistry](analytical-chemistry/README.md) | 6, 7, 8 | sourced |
+| [Polymer chemistry](polymer-chemistry/README.md) | 6, 7, 8 | sourced |
+| [Nuclear chemistry](nuclear-chemistry/README.md) | 6, 7, 8 | sourced |
+| [Green chemistry](green-chemistry/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

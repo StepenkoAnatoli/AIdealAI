@@ -5,18 +5,18 @@ Part of 022 Humanities (except languages), in 02 Arts and humanities.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Philosophy | 3, 6, 7, 8 | sourced |
+| [Philosophy](philosophy/README.md) | 3, 6, 7, 8 | sourced |
 | [Ethics](ethics/README.md) | 1, 2, 3, 6, 7, 8 | filled |
-| Logic | 6, 7, 8 | sourced |
-| Epistemology | 6, 7, 8 | sourced |
-| Metaphysics | 6, 7, 8 | sourced |
-| Philosophy of mind | 6, 7, 8 | sourced |
-| Philosophy of science | 6, 7, 8 | sourced |
+| [Logic](logic/README.md) | 6, 7, 8 | sourced |
+| [Epistemology](epistemology/README.md) | 6, 7, 8 | sourced |
+| [Metaphysics](metaphysics/README.md) | 6, 7, 8 | sourced |
+| [Philosophy of mind](philosophy-of-mind/README.md) | 6, 7, 8 | sourced |
+| [Philosophy of science](philosophy-of-science/README.md) | 6, 7, 8 | sourced |
 | [Political philosophy](political-philosophy/README.md) | 6, 7, 8 | filled |
-| History of philosophy | 6, 7, 8 | sourced |
+| [History of philosophy](history-of-philosophy/README.md) | 6, 7, 8 | sourced |
 | [Bioethics](bioethics/README.md) | 6, 7, 8 | filled |
 | [Ethics of technology and AI](ethics-of-technology-and-ai/README.md) | 6, 7, 8 | filled |
-| Eastern philosophy | 6, 7, 8 | sourced |
+| [Eastern philosophy](eastern-philosophy/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 

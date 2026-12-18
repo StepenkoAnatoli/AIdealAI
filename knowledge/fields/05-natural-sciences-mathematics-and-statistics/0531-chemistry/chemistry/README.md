@@ -9,6 +9,81 @@
 - [Bonding and Reactions](02-bonding-and-reactions.md)
 - [Acids, Bases and Solutions](03-acids-bases-and-solutions.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Primary (level 1)
+
+- Materials and their properties
+- Solids, liquids and gases
+- Mixing and dissolving
+- Reversible and irreversible changes
+- Heating and cooling materials
+
+Written: none yet
+
+### Lower secondary (level 2)
+
+- Particle model of matter
+- Atoms, elements and compounds
+- Separating mixtures
+- Chemical reactions and equations
+- Acids and alkalis
+- The periodic table
+- Metals and non-metals
+
+Written: [01](01-atoms-and-the-periodic-table.md)
+
+### Upper secondary (level 3)
+
+- Atomic structure
+- Chemical bonding and structure
+- Stoichiometry and the mole
+- Energetics
+- Rates of reaction
+- Chemical equilibrium
+- Redox reactions
+- Introductory organic chemistry
+- Chemical analysis
+
+Written: [01](01-atoms-and-the-periodic-table.md), [02](02-bonding-and-reactions.md), [03](03-acids-bases-and-solutions.md)
+
+### Bachelor's (level 6)
+
+- Atomic and molecular structure
+- Organic reaction mechanisms
+- Coordination and main group chemistry
+- Thermodynamics and kinetics
+- Analytical techniques
+- Spectroscopy
+- Introduction to quantum chemistry
+- Laboratory practice and safety
+
+Written: [02](02-bonding-and-reactions.md), [03](03-acids-bases-and-solutions.md)
+
+### Master's (level 7)
+
+- Advanced synthesis
+- Advanced spectroscopy
+- Computational chemistry
+- Materials chemistry
+- Catalysis
+- Research project design
+
+Written: none yet
+
+### Doctorate (level 8)
+
+- Catalysis research
+- Sustainable chemical processes
+- Chemical biology
+- Energy materials
+- Experimental and computational research methods
+
+Written: none yet
+
+
 ## Sources
 
 - [LibreTexts](https://libretexts.org) — per-page (mixed)

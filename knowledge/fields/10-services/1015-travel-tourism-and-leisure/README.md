@@ -5,9 +5,9 @@ Part of 101 Personal services, in 10 Services.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Travel and tourism | 3, 4, 5 | sourced |
-| Tour guiding | 3, 4, 5 | sourced |
-| Event management | 3, 4, 5 | sourced |
+| [Travel and tourism](tourism/README.md) | 3, 4, 5 | sourced |
+| [Tour guiding](tour-guiding/README.md) | 3, 4, 5 | sourced |
+| [Event management](event-management/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 

@@ -7,6 +7,44 @@
 
 - [Complex numbers and functions](01-complex-numbers-and-functions.md)
 
+## Path from school to doctorate
+
+The topics a full course covers at each stage. Written lessons are listed against the stages their levels match; a stage with none is still to write.
+
+### Bachelor's (level 6)
+
+- Complex numbers and functions
+- Analytic functions
+- Cauchy–Riemann equations
+- Contour integration
+- Cauchy's theorem
+- Laurent series
+- Residue theorem
+- Conformal mappings
+
+Written: [01](01-complex-numbers-and-functions.md)
+
+### Master's (level 7)
+
+- Riemann surfaces
+- Entire and meromorphic functions
+- Harmonic functions
+- Several complex variables
+- Elliptic functions
+
+Written: [01](01-complex-numbers-and-functions.md)
+
+### Doctorate (level 8)
+
+- Complex dynamics
+- Value distribution theory
+- Several complex variables research
+- Teichmüller theory
+- Geometric and analytic methods
+
+Written: none yet
+
+
 ## Sources
 
 - [Wikibooks](https://en.wikibooks.org) — CC-BY-SA-4.0 OR GFDL (open)

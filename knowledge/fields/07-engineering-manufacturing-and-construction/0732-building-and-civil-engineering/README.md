@@ -7,29 +7,29 @@ Part of 073 Architecture and construction, in 07 Engineering, manufacturing and 
 |---|---|---|
 | [Civil and structural engineering](civil-engineering/README.md) | 6, 7, 8 | filled |
 | [Building trades: carpentry, masonry, plumbing](building-trades/README.md) | 3, 4, 5 | filled |
-| Structural engineering | 6, 7, 8 | sourced |
-| Geotechnical engineering | 6, 7, 8 | sourced |
-| Roads, bridges and transport engineering | 6, 7, 8 | sourced |
-| Water resources engineering | 6, 7, 8 | sourced |
-| Construction management | 6, 7, 8 | sourced |
-| Quantity surveying and estimating | 3, 4, 5 | sourced |
-| Carpentry and joinery | 3, 4, 5 | sourced |
-| Masonry and bricklaying | 3, 4, 5 | sourced |
-| Concrete work | 3, 4, 5 | sourced |
-| Plumbing | 3, 4, 5 | sourced |
-| Roofing | 3, 4, 5 | sourced |
-| Painting and decorating | 3, 4, 5 | sourced |
-| Tiling and flooring | 3, 4, 5 | sourced |
-| Plastering and drywall | 3, 4, 5 | sourced |
-| Welding | 3, 4, 5 | sourced |
-| Heavy equipment operation | 3, 4, 5 | sourced |
-| Renovation and home repair | 3, 4, 5 | sourced |
-| Earthquake-resistant design | 6, 7, 8 | sourced |
+| [Structural engineering](structural-engineering/README.md) | 6, 7, 8 | sourced |
+| [Geotechnical engineering](geotechnical-engineering/README.md) | 6, 7, 8 | sourced |
+| [Roads, bridges and transport engineering](transportation-engineering/README.md) | 6, 7, 8 | sourced |
+| [Water resources engineering](water-resources-engineering/README.md) | 6, 7, 8 | sourced |
+| [Construction management](construction-management/README.md) | 6, 7, 8 | sourced |
+| [Quantity surveying and estimating](quantity-surveying/README.md) | 3, 4, 5 | sourced |
+| [Carpentry and joinery](carpentry/README.md) | 3, 4, 5 | sourced |
+| [Masonry and bricklaying](masonry/README.md) | 3, 4, 5 | sourced |
+| [Concrete work](concrete-work/README.md) | 3, 4, 5 | sourced |
+| [Plumbing](plumbing/README.md) | 3, 4, 5 | sourced |
+| [Roofing](roofing/README.md) | 3, 4, 5 | sourced |
+| [Painting and decorating](painting-and-decorating/README.md) | 3, 4, 5 | sourced |
+| [Tiling and flooring](tiling-and-flooring/README.md) | 3, 4, 5 | sourced |
+| [Plastering and drywall](plastering-and-drywall/README.md) | 3, 4, 5 | sourced |
+| [Welding](welding/README.md) | 3, 4, 5 | sourced |
+| [Heavy equipment operation](heavy-equipment/README.md) | 3, 4, 5 | sourced |
+| [Renovation and home repair](renovation-and-repair/README.md) | 3, 4, 5 | sourced |
+| [Earthquake-resistant design](earthquake-resistant-design/README.md) | 6, 7, 8 | sourced |
 
 ## Sources for this field
 
 - [Venkataraman, Essential Mechanics: Statics and Strength of Materials](https://open.umn.edu/opentextbooks/textbooks/1494) — CC-BY (open)
 - [MIT OpenCourseWare](https://ocw.mit.edu) — CC-BY-NC-SA-4.0 (noncommercial)
 - [US OSHA construction safety standards, 29 CFR 1926](https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1926) — public-domain-US (open)
-- [Construction Contracting: Business and Legal Principles, 2e](https://open.umn.edu/opentextbooks/textbooks/1219) — CC-BY-NC-SA-4.0 (noncommercial)
+- [US Federal Acquisition Regulation (FAR, 48 CFR chapter 1)](https://www.acquisition.gov/far) — public-domain-US (open)
 - [International Code Council building codes](https://codes.iccsafe.org) — all-rights-reserved; no LLM use (link-only)

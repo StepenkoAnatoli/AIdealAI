@@ -5,10 +5,10 @@ Part of 101 Personal services, in 10 Services.
 
 | Subject | Levels | Status |
 |---|---|---|
-| Hospitality and catering | 3, 4, 5 | sourced |
-| Culinary arts | 3, 4, 5 | sourced |
-| Hotel management | 6, 7, 8 | sourced |
-| Bartending | 3, 4, 5 | sourced |
+| [Hospitality and catering](hospitality/README.md) | 3, 4, 5 | sourced |
+| [Culinary arts](culinary-arts/README.md) | 3, 4, 5 | sourced |
+| [Hotel management](hotel-management/README.md) | 6, 7, 8 | sourced |
+| [Bartending](bartending/README.md) | 3, 4, 5 | sourced |
 
 ## Sources for this field
 
