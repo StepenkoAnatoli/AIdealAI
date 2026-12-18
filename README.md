@@ -65,7 +65,7 @@ Download [index.html](index.html) and open the saved file in a browser. The **Le
 
 We trained a network on 1,800 simulated worlds. Its six inputs are the two loss rates plus each village’s mean initial stock and mean harvest chance. It sees no future harvests. Twenty-four hidden units feed 14 outputs, one prediction per village for each of seven rules.
 
-The original rules cover local sharing, cross-village sharing and an export reserve of four. Pooling lets people share the last spare meal locally. Exporters can then keep zero, one or four extras each, or keep a shared buffer of 35 meals per exporting village until the last day. That size is an assumption we can test.
+The original rules cover local sharing, cross-village sharing and an export reserve of four. Pooling lets people share the last spare meal locally. Exporters can then keep zero, one or four extras each, or keep a shared buffer of 26 meals per exporting village until the last day. We first assumed 35. A size of 26 is the smallest that left Hill with no missed meals in all 1,800 training worlds.
 
 Standard cross-village sharing is the fallback. The model can switch to a pool with a reserve only if neither village is predicted to miss more meals. It minimizes the predicted total plus the higher village count. A warning appears if either village actually does worse. These checks cannot guarantee fairness for individuals.
 
@@ -77,12 +77,16 @@ On development seeds 20000–20399, the first revision increased hunger for at l
 | --- | ---: | ---: | ---: |
 | Standard cross-village sharing | 362.004 | 0.056 | 362.060 |
 | Pool and export all surplus | 333.792 | 0.370 | 334.162 |
-| Fixed shared buffer | 339.572 | 0 | 339.572 |
-| Learned choice | 340.056 | 0 | 340.056 |
+| Fixed shared buffer of 26 | 338.122 | 0 | 338.122 |
+| Learned choice | 338.934 | 0 | 338.934 |
 
-The model averaged 22.004 fewer misses than standard sharing (paired 95% bootstrap interval 20.192 to 23.830 fewer). One village did worse in 3 of 500 worlds. The fixed shared buffer beat the model by 0.484 meals on average (interval 0.098 to 0.942). The evidence favors keeping this simple rule as a benchmark. Exporting everything produced the lowest total at a cost to Hill.
+The model averaged 23.126 fewer misses than standard sharing (paired 95% bootstrap interval 21.208 to 25.126 fewer). One village did worse in 3 of 500 worlds. The fixed shared buffer beat the model by 0.812 meals on average (interval 0.404 to 1.284). The evidence favors keeping this simple rule as a benchmark. Exporting everything produced the lowest total at a cost to Hill.
 
-The intervals resample paired worlds 2,000 times with one trained network. They do not cover retraining variability or real-world uncertainty. On the [original version’s](https://github.com/StepenkoAnatoli/AIdealAI/tree/831b0096544c3492851aba186d5911fc51b1a5a4) 400 comparison worlds the mean fell from 343.82 to 320.87. The new rules account for much of that gain.
+Better forecasts would not close that gap. If a chooser knew each world's actual harvests and picked the allowed rule that best met the model's own objective, it would average 337.946 missed meals on the same 500 worlds. That is only 0.176 below the fixed buffer. `node train.cjs` prints this ceiling for every seed range. Larger gains need different rules, not a better predictor.
+
+Shrinking the buffer from 35 to 26 meals cut the fixed rule by 1.450 meals per world on these worlds and the learned choice by 1.122, with Hill still at zero. The 400 development worlds showed a similar drop for the fixed rule, from 339.825 to 338.350. Smaller buffers lower the total further but begin to leave Hill hungry. At 20 meals one of the 1,800 training worlds had Hill misses, and at 15 meals four did.
+
+The intervals resample paired worlds 2,000 times with one trained network. They do not cover retraining variability or real-world uncertainty. On the [original version’s](https://github.com/StepenkoAnatoli/AIdealAI/tree/831b0096544c3492851aba186d5911fc51b1a5a4) 400 comparison worlds the mean fell from 343.82 to 319.64. The new rules account for much of that gain.
 
 ### Research behind the second pass
 
