@@ -28,6 +28,24 @@ All examples are synthetic English requests written for this experiment. First f
 
 The [paired predictions](predictions.csv) compare the same prompt and hidden state before and after adding the residual. The adapter corrected 47 answers and broke four formerly correct poverty answers. It missed six health requests. It flagged 14 close calls including seven errors, leaving eleven unflagged errors. The margin is a heuristic, not a calibrated probability. Both cold and cached runs produced the same 80 rows on the test host. A repeat fit reproduced the shipped weights byte for byte there. Other CPUs and library versions can differ. These scores cannot be compared with the old policy vote benchmark. There is no assessment of multilingual, out-of-scope or hostile requests. An unsupported request will still get one of eight labels. Always review the result.
 
+## Word reader for close calls
+
+[GoalWords](../src/GoalWords.java) is a naive Bayes reader that needs no language model. It counts words, word pairs and four-letter pieces of each word in the 400 training and 80 development requests, which [examples.py](examples.py) embeds in [GoalExamples.java](../src/GoalExamples.java). When the adapter's top two scores are less than one apart, the app takes the reader's label instead. Every other answer stays with the adapter. The reader was tuned on development with only the training rows: alone it got 62/80 there and as a tiebreaker it raised the adapter from 60 to 65. That setting was fixed before one look at test.
+
+| ID | Priority | Adapted / 10 | Words alone / 10 | Combined / 10 |
+|---|---|---:|---:|---:|
+| 0 | Poverty | 6 | 7 | 5 |
+| 1 | Safety | 9 | 7 | 9 |
+| 2 | Opportunity | 10 | 8 | 10 |
+| 3 | Hunger | 9 | 8 | 9 |
+| 4 | Jobs | 8 | 8 | 9 |
+| 5 | Health | 4 | 7 | 5 |
+| 6 | Education | 7 | 9 | 8 |
+| 7 | Balance | 9 | 8 | 9 |
+| | **Total** | **62/80** | **62/80** | **64/80** |
+
+On test the tiebreaker fixed five answers and broke three. [words.csv](words.csv) adds both new columns to the recorded predictions. The reader alone matches the adapter's total, but it only knows the vocabulary of these synthetic examples, so it is a tiebreaker and not a replacement. Health remains the weakest goal.
+
 ## Reproduce from the repository root
 
 Use the host prerequisites in [the build guide](../README.md), Python with NumPy (tested with 2.3.5), and the exact GGUF above. No API key or GPU is required. The native build downloads the pinned llama.cpp source if missing. Point LLAMA_SRC at an existing checkout for offline execution.
@@ -40,6 +58,10 @@ diff android/adapter/predictions.csv android/build/cold.csv
 # Refit overwrites src/GoalWeights.java in the checkout
 bash android/adapter/run.sh "$BASE" train
 diff android/adapter/predictions.csv android/build/train.csv
+# Word reader, from android/, no base model needed
+cd android && python3 adapter/examples.py
+java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -d build/words src/{GoalWeights,GoalAdapter,GoalExamples,GoalWords}.java adapter/Words.java
+java -cp build/words io.github.stepenkoanatoli.aidealai.Words | diff adapter/words.csv -
 ```
 
 The normal offline CI verifies the factor digest, residual arithmetic, split separation, counts and recorded scores. It does not download a base or run inference. Changing the adapter intentionally also requires rerunning the score and updating the regression fixtures and UI.

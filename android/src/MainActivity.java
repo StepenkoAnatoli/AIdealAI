@@ -597,7 +597,7 @@ public final class MainActivity extends Studio {
             return ()->{
                 projection=result;
                 adapted=infer;
-                focus=interpreted=infer?GoalAdapter.best(scores):7;
+                focus=interpreted=infer?GoalWords.combine(scores,request):7;
                 close=infer&&GoalAdapter.closeCall(scores);
                 show(PLAN);
             };
@@ -738,7 +738,7 @@ public final class MainActivity extends Studio {
         action(body,"layers","Choose a model",true,14,()->show(MODELS));
         caption(body,"POLICY TEST  /  DESKTOP",24);
         text(body,"World goal adapter",20,ink,true,6);
-        sub(body,"Qwen3 0.6B identified 19 of 80 English goals before training and 62 with the adapter. It missed 6 of 10 health requests. Check the goal yourself. Chat is unchanged.",8);
+        sub(body,"Qwen3 0.6B identified 19 of 80 English goals before training and 62 with the adapter. A word-based reader settles close calls, raising that to 64. Health is still the weakest goal at 5 of 10. Check the goal yourself. Chat is unchanged.",8);
         text(body,"Direct votes without the adapter",20,ink,true,16);
         sub(body,"One fictional world, four goals and four answer orders. Each bar counts correct choices out of 16. This small test does not measure chat quality.",8);
         LinearLayout chart=card(body,12,14);

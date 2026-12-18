@@ -9,7 +9,7 @@ mkdir -p build/activity-tests build/screens
 jarpath=$(printf ':%s' "$TEST_JARS"/*.jar)
 java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -d build/activity-tests \
   -cp "$ANDROID_HOME/platforms/android-35/android.jar$jarpath" \
-  src/{Art,Chats,Outlook,GoalWeights,GoalAdapter,Economy,Civilization,DashboardActivity,LocalAI,MainActivity,Studio,Weights}.java test/AndroidCheck.java
+  src/{Art,Chats,Outlook,GoalWeights,GoalAdapter,GoalExamples,GoalWords,Economy,Civilization,DashboardActivity,LocalAI,MainActivity,Studio,Weights}.java test/AndroidCheck.java
 java -Dscreens="$PWD/build/screens" -Xmx1200m -Djava.library.path="$PWD/build/host" \
   -Dweights="$WEIGHTS" -Drobolectric.dependency.dir="$TEST_JARS" -cp "build/activity-tests:$TEST_JARS/*" \
   org.junit.runner.JUnitCore io.github.stepenkoanatoli.aidealai.AndroidCheck
