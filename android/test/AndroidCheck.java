@@ -61,6 +61,7 @@ public class AndroidCheck {
         press("Dark theme");assertTrue(settings().getBoolean("night",false));
         press("Light theme");press("Models");assertNotNull(find("Qwen3 8B"));
         press("Chat");press("Explore without a model");assertNull(find("Let AI choose"));
+        press("Change scenario");press("Start River valley");
         press("Choose a policy myself");press("Joint safety pact");assertNotNull(find("Year 1"));
         assertNotNull(find("Independent countries had 20 fewer people in poverty."));
         press("Harm incidents");assertNotNull(find("The selected policy matched the lowest count this year."));
@@ -70,6 +71,22 @@ public class AndroidCheck {
         press("Reset world");confirm();assertNotNull(find("Year 0"));
         press("Ideals");press("Challenge my assumptions.");assertTrue(field().getText().toString().endsWith("Challenge my assumptions."));
         press("Save principles");assertTrue(settings().getString("ideals","").endsWith("Challenge my assumptions."));
+        controller.pause().stop().destroy();
+    }
+    @Test public void connectedWorld() throws Exception {
+        var controller=Robolectric.buildActivity(MainActivity.class).setup();app=controller.get();idle();
+        press("World");assertNotNull(find(Civilization.DESCRIPTIONS[3]));capture("coast",360,800);
+        press("Change scenario");press("Change seed  ·  42");press("Start Dry frontier");
+        press("Compare five years");finishJob();assertNotNull(find("Goal  ·  Balance"));
+        press("Choose another policy");press("One federation");
+        assertNotNull(find("Year 1"));press("Hungry");assertNotNull(find("People going hungry"));
+        press("Mean skill");assertNotNull(find("Average skill (%)"));capture("trends",360,800);
+        press("View forecast and countries");assertNotNull(find("Mean skill (%)"));capture("detail",320,660);
+        press("Back to results");press("Undo last year");
+        assertNotNull(find(Civilization.DESCRIPTIONS[4]));
+        press("Change scenario");assertNotNull(find("Change seed  ·  43"));
+        press("Start Clinic surge");press("Choose a policy myself");press("Education compact");
+        press("Reset world");confirm();assertNotNull(find(Civilization.DESCRIPTIONS[5]));
         controller.pause().stop().destroy();
     }
     @Test public void limitsAndPersistence(){
@@ -132,9 +149,26 @@ public class AndroidCheck {
         press("Save on this phone");assertTrue(settings().contains("threads"));
         press("New chat");assertNull(find("Copy reply"));press("Chat history");press(prompt);
         assertNotNull(find("Copy reply"));
-        press("World");assertNotNull(find("Check the choice yourself"));press("Let AI choose");finishJob();assertNotNull(find("Year 1"));
+        press("World");field().setText("Reduce hunger");
+        press("Interpret my goal");finishJob();assertNotNull(find("Interpreted as Hunger"));
+        capture("outlook",360,800);
+        press("Goal  ·  Hunger");
+        ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null,5,5);idle();
+        assertNotNull(find("Goal  ·  Health"));
+        press("Back without changes");assertNotNull(find("Year 0"));assertEquals("Reduce hunger",field().getText().toString());
+        field().setText("Reduce hunger");press("Interpret my goal");finishJob();
+        Outlook projected=new Outlook(new Civilization(42,3));
+        press("Run one year  ·  "+Civilization.POLICY[projected.best(3)]);
+        assertNotNull(find("Year 1"));press("Undo last year");
+        press("Change scenario");press("Start River valley");
+        assertNotNull(find("Check the choice yourself"));press("Let AI choose");finishJob();assertNotNull(find("Year 1"));
         press("Discuss this year");assertTrue(field().getText().toString().contains("Who lost out in year 1?"));
-        press("Chat history");press("Delete chat");confirm();assertTrue(new Chats(settings()).list.isEmpty());
+        field().setText("Which policy did we choose?");press("Send");
+        assertNotNull(find("World record"));
+        assertNotNull(find("Year 1 · Independent countries"));
+        press("Chat history");assertEquals(2,new Chats(settings()).list.size());
+        press("Delete chat");confirm();assertEquals(1,new Chats(settings()).list.size());
+        press("Delete chat");confirm();assertTrue(new Chats(settings()).list.isEmpty());
         press("Save on this phone");confirm();assertFalse(settings().contains("threads"));
         controller.pause().stop().destroy();
     }

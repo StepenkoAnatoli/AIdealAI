@@ -1,0 +1,22 @@
+appId: io.github.stepenkoanatoli.aidealai.preview
+---
+- launchApp:
+    stopApp: true
+- tapOn: "World"
+- tapOn: "Change scenario"
+- scrollUntilVisible:
+    element: "Start Dry frontier"
+    direction: DOWN
+- tapOn: "Start Dry frontier"
+- scrollUntilVisible:
+    element: "Compare five years"
+    direction: DOWN
+- tapOn: "Compare five years"
+- tapOn: "Goal  ·  Balance"
+- tapOn: "Health"
+- assertVisible: "Sick residents"
+- scrollUntilVisible:
+    element: "Back without changes"
+    direction: DOWN
+- tapOn: "Back without changes"
+- assertVisible: "Year 0"

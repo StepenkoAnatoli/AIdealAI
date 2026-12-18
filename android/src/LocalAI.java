@@ -93,6 +93,18 @@ final class LocalAI implements AutoCloseable {
         if (history.size() > 6) history.remove(0);
         return answer;
     }
+    private static native boolean prefix(long h);
+    private static native float[] goalFeatures(long h);
+    float[] goalInput(String goal, BooleanSupplier stop) {
+        String system="Which single priority is requested? A poverty, B public safety, C opportunity for those born poor, "
+            +"D hunger, E jobs, F health, G education, H balance several goals. Answer with one letter.";
+        String prompt=turn("system",system)+turn("user",goal.trim())+"<|im_start|>assistant\n<think>\n\n</think>\n\n";
+        if (!begin(handle,prompt.getBytes(StandardCharsets.UTF_8),1,42))
+            throw new IllegalArgumentException("Shorten the priority.");
+        do { check(stop); } while (!prefix(handle));
+        check(stop);
+        return goalFeatures(handle);
+    }
     int choose(String ballot, BooleanSupplier stop) {
         prepare("Choose one policy for a fictional society. Use these priorities:\n" + ideals,
             ballot + "\nReturn just the single letter A, B, C or D.", false, 1, 42, stop);

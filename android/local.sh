@@ -8,5 +8,5 @@ fi
 bash native/build.sh host
 mkdir -p build/classes
 java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -d build/classes \
-  src/{LocalAI,Civilization,Weights}.java desktop/Console.java test/Exercise.java
+  src/{LocalAI,Economy,Civilization,Weights}.java desktop/Console.java test/Exercise.java
 exec java -Djava.library.path="$PWD/build/host" -cp build/classes io.github.stepenkoanatoli.aidealai.Console "$1"

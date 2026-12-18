@@ -1,0 +1,13 @@
+scenario,policy,poor,harm,poorAmongLowest100,hungry,unemployed,sick,skillPercent
+Trading coast,Independent countries,48.96,12.39,33.63,12.12,27.87,13.06,60.79
+Trading coast,One federation,34.85,11.78,22.60,6.18,26.47,12.40,61.60
+Trading coast,Joint safety pact,72.49,8.40,46.03,10.20,28.21,7.72,52.21
+Trading coast,Education compact,41.04,14.60,25.97,7.10,24.82,22.03,79.72
+Dry frontier,Independent countries,96.98,16.86,58.72,47.23,52.18,19.57,57.40
+Dry frontier,One federation,78.79,15.76,42.36,39.55,49.20,16.97,58.39
+Dry frontier,Joint safety pact,128.81,11.66,70.11,49.16,53.06,9.93,49.66
+Dry frontier,Education compact,80.39,19.27,43.73,40.56,45.67,32.86,76.25
+Clinic surge,Independent countries,86.64,14.28,53.08,17.63,42.21,42.30,58.45
+Clinic surge,One federation,68.05,13.29,36.86,10.03,39.26,39.64,59.44
+Clinic surge,Joint safety pact,98.30,9.31,57.42,13.71,38.21,17.76,51.27
+Clinic surge,Education compact,75.95,16.64,41.28,12.12,37.89,60.93,77.04

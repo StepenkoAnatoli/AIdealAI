@@ -1,4 +1,4 @@
-# AIdealAI · 0.003 preview
+# AIdealAI · 0.004 preview
 
 **Can a society prevent cruelty and give people born into poverty more freedom to shape their lives?**
 
@@ -8,9 +8,15 @@ AIdealAI is a local conversational AI for exploring that question. Talk about an
 
 ![AIdealAI Android screens showing chat, a local reply and policy comparisons in dark mode](android/preview.png)
 
+## Try the new world
+
+Open **World → Compare five years**. Change the priority from Balance to Health, then to Poverty. Look at how often the leading policy beat the runner-up across the same 16 futures. You can leave without advancing the world or run one year and compare all four alternatives. Try Dry frontier for repeated droughts or Clinic surge for pressure on healthcare. [How the connected worlds work](android/WORLDS.md)
+
+For the [trained AIdealAI adapter](android/adapter/README.md), select **Models → Qwen3 0.6B** (397 MB), open a connected world, enter a priority in English and tap **Interpret my goal**. Review the label and change it if needed. Chat uses the original language model. The adapter matched 62 of 80 fresh synthetic requests, against 19 for the same model without the adapter. Check health and poverty especially. Model-free comparison stays available.
+
 ## Start on your phone
 
-The 0.003 preview installs beside the previous stable app. It uses separate storage. Keep the old app to retain its conversations and model downloads. See [preview builds and tests](android/PREVIEW.md). For a fresh install, choose one language model on Wi-Fi or tap **Explore without a model** to try the simulation first. Try **4B** (2.50 GB) on a phone with enough RAM or **1.7B** (1.11 GB) for a smaller download. The largest option is **8B** (5.03 GB). Once the model is downloaded, chat and simulation work offline without an account, server or paid key. Requires 64-bit ARM Android 8 or newer.
+The signed 0.004 preview updates the matching 0.003 preview. It installs alongside stable 0.002 with separate storage. Keep the old app to retain its conversations and model downloads. See [preview builds and tests](android/PREVIEW.md). For a fresh install, choose one language model on Wi-Fi or tap **Explore without a model** to try the simulation first. Try **4B** (2.50 GB) on a phone with enough RAM or **1.7B** (1.11 GB) for a smaller download. The largest option is **8B** (5.03 GB). Once the model is downloaded, chat and simulation work offline without an account, server or paid key. Requires 64-bit ARM Android 8 or newer.
 
 - **Chat** generates replies locally. Copy or retry a reply and reopen earlier conversations from the history icon. Chats last for the session unless you turn on **Save on this phone**.
 - **Ideals** starts with compassion, equal worth, prevention of violence, opportunity, international cooperation and freedom to disagree. You can edit these principles. Ask the AI to argue against your assumptions too.
@@ -21,11 +27,13 @@ Use the moon or sun at the top to switch themes. Your choice stays on this phone
 
 ## What the AI can decide
 
-The AI can govern the simulation one year at a time. It cannot govern real people. In one fictional trial the safety pact produced 17 harm incidents and left 133 people in poverty. Under independence the same year produced 23 harm incidents and left 113 people in poverty. Whether those tradeoffs are acceptable deserves debate. The simulation is built on invented assumptions and cannot establish what would work in a real country.
+The AI can govern the simulation one year at a time. It cannot govern real people. In the classic River valley scenario with seed 42, in one fictional trial the safety pact produced 17 harm incidents and left 133 people in poverty. Under independence the same year produced 23 harm incidents and left 113 people in poverty. Whether those tradeoffs are acceptable deserves debate. The simulation is built on invented assumptions and cannot establish what would work in a real country.
 
 The language model uses existing [Qwen3](https://huggingface.co/Qwen/Qwen3-8B-GGUF) weights through [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/b6500). Our code supplies the interface, editable principles, local conversation memory, simulation and policy comparisons. The principles steer the model through instructions. It may ignore them or invent facts. This release does not train a new foundation model or promise that an AI can end violence. Our approach to oversight draws on [UNESCO’s AI ethics recommendation](https://www.unesco.org/en/artificial-intelligence/recommendation-ethics).
 
 ## How we will measure improvement
+
+**0.004** adds a trained output adapter, three connected economies, five-year projections, manual goal correction and direct answers from the simulation record for common factual questions. [Measurements and limitations](android/PREVIEW.md)
 
 **0.003** puts the free simulation first, adds three starting scenarios, a year-by-year record, a visual model comparison and an emulator build. See the [six-model experiment](android/COMPARISON.md).
 

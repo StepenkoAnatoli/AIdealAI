@@ -26,7 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class MainActivity extends Studio {
-    private static final int CHAT=0,WORLD=1,IDEALS=2,MODELS=3,HISTORY=4,DETAILS=5,PICK=6,SETTINGS=7,LOG=8,GUIDE=9;
+    private static final int CHAT=0,WORLD=1,IDEALS=2,MODELS=3,HISTORY=4,DETAILS=5,PICK=6,SETTINGS=7,LOG=8,GUIDE=9,PLAN=10;
     private static final String[] TABS={"Chat","World","Ideals","Models"};
     private static final String[] ICONS={"chat","earth","ideals","layers"};
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
@@ -36,11 +36,17 @@ public final class MainActivity extends Studio {
     private int selected,suggested,page,metric;
     private long ram;
     private String values,editing,goal="Reduce violence and poverty without neglecting those born with less.";
-    private Civilization society=new Civilization(42);
+    private long seed=42;
+    private Civilization society=new Civilization(seed,3);
+    private Outlook projection;
+    private int focus, interpreted;
+    private boolean adapted, close;
+    private static final String[] BURDEN={"People in poverty","Harm incidents","Still poor among the 100 lowest starters",
+        "People going hungry","People out of work","Sick residents","Skill gap to 100%","Mean of seven burdens"};
     private static final class Year {
         int policy;
         String actor,report;
-        int poor,harm,lowest;
+        int poor,harm,lowest,hungry,sick,unemployed;
         int[] forecast;
         Year(int p,String a,int[] f,String r){policy=p;actor=a;forecast=f;report=r;}
     }
@@ -81,7 +87,7 @@ public final class MainActivity extends Studio {
     private void back(){
         if(busy){say("Use Stop to cancel the current task.");return;}
         if(page==GUIDE){show(MODELS);return;}
-        if(page==PICK||page==DETAILS||page==SETTINGS||page==LOG){show(WORLD);return;}
+        if(page==PLAN||page==PICK||page==DETAILS||page==SETTINGS||page==LOG){show(WORLD);return;}
         if(page!=CHAT){show(CHAT);return;}
         if(!chats.current.turns.isEmpty()){newChat();return;}
         finish();
@@ -125,6 +131,7 @@ public final class MainActivity extends Studio {
             case GUIDE: guide();break;
             case DETAILS: details(years.get(years.size()-1));break;
             case PICK: policies();break;
+            case PLAN: planner();break;
             case WORLD: world();break;
             case IDEALS: principles();break;
             case MODELS: models();break;
@@ -143,7 +150,7 @@ public final class MainActivity extends Studio {
         });
     }
     private void header(){
-        boolean subpage=page==PICK||page==DETAILS||page==LOG||page==SETTINGS;
+        boolean subpage=page==PLAN||page==PICK||page==DETAILS||page==LOG||page==SETTINGS;
         LinearLayout h=row(root,0);h.setPadding(dp(page==HISTORY||subpage?4:pad),dp(5),dp(7),dp(3));
         if(page==GUIDE) tool(h,"back","Back to models",()->show(MODELS));
         else if(subpage) tool(h,"back","Back to world",()->show(WORLD));
@@ -175,7 +182,7 @@ public final class MainActivity extends Studio {
         nav=row(root,0);nav.setBackgroundColor(surface);inset(nav,5,6);
         for(int i=0;i<4;i++){
             int dest=i;
-            boolean active=page==i||(i==CHAT&&page==HISTORY)||(i==WORLD&&(page==DETAILS||page==PICK||page==SETTINGS||page==LOG))||(i==MODELS&&page==GUIDE);
+            boolean active=page==i||(i==CHAT&&page==HISTORY)||(i==WORLD&&(page==DETAILS||page==PLAN||page==PICK||page==SETTINGS||page==LOG))||(i==MODELS&&page==GUIDE);
             LinearLayout item=put(nav,stack(false),0,WRAP,0);
             item.setGravity(Gravity.CENTER_HORIZONTAL);item.setMinimumHeight(dp(54));
             LinearLayout tile=put(item,stack(true),54,30,0);tile.setGravity(Gravity.CENTER);
@@ -195,7 +202,7 @@ public final class MainActivity extends Studio {
         sub(start,"300 people. Three countries. How would you divide one year’s budget?",8);
         action(start,"arrow","Explore without a model",true,12,()->show(WORLD));
         text(body,"Start with a local AI",23,ink,true,compactPhone()?13:23);
-        sub(body,"For private chat and AI decisions, choose one download.",7);
+        sub(body,"Choose Qwen3 0.6B for the World goal adapter. All models support private chat.",7);
         LinearLayout choice=row(body,17);
         choice.setBackground(box(surface,18,stroke));inset(choice,14,13);
         icon(choice,"layers",accent,tint,42,23);gap(choice,12);
@@ -219,7 +226,7 @@ public final class MainActivity extends Studio {
         });
     }
     private void chat(boolean pending){
-        if(chats.current.turns.isEmpty()){
+        if(chats.current.turns.isEmpty()&&!pending){
             if(!chats.current.world.isEmpty()){
                 caption(body,"WORLD DISCUSSION",8);
                 text(body,chats.current.world.split("\n")[0],20,ink,true,6);
@@ -235,7 +242,10 @@ public final class MainActivity extends Studio {
             starter("star",blue,sky,"What could go wrong if AI governed the world?");
             return;
         }
-        if(!chats.current.world.isEmpty())text(body,"World discussion  ·  "+chats.current.world.split("\n")[0],13,accent,true,5);
+        if(!chats.current.world.isEmpty()){
+            text(body,"World discussion  ·  "+chats.current.world.split("\n")[0],13,accent,true,5);
+            link(body,"book","Check simulation record",()->alert("Simulation record",chats.current.world));
+        }
         for(int i=0;i<chats.current.turns.size();i++){
             Chats.Turn turn=chats.current.turns.get(i);
             user(turn.question);
@@ -296,9 +306,14 @@ public final class MainActivity extends Studio {
         Chats.Thread thread=chats.current;
         Chats.Turn replaced=retry?thread.turns.remove(thread.turns.size()-1):null;
         List<String[]> history=thread.context();
-        String label=model().label;
-        body.removeAllViews();if(!thread.turns.isEmpty())chat(true);
+        String fact=Civilization.recordedAnswer(thread.world,q);
+        String label=fact==null?model().label:"World record";
+        body.removeAllViews();if(!thread.turns.isEmpty()||!thread.world.isEmpty())chat(true);
         user(q);TextView output=response(label);output.setText("…");bottom();
+        if(fact!=null){
+            complete(q,fact,label,output,true);
+            return;
+        }
         task("Reading your question…",()->{
             LocalAI engine=engine();
             engine.world=thread.world;engine.restore(history);
@@ -369,8 +384,25 @@ public final class MainActivity extends Studio {
         stat(stats,"In poverty",String.valueOf(now.poor),0,last!=null);
         gap(stats,8);
         stat(stats,"Harm incidents",last!=null?String.valueOf(now.harm):"—",1,last!=null);
+        if(now.coupled) {
+            LinearLayout needs=row(body,8);
+            stat(needs,"Hungry",""+now.hunger,3,last!=null);gap(needs,8);
+            stat(needs,"Sick",""+now.illness,5,last!=null);
+            LinearLayout labor=row(body,8);
+            stat(labor,"Out of work",""+now.unemployed,4,last!=null);gap(labor,8);
+            stat(labor,"Mean skill",now.skillPercent()+"%",6,last!=null);
+            if(last!=null) {
+                StringBuilder events=new StringBuilder();
+                for(int c=0;c<3;c++){
+                    Economy.Region area=now.regions[c];
+                    if(area.drought||area.wave) events.append("Country ").append(c+1)
+                        .append(area.drought&&area.wave?" · drought and illness wave":area.drought?" · drought":" · illness wave").append("\n");
+                }
+                if(events.length()>0) text(body,events.toString().trim(),14,amber,true,12);
+            }
+        }
         if(last!=null){
-            int prior=year==1?new Civilization(42,society.setting).current().poor:years.get(year-2).poor;
+            int prior=year==1?new Civilization(seed,society.setting).current().poor:years.get(year-2).poor;
             int diff=now.poor-prior;
             text(body,diff==0?"Poverty count unchanged":Math.abs(diff)+(diff<0?" fewer":" more")+" in poverty since last year",14,diff>0?amber:accent,true,12);
             comparison(last);
@@ -388,29 +420,39 @@ public final class MainActivity extends Studio {
             LinearLayout field=card(body,9,12);
             input=field(goal,"What should change next year?",4,320);
             put(field,input,FULL,WRAP,0);
-            if(selected==0){
-                LinearLayout caution=card(body,10,14);
-                caution.setBackground(box(warm,16,0));
-                text(caution,"Check the choice yourself",16,amber,true,0);
-                text(caution,"In 80 test votes this model always chose the first option, even when the goal changed.",14,amber,false,6);
+            if(selected==0&&now.coupled){
+                sub(body,"AIdealAI adapter  ·  Describe your priority in English. Check the interpretation before running a year.",9);
+                action(body,"star","Interpret my goal",true,12,()->plan(true));
+            } else {
+                if(selected==0){
+                    LinearLayout caution=card(body,10,14);
+                    caution.setBackground(box(warm,16,0));
+                    text(caution,"Check the choice yourself",16,amber,true,0);
+                    text(caution,"In 80 test votes this model always chose the first option, even when the goal changed.",14,amber,false,6);
+                }
+                action(body,"star","Let AI choose",selected!=0,12,this::vote);
             }
-            action(body,"star","Let AI choose",selected!=0,12,this::vote);
         }
-        action(body,"balance","Choose a policy myself",!ready()||selected==0,10,()->{hideKeys();show(PICK);});
-        if(!ready())link(body,"layers","Get a model for AI decisions",()->show(MODELS));
+        if(now.coupled) action(body,"trend","Compare five years",!ready(),10,()->plan(false));
+        action(body,"balance","Choose a policy myself",!now.coupled&&(!ready()||selected==0),10,()->{hideKeys();show(PICK);});
+        if(now.coupled&&(!ready()||selected!=0))
+            link(body,"star","Goal adapter  ·  Qwen3 0.6B",()->show(MODELS));
+        if(!ready()&&!now.coupled)link(body,"layers","Get a model for AI decisions",()->show(MODELS));
         if(last==null)countries();
         if(last!=null){
             link(body,"again","Undo last year",()->{
                 years.remove(years.size()-1);
-                society=new Civilization(42,society.setting);for(Year y:years)society.enact(y.policy);
+                society=new Civilization(seed,society.setting);for(Year y:years)society.enact(y.policy);
                 metric=0;show(WORLD);
             });
             link(body,null,"Reset world",()->confirm("Start at year 0?","This clears the simulation. Chats stay in your history.","Reset",()->{
-                years.clear();society=new Civilization(42,society.setting);metric=0;show(WORLD);
+                years.clear();society=new Civilization(seed,society.setting);metric=0;show(WORLD);
             }));
         }
         line(body,12);
         link(body,"book","How the simulation works",()->alert("About this world",
+            society.current().coupled?
+            "Each country has 100 residents. Harvests feed local markets and trading partners. Grain left over can spoil. If prices rise, low savings can mean missed meals. Hunger and untreated illness make work harder to find.\n\n23% of income funds safety, education and grants. Half the safety budget funds clinics. Education raises future skills. Poverty means savings below three units. Low trust raises risk.\n\nThese are invented relationships. Compare five years to test an assumption. You decide whether to advance one year. The world lasts for this session.":
             "Each country starts with 100 people. Savings and opportunities differ. A yearly shock hits one country. Each policy divides the same tax revenue between safety, education and income support.\n\nSafety spending lowers the chance of a harm incident by assumption. Education increases future earning power. People with fewer than three savings units count as poor.\n\nThe AI sees 16 trials, then picks one policy. The final year uses a separate draw. These fictional results cannot predict real policy effects."));
         link(body,"earth","Other research and villages",()->startActivity(new Intent(this,DashboardActivity.class)));
     }
@@ -443,13 +485,13 @@ public final class MainActivity extends Studio {
     }
     private void comparison(Year latest){
         LinearLayout chart=card(body,13,15);
-        text(chart,metric==0?"People in poverty":"Harm incidents",17,ink,true,0);
-        text(chart,"Lower is better   ·   Year "+society.year(),13,muted,false,4);
+        text(chart,metric==6?"Average skill (%)":BURDEN[metric],17,ink,true,0);
+        text(chart,(metric==6?"Higher":"Lower")+" is better   ·   Year "+society.year(),13,muted,false,4);
         int[] values=new int[4]; int max=1,best=0;
         for(int i=0;i<4;i++){
             Civilization.State result=society.outcome(i);
-            values[i]=metric==0?result.poor:result.harm;
-            if(values[i]<values[best])best=i;
+            values[i]=result.measures()[metric];
+            if(metric==6?values[i]>values[best]:values[i]<values[best])best=i;
             max=Math.max(max,values[i]);
         }
         for(int i=0;i<4;i++){
@@ -464,7 +506,9 @@ public final class MainActivity extends Studio {
         int extra=values[latest.policy]-values[best];
         String description=extra==0?"The selected policy matched the lowest count this year.":
             Civilization.POLICY[best]+" had "+extra+(metric==0?" fewer people in poverty.":" fewer harm incidents.");
-        text(chart,description,14,extra>0?amber:accent,true,11);
+        if(metric>1) description=extra==0?"The selected policy matched the best result this year.":
+            Civilization.POLICY[best]+(metric==6?" raised average skill by "+(-extra)+" more percentage points.":" had "+extra+" fewer people affected.");
+        text(chart,description,14,extra!=0?amber:accent,true,11);
     }
     private void details(Year y){
         title(body,"Year "+society.year()+" in detail");
@@ -476,9 +520,9 @@ public final class MainActivity extends Studio {
         text(key,"Measure",13,muted,true,0);
         put(key,type("Forecast",13,muted,true),WRAP,WRAP,0);gap(key,15);
         put(key,type("Actual",13,accent,true),WRAP,WRAP,0);
-        String[] names={"In poverty","Harm incidents","Still poor among the 100 who started with least"};
-        int[] actual={now.poor,now.harm,now.trapped};
-        for(int i=0;i<3;i++) {
+        String[] names={"In poverty","Harm incidents","Still poor among the 100 who started with least","Hungry","Out of work","Sick","Mean skill (%)"};
+        int[] actual=now.measures();
+        for(int i=0;i<actual.length;i++) {
             line(panel,12);LinearLayout r=row(panel,12);
             text(r,names[i],14,ink,false,0);
             TextView predicted=put(r,type(""+y.forecast[i],16,muted,true),58,WRAP,0);
@@ -487,6 +531,17 @@ public final class MainActivity extends Studio {
             value.setGravity(Gravity.CENTER);
         }
         countries();
+        if(now.coupled) for(int c=0;c<3;c++){
+            Economy.Region r=now.regions[c];
+            LinearLayout area=card(body,12,15);
+            text(area,"Country "+(c+1),17,ink,true,0);
+            text(area,r.hungry+" hungry   ·   "+r.sick+" sick   ·   "+r.jobless+" out of work",14,accent,true,7);
+            sub(area,"Harvest "+number(r.crop)+"   ·   "+(r.trade<0?"Sent ":"Received ")+number(Math.abs(r.trade))
+                +"\nFood reserves "+number(r.reserve)+"   ·   Price "+number(r.price)
+                +"\nClinic visits "+r.treated+" of "+r.patients+" needed"
+                +"\nTaxes "+number(r.tax)+"   ·   Budget "+number(r.funds)
+                +"\nTrust "+Math.round(100*r.trust)+"%",8);
+        }
         action(body,"back","Back to results",false,14,()->show(WORLD));
     }
     private void policies(){
@@ -517,6 +572,7 @@ public final class MainActivity extends Studio {
             }
             line(panel,12);
             text(panel,"Forecast    "+estimates[0]+" in poverty   ·   "+estimates[1]+" harms",13,muted,true,10);
+            if(estimates.length>3) sub(panel,estimates[3]+" hungry   ·   "+estimates[4]+" out of work\n"+estimates[5]+" sick   ·   "+estimates[6]+"% mean skill",7);
             click(panel,()->advance(policy,"You"));
         }
         sub(body,"Forecasts average 16 fictional trials. Your year uses a separate draw. You can undo it.",14);
@@ -526,7 +582,60 @@ public final class MainActivity extends Studio {
         String report=actor+" chose "+Civilization.POLICY[pick]+" in "+Civilization.SETTINGS[society.setting]+"\n"+society.enact(pick);
         Year record=new Year(pick,actor,forecast,report);
         record.poor=society.current().poor; record.harm=society.current().harm; record.lowest=society.current().trapped;
+        record.hungry=society.current().hunger;record.sick=society.current().illness;record.unemployed=society.current().unemployed;
         years.add(record);metric=0; show(WORLD);
+    }
+    private String number(double x){return String.format(Locale.US,"%.1f",x);}
+    private void plan(boolean infer){
+        hideKeys();
+        final String request=infer?input.getText().toString().trim():"";
+        if(infer&&request.isEmpty()){say("Set a priority first.");return;}
+        task(infer?"Reading your priority…":"Projecting five years…",()->{
+            double[] scores=infer?GoalAdapter.scores(engine().goalInput(request,this::stopped)):null;
+            if(stopped())throw new CancellationException();
+            Outlook result=new Outlook(society);
+            return ()->{
+                projection=result;
+                adapted=infer;
+                focus=interpreted=infer?GoalAdapter.best(scores):7;
+                close=infer&&GoalAdapter.closeCall(scores);
+                show(PLAN);
+            };
+        },this::say);
+    }
+    private void planner(){
+        title(body,"Five-year outlook");
+        sub(body,"Years "+(society.year()+1)+"–"+(society.year()+5)+"   ·   "+Civilization.SETTINGS[society.setting]+"   ·   Seed "+seed,6);
+        if(adapted){
+            caption(body,"AIDEALAI  /  QWEN3 0.6B",15);
+            text(body,"“"+goal.trim()+"”",16,ink,false,6);
+            text(body,"Interpreted as "+GoalAdapter.LABELS[interpreted],16,accent,true,8);
+            sub(body,close?"Two goals scored close together. Check the interpretation.":"Check the goal before running the year.",5);
+        }
+        action(body,"balance","Goal  ·  "+GoalAdapter.LABELS[focus],false,13,()->
+            new AlertDialog.Builder(this).setTitle("Compare a priority")
+                .setItems(GoalAdapter.LABELS,(dlg,which)->{focus=which;show(PLAN);}).show());
+        int pick=projection.best(focus), runner=pick==0?1:0;
+        for(int p=0;p<4;p++)if(p!=pick&&projection.mean[p][focus]<projection.mean[runner][focus])runner=p;
+        LinearLayout panel=card(body,14,15);
+        text(panel,BURDEN[focus],18,ink,true,0);
+        sub(panel,"Annual average per 100   ·   Lower is better",4);
+        double max=1;
+        for(int p=0;p<4;p++)max=Math.max(max,projection.mean[p][focus]);
+        for(int p=0;p<4;p++){
+            LinearLayout line=row(panel,13);
+            text(line,Civilization.POLICY[p],15,p==pick?accent:ink,p==pick,0);
+            put(line,type(number(projection.mean[p][focus]),16,ink,true),WRAP,WRAP,0);
+            meter(panel,(int)Math.round(100*projection.mean[p][focus]/max),100,p==pick?accent:blue,5);
+            text(panel,"Trial range  "+number(projection.low[p][focus])+" – "+number(projection.high[p][focus]),13,muted,false,4);
+        }
+        boolean tied=projection.mean[pick][focus]==projection.mean[runner][focus];
+        text(body,tied?"Several policies tie for the lowest average.":Civilization.POLICY[pick]+" beat "+Civilization.POLICY[runner]+" in "+projection.wins(pick,runner,focus)+" of 16 paired trials.",16,ink,true,15);
+        sub(body,"Each trial holds one policy for five years with the same shocks across alternatives. The next year uses a fresh draw. Values are rounded.",8);
+        if(focus==7)sub(body,"Balance gives equal weight to poverty, harms, poverty among the lowest starters, hunger, unemployment, illness and the skill gap.",7);
+        if(!tied) action(body,"arrow","Run one year  ·  "+Civilization.POLICY[pick],true,16,()->advance(pick,"You"));
+        link(body,"layers",tied?"Choose among policies":"Choose another policy",()->show(PICK));
+        link(body,"back","Back without changes",()->show(WORLD));
     }
     private void vote(){
         hideKeys(); goal=input.getText().toString().trim();
@@ -539,7 +648,7 @@ public final class MainActivity extends Studio {
     }
     private void principles(){
         title(body,"Your ideals");
-        sub(body,"Set the principles your AI should consider in chat and in the simulation.",6);
+        sub(body,"Guide chat and direct AI votes. The goal adapter uses only the English priority you type.",6);
         LinearLayout p=card(body,17,16);
         LinearLayout h=row(p,0);icon(h,"ideals",accent,tint,32,17);gap(h,9);
         text(h,"Guiding principles",16,ink,true,0);
@@ -580,14 +689,20 @@ public final class MainActivity extends Studio {
     }
     private void scenarios(){
         title(body,"Choose a world");
-        sub(body,"Each scenario starts at year zero with the same random seed. These are fictional experiments.",8);
-        for(int i=0;i<Civilization.SETTINGS.length;i++){
+        sub(body,"Each scenario starts at year zero. Reuse a seed to compare the same starting conditions.",8);
+        link(body,"again","Change seed  ·  "+seed,()->{
+            seed=seed==9999?1:seed+1;
+            society=new Civilization(seed,society.setting);show(SETTINGS);
+        });
+        for(int n=0;n<Civilization.SETTINGS.length;n++){
+            final int i=(n+3)%Civilization.SETTINGS.length;
+            if(n==0||n==3)caption(body,n==0?"CONNECTED ECONOMIES":"CLASSIC SCENARIOS",18);
             final int id=i;
             LinearLayout tile=card(body,14,16);
             text(tile,Civilization.SETTINGS[i],19,ink,true,0);
             sub(tile,Civilization.DESCRIPTIONS[i],7);
             action(tile,"arrow","Start "+Civilization.SETTINGS[i],i==society.setting,14,()->{
-                society=new Civilization(42,id);metric=0;show(WORLD);
+                society=new Civilization(seed,id);metric=0;show(WORLD);
             });
         }
     }
@@ -601,6 +716,7 @@ public final class MainActivity extends Studio {
             text(panel,y.actor+" chose "+Civilization.POLICY[y.policy],18,ink,true,6);
             text(panel,y.poor+" in poverty   ·   "+y.harm+" harm incidents",15,ink,false,9);
             meter(panel,y.poor,300,blue,8);
+            if(society.current().coupled) sub(panel,y.hungry+" hungry   ·   "+y.sick+" sick   ·   "+y.unemployed+" out of work",8);
             sub(panel,y.lowest+" of the 100 lowest starters still in poverty",9);
             meter(panel,y.lowest,100,amber,8);
         }
@@ -621,7 +737,9 @@ public final class MainActivity extends Studio {
         sub(body,"Bars compare download sizes. The app checks the file before loading it. Leave extra space for Android.",12);
         action(body,"layers","Choose a model",true,14,()->show(MODELS));
         caption(body,"POLICY TEST  /  DESKTOP",24);
-        text(body,"Did the model follow the goal?",20,ink,true,6);
+        text(body,"World goal adapter",20,ink,true,6);
+        sub(body,"Qwen3 0.6B identified 19 of 80 English goals before training and 62 with the adapter. It missed 6 of 10 health requests. Check the goal yourself. Chat is unchanged.",8);
+        text(body,"Direct votes without the adapter",20,ink,true,16);
         sub(body,"One fictional world, four goals and four answer orders. Each bar counts correct choices out of 16. This small test does not measure chat quality.",8);
         LinearLayout chart=card(body,12,14);
         String[] names={"Qwen3 0.6B","Qwen3 1.7B","Qwen3 4B","Qwen3 8B","Falcon H1 1.5B","Olmo 3 7B"};
@@ -643,7 +761,7 @@ public final class MainActivity extends Studio {
         icon(space,"phone",accent,0,21,20);gap(space,9);
         String memory=ram>0?String.format(Locale.US,"%.1f GB RAM   ·   ",ram/1e9):"";
         text(space,memory+String.format(Locale.US,"%.1f GB free storage",dir.getUsableSpace()/1e9),14,accent,true,0);
-        String[] descriptions={"Smallest download. Limited memory for follow-up questions.","Lightweight conversation on smaller phones.","Most matches among the four phone models in our small desktop test.","Largest option. Requires substantial free memory."};
+        String[] descriptions={"Includes the World goal adapter. Limited memory for follow-up questions.","Lightweight conversation on smaller phones.","Most matches among the four phone models in our small desktop test.","Largest option. Requires substantial free memory."};
         for(int k=0;k<Weights.ALL.length;k++){
             int i=k; Weights w=Weights.ALL[i]; boolean active=i==selected&&w.ready(dir),recommended=i==suggested;
             LinearLayout panel=card(body,12,15);
@@ -667,7 +785,7 @@ public final class MainActivity extends Studio {
             });
             if(w.file(dir).exists()||w.partial(dir).exists())tool(actions,"delete","Remove "+w.label,()->remove(i));
         }
-        sub(body,"AIdealAI 0.003  ·  Qwen3  ·  Q4_K_M\nModels from Qwen and Unsloth on Hugging Face. Local inference by llama.cpp.",20);
+        sub(body,"AIdealAI 0.004  ·  Qwen3  ·  Q4_K_M\nModels from Qwen and Unsloth on Hugging Face. Local inference by llama.cpp.",20);
     }
     private void select(int i){
         if(i!=selected)worker.execute(this::unload);
