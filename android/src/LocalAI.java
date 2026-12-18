@@ -30,7 +30,7 @@ final class LocalAI implements AutoCloseable {
     private static native void release(long h);
     private long handle;
     final long parameters;
-    private final boolean hybrid;
+    private final boolean hybrid, falcon;
     private final List<String> history = new ArrayList<>();
     String ideals = IDEALS;
     String world = "";
@@ -38,7 +38,8 @@ final class LocalAI implements AutoCloseable {
     int tokens;
 
     LocalAI(File file, int threads) {
-        hybrid = !file.getName().contains("Instruct-2507");
+        falcon = file.getName().startsWith("Falcon-H1-");
+        hybrid = file.getName().startsWith("Qwen3-") && !file.getName().contains("Instruct-2507");
         handle = open(file.getAbsolutePath().getBytes(StandardCharsets.UTF_8), threads);
         parameters = parameters(handle);
     }
@@ -53,7 +54,7 @@ final class LocalAI implements AutoCloseable {
         int first = useHistory ? 0 : history.size();
         while (true) {
             check(stop);
-            StringBuilder text = new StringBuilder(turn("system", instruction));
+            StringBuilder text = new StringBuilder(falcon ? "<|begin_of_text|>" : "").append(turn("system", instruction));
             for (int i = first; i < history.size(); ++i) text.append(history.get(i));
             text.append(turn("user", question)).append("<|im_start|>assistant\n");
             if (hybrid) text.append("<think>\n\n</think>\n\n");

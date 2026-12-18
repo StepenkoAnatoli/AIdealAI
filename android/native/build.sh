@@ -12,21 +12,23 @@ if [[ ! -f "$src/include/llama.h" ]]; then
   tar -xzf build/llama.tar.gz -C build
 fi
 args=(-S native -B "build/$target" -G Ninja -DCMAKE_BUILD_TYPE=Release "-DLLAMA_SRC=$src")
-if [[ "$target" == arm64 ]]; then
+if [[ "$target" == arm64 || "$target" == x86_64 ]]; then
+  abi=arm64-v8a; if [[ "$target" == x86_64 ]]; then abi=x86_64; fi
   : "${ANDROID_NDK_HOME:?Set ANDROID_NDK_HOME to NDK r27d}"
   args+=("-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake"
-    -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DANDROID_STL=c++_static
+    -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-26 -DANDROID_STL=c++_static
     -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON)
 elif [[ "$target" == host ]]; then
   : "${JAVA_HOME:?Set JAVA_HOME to a JDK with JNI headers}"
 else
-  echo 'Choose host or arm64'; exit 2
+  echo 'Choose host, x86_64 or arm64'; exit 2
 fi
 cmake "${args[@]}"
 cmake --build "build/$target" --target aideal -j "${JOBS:-3}"
-if [[ "$target" == arm64 ]]; then
+if [[ "$target" == arm64 || "$target" == x86_64 ]]; then
+  abi=arm64-v8a; if [[ "$target" == x86_64 ]]; then abi=x86_64; fi
   cp "$src/LICENSE" build/llama-license.txt
   cp "$src/licenses/LICENSE-jsonhpp" build/json-license.txt
   "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin/llvm-strip --strip-unneeded \
-    -o build/libaideal.so build/arm64/libaideal.so
+    -o "build/$target/libaideal-stripped.so" "build/$target/libaideal.so"
 fi

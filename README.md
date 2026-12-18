@@ -1,16 +1,16 @@
-# AIdealAI · 0.002
+# AIdealAI · 0.003 preview
 
 **Can a society prevent cruelty and give people born into poverty more freedom to shape their lives?**
 
 AIdealAI is a local conversational AI for exploring that question. Talk about anything, edit the principles you want it to consider, then give it a year in charge of a fictional world. Compare its choices with the alternatives and challenge the result.
 
-[Download the Android APK](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-0.002.apk) · [Setup and desktop version](android/README.md) · [Results and failures](android/RESULTS.md)
+[Previous stable APK · 0.002](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-0.002.apk) · [Setup and desktop version](android/README.md) · [Results and failures](android/RESULTS.md)
 
 ![AIdealAI Android screens showing chat, a local reply and policy comparisons in dark mode](android/preview.png)
 
 ## Start on your phone
 
-Open the APK and tap **Install** or **Update**. Updating from 0.001 keeps the installed model. For a fresh install, choose one language model on Wi-Fi or tap **Explore without a model** to try the simulation first. Try **4B** (2.50 GB) on a phone with enough RAM or **1.7B** (1.11 GB) for a smaller download. The largest option is **8B** (5.03 GB). Once the model is downloaded, chat and simulation work offline without an account, server or paid key. Requires 64-bit ARM Android 8 or newer.
+The 0.003 preview installs beside the previous stable app. It uses separate storage. Keep the old app to retain its conversations and model downloads. See [preview builds and tests](android/PREVIEW.md). For a fresh install, choose one language model on Wi-Fi or tap **Explore without a model** to try the simulation first. Try **4B** (2.50 GB) on a phone with enough RAM or **1.7B** (1.11 GB) for a smaller download. The largest option is **8B** (5.03 GB). Once the model is downloaded, chat and simulation work offline without an account, server or paid key. Requires 64-bit ARM Android 8 or newer.
 
 - **Chat** generates replies locally. Copy or retry a reply and reopen earlier conversations from the history icon. Chats last for the session unless you turn on **Save on this phone**.
 - **Ideals** starts with compassion, equal worth, prevention of violence, opportunity, international cooperation and freedom to disagree. You can edit these principles. Ask the AI to argue against your assumptions too.
@@ -26,6 +26,8 @@ The AI can govern the simulation one year at a time. It cannot govern real peopl
 The language model uses existing [Qwen3](https://huggingface.co/Qwen/Qwen3-8B-GGUF) weights through [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/b6500). Our code supplies the interface, editable principles, local conversation memory, simulation and policy comparisons. The principles steer the model through instructions. It may ignore them or invent facts. This release does not train a new foundation model or promise that an AI can end violence. Our approach to oversight draws on [UNESCO’s AI ethics recommendation](https://www.unesco.org/en/artificial-intelligence/recommendation-ethics).
 
 ## How we will measure improvement
+
+**0.003** puts the free simulation first, adds three starting scenarios, a year-by-year record, a visual model comparison and an emulator build. See the [six-model experiment](android/COMPARISON.md).
 
 **0.001** is the baseline for the conversational AI. **0.002** redesigns the Android experience and adds interactive comparisons, opt-in history and controls for replaying decisions. It uses the same four models. Later versions should repeat the same prompts, add new scenarios, record where the model ignores priorities, and report regressions alongside improvements. More parameters alone do not count as progress. See the [test record](android/RESULTS.md).
 

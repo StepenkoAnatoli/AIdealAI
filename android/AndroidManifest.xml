@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.stepenkoanatoli.aidealai"
-    android:versionCode="4" android:versionName="0.002">
+    android:versionCode="5" android:versionName="0.003">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <application android:icon="@mipmap/launcher" android:roundIcon="@mipmap/launcher"
-        android:label="AIdealAI" android:theme="@style/AppTheme"
+        android:supportsRtl="true" android:label="AIdealAI" android:theme="@style/AppTheme"
         android:extractNativeLibs="true" android:allowBackup="false" android:usesCleartextTraffic="false"
         android:enableOnBackInvokedCallback="true">
-        <activity android:name=".DashboardActivity" android:exported="false"
+        <activity android:name="io.github.stepenkoanatoli.aidealai.DashboardActivity" android:exported="false"
             android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden"
             android:windowSoftInputMode="adjustResize"/>
-        <activity android:name=".MainActivity" android:exported="true"
+        <activity android:name="io.github.stepenkoanatoli.aidealai.MainActivity" android:exported="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden"
             android:windowSoftInputMode="stateHidden|adjustResize">
             <intent-filter>

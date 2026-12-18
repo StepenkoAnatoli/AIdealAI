@@ -6,7 +6,7 @@ from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 from package_app import HERE, build
 
-apk = Path(os.environ.get("APK", HERE / "build" / "AIdealAI-0.002.apk"))
+apk = Path(os.environ.get("APK", HERE / "build" / "AIdealAI-0.003.apk"))
 with ZipFile(apk) as z:
     assert z.testzip() is None
     assert z.read("classes.dex").startswith(b"dex\n")

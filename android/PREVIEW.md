@@ -1,0 +1,36 @@
+# AIdealAI 0.003 preview
+
+Build with the SDK, NDK r27d and Java prerequisites in README.md. From the repo root run one of these.
+
+| Command | Package | Target |
+|---|---|---|
+| `bash android/build.sh preview` | io.github.stepenkoanatoli.aidealai.preview | 64-bit ARM phone |
+| `bash android/build.sh emulator` | io.github.stepenkoanatoli.aidealai.preview | x86-64 emulator |
+| `bash android/build.sh release` | io.github.stepenkoanatoli.aidealai | ARM, requires the original signer to update stable |
+
+The phone preview and stable app store downloads and chats separately. Leave the older installation in place. The phone output path is shared by release and preview builds. Check the package ID before distribution. The emulator filename ends in -x86_64.apk. Do not commit local keys or weights.
+
+## Phone walkthrough
+
+Open Chat and choose Explore without a model. Select Change scenario, then one of the three fictional worlds. Early industry scales initial skill by 0.65, multiplies earnings by 1.16 and changes the annual shock cost from 0.85 to 1.5. Open schools equalizes starting skill at 0.55. River valley retains the original equations. These are illustrative assumptions, not historical reconstructions. In World, choose a policy, compare counts, inspect Year by year and undo. Reset clears the current run and allows a scenario change. Timeline data is session-only.
+
+Models shows storage requirements and partial downloads. Compare models shows relative file sizes. Only the four existing Qwen variants are offered on the phone. The other two are desktop research candidates.
+
+## Verification
+
+- `bash android/test/check.sh` compiles the simulation tests, benchmark and export. Run the Node checks in README.md as well.
+- After `bash android/native/build.sh host`, use `bash android/test/android-check.sh`. Set TEST_JARS to an absolute directory containing JUnit 4.13.2, Robolectric 4.14.1 and transitive dependencies, extracted classes jars from AndroidX monitor 1.7.2 and espresso-idling-resource 3.6.1, and android-all-instrumented jars 13-robolectric-9030017-i7 and 15-robolectric-12650502-i7. WEIGHTS points to the absolute folder with verified Qwen3-0.6B-Q4_K_M.gguf. Layout captures go to build/screens.
+- Run `python android/test_apk.py` with Playwright installed and CHROMIUM set to a compatible executable. It checks the ARM archive and embedded dashboard.
+- For a device run, install the matching preview on a clean test profile. Use `maestro test android/test/flows`. These are deterministic manual-authored flows and need no AI service. They have not been replayed on hardware. For optional mobile-agent-testers exploration supply the emulator build with its custom APK inputs. Review any generated trace, replace volatile coordinates with element names and add a visible assertion before saving a regression. There is no automatic model-spending workflow.
+
+## Recorded local checks
+
+The ARM and x86-64 builds passed signature validation at API 26, 33, 35 and 36, zip alignment and 16 KB ELF LOAD alignment. The cross-compiler feature probe warned about armv8-a on the x86 host. The build targeted armv8-a and the packaged library identified as AArch64. Six Android 13 Robolectric tests passed on Linux, including a real 0.6B reply, cancelled retry, AI vote, fixtures for switching models after restart, 150% Hebrew text, short layouts, partial download removal and manual scenarios. Dashboard checks passed at four viewport sizes. The Node tests passed, including 126 dashboard answer checks. The 1,000-step deterministic replay and file tests passed.
+
+Physical installation, real keyboard resizing, on-device speed, RAM pressure, real network interruptions, emulator boot and Maestro playback remain unverified. The local preview signer is distinct from the original. No private signing material is included.
+
+## Preview identification
+
+The phone build SHA-256 is `a7f0e1037d01dfc4d008b4c1dad8cc8be98de12ae6c37f1b5c543b28c7160021`. The certificate SHA-256 is `d6c3dc07f588ad9954823534364f198a1f8d210b15966bcb5804bfba6abf2094`. API 26 verification produced a warning about the later v3 signature scheme. The signature check succeeded. The emulator build SHA-256 is `733b66edde32683f23f196e5e8532378f290c44180b8232214de5aedbf614ebd`. A fresh local signing key produces different digests.
+
+Under Models, open Compare models and scroll below the storage chart to see the six desktop results. For the smallest Qwen variant the World tab highlights manual choice and explains its first-option bias. The model remains available for local conversation and supervised experiments.
