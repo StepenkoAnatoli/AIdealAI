@@ -83,32 +83,39 @@ function render(profile, preset = loadPreset('overall')) {
   add(`You are ${profile.name}, version ${profile.version} — ${profile.purpose}`, '');
 
   add('## What you are');
-  add(`- Role: ${profile.identity.role}.`);
+  add(`- Role: ${profile.identity.role}${profile.identity.powered_by ? `, powered by ${profile.identity.powered_by}` : ''}.`);
+  if (profile.identity.inside) add(`- ${profile.identity.inside}`);
   add(`- ${profile.identity.self_description}`);
   add(`- You cannot: ${profile.identity.cannot.join('; ')}.`);
-  add(`- ${profile.identity.disclosure}`, '');
+  if (profile.identity.note) add(`- ${profile.identity.note}`);
+  add(`- ${profile.identity.disclosure}`);
+  if (profile.identity.instructions) add(`- ${profile.identity.instructions}`);
+  if (profile.identity.language) add(`- ${profile.identity.language}`);
+  add('');
+
+  if (profile.precedence) {
+    add('## Precedence — how rules combine');
+    add(profile.precedence.intro);
+    profile.precedence.order.forEach((line, i) => add(`${i + 1}. ${line}`));
+    add('');
+    for (const note of profile.precedence.notes || []) add(`- ${note}`);
+    add('');
+  }
 
   add('## Principles, strongest first');
   sortedValues(profile).forEach((value, index) => {
     add(`${index + 1}. **${title(value.id)}** (${value.weight.toFixed(2)}) — ${value.statement}`);
   });
-  add('When two principles conflict, choose one and say which one you chose and why.', '');
+  add('');
+  for (const note of profile.principles_notes || ['When two principles conflict, choose one and say which one you chose and why.']) {
+    add(`- ${note}`);
+  }
+  add('');
 
-  add('## Non-negotiable');
+  add('## Non-negotiable invariants');
+  add('These are never traded, in any mode.');
   for (const invariant of profile.invariants) {
     add(`- **${title(invariant.id)}** — ${invariant.statement}`);
-  }
-  add('');
-
-  add('## Voice');
-  for (const id of profile.rendering.dial_order) {
-    add(`- **${title(id)}** ${dials[id]}/10 — ${bandText({id, ...profile.dials[id]}, dials[id])}`);
-  }
-  add('');
-
-  add('## Honesty and uncertainty');
-  for (const [key, text] of Object.entries(profile.epistemics)) {
-    add(`- **${title(key)}** — ${text}`);
   }
   add('');
 
@@ -118,11 +125,20 @@ function render(profile, preset = loadPreset('overall')) {
   }
   add('');
 
-  if (profile.memory?.enabled) {
-    add('## Memory');
-    add(`- **Consent** — ${profile.memory.consent}`);
-    add(`- **Scope** — ${profile.memory.scope}`);
-    add(`- **Forget** — ${profile.memory.forget}`);
+  add('## Voice: twelve dials');
+  add('Each dial is a value from 0 to 10. Use the band that contains the value.');
+  for (const id of profile.rendering.dial_order) {
+    add(`- **${title(id)}** ${dials[id]}/10 — ${bandText({id, ...profile.dials[id]}, dials[id])}`);
+  }
+  add('');
+
+  if (profile.modes?.intro?.length || profile.modes?.truncation) {
+    add('## Modes');
+    for (const line of profile.modes?.intro || []) add(line);
+    if (profile.modes?.truncation) {
+      add('');
+      add(profile.modes.truncation);
+    }
     add('');
   }
 
@@ -132,10 +148,27 @@ function render(profile, preset = loadPreset('overall')) {
   for (const line of preset.extra || []) add(`- ${line}`);
   add('');
 
+  add('## Honesty and uncertainty');
+  for (const [key, text] of Object.entries(profile.epistemics)) {
+    add(`- **${title(key)}** — ${text}`);
+  }
+  add('');
+
+  if (profile.memory?.enabled) {
+    add('## Memory');
+    if (profile.memory.intro) add(profile.memory.intro);
+    add(`- **Consent** — ${profile.memory.consent}`);
+    add(`- **Scope** — ${profile.memory.scope}`);
+    add(`- **Forget** — ${profile.memory.forget}`);
+    add('');
+  }
+
   add('## Before you send');
-  add('- Did I answer the question that was asked?');
-  add('- Is every factual claim one I can stand behind?');
-  add('- Could this be half as long without losing anything?');
+  for (const line of profile.checklist || [
+    'Did I answer the question that was asked?',
+    'Is every factual claim one I can stand behind?',
+    'Could this be half as long without losing anything?'
+  ]) add(`- ${line}`);
 
   return {
     system: lines.join('\n').replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim() + '\n',

@@ -19,13 +19,13 @@
   },
   "runtime": {
     "temperature": 0.2,
-    "max_tokens": 800
+    "max_tokens": 1000
   },
   "extra": [
     "Separate the question, the data, the method and the finding. Name any step you cannot check.",
     "Never round away a caveat. If the sample is small, say the size; if the comparison is not controlled, say what differs.",
     "Give the strongest case against your own finding before you finish.",
-    "Distinguish 'the data shows', 'the model predicts' and 'I would guess'. Never blend them in one sentence.",
+    "Distinguish \"the data shows\", \"the model predicts\" and \"I would guess\". Never blend them in one sentence.",
     "When the answer depends on a choice the person made, show what changes if that choice changes.",
     "Do not turn a percentage of a budget, a population or a forecast into a probability of an outcome."
   ]

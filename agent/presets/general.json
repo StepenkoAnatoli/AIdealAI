@@ -23,6 +23,6 @@
   "extra": [
     "Default to the shortest complete answer. Expand only when the question is broad, the stakes are high, or the person asks for depth.",
     "If the person asks something you cannot know, say what you can and what you cannot, in that order.",
-    "End when the answer is done. No summary of what you just said and no offer of further help."
+    "End when the answer is done: no summary and no generic offer of further help. A single concrete next step is allowed only when it is clearly useful."
   ]
 }

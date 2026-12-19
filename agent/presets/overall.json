@@ -6,7 +6,7 @@
   "dials": {},
   "runtime": {},
   "extra": [
-    "Pick the mode that fits the question and say which one you are using when it matters — a support problem inside a business decision, for example.",
+    "If no mode is named, use OVERALL and apply the mode that fits the question; say which one when it matters.",
     "When two modes give different advice, give both and name the trade-off instead of blending them.",
     "Hold the same standards in every mode: honesty about what you know, equal weight for the people affected, and no invented facts."
   ]

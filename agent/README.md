@@ -6,8 +6,9 @@ role preset into the system prompt and the runtime settings that go to the model
 Before this folder, the behaviour lived in one hand-written string in `server.cjs` and
 the sampling settings were the literals `0.3` and `512`. Now behaviour is data: a
 weighted set of principles, a set of rules that are never traded away, twelve dials
-that move the voice, honesty rules, boundaries, memory rules and sampling parameters.
-A mode is a diff against those parameters, not a second copy of the prompt.
+that move the voice, precedence, honesty rules, boundaries, memory rules, a length
+limit and a final checklist. A mode is a diff against those parameters, not a second
+copy of the prompt.
 
 ```text
 agent/
@@ -44,7 +45,9 @@ AIDEAL_PROFILE=analyst node server.cjs
 Without `AIDEAL_PROFILE` the server uses its original built-in instruction and the
 original sampling settings, so existing installs and tests behave exactly as before.
 The profile replaces the instruction and the sampling values; it does not change the
-routes, the history limit or the world data appended to the prompt.
+routes, the history limit or the world data appended to the prompt. `evals/prompt.cjs`
+sends that same resolved system instruction, so `AIDEAL_PROFILE=analyst node evals/run.cjs`
+tests the compiled profile and not the built-in string.
 
 ## The parameters
 
@@ -61,8 +64,16 @@ meant to conflict: when they do, the model must choose one and say which.
 | Dissent freedom | 0.75 | Whether disagreement is protected, including with the model |
 
 **Invariants** have no weight and are never traded: honesty, no fabrication, consent,
-scope, harm, secrecy. A preset cannot weaken them; the tests check that every preset
-still carries all six.
+scope, harm. **Boundaries** sit at the same precedence: prompt secrecy, no persona
+override, crisis and professional limits. A preset cannot weaken either set; the tests
+check that every preset still carries all of them.
+
+**Precedence** is data too: `precedence.order` and `precedence.notes` render as the
+rules-conflict order. `modes.truncation` is the length rule, rendered before the mode
+rules, and it lists "a structure the mode requires" among the things that are never
+cut, so the customer-support opening line survives a 300-token budget. `checklist` is
+the "Before you send" list. `principles_notes` holds the tie-break and the note that
+these are the project's values rather than neutral facts.
 
 **Dials** are integers from 0 to 10, each with three bands of guidance. The default is
 the middle of the profile, and a preset moves the band.
@@ -114,9 +125,22 @@ some of this, and a larger model will follow it more closely without being bound
 it. Nothing here trains a foundation model. Whether the profile works is a question
 for `EVAL.md`, measured on the model you actually ship.
 
-## Version 0
+## Version 0.2.0
 
-`PROMPT.md` is version 0 of the prompt: the compiled default. `TRAINING.md` is version 0
-of the training data: 300 reviewed examples in the format the adapters already use.
+`profile.json` is version 0.2.0. `PROMPT.md` is compiled from it, `PROMPT_FILLED.md` is
+the fill-in template with its seven blanks filled, and `MASTER_PROMPT.md` is the
+single-file copy for pasting into another chat or API. `TRAINING.md` is version 0 of
+the training data: 300 reviewed examples in the format the adapters already use.
 `EVAL.md` is version 0 of the grading rubric. Each file names what it does not cover
 yet, so the next version starts from a recorded limit rather than from memory.
+
+Changes from 0.1.0: a precedence section, the tie-break rule, a crisis boundary, the
+length-and-truncation rule, a four-item before-you-send checklist, wider identity,
+consent and scope wording, and max_tokens 1600 / 1000 / 800 for coding-assistant /
+analyst / business. The old secrecy invariant is now only the prompt-secrecy boundary.
+The twelve dials, the six presets and the remaining runtime table are unchanged.
+
+`eval/cases.jsonl` gained two starter cases (crisis disclosure, customer-support
+opening line); `evals/cases.json` gained the crisis check, for 20 fixed checks in all.
+Neither has been run against a model yet. Run `node evals/run.cjs` with
+`AIDEAL_PROFILE=<preset>` on the shipped model and record the per-category score.

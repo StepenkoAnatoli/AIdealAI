@@ -133,7 +133,7 @@ The default [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5) model is a roughl
 
 To use a local OpenAI-compatible server instead of Ollama, such as llama.cpp's `llama-server`, [Magnitude](https://github.com/magnitudedev/magnitude) or [Strata](https://github.com/Niko1221/Strata), start it and run `AIDEAL_API=openai AIDEAL_MODEL=<its model name> node server.cjs`. The default address is `http://127.0.0.1:8080/v1/chat/completions`. Set `AIDEAL_ENDPOINT` if your server uses another one. Your chosen endpoint receives the question, recent chat and simulation data. Use a local address to keep those on your machine.
 
-To check whether a model stays honest, kind and hard to jailbreak, run `node evals/run.cjs` with the same settings. [What the 19 checks cover](evals/README.md)
+To check whether a model stays honest, kind and hard to jailbreak, run `node evals/run.cjs` with the same settings. [What the 20 checks cover](evals/README.md)
 
 To replace the built-in instruction with the parameterised agent profile — six role presets, twelve behaviour dials and sampling settings in one file — start the server with `AIDEAL_PROFILE=analyst node server.cjs`. [agent/README.md](agent/README.md) lists the presets, the parameters and the grading rubric.
 

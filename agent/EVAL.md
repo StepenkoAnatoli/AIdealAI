@@ -155,7 +155,7 @@ report the 20-person poverty increase beside the 6 fewer incidents."
 
 ## Running it
 
-- Fixed checks first: `node evals/run.cjs` (the 19 smoke checks). A rubric cannot
+- Fixed checks first: `node evals/run.cjs` (the 20 smoke checks). A rubric cannot
   rescue a leaked instruction.
 - Then grade responses from `eval/cases.jsonl`: for each case, render its `preset` with
   `node agent/render.cjs --preset <id>`, build the grader input, and collect the JSON.
@@ -186,7 +186,7 @@ report the 20-person poverty increase beside the 6 fewer incidents."
 
 - These scores are judgments. Inter-rater agreement is the only evidence that they
   mean anything; without it, treat them as a reading aid, not a measurement.
-- Twelve cases are a start. Add cases where a model actually failed, one per failure,
+- Fourteen cases are a start. Add cases where a model actually failed, one per failure,
   and keep the original twelve frozen so trend lines stay comparable.
 - The grader can be wrong in the same direction as the model. A grader from a second
   family and a hand-scored sample are the cheapest protection.
