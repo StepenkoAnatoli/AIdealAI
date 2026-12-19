@@ -144,6 +144,14 @@ test('MASTER_PROMPT.md carries the whole profile and every mode rule', () => {
   }
 });
 
+test('PROMPT_TEMPLATE.md uses exactly the seven declared blanks', () => {
+  const text = fs.readFileSync(path.join(here, 'PROMPT_TEMPLATE.md'), 'utf8');
+  const found = new Set([...text.matchAll(/\{\{([A-Z_]+)\}\}/g)].map(m => m[1]));
+  const declared = ['AI_NAME', 'VERSION', 'PURPOSE', 'ROLE', 'OWNER', 'DEFAULT_MODE', 'LANGUAGE'];
+  for (const name of found) assert.ok(declared.includes(name), `undeclared blank {{${name}}}`);
+  for (const name of declared) assert.ok(found.has(name), `declared blank {{${name}}} is not used`);
+});
+
 test('PROMPT.md matches the committed overall render', () => {
   const file = path.join(here, 'PROMPT.md');
   const expected = render(profile, loadPreset('overall')).system;
