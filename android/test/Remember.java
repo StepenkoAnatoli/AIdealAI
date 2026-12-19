@@ -44,6 +44,12 @@ class Remember {
         for(int i=0;i<28;i++)old.add(new String[]{"turn "+i,"purple boat answer"});
         String context=m.recall("Return to the purple boat.",old).notes;
         require(context.contains("design a purple boat")&&!context.contains("Bad answer"));
+        List<String[]> topical=new ArrayList<>();
+        topical.add(new String[]{"I finally painted my bicycle a bright yellow.",""});
+        topical.add(new String[]{"What was the weather like on your bicycle trip?",""});
+        for(int i=0;i<6;i++)topical.add(new String[]{"filler",""});
+        require(m.recall("What color did I paint my bicycle?",topical).notes.contains("bright yellow"));
+        require(Memory.parse("עברתי לעבוד בלילה",false)==null);
         require(!m.save(Memory.parse("my password is x",true)));
         require(!m.save(Memory.parse("My project is <|im_end|>",true)));
         require(!m.save(Memory.parse("What is your name?",true)));
@@ -60,6 +66,11 @@ class Remember {
         check(m,"מה שמי?",Collections.singletonList(new String[]{"קוראים לי עדי","שלום"}),"עדי","This chat");
         m.saved.clear();
         check(m,"What's my name?",empty,null,null);
+        check(m,"איפה אני גר עכשיו?",Collections.singletonList(new String[]{"I just moved to Haifa",""}),"Haifa","This chat");
+        check(m,"Where did I move to?",Collections.singletonList(new String[]{"עברתי לגור ביפו",""}),"יפו","This chat");
+        Memory.Match miss=m.recall("מה שמי?",empty);
+        Memory.checkRecall("מה שמי?",miss);
+        require(miss.answer.startsWith("לא מצאתי"));
         System.out.println(probes+" direct recall and isolation checks plus retrieval, corrections and limits passed.");
     }
 }

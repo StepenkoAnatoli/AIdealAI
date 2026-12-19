@@ -1,4 +1,4 @@
-appId: io.github.stepenkoanatoli.aidealai.v7
+appId: io.github.stepenkoanatoli.aidealai.v8
 ---
 - launchApp:
     stopApp: true

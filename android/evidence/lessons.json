@@ -1,0 +1,50 @@
+[
+ [
+  ["A clinic reports twice as many cases. Did risk double?", "Count the people tested. Ten cases among 100 tests and 20 among 400 give 10% and 5%. Who was tested could also change. Compare coverage and eligibility before inferring population risk."],
+  ["מרפאה דיווחה על פי שניים מקרים. האם הסיכון הוכפל?", "בדקו כמה נבדקו. עשרה מקרים במאה בדיקות הם 10%, ועשרים בארבע מאות הם 5%. ייתכן שגם זהות הנבדקים השתנתה. השוו את היקף הבדיקות ואת תנאי הזכאות לפני מסקנה על כלל הציבור."]
+ ],
+ [
+  ["The harvest grew. Why are more families hungry?", "A good regional harvest can coincide with a closed road or lower wages. Compare how much staple food a day of work buys in each village, then check who has no paid work. A regional total hides both problems."],
+  ["היבול גדל. למה יותר משפחות רעבות?", "יבול אזורי טוב יכול לבוא יחד עם חסימת כביש או ירידת שכר. בדקו כמה מזון בסיסי אפשר לקנות ביום עבודה בכל כפר, ומי נשאר ללא עבודה בתשלום. סך היבול מסתיר את שתי הבעיות."]
+ ],
+ [
+  ["Who benefited when the poverty rate fell?", "In a town of 100, five households could cross the threshold while the poorest lose income. Track the same people, their distance below the line and who moved away. Ask residents what necessary costs the threshold misses."],
+  ["מי הרוויח מירידה בשיעור העוני?", "חמש משפחות יכולות לעלות מעל לקו העוני בזמן שהעניות ביותר מאבדות הכנסה. עקבו אחר אותם אנשים, המרחק שלהם מהקו ומי שעזב. שאלו אילו הוצאות חיוניות לא נכללות במדד."]
+ ],
+ [
+  ["A city cut school fees and attendance rose. Did it work?", "Start with a similar city where fees stayed fixed. If attendance rose by eight points here and five there, the difference in changes is three points. Check earlier trends and simultaneous transport reforms before crediting fees."],
+  ["העיר הורידה את שכר הלימוד והנוכחות עלתה. האם זה הצליח?", "השוו לעיר דומה שבה המחיר לא השתנה. עלייה של שמונה נקודות כאן וחמש שם משאירה פער של שלוש נקודות. בדקו מגמות קודמות ושינויים בתחבורה לפני שמייחסים את ההבדל למחיר."]
+ ],
+ [
+  ["Can a majority decide for a small group?", "Before a vote on relocating a village, list the people who bear irreversible losses. Invite their alternatives, document consent and provide an independent appeal. A high aggregate score cannot settle a question about rights."],
+  ["האם רוב יכול להחליט עבור קבוצה קטנה?", "לפני הצבעה על העתקת כפר, זהו מי עלול לספוג נזק בלתי הפיך. בקשו חלופות מהתושבים, תעדו הסכמה ואפשרו ערעור עצמאי. ציון כולל גבוה אינו מכריע בשאלה של זכויות."]
+ ],
+ [
+  ["Two towns claim the same reservoir. Where can talks start?", "Separate positions from needs. One town may need a predictable minimum, the other a seasonal peak. Agree on shared measurements and a drought rule. Test a reversible schedule and give each side a way to dispute readings."],
+  ["שני יישובים דורשים את אותו מאגר. איך מתחילים שיחה?", "הפרידו בין עמדות לצרכים. יישוב אחד זקוק לכמות מזערית קבועה והשני לתוספת עונתית. הסכימו על מדידה משותפת ועל כלל לבצורת. נסו הסדר זמני עם אפשרות לערער על המדידות."]
+ ],
+ [
+  ["The budget is fully spent. Were services delivered?", "Match invoices to deliveries and independent counts of working classrooms. An unexplained gap could reflect delay, error or diversion. Publish the reconciliation and seek evidence before assigning blame."],
+  ["התקציב נוצל במלואו. האם השירות ניתן?", "השוו חשבוניות למשלוחים ולספירה עצמאית של כיתות פעילות. פער עשוי לנבוע מעיכוב, מטעות או מהסטת כספים. פרסמו את הבדיקה וחפשו ראיות לפני הטלת אשמה."]
+ ],
+ [
+  ["Does a 2 kW supply cover a 10 kWh need?", "Power is a rate. Five hours at 2 kW would provide 10 kWh before losses. Check peak demand as well. A device drawing 3 kW cannot run on that supply alone even if the daily energy total looks sufficient."],
+  ["האם הספק של שני קילוואט מספיק לצריכה של עשר קוט״ש?", "הספק הוא קצב. חמש שעות בהספק של שני קילוואט יספקו עשר קוט״ש לפני הפסדים. בדקו גם את שיא הביקוש. מכשיר שדורש שלושה קילוואט יחרוג מההספק הזמין גם אם הסכום היומי מספיק."]
+ ],
+ [
+  ["Why might people skip a free programme?", "Time, language and trust can all affect participation. Ask people who declined, including those without internet access. Test a small change such as evening hours and track who gains access and who still cannot attend."],
+  ["למה אנשים מוותרים על תוכנית חינמית?", "זמן, שפה ואמון יכולים להשפיע על ההשתתפות. פנו גם למי שסירבו ולמי שאין להם אינטרנט. נסו שינוי קטן כמו שעות ערב ובדקו מי הצליח להגיע ומי עדיין נשאר בחוץ."]
+ ],
+ [
+  ["Can two accurate reports disagree?", "One report counts households, another counts residents. Two of ten households could contain half the population. Check the unit, date, definition and sampling frame before averaging or rejecting either figure."],
+  ["האם שני דוחות מדויקים יכולים להיראות סותרים?", "דוח אחד סופר משקי בית ואחר סופר תושבים. בשניים מתוך עשרה משקי בית עשויה להתגורר מחצית מהאוכלוסייה. בדקו יחידה, תאריך, הגדרה ומסגרת דגימה לפני חישוב ממוצע."]
+ ],
+ [
+  ["A family was denied aid by a score. What should be checked?", "Ask which rule applied on the decision date and which facts were recorded. Offer correction, human review and a clear appeal route. Check the actual local rules before asserting a legal entitlement."],
+  ["משפחה נדחתה בגלל ציון. מה יש לבדוק?", "בדקו איזה כלל היה בתוקף ביום ההחלטה ואילו עובדות נרשמו. אפשרו תיקון נתונים, בחינה אנושית ומסלול ערעור ברור. בדקו את הכללים המקומיים לפני קביעה שיש זכאות משפטית."]
+ ],
+ [
+  ["How can we tell whether a learner understands percentages?", "Ask for a prediction first. A rise from 10% to 15% adds five percentage points, or half the starting rate. Ask the learner to explain why going back to 10% is a one-third decrease. Listen for which denominator they use."],
+  ["איך בודקים אם תלמיד הבין אחוזים?", "בקשו תחילה הערכה. עלייה מעשרה לחמישה עשר אחוזים היא חמש נקודות אחוז, או מחצית מהשיעור ההתחלתי. בקשו להסביר למה הדרך חזרה היא ירידה של שליש. הקשיבו לבחירת המכנה."]
+ ]
+]

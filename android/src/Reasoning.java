@@ -61,6 +61,17 @@ final class Reasoning {
     static String answer(String question){
         if(question.length()>180)return null;
         String raw=question.trim().replaceAll("\\s+"," ").replaceFirst("[?=]$","").trim();
+        Matcher change=Pattern.compile("(?iu)(?:change from |from |מ-?)"+N+"% (?:to |ל-?)"+N+"%").matcher(raw);
+        if(change.matches()){
+            BigDecimal a=new BigDecimal(change.group(1)),b=new BigDecimal(change.group(2));
+            BigDecimal d=b.subtract(a);
+            boolean hebrew=raw.matches(".*[א-ת].*");
+            String relative=a.signum()==0?(hebrew?"לא מוגדר מבסיס אפס":"undefined from zero"):
+                fmt(d.movePointRight(2).divide(a,2,RoundingMode.HALF_UP))+"%";
+            return fmt(b)+" − "+fmt(a)+" = "+fmt(d)+(hebrew?" נקודות אחוז. שינוי יחסי: ":" percentage points. Relative change: ")+relative+
+                (hebrew?"\nהאם האוכלוסייה וההגדרה זהות? השינוי לבדו לא מוכיח סיבה.":
+                    "\nCheck the population and definition. Change alone cannot prove cause.");
+        }
         Matcher order=ORDER.matcher(raw);
         if(order.matches()){
             String measure=order.group(2).toLowerCase(Locale.ROOT),superlative=order.group(5).toLowerCase(Locale.ROOT);

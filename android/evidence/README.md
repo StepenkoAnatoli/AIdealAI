@@ -1,0 +1,35 @@
+# Evidence lab sources and limits
+
+The APK contains compact, attributed extracts, original exercises, model outputs and lesson identifiers. The full source files, recordings, desktop Python packages and base models remain outside the app. The source panel in the lab opens links only on request. The observations and the simulated worlds are separate.
+
+## Refreshing the pack
+
+From android, stage the inputs in a separate directory. [Input digests](inputs.sha256) identify this run. Review new snapshots before changing any digest. World Bank and HDX endpoints can change. The Android build itself uses only the reviewed JSON files.
+
+| Local input | Origin and transformation |
+|---|---|
+| hci.csv | World Bank [HCI+ panel](https://github.com/worldbank/HCI-Plus/blob/351bcaec91b0d753809eb61458edfe4a798fe198/03_output/hci_plus/hci_plus_index_panel.csv) and [codebook](https://github.com/worldbank/HCI-Plus/blob/351bcaec91b0d753809eb61458edfe4a798fe198/codebook.csv), data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Selected expected schooling by 18, labour force participation at ages 20–24, survival from 15 to 60 and share under five without stunting. Includes UNESCO UIS, ILOSTAT and UNICEF/WHO/World Bank Joint Malnutrition Estimates through this panel. Rates converted to percentages, values rounded to two decimals. |
+| poverty.json and learn.csv | World Bank indicators [SI.POV.DDAY](https://api.worldbank.org/v2/country/all/indicator/SI.POV.DDAY?format=json&per_page=20000) and [SE.LPV.PRIM](https://api.worldbank.org/v2/country/all/indicator/SE.LPV.PRIM?format=json&per_page=20000), CC BY 4.0. Both files are JSON. For each economy retain the latest non-null year in 2010–25. The World Bank poverty series provides a published PIP-based measure. We did not recompute household surveys. |
+| prices.csv | World Food Programme [Kenya prices](https://data.humdata.org/dataset/wfp-food-prices-for-kenya), [resource](https://data.humdata.org/dataset/e0d3fba6-f9a2-45d7-b949-140c455197ff/resource/517ee1bf-2437-4f8c-aa1b-cb9925b9d437/download/wfp_food_prices_ken.csv), [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/). Four retail commodities, one market, KES/kg, 24 months. A local illustration only. |
+| fdc.zip | USDA [FoodData Central Foundation Foods, April 2025](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_foundation_food_csv_2025-04-24.zip), public domain. Selected FDC IDs with protein and optional fibre. Portion maths scales from 100 g. No diet or clinical recommendation. |
+| e5.onnx and tokenizer.json | [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small/tree/614241f622f53c4eeff9890bdc4f31cfecc418b3), MIT. Use onnx/model_qint8_avx512_vnni.onnx and the tokenizer at the same revision. Only two nearest other IDs per lesson are kept. |
+| scenarios.json | Computed on desktop with [AquaCrop-OSPy](https://github.com/aquacropos/aquacrop) 3.1.2 and [Nashpy](https://github.com/drvinceknight/Nashpy) 0.0.43. The bundled Tunis example weather is used only to generate six paired wheat yields. The two games use explicit symmetric payoffs in scenarios.py. No software or raw weather series redistributed. |
+| lessons.json | Twelve original bilingual cases. Predict then explain approach informed by [The Carpentries Instructor Training](https://carpentries.github.io/instructor-training/), CC BY 4.0. |
+
+```bash
+python3 evidence/export.py "$INPUTS"
+python3 evidence/scenarios.py
+python3 evidence/related.py "$INPUTS"
+python3 evidence/build.py build/atlas.html
+```
+
+The scenario and embedding scripts need the desktop scientific libraries, NumPy, ONNX Runtime and tokenizers. Search evaluation uses the repo's questions and heading strings truncated at 128 tokens.
+
+## Training and evaluation sources
+
+- [MASSIVE 1.1](https://github.com/alexa/massive), FitzGerald et al., Amazon, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Save the [archive](https://amazon-massive-nlu-dataset.s3.amazonaws.com/amazon-massive-dataset-1.1.tar.gz) as massive.tgz. A seeded sample of 190 parallel en-US and he-IL training pairs was converted into translation tasks in both directions. No device actions are taken. [OpenAssistant OASST1](https://huggingface.co/datasets/OpenAssistant/oasst1/resolve/fdf72ae0827c1cda404aff25b6603abec9e3399b/2023-04-12_oasst_ready.messages.jsonl.gz) as oasst.gz is only for the existing external test.
+- [DictaLM Q4](https://huggingface.co/EMD123/DictaLM-3.0-1.7B-Instruct-Q4_K_M-GGUF/tree/2f41ecf9bdeb2d75ff4dd85266970402c59c14d8) as DictaLM.gguf for the desktop comparison. [Whisper.cpp](https://github.com/ggml-org/whisper.cpp) v1.7.6 and the multilingual [tiny and small weights](https://huggingface.co/ggerganov/whisper.cpp) for local speech experiments only.
+- Google [FLEURS](https://huggingface.co/datasets/google/fleurs/tree/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/he_il) Hebrew test TSV and test audio archive as fleurs.tsv and fleurs.tgz, CC BY 4.0. With the app desktop server on 8787 and whisper-server on 8178 run `python3 evidence/voice.py "$INPUTS"`. First ten matching clips in archive order, 189 normalized reference words. Tiny had 156 word edits and small had 90. Audio and transcripts stay outside Git. There is no Android speech feature in this build.
+- Run `bash evidence/audit.sh "$INPUTS"` with pyarrow and Java 21. Use [HeQ](https://huggingface.co/datasets/Etelis/HeQ_v1) data/test as heq.parquet, [AlephBench](https://huggingface.co/datasets/HebArabNlpProject/AlephBench) Hebrew-QA/test as hebench.jsonl, [Hebrew Paraphrase](https://huggingface.co/datasets/HebArabNlpProject/Hebrew-Paraphrase-Dataset) Corpus.json as para.json, [GSM8K](https://huggingface.co/datasets/openai/gsm8k) main/test as gsm.parquet, [Google FRAMES](https://huggingface.co/datasets/google/frames-benchmark) test.tsv as frames.tsv and [SmolTalk](https://huggingface.co/datasets/HuggingFaceTB/smoltalk) smol-rewrite/train as smol.parquet. Only offline tests use these inputs. None are used as training or bundled content. The constraints subset was excluded after inspection.
+- All 1,072 AlephBench IDs also occurred in HeQ. Deduplicating by trimmed question produced 23,254 distinct routing probes across the above inputs. The named memory, numeric and indicator tools intercepted zero. This exposes a coverage limit on free-form questions. It does not score generated answers. The FRAMES rows each cite at least two links, so a one-record lookup cannot stand in for multi-source verification.
+- [LongMemEval](https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned) oracle JSON as long.json. This diagnostic feeds all user turns in supplied sessions, adding six empty turns to force older-message retrieval. It bypasses the 48-turn app cap and does not test answer generation. The exact marked user message was retrieved in 94 of 428 cases, up from 92. Among 72 items with no marked user turn, notes remained empty in only 18. Unmarked turns can still be relevant. Treat retrieved notes as hints and review important facts yourself.

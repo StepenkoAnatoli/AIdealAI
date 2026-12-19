@@ -19,6 +19,12 @@ public class AdapterChecks {
         require(ChatWeights.SCALE>0&&ChatWeights.SCALE<=1);
         for(float value:ChatWeights.W)require(Float.isFinite(value));
         for(int i=1;i<ChatWeights.IDS.length;i++) require(ChatWeights.IDS[i]>ChatWeights.IDS[i-1]);
+        var trial=TrialWeights.class.getDeclaredField("DATA");
+        trial.setAccessible(true);
+        byte[] trialChat=Base64.getDecoder().decode((String)trial.get(null));
+        require(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(trialChat)).equals("4085242316ea13ff13000b72b5bb33d5732991a0da7630b5c04b9eb9489c1439"));
+        require(TrialWeights.IDS.length==2667&&TrialWeights.W.length==8*(1025+2667));
+        for(float value:TrialWeights.W)require(Float.isFinite(value));
         float[] row=new float[1032];
         double[] bias=GoalAdapter.scores(row);
         for(int i=0;i<8;i++){
@@ -73,7 +79,7 @@ public class AdapterChecks {
         System.out.println("Weight checks, splits, 115 reference responses and 64 historical chat outputs verified.");
     }
     static void compare(String name,int replies,int expectedTokens)throws Exception{
-        var rows=Files.readAllLines(Paths.get("dialogue/"+name+"7.csv"));
+        var rows=Files.readAllLines(Paths.get("dialogue/"+name+"8.csv"));
         require(rows.size()==replies+1);
         double[] loss=new double[3];
         int total=0;
@@ -88,7 +94,7 @@ public class AdapterChecks {
         }
         require(total==expectedTokens);
         for(int j=0;j<3;j++)loss[j]=Math.exp(loss[j]/total);
-        System.out.println(name+" perplexity, frozen / 0.006 / 0.007 "+Arrays.toString(loss));
+        System.out.println(name+" perplexity, frozen / 0.007 / 0.008 "+Arrays.toString(loss));
     }
     static void verify(String split,int frozen,int old,int trained,int words)throws Exception{
         var prompts=Files.readAllLines(Paths.get("adapter/"+split+".tsv"));

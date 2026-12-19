@@ -8,5 +8,7 @@ javac -encoding UTF-8 -d build/check src/{Knowledge,Reasoning,Conversation}.java
 java -Xmx180m -cp build/check io.github.stepenkoanatoli.aidealai.Tools
 if [[ -n "${APK:-}" ]]; then
   javac -encoding UTF-8 -cp build/check -d build/check test/Packaged.java
+  javac -encoding UTF-8 -cp build/check -d build/check src/Evidence.java test/EvidenceChecks.java
+  java -cp build/check io.github.stepenkoanatoli.aidealai.EvidenceChecks "$APK"
   java -Xmx32m -cp build/check io.github.stepenkoanatoli.aidealai.Packaged "$APK"
 fi

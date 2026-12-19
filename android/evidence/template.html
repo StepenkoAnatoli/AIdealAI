@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>AIdealAI · Evidence lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 16px 40px;max-width:720px;background:#f6f5ec;color:#183b34;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header{margin:0 -16px 18px;padding:24px 18px 22px;background:#123f37;color:#fffdfa;border-radius:0 0 24px 24px}
+small,label{font-size:13px;font-weight:650}header small{letter-spacing:2px;color:#f6c96d}
+h1{font:600 33px/1.1 Georgia,serif;margin:12px 0 4px}
+h2{font-size:20px;line-height:1.25;margin:6px 0 10px}
+p{margin:6px 0 12px}header p{font-size:14px;color:#e4eee6}
+button,input,select{font:inherit;border:1px solid #b7c8bd;border-radius:12px;background:#fff;color:#183b34;min-height:46px;max-width:100%;padding:8px}
+select,input{width:100%;margin:4px 0 12px;font-size:16px}
+button{cursor:pointer;font-size:14px;font-weight:650}
+#lang{float:right;background:transparent;color:white;padding:4px 12px}
+[dir=rtl] #lang{float:left}
+nav,.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair>*{min-width:0}
+nav button{background:#26544d;color:white;border:0}
+nav [aria-pressed=true]{background:#ffda8b;color:#15382f}
+article,details{border-radius:17px;background:white;border:1px solid #d9dfd3;padding:15px;margin:12px 0}
+article strong{display:block;font:600 25px/1.3 system-ui,sans-serif;color:#125f50;font-variant-numeric:tabular-nums}
+summary{cursor:pointer;font-weight:650;min-height:30px}
+details p{margin:14px 0 2px}
+.accent{background:#fcecc7;border:none}
+.note{font-size:14px;color:#4c625b}a{color:#155e51}
+.track{height:7px;border-radius:6px;background:#e8eee8;margin:10px 0 6px;overflow:hidden}
+.track div{height:100%;background:#247863}
+</style>
+<header><button id="lang">עברית</button><small>AIDEALAI / 08</small><h1 id="name"></h1><p id="intro"></p><nav></nav></header>
+<main></main>
+<footer><details><summary id="sources"></summary>
+<div dir="ltr" class="note">
+<p>Offline extracts, selected and rounded by AIdealAI. Estimates can include carried or modelled values. Links open externally.</p>
+<p>World Bank <a href="https://github.com/worldbank/HCI-Plus">HCI+ panel and codebook</a>, including UNESCO UIS, ILOSTAT, UNICEF, WHO and World Bank joint estimates. World Bank <a href="https://data.worldbank.org/indicator/SI.POV.DDAY">SI.POV.DDAY</a> and <a href="https://data.worldbank.org/indicator/SE.LPV.PRIM">SE.LPV.PRIM</a>. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+<p><a href="https://fdc.nal.usda.gov/download-datasets/">USDA FoodData Central</a>, Foundation Foods, April 2025. Protein and fibre per 100 g. Public domain.</p>
+<p><a href="https://data.humdata.org/dataset/wfp-food-prices-for-kenya">WFP Kenya retail prices</a>, IFO (Daadab), market 3255, 2024–25, monthly KES/kg subset. <a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>. No endorsement implied.</p>
+<p>Simulations computed with <a href="https://github.com/aquacropos/aquacrop">AquaCrop-OSPy</a> and <a href="https://github.com/drvinceknight/Nashpy">Nashpy</a>. Lesson exercises informed by <a href="https://carpentries.github.io/instructor-training/">The Carpentries Instructor Training</a>, CC BY 4.0.</p>
+<p>Experimental chat adapter trained in part on selected parallel instructions from <a href="https://github.com/alexa/massive">MASSIVE 1.1</a>, Amazon, FitzGerald et al., adapted into translation tasks, CC BY 4.0.</p>
+</div></details></footer>
+<script>
+'use strict';
+const data=/*PACK*/;
+const {countries,foods,prices}=data.atlas;
+const main=document.querySelector('main'),nav=document.querySelector('nav');
+const state={country:'ISR',metric:'3',start:'2010',end:'2025',food:'321358',portion:'100',month:'2025-12',item:'Rice',season:'2',bonus:'0'};
+let he=false,tab=0;
+const t=(a,b)=>he?b:a, el=id=>document.getElementById(id);
+function add(root,tag,text,style){
+ const n=document.createElement(tag);
+ if(text!=null)n.textContent=text;
+ if(style)n.className=style;
+ root.appendChild(n);return n;
+}
+const missing=()=>t('No data','אין נתון');
+const fmt=(n,u='')=>n==null?missing():Number(n.toFixed(2))+u;
+function select(root,key,label,items,update){
+ const wrap=add(root,'label',label),box=add(wrap,'select');
+ box.id=key;
+ items.forEach(([val,name])=>{const option=add(box,'option',name);option.value=val});
+ box.value=state[key];box.onchange=()=>{state[key]=box.value;update()};
+}
+function card(root,label,result,body,kind){
+ const a=add(root,'article',null,kind);add(a,'small',label);
+ if(result!=null)add(a,'strong',result).dir='auto';
+ if(body)add(a,'p',body,'note');
+ return a;
+}
+function reveal(root,title,answer){
+ const d=add(root,'details');add(d,'summary',title);add(d,'p',answer);
+}
+function study(){
+ const fields=[
+  t('Expected years of school','שנות לימוד צפויות'),
+  t('Youth labour participation','השתתפות צעירים בכוח העבודה'),
+  t('Survival from 15 to 60','הישרדות מגיל 15 עד 60'),
+  t('Children without stunting','ילדים ללא עיכוב בגדילה')];
+ const notes=[
+  t('Primary and secondary years a five-year-old can expect to complete by 18.','שנות לימוד בבית הספר שילד בן חמש צפוי להשלים עד גיל 18.'),
+  t('People aged 20–24 working or looking for work.','בני 20–24 שעובדים או מחפשים עבודה.'),
+  t('Estimated chance that a 15-year-old survives to age 60.','ההסתברות המשוערת שבני 15 יחיו עד גיל 60.'),
+  t('Share of children under five without stunting. Higher is better.','שיעור בני פחות מחמש ללא עיכוב בגדילה. שיעור גבוה יותר עדיף.')];
+ select(main,'country',t('Economy','מדינה או משק'),Object.keys(countries).map(k=>[k,countries[k].name+' · '+k]).sort((a,b)=>a[1].localeCompare(b[1])),render);
+ select(main,'metric',t('Measure','מדד'),fields.map((v,i)=>[i,v]),render);
+ const pair=add(main,'div',null,'pair'),years=['2010','2015','2020','2025'].map(y=>[y,y]);
+ select(pair,'start',t('From','משנה'),years,render);select(pair,'end',t('To','עד שנה'),years,render);
+ const out=add(main,'section');render();
+ function render(){
+  out.textContent='';
+  const {country,metric,start,end}=state,c=countries[country],unit=metric==='0'?'':'%';
+  const a=c.years[start][metric],b=c.years[end][metric];
+  const panel=card(out,'HCI+  /  '+country,fields[metric],notes[metric]);
+  for(const y of Object.keys(c.years)){
+   const v=c.years[y][metric];
+   add(panel,'div',y+'   ·   '+fmt(v,unit)).dir='ltr';
+   if(v!=null)add(add(panel,'div',null,'track'),'div').style.width=Math.min(100,v/(unit?1:.12))+'%';
+  }
+  if(start>=end)card(out,t('Choose a later end year','בחרו שנת סיום מאוחרת יותר'),null,null,'accent');
+  else if(a==null||b==null)card(out,missing(),null,t('A missing observation cannot be treated as zero.','נתון חסר אינו אפס.'),'accent');
+  else reveal(out,t('What changed? Check your calculation','מה השתנה? בדקו את החישוב'),fmt(b)+' − '+fmt(a)+' = '+fmt(b-a)+' '+(unit?t('percentage points','נקודות אחוז'):t('years','שנים'))+'. '+t('Check whether the source or population changed. These estimates alone cannot tell us why.','בדקו אם המקור או האוכלוסייה השתנו. האומדנים לבדם אינם מסבירים מדוע.'));
+  add(out,'h2',t('Other evidence','נתונים נוספים'));
+  for(const [key,title,body] of [
+   ['poverty',t('Extreme poverty','עוני קיצוני'),t('Below $3 a day in 2021 purchasing power.','מתחת לשלושה דולרים ביום במונחי כוח קנייה של 2021.')],
+   ['reading',t('Learning poverty','עוני לימודי'),t('Unable to read and understand a short text by late primary school, including children outside school.','חוסר יכולת לקרוא ולהבין טקסט קצר בסוף בית הספר היסודי, כולל ילדים מחוץ למערכת.')]]){
+   const row=c[key];card(out,title+(row?'  ·  '+row[0]:''),row?fmt(row[1],'%'):missing(),body);
+  }
+  add(out,'p',t('Latest available per measure in 2010–25. Different years and populations make direct subtraction misleading.','השנה האחרונה הזמינה לכל מדד בשנים 2010–2025. השנים והאוכלוסיות שונות ולכן חיסור ישיר עלול להטעות.'),'note');
+ }
+}
+function nutrition(){
+ select(main,'food',t('USDA food','מזון לפי USDA'),Object.keys(foods).map(k=>[k,foods[k][0]]).sort((a,b)=>a[1].localeCompare(b[1])),render);
+ const input=add(add(main,'label',t('Portion in grams','משקל בגרמים')),'input');
+ input.type='number';input.min='1';input.max='5000';input.value=state.portion;input.id='portion';
+ input.oninput=()=>{state.portion=input.value;render()};
+ const out=add(main,'section');render();
+ function render(){
+  out.textContent='';
+  const grams=Number(state.portion),[name,p,f]=foods[state.food];
+  if(!(grams>=1&&grams<=5000)){add(out,'p',t('Enter 1–5000 grams','הזינו 1–5000 גרם'));return}
+  card(out,'FDC '+state.food,name,t('Composition varies by product.','ההרכב משתנה בין מוצרים.'));
+  for(const [label,v] of [[t('Protein','חלבון'),p],[t('Fibre','סיבים'),f]])
+   card(out,label,v==null?missing():fmt(v*grams/100,t(' g',' גרם')),v==null?'':v+' × '+grams+' ÷ 100');
+ }
+ add(main,'h2',t('What will 1,000 KES buy?','מה אפשר לקנות באלף שילינג קנייתי?'));
+ add(main,'p',t('One Kenyan market, separate from USDA foods.','שוק אחד בקניה, בנפרד ממוצרי USDA.'),'note');
+ select(main,'item',t('Commodity','מוצר'),Object.keys(prices[state.month]).map(k=>[k,k]),market);
+ select(main,'month',t('Month','חודש'),Object.keys(prices).map(k=>[k,k]),market);
+ const receipt=add(main,'section');market();
+ function market(){
+  receipt.textContent='';const price=prices[state.month][state.item];
+  card(receipt,'WFP · IFO (Daadab)',fmt(1000/price,' kg'),'1,000 KES ÷ '+price+' KES/kg','accent');
+  add(receipt,'p',t('This ignores other expenses, local access and household size. A price alone cannot measure hunger.','החישוב אינו כולל הוצאות אחרות, נגישות וגודל משק הבית. מחיר לבדו אינו מדד לרעב.'),'note');
+ }
+}
+function simulation(){
+ add(main,'h2',t('Does less rain mean less wheat?','האם פחות גשם פירושו פחות חיטה?'));
+ add(main,'p',t('Model experiment in Tunis. Rain-fed wheat on sandy loam, starting at field capacity.','ניסוי במודל בתוניס. חיטה ללא השקיה, בקרקע חולית מעורבת, בתחילה בקיבול שדה.'));
+ select(main,'season',t('Season','עונה'),data.scenarios.wheat[0].map((_,i)=>[i,(1979+i)+' / '+(1980+i)]),yields);
+ const crop=add(main,'section');yields();
+ function yields(){
+  crop.textContent='';const [a,b]=data.scenarios.wheat.map(v=>v[state.season]);
+  card(crop,'AquaCrop · t/ha',a+' → '+b,t('Simulated dry yield before and after cutting daily rain by 45%. Soil stores and timing matter. Never apply this ratio to another region without validation.','יבול יבש מדומה לפני ואחרי הפחתת הגשם היומי ב־45%. אגירת מים ועיתוי חשובים. אין להשליך את היחס על אזור אחר ללא בדיקה.'));
+ }
+ add(main,'h2',t('Can a reward sustain cooperation?','האם תגמול יכול לשמר שיתוף פעולה?'));
+ add(main,'p',t('Both share and get 3 each. Both hoard and get 1 each. A lone hoarder gets 5 while the other gets 0.','אם שניהם משתפים כל אחד מקבל 3. אם שניהם אוגרים כל אחד מקבל 1. אוגר יחיד מקבל 5 והשני 0.'));
+ select(main,'bonus',t('Bonus each for mutual sharing','בונוס לכל צד בשיתוף הדדי'),[[0,'0'],[1,'+3']],game);
+ const out=add(main,'section');game();
+ function game(){
+  out.textContent='';
+  const rows=data.scenarios.cooperation[state.bonus];
+  card(out,t('Equilibria · probability each shares','שיווי משקל · הסתברות שכל צד ישתף'),rows.map(pair=>pair[0][0]*100+'%').join('  /  '),t('At each equilibrium neither side gains by switching alone. Even with the reward both may still hoard. These are possible strategies, not odds of real events.','בכל שיווי משקל אין רווח משינוי חד־צדדי. גם עם התגמול שני הצדדים עלולים לאגור. אלו אסטרטגיות אפשריות, ולא תחזית לאירועים.'),'accent');
+ }
+}
+function learn(){
+ add(main,'p',t('Try an answer, then open the explanation. These cases are fictional.','נסו לענות ואז פתחו את ההסבר. המקרים בדיוניים.'));
+ for(const lesson of data.lessons)reveal(main,...lesson[he?1:0]);
+}
+function show(){
+ document.documentElement.lang=he?'he':'en';document.documentElement.dir=he?'rtl':'ltr';
+ el('name').textContent=t('Evidence lab','מעבדת נתונים');el('lang').textContent=t('עברית','English');
+ el('intro').textContent=t('218 economies · 399 foods · Offline','218 משקים · 399 מוצרי מזון · ללא רשת');
+ el('sources').textContent=t('Sources and credits','מקורות וקרדיטים');
+ nav.textContent='';main.textContent='';
+ [t('Countries','מדינות'),t('Food & prices','מזון ומחירים'),t('Experiments','ניסויים'),t('Practice','תרגול')].forEach((title,i)=>{
+  const btn=add(nav,'button',title);btn.setAttribute('aria-pressed',String(tab===i));btn.onclick=()=>{tab=i;show()};
+ });
+ [study,nutrition,simulation,learn][tab]();
+}
+el('lang').onclick=()=>{he=!he;show()};show();
+</script>
+</html>

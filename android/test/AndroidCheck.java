@@ -28,7 +28,7 @@ public class AndroidCheck {
         var index=MainActivity.class.getDeclaredField("library");index.setAccessible(true);
         Knowledge data=new Knowledge(new java.io.FileInputStream("build/lessons.bin"));
         index.set(app,data);
-        press("Open library");press("More lessons");press("Previous lessons");
+        press("Open library");assertNotNull(find("Evidence lab  ·  נתונים"));press("More lessons");press("Previous lessons");
         field().setText("אבטלה");press("Search");
         assertNotNull(find("Unemployment"));
         capture("library",360,800);
@@ -53,6 +53,7 @@ public class AndroidCheck {
         assertEquals("Haifa",chats.recall("Where do I live?",chats.current.context()).answer);
         chats.memory.save(Memory.parse("My city is Eilat",true));
         assertEquals("Eilat",chats.recall("Where do I live?",chats.current.context()).answer);
+        assertEquals("Memory conflict",chats.recall("Where do I live?",java.util.Collections.singletonList(new String[]{"I moved to Prague",""})).source);
         chats.memory.saved.clear();chats.saved=false;chats.store();
         assertFalse(chats.recallHistory);
         assertNull(chats.recall("Where do I live?",chats.current.context()).answer);
@@ -228,7 +229,8 @@ public class AndroidCheck {
         Weights w=Weights.ALL[0];
         Files.createSymbolicLink(w.file(app.getFilesDir()).toPath(),new File(System.getProperty("weights"),w.name).toPath());
         press("Models");press("Chat adapter  ·  On");press("Chat");press("Models");
-        press("Chat adapter  ·  Off");press("Chat");
+        press("Chat adapter  ·  Off");press("Version  ·  0.007 stable");assertTrue(settings().getBoolean("trial8",false));
+        press("Version  ·  0.008 trial");press("Chat");
         field().setText("Draft");press("World");press("Chat");
         assertEquals("Draft",field().getText().toString());field().setText("");
         String prompt="Do people born poor have less freedom?";

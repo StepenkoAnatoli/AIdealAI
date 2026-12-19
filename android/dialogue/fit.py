@@ -1,5 +1,5 @@
 """Train a rank-eight chat residual over frozen Qwen3 logits, then evaluate it."""
-import base64
+import base64, os
 from pathlib import Path
 import numpy as np
 
@@ -13,7 +13,7 @@ def read(split):
             assert 1<=n<=64
             rows.append(np.fromfile(f,'>f4',n*(1026+count)).reshape(n,-1))
     lengths=[len(r) for r in rows]
-    assert len(lengths)==len(Path(('build/' if split in ['train6','external','train7','dev7'] else 'dialogue/')+split+'.tsv').read_text().splitlines())
+    assert len(lengths)==len(Path(('build/' if split in ['train8','train6','external','train7','dev7'] else 'dialogue/')+split+'.tsv').read_text().splitlines())
     data=np.vstack(rows).astype('f')
     assert np.isfinite(data).all()
     print(split,'replies',len(rows),'tokens',len(data),'base NLL',-data[:,1].mean())
@@ -43,7 +43,7 @@ def fit(ids,train,dev):
     x[:,:-1]=(x[:,:-1]-mean)/scale
     rng=np.random.default_rng(505)
     from prior import deployed
-    prior,a,old,strength=deployed('build/v6.java')
+    prior,a,old,strength=deployed('build/'+os.environ.get('PRIOR','v6.java'))
     assert strength==1.0 and np.isin(prior,ids).all()
     a=a.copy()
     a[-1]+=mean@a[:-1]
@@ -53,9 +53,14 @@ def fit(ids,train,dev):
     origin=[a.copy(),b.copy()]
     m,v=[[np.zeros_like(t) for t in [a,b]] for _ in range(2)]
     best=np.inf
+    trial=os.environ.get("RUN")=="8"
     for step in range(1,301):
         # Preserve broad original tasks alongside structured follow-ups.
-        j=rng.choice(len(x),192,replace=False)
+        if trial:
+            if (step-1)%8==0: batches=np.array_split(rng.permutation(len(x)),8)
+            j=batches[(step-1)%8]
+        else:
+            j=rng.choice(len(x),192,replace=False)
         z=x[j]@a
         d=z@b.T
         mass=p[j]*np.exp(d.clip(-2,2))
@@ -66,8 +71,9 @@ def fit(ids,train,dev):
             g+=.001*(w-origin[i])
             m[i]=.9*m[i]+.1*g
             v[i]=.999*v[i]+.001*g*g
-            w-=.0015*(m[i]/(1-.9**step))/(np.sqrt(v[i]/(1-.999**step))+1e-8)
-        if step%10==0:
+            rate=(.00025 if i==0 else .001) if trial else .0015
+            w-=rate*(m[i]/(1-.9**step))/(np.sqrt(v[i]/(1-.999**step))+1e-8)
+        if step%(8 if trial else 10)==0:
             raw=a.copy()
             raw[:-1]/=scale[:,None]
             raw[-1]-=mean@raw[:-1]
@@ -84,11 +90,12 @@ def emit(ids,strength,packed):
     raw=len(ids).to_bytes(4,'big')+ids.astype('>i4').tobytes()+packed
     text=base64.b64encode(raw).decode()
     src=Path('dialogue/weights.template').read_text()
-    Path('src/ChatWeights.java').write_text(src.replace('STRENGTH',str(strength)).replace('PACKED',
+    name='TrialWeights' if os.environ.get('RUN')=='8' else 'ChatWeights'
+    Path('src/'+name+'.java').write_text(src.replace('class ChatWeights','class '+name).replace('STRENGTH',str(strength)).replace('PACKED',
         ' +\n'.join('        "'+text[i:i+108]+'"' for i in range(0,len(text),108))))
 
 if __name__=='__main__':
-    ids,train,_=read('train7')
+    ids,train,_=read(os.environ.get('TRAIN','train7'))
     subset,dev,_=read('dev7')
     assert np.array_equal(ids,subset)
     step,strength,packed,a,b=fit(ids,train,dev)

@@ -72,7 +72,7 @@ public final class DashboardActivity extends Activity {
     }
 
     private String readApp() {
-        try (InputStream input = getAssets().open("app.html");
+        try (InputStream input = getAssets().open(getIntent().getBooleanExtra("atlas",false)?"atlas.html":"app.html");
              ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             byte[] buffer = new byte[8192];
             int count;

@@ -1,4 +1,4 @@
-# AIdealAI · 0.007 preview
+# AIdealAI · 0.008 preview
 
 **Can a society prevent cruelty and give people born into poverty more freedom to shape their lives?**
 
@@ -7,6 +7,12 @@ AIdealAI is a local conversational AI for exploring that question. Talk about an
 [Previous stable APK · 0.002](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-0.002.apk) · [Setup and desktop version](android/README.md) · [Results and failures](android/RESULTS.md)
 
 ![AIdealAI Android screens showing chat, a local reply and policy comparisons in dark mode](android/preview.png)
+
+## Try the 0.008 preview
+
+- Open **Evidence lab** on the welcome screen or in the library. Switch to Hebrew with **עברית**. Compare two years, check missing observations, explore prices and try twelve bilingual case exercises. In library search or ordinary chat try **poverty in Israel**, **עוני בישראל** or **from 20% to 25%**.
+- In **World → Generations**, select **Compare 1, 10 and 50 years**. Compare each policy with and without trade, drought and budget stress. The current world stays unchanged.
+- Under **Models**, use Qwen3 0.6B and tap **Version** to try the new adapter. The earlier version remains selected by default because the [evaluation was mixed](android/UPDATE8.md). Keep your old installation if you need its data.
 
 ## Offline library and conversation
 
@@ -26,7 +32,7 @@ For the [trained AIdealAI adapter](android/adapter/README.md), select **Models �
 
 ## Start on your phone
 
-The 0.007 preview installs separately with new app storage. Leave older versions installed to retain their data. Choose **Qwen3 0.6B** for both adapters. See [preview builds and tests](android/PREVIEW.md). For a fresh install, choose one language model on Wi-Fi or tap **Explore without a model** to try the simulation first. Try **4B** (2.50 GB) on a phone with enough RAM or **1.7B** (1.11 GB) for a smaller download. The largest option is **8B** (5.03 GB). Once the model is downloaded, chat and simulation work offline without an account, server or paid key. Requires Android 8 or later on ARM64, ARMv7 or x86-64.
+The 0.008 preview installs separately with new app storage. Leave older versions installed to retain their data. Choose **Qwen3 0.6B** for both adapters. See [preview builds and tests](android/UPDATE8.md). For a fresh install, choose one language model on Wi-Fi or tap **Explore without a model** to try the simulation first. Try **4B** (2.50 GB) on a phone with enough RAM or **1.7B** (1.11 GB) for a smaller download. The largest option is **8B** (5.03 GB). Once the model is downloaded, chat and simulation work offline without an account, server or paid key. Requires Android 8 or later on ARM64, ARMv7 or x86-64.
 
 - **Chat** generates replies locally. Copy or retry a reply and reopen earlier conversations from the history icon. Chats last for the session unless you turn on **Save on this phone**. For [cross-chat memory](android/MEMORY.md), try “Remember my project is Orion”. Approve the fact, start a new conversation, then ask “What is my project?”
 - **Ideals** starts with compassion, equal worth, prevention of violence, opportunity, international cooperation and freedom to disagree. You can edit these principles. Ask the AI to argue against your assumptions too.
@@ -137,7 +143,7 @@ The model can make mistakes. Check its claims against the table. It cannot chang
 
 ### Speak instead of typing on desktop
 
-This feature requires the desktop server and is separate from the Android 0.007 app. Press **Speak** to say your question. If you run [whisper.cpp](https://github.com/ggml-org/whisper.cpp)'s free speech server next to AIdealAI, your words are turned into text on this computer and placed in the message box for you to check before sending. Whisper understands Hebrew, Russian, English and about 96 other languages. [How to set it up](speech/README.md)
+This feature requires the desktop server and is separate from the Android 0.008 app. Press **Speak** to say your question. If you run [whisper.cpp](https://github.com/ggml-org/whisper.cpp)'s free speech server next to AIdealAI, your words are turned into text on this computer and placed in the message box for you to check before sending. Whisper understands Hebrew, Russian, English and about 96 other languages. [How to set it up](speech/README.md)
 
 ## First experiment · Two villages, one drought
 

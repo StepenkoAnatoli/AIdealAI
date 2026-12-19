@@ -26,6 +26,9 @@ final class Memory {
         String s=text.replace('’','\'').trim().replaceAll("\\s+"," ").replaceFirst("[.]$","");
         if(s.endsWith("?")||s.length()>240)return null;
         s=s.replaceFirst("^(?:בעצם|תיקון)[, ]+","");
+        s=s.replaceFirst("(?iu)^(?:actually|correction)[, :]+","");
+        if(s.startsWith("עברתי לגור ב"))return pair("city",s.substring("עברתי לגור ב".length()));
+        if(s.matches("(?iu)^i (?:just |recently )?moved to .+"))return pair("city",s.replaceFirst("(?iu)^i (?:just |recently )?moved to ",""));
         if(s.startsWith("שקוראים לי "))s=s.substring(1);
         if(s.startsWith("שאני גר"))s=s.substring(1);
         Matcher hebrew=Pattern.compile("^ש?ה?(פרויקט|כלב|חתול|שפה|עיר|שם) שלי (?:נקרא |הוא |היא |זה )(.+)$").matcher(s);
@@ -55,6 +58,8 @@ final class Memory {
         Matcher he=Pattern.compile("^(?:מה|מהו|מהי|איך קוראים ל)(?: שם)? ?ה?(כלב|חתול|פרויקט|שפה|עיר|שם) שלי$").matcher(s);
         if(he.matches())return key(he.group(1));
         if(s.equals("מה שמי")||s.equals("איך קוראים לי")||s.equals("מה השם שלי"))return "name";
+        if(s.matches("(?:לאן עברתי|איפה אני גרה? עכשיו|באיזו עיר אני גרה?)"))return "city";
+        if(s.matches("where (?:did i move to|do i live now)|what city do i live in"))return "city";
         if(s.equals("איפה אני גר")||s.equals("איפה אני גרה"))return "city";
         if(s.matches("where (?:do i|did i say i) live|which (?:city|town) did i say i live in"))return "city";
         if(s.equals("what should you call me")||s.equals("what did i say my name was"))return "name";
@@ -64,11 +69,32 @@ final class Memory {
     static final class Match {
         String answer,source,notes="";
     }
+    // Only after enabled previous chats have also been searched.
+    static void checkRecall(String question,Match result){
+        String k=query(question);
+        if(k==null||!k.matches("name|project|city|dog|cat|pet|language|favorite food|favorite color"))return;
+        boolean he=question.matches(".*[א-ת].*");
+        if(result.answer==null){
+            result.source="No matching memory";
+            result.answer=he?"לא מצאתי את הפרט הזה בזיכרון הזמין. אפשר להזכיר לי?":
+                "I couldn't find that in the available memories. Could you remind me?";
+        }
+    }
     static Set<String> terms(String s){
         Set<String> terms=new HashSet<>();
         for(String term:key(s).split("[^\\p{L}\\p{N}]+"))
             if(term.length()>2&&!term.matches("the|are|and|you|how|for|can|tell|with|this|that|what|have|from|help|about|please|was|did|would|our|any|your|could|want|should|does|not|into|will"))terms.add(term);
         return terms;
+    }
+    // For ranking older messages only. Never conflate names or saved keys.
+    static Set<String> subjects(String text){
+        Set<String> labels=new HashSet<>();
+        for(String word:terms(text)){
+            if(word.matches("did|had|has|could|would|when|where|why|who|give|some|know|like|which|there|that|doing|remember|think|been|about|before|after|name|many|most|time|much|איפה|האם|אני|שלי|איך|היה"))continue;
+            if(word.matches("[a-z]{4,}(ed|ing|s)"))word=word.replaceFirst("(ed|ing|s)$","");
+            labels.add(word);
+        }
+        return labels;
     }
     Match recall(String text,List<String[]> history){
         Match match=new Match();
@@ -102,14 +128,21 @@ final class Memory {
             if(++count==2)break;
         }
         // Retrieve a relevant older user message outside the recent context window.
-        int best=1;
+        double best=0;
+        Set<String> topics=subjects(text);
         String prior="";
         for(int i=history.size()-7;i>=0;i--){
             String question=history.get(i)[0];
-            if(question.toLowerCase(Locale.ROOT).matches(".*(password|credit card|passcode|token|secret|api key|סיסמה).*"))continue;
+            if(question.toLowerCase(Locale.ROOT).matches("(?s).*(password|credit card|passcode|token|secret|api key|סיסמה).*"))continue;
             if(question.length()>240||parse(question,false)!=null||SAVE.matcher(question).matches())continue;
-            Set<String> words=terms(question); words.retainAll(wanted);
-            if(words.size()>best){best=words.size();prior=question;}
+            Set<String> words=subjects(question);
+            int length=words.size();
+            words.retainAll(topics);
+            if(words.size()<2)continue;
+            double score=words.size()/(1+.025*length);
+            // When topics overlap prefer a statement to a previous question.
+            if(question.trim().endsWith("?"))score*=.65;
+            if(score>best){best=score;prior=question;}
         }
         if(!prior.isEmpty())match.notes+="Earlier user message = "+prior+"\n";
         return match;

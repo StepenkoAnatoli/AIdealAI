@@ -18,7 +18,7 @@ let pos=0;
 function int(n){pos=data.writeInt32BE(n,pos)}
 function float(n){pos=data.writeFloatBE(n,pos)}
 function string(s){const b=Buffer.from(s);int(b.length);pos+=b.copy(data,pos)}
-int(7);int(lsa.dims);int(rows.length);
+int(8);int(lsa.dims);int(rows.length);
 rows.forEach((r,i)=>{
   [lessonOf(r),r.subject,r.lesson,r.section,r.text,r.sources.join(', ')].forEach(string);
   lsa.docVectors[i].forEach(float);
@@ -30,6 +30,14 @@ for(const [term,list] of postings){
   const j=lsa.vocab.get(term);
   float(j===undefined?0:lsa.idf[j]);
   if(j!==undefined)lsa.V[j].forEach(float);
+}
+const related=require('./evidence/related.json');
+const ids=new Set(rows.map(lessonOf));
+for (const id of ids) {
+  const links=related[id];
+  if(!links || links.length!==2 || new Set([id,...links]).size!==3 || !links.every(k=>ids.has(k)))
+    throw Error('Refresh related lessons for '+id);
+  links.forEach(string);
 }
 if(pos>data.length)throw Error('Index too large');
 fs.writeFileSync(process.argv[2],data.subarray(0,pos));

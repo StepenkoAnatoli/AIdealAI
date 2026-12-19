@@ -6,7 +6,7 @@ import java.util.*;
 public class Collect {
     static List<String[]> examples(String split)throws IOException{
         List<String[]> rows=new ArrayList<>();
-        for(String line:Files.readAllLines(Paths.get((split.equals("external")||split.equals("train6")||split.equals("train7")||split.equals("dev7")?"build/":"dialogue/")+split+".tsv"))){
+        for(String line:Files.readAllLines(Paths.get((split.equals("external")||split.equals("train6")||(split.equals("train8")||split.equals("train7"))||split.equals("dev7")?"build/":"dialogue/")+split+".tsv"))){
             String[] fields=line.split("\t",-1);
             if(fields.length<2||fields.length%2!=0||Arrays.asList(fields).contains(""))throw new IllegalArgumentException(line);
             rows.add(fields);

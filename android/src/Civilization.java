@@ -94,9 +94,13 @@ final class Civilization {
         }
     }
     State project(State start,int policy,int trial,int offset) {
+        return project(start,policy,trial,offset,false);
+    }
+    State project(State start,int policy,int trial,int offset,boolean stress) {
+        if(stress&&start.generations==null)throw new IllegalArgumentException();
         if(!start.coupled || trial<0 || offset<0) throw new IllegalArgumentException();
         long draw=seed+1000003L*(year+1+offset)+7919L*trial;
-        if(setting==Generations.SETTING)return Generations.advance(start,policy,trade,care,draw);
+        if(setting==Generations.SETTING)return Generations.advance(start,policy,trade,care,draw,stress);
         return Economy.advance(start,setting,policy,trade,care,new Random(draw));
     }
     private State step(int policy, int trial) {

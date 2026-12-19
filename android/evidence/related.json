@@ -1,0 +1,754 @@
+{
+ "0222/history/01-historical-method": [
+  "0222/history/02-prehistory",
+  "0222/history/03-ancient-civilisations"
+ ],
+ "0222/history/02-prehistory": [
+  "0222/history/03-ancient-civilisations",
+  "0222/history/01-historical-method"
+ ],
+ "0222/history/03-ancient-civilisations": [
+  "0222/history/02-prehistory",
+  "0222/history/04-classical-empires"
+ ],
+ "0222/history/04-classical-empires": [
+  "0222/history/03-ancient-civilisations",
+  "0222/history/05-world-500-1500"
+ ],
+ "0222/history/05-world-500-1500": [
+  "0222/history/06-early-modern-1500-1800",
+  "0222/history/07-modern-1800-1945"
+ ],
+ "0222/history/06-early-modern-1500-1800": [
+  "0222/history/07-modern-1800-1945",
+  "0222/history/05-world-500-1500"
+ ],
+ "0222/history/07-modern-1800-1945": [
+  "0222/history/06-early-modern-1500-1800",
+  "0222/history/08-contemporary-1945-today"
+ ],
+ "0222/history/08-contemporary-1945-today": [
+  "0222/history/07-modern-1800-1945",
+  "0222/history/06-early-modern-1500-1800"
+ ],
+ "0223/ethics/01-what-ethics-is": [
+  "0223/bioethics/01-bioethics",
+  "0223/ethics-of-technology-and-ai/01-ai-that-helps-people"
+ ],
+ "0223/ethics/02-honesty": [
+  "0313/positive-psychology/01-wellbeing",
+  "0223/ethics/03-kindness-and-compassion"
+ ],
+ "0223/ethics/03-kindness-and-compassion": [
+  "0313/positive-psychology/01-wellbeing",
+  "0223/ethics/04-benefiting-humanity"
+ ],
+ "0223/ethics/04-benefiting-humanity": [
+  "0223/ethics/03-kindness-and-compassion",
+  "0313/positive-psychology/01-wellbeing"
+ ],
+ "0223/ethics/05-right-and-wrong-for-children": [
+  "0232/humour-and-comedy/08-humour-for-children",
+  "0223/ethics/03-kindness-and-compassion"
+ ],
+ "0223/ethics/06-metaethics": [
+  "0541/real-analysis/01-real-analysis",
+  "0223/bioethics/01-bioethics"
+ ],
+ "0223/political-philosophy/01-justice-and-the-state": [
+  "0223/ethics/03-kindness-and-compassion",
+  "0223/ethics/04-benefiting-humanity"
+ ],
+ "0223/bioethics/01-bioethics": [
+  "0313/personality/02-personality-science",
+  "0511/biology/02-genetics-and-evolution"
+ ],
+ "0223/ethics-of-technology-and-ai/01-ai-that-helps-people": [
+  "0613/artificial-intelligence/05-ai-safety-and-ethics",
+  "0223/ethics-of-technology-and-ai/04-ethics-of-technology"
+ ],
+ "0223/ethics-of-technology-and-ai/02-privacy-data-and-fairness": [
+  "0613/artificial-intelligence/05-ai-safety-and-ethics",
+  "0542/statistics/02-statistics-and-data"
+ ],
+ "0223/ethics-of-technology-and-ai/03-ai-alignment-research": [
+  "0613/artificial-intelligence/05-ai-safety-and-ethics",
+  "0613/artificial-intelligence/02-machine-learning-basics"
+ ],
+ "0223/ethics-of-technology-and-ai/04-ethics-of-technology": [
+  "0613/artificial-intelligence/05-ai-safety-and-ethics",
+  "0223/ethics-of-technology-and-ai/01-ai-that-helps-people"
+ ],
+ "0223/ethics-of-technology-and-ai/05-honest-advice-and-sycophancy": [
+  "0223/ethics/02-honesty",
+  "0223/ethics/04-benefiting-humanity"
+ ],
+ "0232/humour-and-comedy/01-how-humour-works": [
+  "0232/humour-and-comedy/06-psychology-and-neuroscience-of-humour",
+  "0232/humour-and-comedy/07-computational-humour"
+ ],
+ "0232/humour-and-comedy/02-kinds-of-jokes": [
+  "0232/humour-and-comedy/03-writing-and-telling-jokes",
+  "0232/humour-and-comedy/04-jokes-collection"
+ ],
+ "0232/humour-and-comedy/03-writing-and-telling-jokes": [
+  "0232/humour-and-comedy/02-kinds-of-jokes",
+  "0232/humour-and-comedy/09-more-jokes-and-comic-writing"
+ ],
+ "0232/humour-and-comedy/04-jokes-collection": [
+  "0232/humour-and-comedy/02-kinds-of-jokes",
+  "0232/humour-and-comedy/09-more-jokes-and-comic-writing"
+ ],
+ "0232/humour-and-comedy/05-linguistics-of-humour": [
+  "0232/humour-and-comedy/01-how-humour-works",
+  "0232/humour-and-comedy/06-psychology-and-neuroscience-of-humour"
+ ],
+ "0232/humour-and-comedy/06-psychology-and-neuroscience-of-humour": [
+  "0232/humour-and-comedy/01-how-humour-works",
+  "0313/neuroscience-and-behaviour/01-brain-and-behaviour"
+ ],
+ "0232/humour-and-comedy/07-computational-humour": [
+  "0613/computer-science-theory/01-automata-and-computability",
+  "0232/humour-and-comedy/01-how-humour-works"
+ ],
+ "0232/humour-and-comedy/08-humour-for-children": [
+  "0223/ethics/05-right-and-wrong-for-children",
+  "0232/humour-and-comedy/02-kinds-of-jokes"
+ ],
+ "0232/humour-and-comedy/09-more-jokes-and-comic-writing": [
+  "0232/humour-and-comedy/04-jokes-collection",
+  "0232/humour-and-comedy/03-writing-and-telling-jokes"
+ ],
+ "0232/humour-and-comedy/10-humour-studies-research": [
+  "0232/humour-and-comedy/01-how-humour-works",
+  "0232/humour-and-comedy/06-psychology-and-neuroscience-of-humour"
+ ],
+ "0311/economics/01-what-economics-studies": [
+  "0311/economics/02-microeconomics",
+  "0313/emotions-and-motivation/01-emotions-and-motivation"
+ ],
+ "0311/economics/02-microeconomics": [
+  "0311/economics/03-macroeconomics",
+  "0311/economics/01-what-economics-studies"
+ ],
+ "0311/economics/03-macroeconomics": [
+  "0311/economics/02-microeconomics",
+  "0311/economics/07-economic-data-and-measurement"
+ ],
+ "0311/economics/04-money-banking-and-finance": [
+  "0541/calculus/01-limits-and-derivatives",
+  "0311/economics/01-what-economics-studies"
+ ],
+ "0311/economics/05-international-trade-and-development": [
+  "0311/economics/02-microeconomics",
+  "0313/developmental-psychology/01-lifespan-development"
+ ],
+ "0311/economics/06-history-of-economic-thought": [
+  "0311/economics/01-what-economics-studies",
+  "0311/economics/02-microeconomics"
+ ],
+ "0311/economics/07-economic-data-and-measurement": [
+  "0311/economics/03-macroeconomics",
+  "0311/economics/02-microeconomics"
+ ],
+ "0313/psychology/01-what-psychology-is": [
+  "0313/research-methods-in-psychology/01-how-psychology-knows",
+  "0313/psychology/03-philosophy-and-history-of-psychology"
+ ],
+ "0313/psychology/02-feelings-friends-and-the-mind": [
+  "0313/clinical-psychology/01-mental-health",
+  "0313/cognitive-psychology/01-memory-attention-and-thinking"
+ ],
+ "0313/psychology/03-philosophy-and-history-of-psychology": [
+  "0313/psychology/01-what-psychology-is",
+  "0313/research-methods-in-psychology/01-how-psychology-knows"
+ ],
+ "0313/developmental-psychology/01-lifespan-development": [
+  "0311/economics/05-international-trade-and-development",
+  "0313/personality/01-personality"
+ ],
+ "0313/developmental-psychology/02-language-and-social-understanding": [
+  "0313/developmental-psychology/01-lifespan-development",
+  "0313/cognitive-psychology/01-memory-attention-and-thinking"
+ ],
+ "0313/cognitive-psychology/01-memory-attention-and-thinking": [
+  "0313/neuroscience-and-behaviour/01-brain-and-behaviour",
+  "0313/psychology/02-feelings-friends-and-the-mind"
+ ],
+ "0313/cognitive-psychology/02-cognitive-science-and-models": [
+  "0313/neuroscience-and-behaviour/02-cognitive-neuroscience-methods",
+  "0313/research-methods-in-psychology/01-how-psychology-knows"
+ ],
+ "0313/social-psychology/01-people-in-groups": [
+  "0313/positive-psychology/01-wellbeing",
+  "0313/social-psychology/02-social-cognition-and-intergroup-relations"
+ ],
+ "0313/social-psychology/02-social-cognition-and-intergroup-relations": [
+  "0313/social-psychology/01-people-in-groups",
+  "0313/research-methods-in-psychology/01-how-psychology-knows"
+ ],
+ "0313/clinical-psychology/01-mental-health": [
+  "0313/clinical-psychology/03-psychotherapy-research",
+  "0313/positive-psychology/01-wellbeing"
+ ],
+ "0313/clinical-psychology/02-psychopathology-and-assessment": [
+  "0313/clinical-psychology/03-psychotherapy-research",
+  "0313/clinical-psychology/01-mental-health"
+ ],
+ "0313/clinical-psychology/03-psychotherapy-research": [
+  "0313/clinical-psychology/01-mental-health",
+  "0313/clinical-psychology/02-psychopathology-and-assessment"
+ ],
+ "0313/neuroscience-and-behaviour/01-brain-and-behaviour": [
+  "0313/cognitive-psychology/01-memory-attention-and-thinking",
+  "0313/clinical-psychology/01-mental-health"
+ ],
+ "0313/neuroscience-and-behaviour/02-cognitive-neuroscience-methods": [
+  "0313/neuroscience-and-behaviour/01-brain-and-behaviour",
+  "0313/cognitive-psychology/02-cognitive-science-and-models"
+ ],
+ "0313/personality/01-personality": [
+  "0313/personality/02-personality-science",
+  "0313/emotions-and-motivation/01-emotions-and-motivation"
+ ],
+ "0313/personality/02-personality-science": [
+  "0313/personality/01-personality",
+  "0313/emotions-and-motivation/02-affective-science"
+ ],
+ "0313/research-methods-in-psychology/01-how-psychology-knows": [
+  "0313/psychology/01-what-psychology-is",
+  "0313/research-methods-in-psychology/02-advanced-statistics"
+ ],
+ "0313/research-methods-in-psychology/02-advanced-statistics": [
+  "0313/research-methods-in-psychology/01-how-psychology-knows",
+  "0542/statistics/02-statistics-and-data"
+ ],
+ "0313/research-methods-in-psychology/03-doing-doctoral-research": [
+  "0313/clinical-psychology/03-psychotherapy-research",
+  "0313/research-methods-in-psychology/01-how-psychology-knows"
+ ],
+ "0313/positive-psychology/01-wellbeing": [
+  "0313/positive-psychology/02-measuring-wellbeing",
+  "0313/clinical-psychology/01-mental-health"
+ ],
+ "0313/positive-psychology/02-measuring-wellbeing": [
+  "0313/positive-psychology/01-wellbeing",
+  "0223/ethics/04-benefiting-humanity"
+ ],
+ "0313/emotions-and-motivation/01-emotions-and-motivation": [
+  "0313/personality/01-personality",
+  "0313/clinical-psychology/01-mental-health"
+ ],
+ "0313/emotions-and-motivation/02-affective-science": [
+  "0313/personality/02-personality-science",
+  "0313/emotions-and-motivation/01-emotions-and-motivation"
+ ],
+ "0511/biology/01-cells": [
+  "0511/biology/03-how-living-things-work",
+  "0313/neuroscience-and-behaviour/01-brain-and-behaviour"
+ ],
+ "0511/biology/02-genetics-and-evolution": [
+  "0511/biology/01-cells",
+  "0542/statistics/01-probability"
+ ],
+ "0511/biology/03-how-living-things-work": [
+  "0533/planetary-science/01-planets-and-exoplanets",
+  "0511/biology/01-cells"
+ ],
+ "0531/chemistry/01-atoms-and-the-periodic-table": [
+  "0533/quantum-mechanics/02-atoms-spin-and-entanglement",
+  "0533/condensed-matter-physics/01-solids-and-semiconductors"
+ ],
+ "0531/chemistry/02-bonding-and-reactions": [
+  "0531/chemistry/01-atoms-and-the-periodic-table",
+  "0533/nuclear-and-particle-physics/01-nuclei-and-particles"
+ ],
+ "0531/chemistry/03-acids-bases-and-solutions": [
+  "0531/chemistry/02-bonding-and-reactions",
+  "0531/chemistry/01-atoms-and-the-periodic-table"
+ ],
+ "0533/physics/01-measurement-and-units": [
+  "0541/calculus/02-integrals",
+  "0541/arithmetic-and-algebra/01-numbers-and-arithmetic"
+ ],
+ "0533/physics/02-motion-and-forces": [
+  "0533/physics/03-energy-and-momentum",
+  "0533/nuclear-and-particle-physics/01-nuclei-and-particles"
+ ],
+ "0533/physics/03-energy-and-momentum": [
+  "0533/physics/05-electricity-and-magnetism",
+  "0533/physics/06-heat-and-thermodynamics"
+ ],
+ "0533/physics/04-waves-sound-and-light": [
+  "0533/acoustics/01-sound-and-acoustics",
+  "0533/optics/01-optics"
+ ],
+ "0533/physics/05-electricity-and-magnetism": [
+  "0713/electrician/01-electrical-safety-and-circuits",
+  "0533/physics/03-energy-and-momentum"
+ ],
+ "0533/physics/06-heat-and-thermodynamics": [
+  "0533/physics/03-energy-and-momentum",
+  "0533/physics/07-modern-physics"
+ ],
+ "0533/physics/07-modern-physics": [
+  "0533/nuclear-and-particle-physics/01-nuclei-and-particles",
+  "0533/physics/03-energy-and-momentum"
+ ],
+ "0533/physics/08-science-for-young-explorers": [
+  "0533/physics/05-electricity-and-magnetism",
+  "0533/acoustics/01-sound-and-acoustics"
+ ],
+ "0533/astronomy/01-the-universe": [
+  "0533/planetary-science/01-planets-and-exoplanets",
+  "0533/astrophysics/01-stars"
+ ],
+ "0533/classical-mechanics/01-rotation-and-oscillations": [
+  "0533/physics/02-motion-and-forces",
+  "0533/acoustics/01-sound-and-acoustics"
+ ],
+ "0533/classical-mechanics/02-lagrangian-and-hamiltonian": [
+  "0541/arithmetic-and-algebra/03-algebra-and-equations",
+  "0541/linear-algebra/02-vector-spaces-and-linear-maps"
+ ],
+ "0533/electromagnetism/01-fields-and-maxwells-equations": [
+  "0533/physics/05-electricity-and-magnetism",
+  "0533/quantum-mechanics/03-quantum-field-theory"
+ ],
+ "0533/optics/01-optics": [
+  "0533/physics/04-waves-sound-and-light",
+  "0533/acoustics/01-sound-and-acoustics"
+ ],
+ "0533/thermodynamics-and-statistical-mechanics/01-statistical-mechanics": [
+  "0533/physics/06-heat-and-thermodynamics",
+  "0533/physics/03-energy-and-momentum"
+ ],
+ "0533/quantum-mechanics/01-foundations": [
+  "0533/physics/07-modern-physics",
+  "0613/quantum-computing/01-quantum-computing"
+ ],
+ "0533/quantum-mechanics/02-atoms-spin-and-entanglement": [
+  "0531/chemistry/01-atoms-and-the-periodic-table",
+  "0533/nuclear-and-particle-physics/01-nuclei-and-particles"
+ ],
+ "0533/quantum-mechanics/03-quantum-field-theory": [
+  "0533/nuclear-and-particle-physics/01-nuclei-and-particles",
+  "0533/physics/07-modern-physics"
+ ],
+ "0533/relativity/01-special-relativity": [
+  "0533/relativity/02-general-relativity",
+  "0533/physics/07-modern-physics"
+ ],
+ "0533/relativity/02-general-relativity": [
+  "0533/relativity/01-special-relativity",
+  "0533/physics/07-modern-physics"
+ ],
+ "0533/relativity/03-black-holes-and-gravitational-waves": [
+  "0533/relativity/02-general-relativity",
+  "0533/physics/04-waves-sound-and-light"
+ ],
+ "0533/nuclear-and-particle-physics/01-nuclei-and-particles": [
+  "0533/physics/07-modern-physics",
+  "0533/plasma-physics/01-plasmas-and-fusion-energy"
+ ],
+ "0533/nuclear-and-particle-physics/02-the-standard-model-and-beyond": [
+  "0533/nuclear-and-particle-physics/01-nuclei-and-particles",
+  "0533/physics/07-modern-physics"
+ ],
+ "0533/condensed-matter-physics/01-solids-and-semiconductors": [
+  "0531/chemistry/01-atoms-and-the-periodic-table",
+  "0533/physics/05-electricity-and-magnetism"
+ ],
+ "0533/condensed-matter-physics/02-quantum-materials": [
+  "0533/quantum-mechanics/03-quantum-field-theory",
+  "0533/condensed-matter-physics/01-solids-and-semiconductors"
+ ],
+ "0533/plasma-physics/01-plasmas-and-fusion-energy": [
+  "0533/nuclear-and-particle-physics/01-nuclei-and-particles",
+  "0533/physics/03-energy-and-momentum"
+ ],
+ "0533/medical-physics/01-physics-in-medicine": [
+  "0533/physics/07-modern-physics",
+  "0533/optics/01-optics"
+ ],
+ "0533/cosmology/01-cosmology": [
+  "0533/astronomy/01-the-universe",
+  "0533/relativity/02-general-relativity"
+ ],
+ "0533/planetary-science/01-planets-and-exoplanets": [
+  "0533/astronomy/01-the-universe",
+  "0511/biology/03-how-living-things-work"
+ ],
+ "0533/astrophysics/01-stars": [
+  "0533/astronomy/01-the-universe",
+  "0533/planetary-science/01-planets-and-exoplanets"
+ ],
+ "0533/fluid-dynamics/01-fluids": [
+  "0533/physics/02-motion-and-forces",
+  "0533/physics/06-heat-and-thermodynamics"
+ ],
+ "0533/acoustics/01-sound-and-acoustics": [
+  "0533/physics/04-waves-sound-and-light",
+  "0533/classical-mechanics/01-rotation-and-oscillations"
+ ],
+ "0541/arithmetic-and-algebra/01-numbers-and-arithmetic": [
+  "0541/number-theory/01-number-theory",
+  "0613/algorithms/01-algorithms-and-complexity"
+ ],
+ "0541/arithmetic-and-algebra/02-fractions-ratios-and-percentages": [
+  "0541/arithmetic-and-algebra/01-numbers-and-arithmetic",
+  "0533/physics/01-measurement-and-units"
+ ],
+ "0541/arithmetic-and-algebra/03-algebra-and-equations": [
+  "0541/linear-algebra/01-vectors-and-matrices",
+  "0541/arithmetic-and-algebra/04-functions-and-graphs"
+ ],
+ "0541/arithmetic-and-algebra/04-functions-and-graphs": [
+  "0541/graph-theory/01-graphs",
+  "0541/arithmetic-and-algebra/03-algebra-and-equations"
+ ],
+ "0541/geometry/01-geometry": [
+  "0541/geometry/02-trigonometry",
+  "0541/topology/01-topology"
+ ],
+ "0541/geometry/02-trigonometry": [
+  "0541/geometry/01-geometry",
+  "0541/topology/01-topology"
+ ],
+ "0541/calculus/01-limits-and-derivatives": [
+  "0541/calculus/03-sequences-and-series",
+  "0541/calculus/02-integrals"
+ ],
+ "0541/calculus/02-integrals": [
+  "0541/calculus/01-limits-and-derivatives",
+  "0541/real-analysis/01-real-analysis"
+ ],
+ "0541/calculus/03-sequences-and-series": [
+  "0541/calculus/01-limits-and-derivatives",
+  "0541/set-theory-and-logic/01-sets-and-infinity"
+ ],
+ "0541/calculus/04-multivariable-calculus": [
+  "0541/calculus/01-limits-and-derivatives",
+  "0541/calculus/02-integrals"
+ ],
+ "0541/linear-algebra/01-vectors-and-matrices": [
+  "0541/arithmetic-and-algebra/03-algebra-and-equations",
+  "0541/calculus/01-limits-and-derivatives"
+ ],
+ "0541/linear-algebra/02-vector-spaces-and-linear-maps": [
+  "0541/linear-algebra/01-vectors-and-matrices",
+  "0533/classical-mechanics/02-lagrangian-and-hamiltonian"
+ ],
+ "0541/linear-algebra/03-eigenvalues-and-svd": [
+  "0541/linear-algebra/01-vectors-and-matrices",
+  "0541/linear-algebra/02-vector-spaces-and-linear-maps"
+ ],
+ "0541/proof-and-discrete-maths/01-logic-and-proof": [
+  "0541/calculus/01-limits-and-derivatives",
+  "0541/arithmetic-and-algebra/04-functions-and-graphs"
+ ],
+ "0541/advanced-mathematics/01-measure-and-functional-analysis": [
+  "0533/quantum-mechanics/03-quantum-field-theory",
+  "0533/classical-mechanics/02-lagrangian-and-hamiltonian"
+ ],
+ "0541/number-theory/01-number-theory": [
+  "0541/arithmetic-and-algebra/01-numbers-and-arithmetic",
+  "0541/number-theory/02-analytic-and-algebraic-number-theory"
+ ],
+ "0541/number-theory/02-analytic-and-algebraic-number-theory": [
+  "0541/number-theory/01-number-theory",
+  "0541/complex-analysis/01-complex-numbers-and-functions"
+ ],
+ "0541/abstract-algebra/01-groups-rings-and-fields": [
+  "0541/geometry/01-geometry",
+  "0541/arithmetic-and-algebra/03-algebra-and-equations"
+ ],
+ "0541/abstract-algebra/02-galois-theory-and-beyond": [
+  "0533/quantum-mechanics/03-quantum-field-theory",
+  "0541/arithmetic-and-algebra/04-functions-and-graphs"
+ ],
+ "0541/real-analysis/01-real-analysis": [
+  "0541/calculus/02-integrals",
+  "0541/calculus/01-limits-and-derivatives"
+ ],
+ "0541/complex-analysis/01-complex-numbers-and-functions": [
+  "0541/arithmetic-and-algebra/04-functions-and-graphs",
+  "0541/calculus/02-integrals"
+ ],
+ "0541/differential-equations/01-ordinary-differential-equations": [
+  "0541/differential-equations/02-partial-differential-equations",
+  "0541/arithmetic-and-algebra/03-algebra-and-equations"
+ ],
+ "0541/differential-equations/02-partial-differential-equations": [
+  "0541/differential-equations/01-ordinary-differential-equations",
+  "0541/calculus/02-integrals"
+ ],
+ "0541/topology/01-topology": [
+  "0541/geometry/01-geometry",
+  "0541/graph-theory/01-graphs"
+ ],
+ "0541/differential-geometry/01-curves-surfaces-and-manifolds": [
+  "0541/geometry/01-geometry",
+  "0541/geometry/02-trigonometry"
+ ],
+ "0541/combinatorics/01-counting": [
+  "0542/statistics/01-probability",
+  "0613/operating-systems/02-concurrency"
+ ],
+ "0541/graph-theory/01-graphs": [
+  "0541/arithmetic-and-algebra/04-functions-and-graphs",
+  "0541/topology/01-topology"
+ ],
+ "0541/set-theory-and-logic/01-sets-and-infinity": [
+  "0541/calculus/03-sequences-and-series",
+  "0541/combinatorics/01-counting"
+ ],
+ "0541/numerical-analysis/01-numerical-methods": [
+  "0541/calculus/02-integrals",
+  "0541/arithmetic-and-algebra/01-numbers-and-arithmetic"
+ ],
+ "0541/optimisation/01-optimisation": [
+  "0311/economics/02-microeconomics",
+  "0541/calculus/02-integrals"
+ ],
+ "0541/cryptography-maths/01-maths-of-cryptography": [
+  "0613/cryptography/01-cryptography",
+  "0541/arithmetic-and-algebra/04-functions-and-graphs"
+ ],
+ "0541/recreational-maths/01-puzzles-patterns-and-games": [
+  "0541/arithmetic-and-algebra/04-functions-and-graphs",
+  "0541/geometry/01-geometry"
+ ],
+ "0542/statistics/01-probability": [
+  "0542/probability-theory/01-random-variables-and-limits",
+  "0541/calculus/01-limits-and-derivatives"
+ ],
+ "0542/statistics/02-statistics-and-data": [
+  "0542/statistics/01-probability",
+  "0541/calculus/01-limits-and-derivatives"
+ ],
+ "0542/probability-theory/01-random-variables-and-limits": [
+  "0542/statistics/01-probability",
+  "0541/calculus/01-limits-and-derivatives"
+ ],
+ "0612/sql/01-sql-queries": [
+  "0612/database-design/01-database-design",
+  "0613/algorithms/01-algorithms-and-complexity"
+ ],
+ "0612/database-design/01-database-design": [
+  "0612/sql/01-sql-queries",
+  "0613/software-engineering/01-design-and-architecture"
+ ],
+ "0612/system-administration/01-the-linux-command-line": [
+  "0613/operating-systems/01-processes-memory-and-files",
+  "0613/programming/01-how-computers-run-programs"
+ ],
+ "0612/cybersecurity/01-security-fundamentals": [
+  "0613/cryptography/01-cryptography",
+  "0613/artificial-intelligence/05-ai-safety-and-ethics"
+ ],
+ "0612/network-protocols/01-how-the-internet-works": [
+  "0511/biology/03-how-living-things-work",
+  "0613/compilers-and-languages/01-how-compilers-work"
+ ],
+ "0613/programming/01-how-computers-run-programs": [
+  "0613/operating-systems/01-processes-memory-and-files",
+  "0613/computer-architecture/01-how-a-processor-works"
+ ],
+ "0613/programming/02-variables-types-and-control-flow": [
+  "0541/calculus/01-limits-and-derivatives",
+  "0613/programming/06-functional-programming"
+ ],
+ "0613/programming/03-functions-and-data-structures": [
+  "0613/programming/06-functional-programming",
+  "0541/arithmetic-and-algebra/04-functions-and-graphs"
+ ],
+ "0613/programming/04-building-real-software": [
+  "0613/software-engineering/02-testing-and-quality",
+  "0613/software-engineering/01-design-and-architecture"
+ ],
+ "0613/programming/05-object-oriented-programming": [
+  "0613/programming/06-functional-programming",
+  "0541/optimisation/01-optimisation"
+ ],
+ "0613/programming/06-functional-programming": [
+  "0613/programming/03-functions-and-data-structures",
+  "0541/arithmetic-and-algebra/04-functions-and-graphs"
+ ],
+ "0613/programming/07-c-and-memory": [
+  "0613/operating-systems/01-processes-memory-and-files",
+  "0613/programming/01-how-computers-run-programs"
+ ],
+ "0613/programming/08-comparing-languages": [
+  "0613/compilers-and-languages/01-how-compilers-work",
+  "0613/computer-science-theory/01-automata-and-computability"
+ ],
+ "0613/programming/09-coding-for-kids": [
+  "0613/programming/04-building-real-software",
+  "0223/ethics/05-right-and-wrong-for-children"
+ ],
+ "0613/algorithms/01-algorithms-and-complexity": [
+  "0613/computer-science-theory/02-complexity-and-p-vs-np",
+  "0541/arithmetic-and-algebra/01-numbers-and-arithmetic"
+ ],
+ "0613/algorithms/02-searching-and-sorting": [
+  "0541/graph-theory/01-graphs",
+  "0613/algorithms/01-algorithms-and-complexity"
+ ],
+ "0613/computer-science-theory/01-automata-and-computability": [
+  "0232/humour-and-comedy/07-computational-humour",
+  "0541/calculus/01-limits-and-derivatives"
+ ],
+ "0613/computer-science-theory/02-complexity-and-p-vs-np": [
+  "0613/algorithms/01-algorithms-and-complexity",
+  "0541/calculus/03-sequences-and-series"
+ ],
+ "0613/artificial-intelligence/01-what-ai-is": [
+  "0223/ethics-of-technology-and-ai/01-ai-that-helps-people",
+  "0223/ethics-of-technology-and-ai/03-ai-alignment-research"
+ ],
+ "0613/artificial-intelligence/02-machine-learning-basics": [
+  "0613/artificial-intelligence/06-open-models-and-open-data",
+  "0613/machine-learning/01-learning-theory"
+ ],
+ "0613/artificial-intelligence/03-neural-networks-and-deep-learning": [
+  "0613/machine-learning/01-learning-theory",
+  "0613/artificial-intelligence/02-machine-learning-basics"
+ ],
+ "0613/artificial-intelligence/04-language-models-and-transformers": [
+  "0613/natural-language-processing/01-from-words-to-language-models",
+  "0613/deep-learning/01-training-large-models"
+ ],
+ "0613/artificial-intelligence/05-ai-safety-and-ethics": [
+  "0223/ethics-of-technology-and-ai/03-ai-alignment-research",
+  "0223/ethics-of-technology-and-ai/01-ai-that-helps-people"
+ ],
+ "0613/artificial-intelligence/06-open-models-and-open-data": [
+  "0613/artificial-intelligence/02-machine-learning-basics",
+  "0613/deep-learning/01-training-large-models"
+ ],
+ "0613/web-development/01-html-and-css": [
+  "0613/software-engineering/01-design-and-architecture",
+  "0613/programming/04-building-real-software"
+ ],
+ "0613/web-development/02-javascript-in-the-browser": [
+  "0613/programming/04-building-real-software",
+  "0613/web-development/01-html-and-css"
+ ],
+ "0613/web-development/03-http-apis-and-servers": [
+  "0613/web-development/01-html-and-css",
+  "0613/web-development/02-javascript-in-the-browser"
+ ],
+ "0613/mobile-app-development/01-android-apps": [
+  "0613/software-engineering/01-design-and-architecture",
+  "0613/programming/04-building-real-software"
+ ],
+ "0613/software-engineering/01-design-and-architecture": [
+  "0613/software-engineering/02-testing-and-quality",
+  "0613/programming/04-building-real-software"
+ ],
+ "0613/software-engineering/02-testing-and-quality": [
+  "0613/programming/04-building-real-software",
+  "0613/software-engineering/01-design-and-architecture"
+ ],
+ "0613/operating-systems/01-processes-memory-and-files": [
+  "0613/programming/01-how-computers-run-programs",
+  "0612/system-administration/01-the-linux-command-line"
+ ],
+ "0613/operating-systems/02-concurrency": [
+  "0311/economics/02-microeconomics",
+  "0541/combinatorics/01-counting"
+ ],
+ "0613/computer-architecture/01-how-a-processor-works": [
+  "0613/programming/01-how-computers-run-programs",
+  "0613/compilers-and-languages/01-how-compilers-work"
+ ],
+ "0613/compilers-and-languages/01-how-compilers-work": [
+  "0613/computer-architecture/01-how-a-processor-works",
+  "0613/programming/01-how-computers-run-programs"
+ ],
+ "0613/distributed-systems/01-distributed-systems": [
+  "0542/statistics/01-probability",
+  "0541/calculus/01-limits-and-derivatives"
+ ],
+ "0613/cryptography/01-cryptography": [
+  "0541/cryptography-maths/01-maths-of-cryptography",
+  "0612/cybersecurity/01-security-fundamentals"
+ ],
+ "0613/quantum-computing/01-quantum-computing": [
+  "0533/quantum-mechanics/03-quantum-field-theory",
+  "0533/quantum-mechanics/02-atoms-spin-and-entanglement"
+ ],
+ "0613/embedded-systems/01-embedded-and-microcontrollers": [
+  "0533/condensed-matter-physics/01-solids-and-semiconductors",
+  "0613/programming/07-c-and-memory"
+ ],
+ "0613/machine-learning/01-learning-theory": [
+  "0613/artificial-intelligence/02-machine-learning-basics",
+  "0533/quantum-mechanics/03-quantum-field-theory"
+ ],
+ "0613/deep-learning/01-training-large-models": [
+  "0613/artificial-intelligence/02-machine-learning-basics",
+  "0613/artificial-intelligence/06-open-models-and-open-data"
+ ],
+ "0613/natural-language-processing/01-from-words-to-language-models": [
+  "0613/artificial-intelligence/04-language-models-and-transformers",
+  "0613/deep-learning/01-training-large-models"
+ ],
+ "0613/reinforcement-learning/01-reinforcement-learning": [
+  "0613/artificial-intelligence/02-machine-learning-basics",
+  "0613/machine-learning/01-learning-theory"
+ ],
+ "0613/ai-engineering/01-llm-fundamentals-prompt-and-context-engineering": [
+  "0613/ai-engineering/03-agents-tools-memory-and-mcp",
+  "0613/ai-engineering/04-evaluation-observability-and-llmops"
+ ],
+ "0613/ai-engineering/02-embeddings-vector-search-and-rag": [
+  "0541/linear-algebra/01-vectors-and-matrices",
+  "0613/algorithms/02-searching-and-sorting"
+ ],
+ "0613/ai-engineering/03-agents-tools-memory-and-mcp": [
+  "0613/ai-engineering/01-llm-fundamentals-prompt-and-context-engineering",
+  "0613/operating-systems/01-processes-memory-and-files"
+ ],
+ "0613/ai-engineering/04-evaluation-observability-and-llmops": [
+  "0613/ai-engineering/01-llm-fundamentals-prompt-and-context-engineering",
+  "0223/ethics-of-technology-and-ai/03-ai-alignment-research"
+ ],
+ "0613/ai-safety/01-guardrails-security-and-governance": [
+  "0613/artificial-intelligence/05-ai-safety-and-ethics",
+  "0613/artificial-intelligence/06-open-models-and-open-data"
+ ],
+ "0613/data-engineering/01-data-pipelines-for-machine-learning": [
+  "0613/artificial-intelligence/02-machine-learning-basics",
+  "0613/artificial-intelligence/06-open-models-and-open-data"
+ ],
+ "0713/electrician/01-electrical-safety-and-circuits": [
+  "0533/physics/05-electricity-and-magnetism",
+  "0533/physics/03-energy-and-momentum"
+ ],
+ "0732/civil-engineering/01-structures-and-loads": [
+  "0732/building-trades/05-site-safety",
+  "0533/classical-mechanics/01-rotation-and-oscillations"
+ ],
+ "0732/building-trades/01-how-a-building-is-built": [
+  "0732/civil-engineering/01-structures-and-loads",
+  "0613/programming/04-building-real-software"
+ ],
+ "0732/building-trades/02-carpentry-and-timber": [
+  "0732/building-trades/03-concrete-and-masonry",
+  "0541/geometry/01-geometry"
+ ],
+ "0732/building-trades/03-concrete-and-masonry": [
+  "0732/building-trades/02-carpentry-and-timber",
+  "0732/building-trades/04-plumbing-and-water"
+ ],
+ "0732/building-trades/04-plumbing-and-water": [
+  "0533/fluid-dynamics/01-fluids",
+  "0732/building-trades/03-concrete-and-masonry"
+ ],
+ "0732/building-trades/05-site-safety": [
+  "0732/civil-engineering/01-structures-and-loads",
+  "0732/building-trades/03-concrete-and-masonry"
+ ]
+}

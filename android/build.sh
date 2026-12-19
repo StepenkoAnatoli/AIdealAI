@@ -13,13 +13,20 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/assets" "$tmp/compiled" "$tmp/dex"
 python3 package_app.py "$tmp/assets/app.html"
 node package_library.cjs "$tmp/assets/lessons.bin"
+python3 evidence/build.py "$tmp/assets/atlas.html"
+if [[ -n "${AIDEAL_NATIVE_APK:-}" ]]; then
+  echo "bda20bdee3b5ce51eeb81d7235dc08d3ec1e6f509bb1a95cffbdcdd6323d4bbb  $AIDEAL_NATIVE_APK" | sha256sum -c -
+  for file in llama-license.txt json-license.txt; do
+    unzip -p "$AIDEAL_NATIVE_APK" "assets/$file" > "$tmp/assets/$file"
+  done
+fi
 targets=(arm64 arm32 x86_64)
 suffix=""
 rename=()
 case "${1:-release}" in
   release) ;;
   preview|emulator)
-    rename=(--rename-manifest-package io.github.stepenkoanatoli.aidealai.v7)
+    rename=(--rename-manifest-package io.github.stepenkoanatoli.aidealai.v8)
     if [[ "$1" == emulator ]]; then targets=(x86_64); suffix="-x86_64"; fi ;;
   *) echo "Choose release, preview or emulator" >&2; exit 2 ;;
 esac
@@ -29,16 +36,20 @@ for target in "${targets[@]}"; do
     arm32) abi=armeabi-v7a ;;
     x86_64) abi=x86_64 ;;
   esac
-  bash native/build.sh "$target"
   mkdir -p "$tmp/lib/$abi"
-  cp "build/$target/libaideal-stripped.so" "$tmp/lib/$abi/libaideal.so"
+  if [[ -n "${AIDEAL_NATIVE_APK:-}" ]]; then
+    unzip -p "$AIDEAL_NATIVE_APK" "lib/$abi/libaideal.so" > "$tmp/lib/$abi/libaideal.so"
+  else
+    bash native/build.sh "$target"
+    cp "build/$target/libaideal-stripped.so" "$tmp/lib/$abi/libaideal.so"
+    cp build/*-license.txt "$tmp/assets/"
+  fi
 done
-cp build/*-license.txt "$tmp/assets/"
 "$tools/aapt2" compile --dir res -o "$tmp/resources.zip"
 "$tools/aapt2" link "${rename[@]}" -I "$android_jar" --manifest AndroidManifest.xml -A "$tmp/assets" \
     -o "$tmp/app.apk" "$tmp/resources.zip"
 java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -source 8 -target 8 -g:none \
-    -bootclasspath "$android_jar:$tools/core-lambda-stubs.jar" -d "$tmp/compiled" src/{MainActivity,DashboardActivity,Weights,LocalAI,ChatWeights,Outlook,GoalWeights,GoalAdapter,GoalWords,GoalExamples,Memory,Knowledge,Reasoning,Conversation,Economy,Generations,Civilization,Art,Studio,Chats}.java
+    -bootclasspath "$android_jar:$tools/core-lambda-stubs.jar" -d "$tmp/compiled" src/{MainActivity,DashboardActivity,Weights,LocalAI,Evidence,TrialWeights,ChatWeights,Outlook,GoalWeights,GoalAdapter,GoalWords,GoalExamples,Memory,Knowledge,Reasoning,Conversation,Economy,Generations,Horizon,Civilization,Art,Studio,Chats}.java
 "$tools/d8" --release --min-api 26 --lib "$android_jar" --output "$tmp/dex" "$tmp"/compiled/io/github/stepenkoanatoli/aidealai/*.class
 (cd "$tmp/dex" && zip -q -X -0 ../app.apk classes.dex)
 (cd "$tmp" && zip -q -X -9 app.apk lib/*/libaideal.so)
@@ -55,7 +66,7 @@ if [[ ! -e "$keys/aidealai.p12" && ! -e "$keys/password" ]]; then
             -validity 10950 -dname "CN=AIdealAI Android App"
     )
 fi
-apk="$out/AIdealAI-0.007${suffix}.apk"
+apk="$out/AIdealAI-0.008${suffix}.apk"
 "$tools/apksigner" sign --ks "$keys/aidealai.p12" --ks-key-alias aidealai \
     --ks-pass "file:$keys/password" --v4-signing-enabled false --out "$apk" "$tmp/aligned.apk"
 "$tools/apksigner" verify --verbose --print-certs "$apk"
