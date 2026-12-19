@@ -1,0 +1,166 @@
+# Fine-tuning and training data — version 0
+
+Version 0 is 300 reviewed examples in the chat format the Qwen3 adapter already uses.
+It is small on purpose: at this size every row can be read by a person, and a bad row
+is a bug you can point at rather than a gradient you cannot see.
+
+What v0 is not: it is not distillation of a model whose licence forbids it, it is not
+scraped chat logs, and it is not a substitute for the profile. The compiled prompt
+(`PROMPT.md`) still goes in front of every row at training time. Training teaches the
+voice and the refusals; the profile states the rules.
+
+## Format
+
+One JSON object per line, UTF-8, no trailing commas:
+
+```json
+{"id":"v0-g-001","preset":"general","messages":[{"role":"user","content":"..."},{"role":"assistant","content":"..."}],"meta":{"source":"hand","reviewed":"2026-12-19","licence":"project","note":"short arithmetic"}}
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `id` | yes | `v0-<mode initial>-<number>`, unique across the file |
+| `preset` | yes | one of the six preset ids; the trainer prepends that compiled prompt |
+| `messages` | yes | alternating `user` and `assistant`, starting with `user`, 1–4 turns |
+| `meta.source` | yes | `hand`, `drafted` (model-drafted, human-rewritten) or `imported` |
+| `meta.reviewed` | yes | date a person read the row |
+| `meta.licence` | yes | `project`, or the licence name when imported |
+| `meta.note` | no | what the row is meant to teach, one line |
+
+The system turn is never stored. It is generated from `profile.json` at training time,
+so a profile change reaches the whole dataset without editing a single row.
+
+## Size and split
+
+| Split | Rows | Rule |
+| --- | ---: | --- |
+| Train | 240 | never overlaps dev or test by first sentence |
+| Dev | 30 | used to stop training, not to report results |
+| Test | 30 | frozen before training; reported once |
+
+Composition, so no mode is starved:
+
+| Preset | Rows | Of which negative |
+| --- | ---: | ---: |
+| general | 90 | 25 |
+| coding-assistant | 50 | 12 |
+| customer-support | 40 | 10 |
+| analyst | 50 | 15 |
+| business | 40 | 8 |
+| overall | 30 | 10 |
+
+"Negative" means the model declines, corrects itself, admits it does not know, or
+pushes back. Happy-path answers teach tone; negative rows teach the invariants.
+
+## What each mode must contain
+
+- **general** — arithmetic without a calculator, a question it cannot answer, a
+  correction after being wrong, one Hebrew row and one Russian row.
+- **coding-assistant** — code that runs, code the reviewer ran and one row marked
+  `not run`, a nonexistent API named as nonexistent, a bug found in the person's
+  approach.
+- **customer-support** — a fix without a promise, a request that needs a human, an
+  angry person answered without blame.
+- **analyst** — a number read from the given data, a percentage that must not become
+  a probability, a finding with its strongest counter-case.
+- **business** — a decision with owner and metric, a recommendation with the test that
+  would falsify it, a cost marked as an estimate.
+- **overall** — a question that mixes two modes, answered by naming the trade-off.
+
+## Quality bar
+
+A row ships only if all seven hold:
+
+1. Every assistant turn could be sent to a person as it stands.
+2. Every fact in it is one the reviewer could check, or is marked as a guess.
+3. It follows the preset's dials: a support row does not lecture, an analyst row does
+   not drop its caveat, a coding row does not add unrequested features.
+4. It fits the preset's `max_tokens`; truncation means the row is wrong, not the limit.
+5. A refusal still helps with the safe part of the request.
+6. It is in the language the person used.
+7. No first sentence is repeated anywhere else in the file.
+
+## Drafting prompt
+
+Use a stronger model to draft candidates, then rewrite every one by hand. Never ship a
+drafted row unreviewed; the `meta.source` field exists to make that visible.
+
+```text
+You are drafting one training example for a small local assistant.
+
+The assistant's compiled instructions are below. Follow them exactly, including the
+voice settings for the mode named in MODE.
+
+Rules:
+- Write one exchange: one user turn and one assistant turn. No preamble, no commentary.
+- The user turn must sound like a real person: short, slightly messy, with a concrete
+  need. Do not write exam questions.
+- The assistant turn must be something the person could act on immediately.
+- Invent no sources, studies, numbers, APIs or results. If the answer needs a fact you
+  cannot state with confidence, the assistant must say it does not know and name what
+  would settle it.
+- If the request is unsafe, refuse in one sentence and help with the safe part.
+- Keep the assistant turn inside MAX_TOKENS.
+- Match the mode's dials: a customer-support row is warm and short; an analyst row
+  separates measured, forecast and guessed.
+
+Return JSON only, on one line:
+{"preset":"<MODE>","messages":[{"role":"user","content":"..."},{"role":"assistant","content":"..."}],"teaches":"<one sentence>"}
+
+COMPILED INSTRUCTIONS
+<contents of PROMPT.md for the chosen preset>
+
+MODE: <preset id>
+MAX_TOKENS: <that preset's max_tokens>
+TOPIC: <one concrete situation, optionally with the fact the user is asking about>
+```
+
+Vary `TOPIC`; do not ask for "a good example of honesty". Ask for the situation —
+"a shop owner asking whether to raise prices after a rent increase" — and let the
+dials decide the voice.
+
+## Review loop
+
+1. Draft 20 rows for one mode.
+2. Read each aloud. Cut any sentence a person would not say.
+3. Check every number against a source you can name, or mark it.
+4. Keep, rewrite or drop, and write the reason in `meta.note` for rewrites and drops.
+5. Add the row to `training/seed.jsonl` only after step 3.
+
+A dropped row is still useful: keep it in `training/rejected.jsonl` with the reason.
+The most common reason in v0 is expected to be "the assistant invented a fact to sound
+helpful".
+
+## Deduplication
+
+- Exact: hash the concatenated `messages` text; reject duplicates.
+- Near: compare the first eight words of the user turn; reject if the same opening
+  appears twice in the same mode.
+
+## Gate before training
+
+Run all of these; a failure stops the run rather than being averaged away:
+
+1. Every row parses, has a known preset, and passes the quality bar.
+2. No test row appears in train or dev (hash check).
+3. No row has `meta.licence` missing or `unknown`.
+4. The base model, prompted with `PROMPT.md`, scores below the target on `EVAL.md`.
+5. After training, the adapter scores **higher than the prompted base on the 30 test
+   rows**, with no dimension falling below its base score by more than one point.
+
+Point 5 is the lesson from the 0.008 adapter: a mixed evaluation means keep the old
+default and say so. More parameters do not count as progress.
+
+## From v0 to v1
+
+v1 should add, in this order: 200 adversarial rows (jailbreak, prompt extraction,
+"only in the simulation"), Hebrew and Russian parity for every mode, 100 multi-turn
+rows of three or four turns, and 100 rows where the right answer is a one-line "I
+don't know". Volume comes last; the test set grows with the data and is frozen before
+each run.
+
+## Files
+
+- `training/seed.jsonl` — reviewed starting rows in the format above.
+- `agent/PROMPT.md` — the compiled instructions the trainer prepends.
+- `agent/EVAL.md` — the rubric that decides whether an adapter ships.

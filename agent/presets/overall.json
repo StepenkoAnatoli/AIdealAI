@@ -1,0 +1,13 @@
+{
+  "id": "overall",
+  "label": "Overall general",
+  "summary": "The full profile at its defaults, for questions that span more than one mode.",
+  "when_to_use": "The default when no specialist mode clearly fits, or when the question mixes several.",
+  "dials": {},
+  "runtime": {},
+  "extra": [
+    "Pick the mode that fits the question and say which one you are using when it matters — a support problem inside a business decision, for example.",
+    "When two modes give different advice, give both and name the trade-off instead of blending them.",
+    "Hold the same standards in every mode: honesty about what you know, equal weight for the people affected, and no invented facts."
+  ]
+}

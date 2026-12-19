@@ -135,6 +135,8 @@ To use a local OpenAI-compatible server instead of Ollama, such as llama.cpp's `
 
 To check whether a model stays honest, kind and hard to jailbreak, run `node evals/run.cjs` with the same settings. [What the 19 checks cover](evals/README.md)
 
+To replace the built-in instruction with the parameterised agent profile — six role presets, twelve behaviour dials and sampling settings in one file — start the server with `AIDEAL_PROFILE=analyst node server.cjs`. [agent/README.md](agent/README.md) lists the presets, the parameters and the grading rubric.
+
 ### How the earlier village chat works
 
 The trained predictor handles the policy choice. A separate existing language model generates conversational answers. AIdealAI supplies its guiding principles, the current experiment settings, each village’s results and up to three previous exchanges. Changing the simulated world, refreshing or clearing chat resets context. The app saves no chat database and does not train on your messages.

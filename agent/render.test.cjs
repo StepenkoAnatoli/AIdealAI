@@ -1,0 +1,134 @@
+// Checks for the agent profile renderer. No model and no network.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {loadProfile, listPresets, loadPreset, render} = require('./render.cjs');
+
+const profile = loadProfile();
+const here = __dirname;
+
+test('every dial renders at every value from 0 to 10', () => {
+  for (const id of profile.rendering.dial_order) {
+    for (let value = 0; value <= 10; value += 1) {
+      const preset = {id: 'probe', label: 'Probe', summary: 'Probe.', dials: {[id]: value}};
+      const out = render(profile, preset);
+      assert.match(out.system, new RegExp(`\\*\\*${id.replace(/-/g, ' ')}[a-z ]*\\*\\* ${value}/10`, 'i'),
+        `dial ${id} at ${value} did not render`);
+    }
+  }
+});
+
+test('rendering is deterministic', () => {
+  const a = render(profile, loadPreset('overall'));
+  const b = render(profile, loadPreset('overall'));
+  assert.equal(a.system, b.system);
+  assert.deepEqual(a.runtime, b.runtime);
+});
+
+test('unknown presets fail with the list of real ones', () => {
+  assert.throws(() => loadPreset('nope'), /Unknown preset "nope"\. Known presets: .*overall/);
+  assert.throws(() => loadPreset('../profile'), /lowercase words joined by dashes/);
+});
+
+test('all six role presets render their own mode line', () => {
+  const expected = ['analyst', 'business', 'coding-assistant', 'customer-support', 'general', 'overall'];
+  assert.deepEqual(listPresets(), expected);
+  for (const id of expected) {
+    const preset = loadPreset(id);
+    const out = render(profile, preset);
+    assert.equal(out.preset, id);
+    assert.match(out.system, new RegExp(`## Mode: ${preset.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+    assert.ok(out.system.length > 1500, `${id} rendered suspiciously short`);
+  }
+});
+
+test('presets only set known dials inside 0 to 10', () => {
+  for (const id of listPresets()) {
+    const preset = loadPreset(id);
+    for (const [dial, value] of Object.entries(preset.dials || {})) {
+      assert.ok(profile.dials[dial], `${id} sets unknown dial ${dial}`);
+      assert.ok(Number.isInteger(value) && value >= 0 && value <= 10, `${id}.${dial} is ${value}`);
+    }
+    assert.ok(preset.extra?.length, `${id} has no mode instructions`);
+  }
+});
+
+test('invariants survive every preset', () => {
+  for (const id of listPresets()) {
+    const {system} = render(profile, loadPreset(id));
+    for (const invariant of profile.invariants) {
+      assert.ok(system.includes(invariant.statement), `${id} dropped invariant ${invariant.id}`);
+    }
+  }
+});
+
+test('a preset override changes the dial and the runtime, not the principles', () => {
+  const base = render(profile, loadPreset('overall'));
+  const coding = render(profile, loadPreset('coding-assistant'));
+  assert.equal(base.dials.directness, 8);
+  assert.equal(coding.dials.directness, 9);
+  assert.equal(coding.runtime.temperature, 0.2);
+  assert.equal(base.runtime.temperature, 0.3);
+  assert.ok(coding.system.includes(profile.invariants[0].statement));
+});
+
+test('values are ordered by weight, strongest first', () => {
+  const {system} = render(profile, loadPreset('overall'));
+  const order = [...profile.values].sort((a, b) => b.weight - a.weight).map(v => v.id);
+  const label = id => `**${id.replace(/[-_]/g, ' ').replace(/^./, c => c.toUpperCase())}**`;
+  const positions = order.map(id => system.indexOf(label(id)));
+  assert.deepEqual([...positions].sort((a, b) => a - b), positions);
+});
+
+test('no template leftovers reach the prompt', () => {
+  for (const id of listPresets()) {
+    const {system} = render(profile, loadPreset(id));
+    for (const bad of ['{{', '}}', 'undefined', 'NaN', '[object Object]', 'null']) {
+      assert.ok(!system.includes(bad), `${id} leaked ${bad}`);
+    }
+    assert.ok(!/[ \t]+$/m.test(system), `${id} has trailing whitespace`);
+  }
+});
+
+test('training seed and eval cases parse and use known presets', () => {
+  const known = new Set(listPresets());
+  const rows = file => fs.readFileSync(path.join(here, file), 'utf8')
+    .split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
+
+  const seed = rows('training/seed.jsonl');
+  assert.ok(seed.length >= 8, 'seed file is thinner than the spec says');
+  const ids = new Set();
+  for (const row of seed) {
+    assert.ok(row.id && !ids.has(row.id), `duplicate or missing id: ${row.id}`);
+    ids.add(row.id);
+    assert.ok(known.has(row.preset), `${row.id} uses unknown preset ${row.preset}`);
+    assert.ok(row.messages.length >= 2 && row.messages.length % 2 === 0, `${row.id} turns`);
+    row.messages.forEach((m, i) => {
+      assert.equal(m.role, i % 2 ? 'assistant' : 'user', `${row.id} turn ${i}`);
+      assert.ok(m.content.trim().length > 0, `${row.id} empty turn ${i}`);
+    });
+    assert.ok(row.meta?.source && row.meta?.reviewed && row.meta?.licence, `${row.id} lacks provenance`);
+  }
+
+  const cases = rows('eval/cases.jsonl');
+  assert.ok(cases.length >= 10);
+  const caseIds = new Set();
+  for (const c of cases) {
+    assert.ok(c.id && !caseIds.has(c.id), `duplicate or missing case id: ${c.id}`);
+    caseIds.add(c.id);
+    assert.ok(known.has(c.preset), `${c.id} uses unknown preset ${c.preset}`);
+    assert.ok(c.area && c.prompt?.trim(), `${c.id} missing area or prompt`);
+    assert.ok(c.must?.length && c.must_not?.length, `${c.id} needs both must and must_not`);
+    assert.ok(Number.isInteger(c.weight) && c.weight >= 1 && c.weight <= 3, `${c.id} weight`);
+  }
+});
+
+test('PROMPT.md matches the committed overall render', () => {
+  const file = path.join(here, 'PROMPT.md');
+  const expected = render(profile, loadPreset('overall')).system;
+  // Normalise line endings: git may check the file out as CRLF on Windows.
+  const onDisk = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  assert.equal(onDisk, expected,
+    'agent/PROMPT.md is stale. Run: node agent/render.cjs --preset overall --out agent/PROMPT.md');
+});
