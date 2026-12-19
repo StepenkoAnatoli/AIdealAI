@@ -33,6 +33,8 @@ final class LocalAI implements AutoCloseable {
     private static native float[] teacher(long h,int[] targets,int[] subset);
     private long handle;
     float chatStrength;
+    int[] chatIds=ChatWeights.IDS;
+    float[] chatWeights=ChatWeights.W;
     private final boolean small;
     final long parameters;
     private final boolean hybrid, falcon;
@@ -71,7 +73,7 @@ final class LocalAI implements AutoCloseable {
         if(useHistory && small && chatStrength>0){
             do { check(stop); } while (!prefix(handle));
             check(stop);
-            startChat(handle,ChatWeights.IDS,ChatWeights.W,chatStrength);
+            startChat(handle,chatIds,chatWeights,chatStrength);
         } else {
             do { check(stop); } while (!feed(handle));
         }

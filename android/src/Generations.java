@@ -48,6 +48,7 @@ final class Generations {
     final int[] housing={42,43,44},building=new int[3],families=new int[3],
         seats={14,18,21},students=new int[3],enrolled=new int[3],shared=new int[3];
     int displaced,waitingAgain,caregivers,schoolAge,inSchool;
+    double lost; // Annual diversion before household and service allocations
     double pensionPool,pensions,careCost;
     private static double bound(double value,double low,double high){return Math.min(high,Math.max(low,value));}
     private static long mix(long z){
@@ -198,6 +199,9 @@ final class Generations {
         return -.32*prev.shared[c]/Math.max(1.,prev.families[c])+.35*r.trust-.4*r.rent-1.*r.jobless/Math.max(1,prev.workers[c])-.7*r.hungry/Math.max(1,prev.size[c]);
     }
     static Civilization.State advance(Civilization.State old,int policy,int trade,int care,long seed){
+        return advance(old,policy,trade,care,seed,false);
+    }
+    static Civilization.State advance(Civilization.State old,int policy,int trade,int care,long seed,boolean stress){
         Civilization.State s=new Civilization.State();
         Generations g=new Generations(),prev=old.generations;
         s.generations=g;s.coupled=true;
@@ -229,11 +233,17 @@ final class Generations {
             double skill=last.skills/Math.max(1,prev.size[c]);
             r.jobs=(int)Math.round(Math.max(0,(.50*staff[c]+32+6*skill-.12*last.behind)*(r.recession?.76:1)));
             r.crop=staff[c]*(1.28+.44*skill)*(.92+.16*draw(seed,c,8))*(r.drought?.63:1);
+            if(stress&&last.drought&&r.drought)r.crop*=.85;
             r.supply=r.crop+.85*last.reserve;
             need+=Math.max(0,pop[c]-r.supply);
             extra+=Math.max(0,r.supply-pop[c]);
         }
         double flow=Math.min(need,extra)*trade/100.;
+        if(stress){
+            double trust=0;
+            for(Economy.Region r:old.regions)trust+=r.trust/3;
+            flow*=.5+.5*trust;
+        }
         for(int c=0;c<3;c++){
             Economy.Region r=s.regions[c];
             double delta=pop[c]-r.supply;
@@ -274,6 +284,10 @@ final class Generations {
         for(int c=0;c<3;c++){
             Economy.Region r=s.regions[c];
             r.funds=(1-budget[0])*r.tax+budget[0]*taxes*claims[c]/Math.max(1,totalClaims);
+            if(stress){
+                double diversion=r.funds*.15*(1-old.regions[c].trust);
+                r.funds-=diversion;g.lost+=diversion;
+            }
             g.education[c]=r.funds*budget[2];
             double health=r.funds*budget[1]*care/100.;
             r.capacity=.65*old.regions[c].capacity+.35*health;

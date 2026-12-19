@@ -1,6 +1,6 @@
-# AIdealAI 0.007 preview
+# AIdealAI 0.008 preview
 
-[Build and test 0.007](PREVIEW.md) · [Benchmark](COMPARISON.md)
+[Build and test 0.008](UPDATE8.md) · [Earlier preview](PREVIEW.md) · [Benchmark](COMPARISON.md)
 
 ## Previous stable release 0.002
 
@@ -72,7 +72,7 @@ For the APK also install Android SDK platform 35, build tools 35.0.0, NDK r27d, 
 
 ```sh
 bash android/build.sh preview
-"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-0.007.apk
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-0.008.apk
 (cd android/releases && sha256sum -c SHA256SUMS)
 ```
 

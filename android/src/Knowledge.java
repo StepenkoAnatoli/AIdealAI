@@ -15,6 +15,7 @@ final class Knowledge {
             title=read(in);body=read(in);sources=read(in);vector=vector(in,dims);
         }
     }
+    final Map<String,List<String>> related=new HashMap<>();
     final List<Section> sections=new ArrayList<>();
     final Map<String,List<Section>> lessons=new LinkedHashMap<>();
     private static String read(DataInputStream in)throws IOException{
@@ -40,7 +41,7 @@ final class Knowledge {
     private final Set<String> stop;
     Knowledge(InputStream stream)throws IOException{
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(stream,65536))){
-            if(in.readInt()!=7)throw new IOException("Wrong lesson version");
+            if(in.readInt()!=8)throw new IOException("Wrong lesson version");
             dims=in.readInt();int size=in.readInt();
             for(int i=0;i<size;i++){
                 Section s=new Section(in,dims);
@@ -49,6 +50,12 @@ final class Knowledge {
             stop=new HashSet<>(Arrays.asList(read(in).split(" ")));
             int n=in.readInt();
             for(int i=0;i<n;i++)index.put(read(in),new Term(in,dims));
+            for(String id:lessons.keySet()){
+                List<String> links=Arrays.asList(read(in),read(in));
+                if(links.contains(id)||!lessons.keySet().containsAll(links)||links.get(0).equals(links.get(1)))
+                    throw new IOException("Invalid lesson links");
+                related.put(id,links);
+            }
             if(in.read()!=-1)throw new IOException("Trailing data");
         }
     }

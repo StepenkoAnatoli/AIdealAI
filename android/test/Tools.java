@@ -17,6 +17,10 @@ public class Tools {
         require(Conversation.local("מה נשמע?",Collections.emptyList()).startsWith("שלום"));
         require(Conversation.local("What did I just ask?",Collections.singletonList(new String[]{"One","Two"})).equals("One"));
         require(Conversation.local("What did I just ask about wind?",Collections.emptyList())==null);
+        require(Reasoning.answer("from 20% to 25%").contains("5 percentage points. Relative change: 25%"));
+        require(Reasoning.answer("מ-30% ל-15%").contains("-15 נקודות אחוז"));
+        require(Reasoning.answer("from 0% to 3%").contains("undefined"));
+        require(Reasoning.answer("from 2% to 4% because of tax?")==null);
         check("How much is 35 percent of 80?","28");
         check("כמה זה 25% מ-80?","20");
         check("כמה זה 7 כפול 8?","56");

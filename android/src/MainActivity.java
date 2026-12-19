@@ -209,6 +209,7 @@ public final class MainActivity extends Studio {
     }
     private void welcome(){
         link(body,"book","Knowledge library",()->openLibrary(""));
+        evidenceLink();
         landscape(body,"What would\nyou change?",null,false);
         LinearLayout start=card(body,12,14);
         LinearLayout labelRow=row(start,0);
@@ -232,6 +233,14 @@ public final class MainActivity extends Studio {
         link(body,"balance","Compare models",()->show(GUIDE));
     }
     private Knowledge library;
+    private Evidence evidence;
+    private String lookup(String question){
+        if(!Evidence.recognizes(question))return null;
+        try{
+            if(evidence==null)evidence=new Evidence(getAssets().open("indicators.tsv"));
+            return evidence.answer(question);
+        }catch(java.io.IOException e){return "The offline evidence file could not be opened.";}
+    }
     private String search="";
     private Knowledge.Section reading;
     private int browse;
@@ -249,6 +258,9 @@ public final class MainActivity extends Studio {
         else show(CHAT);
     }
     private void readSection(Knowledge.Section s){reading=s;show(LIBRARY);}
+    private void evidenceLink(){
+        link(body,"book","Evidence lab  ·  נתונים",()->startActivity(new Intent(this,DashboardActivity.class).putExtra("atlas",true)));
+    }
     private void libraryPage(){
         if(reading!=null){
             Knowledge.Section s=reading;
@@ -264,15 +276,21 @@ public final class MainActivity extends Studio {
             int i=sections.indexOf(s);
             if(i+1<sections.size())action(body,"arrow","Next section",true,14,()->readSection(sections.get(i+1)));
             if(i>0)link(body,"back","Previous section",()->readSection(sections.get(i-1)));
+            caption(body,"RELATED LESSONS",18);
+            for(String id:library.related.get(s.id)){
+                Knowledge.Section first=library.lessons.get(id).get(0);
+                link(body,"book",first.lesson,()->readSection(first));
+            }
             link(body,"book","Return to library",this::libraryBack);
             return;
         }
         title(body,"Knowledge library");
+        evidenceLink();
         sub(body,library.lessons.size()+" lessons   ·   "+library.sections.size()+" sections   ·   Offline",6);
         LinearLayout box=card(body,16,13);
         input=field(search,"Search lessons or calculate",3,1800);put(box,input,FULL,WRAP,0);
         action(box,"book","Search",true,6,()->{hideKeys();browse=0;show(LIBRARY);});
-        sub(box,"Try poverty, אבטלה or 15% of 240. Lessons are in English. Common Hebrew topics work in search.",9);
+        sub(box,"Try poverty in Israel, עוני בישראל or 15% of 240. For other economies, use English names or three-letter codes.",9);
         List<Knowledge.Section> list;
         if(search.isEmpty()){
             list=new ArrayList<>();
@@ -281,6 +299,12 @@ public final class MainActivity extends Studio {
             list=list.subList(browse,Math.min(list.size(),browse+16));
         }else{
             link(body,"back","All lessons",()->{input.setText("");browse=0;show(LIBRARY);});
+            String indicator=lookup(search);
+            if(indicator!=null){
+                LinearLayout result=card(body,9,14);
+                caption(result,"EVIDENCE LAB",0);text(result,indicator,17,ink,true,9);
+                return;
+            }
             String phrase=Conversation.translate(search);
             if(phrase!=null){
                 LinearLayout phrasebook=card(body,9,14);
@@ -419,12 +443,14 @@ public final class MainActivity extends Studio {
         Chats.Thread thread=chats.current;
         Chats.Turn replaced=retry?thread.turns.remove(thread.turns.size()-1):null;
         List<String[]> history=thread.context();
-        String fact=Civilization.recordedAnswer(thread.world,q);
+        String indicator=thread.world.isEmpty()?lookup(q):null;
+        String fact=indicator!=null?indicator:Civilization.recordedAnswer(thread.world,q);
         Memory.Match recall=chats.recall(q,history);
+        Memory.checkRecall(q,recall);
         String calculated=fact==null&&recall.answer==null?Reasoning.answer(q):null;
         String translated=Conversation.translate(q);
         String local=Conversation.local(q,history);
-        String label=calculated!=null?"Checked steps":fact!=null?"World record":recall.answer!=null?recall.source:translated!=null?"Phrasebook":local!=null?"Chat helper":model().label+(tuned()?" · Tuned":"");
+        String label=indicator!=null?"Evidence lab":calculated!=null?"Checked steps":fact!=null?"World record":recall.answer!=null?recall.source:translated!=null?"Phrasebook":local!=null?"Chat helper":model().label+(tuned()?(prefs.getBoolean("trial8",false)?" · Trial":" · Tuned"):"");
         if(calculated!=null){fact=calculated;}
         if(fact==null)fact=recall.answer;
         if(fact==null)fact=translated!=null?translated:local;
@@ -832,6 +858,18 @@ public final class MainActivity extends Studio {
         }
         if(!years.isEmpty()&&years.get(years.size()-1).comparison!=null)
             generationComparison(years.get(years.size()-1));
+        link(body,"trend","Compare 1, 10 and 50 years",()->{
+            hideKeys();
+            new AlertDialog.Builder(this).setTitle("Test a policy without advancing time")
+                .setItems(Civilization.POLICY,(dlg,p)->{
+                    Civilization snapshot=new Civilization(society);
+                    task("Comparing 16 possible futures…",()->{
+                        String result=Horizon.compare(snapshot,p,this::stopped);
+                        return ()->new AlertDialog.Builder(this).setTitle("Possible futures")
+                            .setMessage(result).setPositiveButton("Close",null).show();
+                    },this::say);
+                }).show();
+        });
         action(body,"trend","Run 25 years",true,12,()->{
             hideKeys();
             new AlertDialog.Builder(this).setTitle("Hold one policy for 25 years")
@@ -1085,6 +1123,13 @@ public final class MainActivity extends Studio {
                 action(panel,"chat","Chat adapter  ·  "+(enabled?"On":"Off"),false,10,()->{
                     prefs.edit().putBoolean("adaptChat",!enabled).apply();show(MODELS);
                 });
+                if(enabled){
+                    boolean trial=prefs.getBoolean("trial8",false);
+                    action(panel,"chat","Version  ·  "+(trial?"0.008 trial":"0.007 stable"),false,8,()->{
+                        prefs.edit().putBoolean("trial8",!trial).apply();show(MODELS);
+                    });
+                    sub(panel,"Tap to switch. The trial improved some reasoning scores but scored slightly worse on Hebrew.",7);
+                }
             }
             if(w.partial(dir).length()>0){
                 int pct=(int)Math.min(100,100*w.partial(dir).length()/w.size);
@@ -1099,7 +1144,7 @@ public final class MainActivity extends Studio {
             });
             if(w.file(dir).exists()||w.partial(dir).exists())tool(actions,"delete","Remove "+w.label,()->remove(i));
         }
-        sub(body,"AIdealAI 0.007  ·  Qwen3  ·  Q4_K_M\nModels from Qwen and Unsloth on Hugging Face. Local inference by llama.cpp.",20);
+        sub(body,"AIdealAI 0.008  ·  Qwen3  ·  Q4_K_M\nModels from Qwen and Unsloth on Hugging Face. Local inference by llama.cpp.",20);
     }
     private void select(int i){
         if(i!=selected)worker.execute(this::unload);
@@ -1170,7 +1215,10 @@ public final class MainActivity extends Studio {
             ai=new LocalAI(w.file(dir),Math.min(4,Runtime.getRuntime().availableProcessors()));loaded=selected;
         }
         ai.ideals=values;
-        ai.chatStrength=tuned()?ChatWeights.SCALE:0;
+        boolean trial=tuned()&&prefs.getBoolean("trial8",false);
+        ai.chatStrength=tuned()?(trial?TrialWeights.SCALE:ChatWeights.SCALE):0;
+        ai.chatIds=trial?TrialWeights.IDS:ChatWeights.IDS;
+        ai.chatWeights=trial?TrialWeights.W:ChatWeights.W;
         return ai;
     }
     private boolean stopped(){return cancelled||gone;}

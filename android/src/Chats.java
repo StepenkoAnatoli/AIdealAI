@@ -31,6 +31,13 @@ final class Chats {
     // Search retained user statements only. Deletion immediately removes their influence.
     Memory.Match recall(String question,List<String[]> context){
         Memory.Match hit=memory.recall(question,context);
+        String reviewed=memory.saved.get(Memory.query(question));
+        if(reviewed!=null&&hit.answer!=null&&!reviewed.equalsIgnoreCase(hit.answer)){
+            hit.source="Memory conflict";
+            hit.answer=question.matches(".*[א-ת].*")?"בשיחה כתוב "+hit.answer+", ובזיכרון נשמר "+reviewed+". מה נכון עכשיו?":
+                "This chat says "+hit.answer+" and your saved note says "+reviewed+". Which is current?";
+            return hit;
+        }
         if(hit.answer!=null||!saved||!recallHistory||Memory.query(question)==null)return hit;
         String value=null;
         for(Thread t:list){
