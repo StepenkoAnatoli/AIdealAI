@@ -44,3 +44,6 @@ test('Chat sends paired results, remembers follow-ups and resets on world change
   assert.match(fields.status.textContent,/ollama pull/);
   assert.equal(fields.send.disabled,false);
 });
+
+// Voice input through a local whisper.cpp server.
+require('./speech/speech.test.cjs');

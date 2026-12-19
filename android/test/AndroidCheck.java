@@ -22,6 +22,42 @@ import static org.junit.Assert.*;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class AndroidCheck {
     MainActivity app;
+    @Test public void libraryWithoutModel() throws Exception {
+        var controller=Robolectric.buildActivity(MainActivity.class).setup();
+        app=controller.get();idle();
+        var index=MainActivity.class.getDeclaredField("library");index.setAccessible(true);
+        Knowledge data=new Knowledge(new java.io.FileInputStream("build/lessons.bin"));
+        index.set(app,data);
+        press("Open library");press("More lessons");press("Previous lessons");
+        field().setText("אבטלה");press("Search");
+        assertNotNull(find("Unemployment"));
+        capture("library",360,800);
+        press("Unemployment");press("Next section");press("Previous section");press("Back to library");
+        field().setText("כמה זה 7 כפול 9?");press("Search");assertNotNull(find("7 × 9 = 63"));
+        field().setText("Translate good night into Hebrew.");press("Search");assertNotNull(find("לילה טוב"));
+        press("Back to chat");assertNotNull(find("Explore without a model"));
+        controller.pause().stop().destroy();
+    }
+    @Test public void recallAcrossSavedChats(){
+        var c=Robolectric.buildActivity(MainActivity.class).setup();app=c.get();idle();
+        Chats chats=new Chats(settings());chats.saved=true;
+        chats.add(new Chats.Turn("My city is Haifa.","My city is Acre.","fixture",true));
+        chats.fresh();
+        assertNull(chats.recall("Where do I live?",chats.current.context()).answer);
+        chats.recallHistory=true;chats.store();chats=new Chats(settings());
+        assertEquals("Haifa",chats.recall("איפה אני גר?",chats.current.context()).answer);
+        chats.add(new Chats.Turn("I live in Nazareth.","OK","fixture",true));
+        chats.fresh();
+        assertEquals("Conflicting chats",chats.recall("Where do I live?",chats.current.context()).source);
+        chats.forget(chats.list.get(0));
+        assertEquals("Haifa",chats.recall("Where do I live?",chats.current.context()).answer);
+        chats.memory.save(Memory.parse("My city is Eilat",true));
+        assertEquals("Eilat",chats.recall("Where do I live?",chats.current.context()).answer);
+        chats.memory.saved.clear();chats.saved=false;chats.store();
+        assertFalse(chats.recallHistory);
+        assertNull(chats.recall("Where do I live?",chats.current.context()).answer);
+        c.pause().stop().destroy();
+    }
     View find(View v,String key) {
         if(key.equals(v.getContentDescription()) || (key.equals("@input") && v instanceof EditText)
             || (v instanceof TextView && key.equals(((TextView)v).getText().toString()))) return v;
@@ -47,7 +83,7 @@ public class AndroidCheck {
         assertTrue(dialog.isShowing());dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();idle();
     }
     void finishJob() throws Exception {
-        for(int i=0;i<1200;i++){
+        for(int i=0;i<2400;i++){
             Thread.sleep(100);idle();
             if(!find("Stop").isShown())return;
         }
@@ -75,7 +111,12 @@ public class AndroidCheck {
     }
     @Test public void connectedWorld() throws Exception {
         var controller=Robolectric.buildActivity(MainActivity.class).setup();app=controller.get();idle();
-        press("World");assertNotNull(find(Civilization.DESCRIPTIONS[3]));capture("coast",360,800);
+        press("World");assertNotNull(find(Civilization.DESCRIPTIONS[7]));capture("families",360,800);
+        press("Run 25 years");ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null,1,1);idle();finishJob();
+        assertNotNull(find("Year 25"));assertNotNull(find("Years 1–25"));capture("generation25",360,800);
+        press("Year by year");assertNotNull(find("YEAR 1"));press("Back to results");
+        press("Undo last year");assertNotNull(find("Year 24"));press("Reset world");confirm();
+        press("Change scenario");press("Start Trading coast");capture("coast",360,800);
         field().setText("Reduce poverty");press("Read goal offline");finishJob();
         assertNotNull(find("OFFLINE WORD MATCH"));assertNotNull(find("Interpreted as Poverty"));
         press("Back without changes");assertNotNull(find("Year 0"));
@@ -100,20 +141,60 @@ public class AndroidCheck {
         press("Reset world");confirm();assertNotNull(find(Civilization.DESCRIPTIONS[5]));
         controller.pause().stop().destroy();
     }
+    @Test public void memoryAcrossRestarts() throws Exception {
+        var first=Robolectric.buildActivity(MainActivity.class).setup();app=first.get();idle();
+        press("Chat history");press("Saved memories");field().setText("My project is Copper");
+        press("Review memory");confirm();
+        assertNotNull(find("Copper"));assertFalse(settings().contains("threads"));
+        field().setText("My pet is Milo");press("Review memory");
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick();idle();
+        assertNull(find("Milo"));assertEquals(1,new Chats(settings()).memory.saved.size());
+        press("Edit project");field().setText("Project = Northwind");press("Review memory");confirm();
+        assertNull(find("Copper"));assertNotNull(find("Northwind"));capture("memory",360,800);
+        first.pause().stop().destroy();
+        var second=Robolectric.buildActivity(MainActivity.class).setup();app=second.get();idle();
+        Weights w=Weights.ALL[0];
+        try(java.io.RandomAccessFile f=new java.io.RandomAccessFile(w.file(app.getFilesDir()),"rw")){f.setLength(w.size);}
+        press("Models");press("Chat");field().setText("What is my project?");press("Send");
+        assertNotNull(find("Saved memory"));assertNotNull(find("Northwind"));
+        press("New chat");field().setText("Remember my name is Ella");press("Send");confirm();
+        field().setText("What is my name?");press("Send");assertNotNull(find("Ella"));
+        press("Chat history");press("Saved memories");press("Forget project");confirm();
+        assertNull(find("Northwind"));assertNotNull(find("Ella"));
+        press("Forget all memories");confirm();assertFalse(settings().contains("personalNotes"));
+        second.pause().stop().destroy();
+    }
+    @Test public void upgradeAndRecallOldTurn() throws Exception {
+        var c=Robolectric.buildActivity(MainActivity.class).setup();app=c.get();idle();
+        org.json.JSONArray thread=new org.json.JSONArray().put("");
+        for(int n=0;n<20;n++)thread.put(new org.json.JSONArray()
+            .put(n==0?"Our dog is named Penny.":"Question "+n)
+            .put("Old reply "+n).put("Qwen3 0.6B").put(true));
+        settings().edit().putBoolean("saveChats",true).putString("threads",new org.json.JSONArray().put(thread).toString()).apply();
+        Weights w=Weights.ALL[0];
+        try(java.io.RandomAccessFile f=new java.io.RandomAccessFile(w.file(app.getFilesDir()),"rw")){f.setLength(w.size);}
+        c.pause().stop().destroy();
+        var launched=Robolectric.buildActivity(MainActivity.class).setup();app=launched.get();idle();
+        press("Chat history");press("Our dog is named Penny.");
+        field().setText("What did I call my dog?");press("Send");
+        assertNotNull(find("Penny"));assertNotNull(find("This chat"));
+        assertEquals(21,new Chats(settings()).list.get(0).turns.size());
+        assertFalse(settings().contains("personalNotes"));launched.pause().stop().destroy();
+    }
     @Test public void limitsAndPersistence(){
         var controller=Robolectric.buildActivity(MainActivity.class).setup();app=controller.get();
         Chats chats=new Chats(settings());
-        for(int i=0;i<13;i++){
+        for(int i=0;i<17;i++){
             chats.fresh();chats.current.world="World "+i;
-            for(int j=0;j<22;j++)chats.add(new Chats.Turn("q"+j,"a"+j,"fixture",j!=21));
+            for(int j=0;j<50;j++)chats.add(new Chats.Turn("q"+j,"a"+j,"fixture",j!=49));
         }
-        assertFalse(settings().contains("threads"));assertEquals(12,chats.list.size());
+        assertFalse(settings().contains("threads"));assertEquals(16,chats.list.size());
         chats.saved=true;chats.store();
         Chats restored=new Chats(settings());
         Chats.Thread latest=restored.list.get(0);
-        assertEquals("World 12",latest.world);assertEquals(20,latest.turns.size());
-        assertEquals("q2",latest.title());assertEquals(19,latest.context().size());
-        restored.forget(latest);assertEquals(11,new Chats(settings()).list.size());
+        assertEquals("World 16",latest.world);assertEquals(48,latest.turns.size());
+        assertEquals("q2",latest.title());assertEquals(47,latest.context().size());
+        restored.forget(latest);assertEquals(15,new Chats(settings()).list.size());
         restored.saved=false;restored.store();assertFalse(settings().contains("threads"));
         controller.pause().stop().destroy();
     }
@@ -169,7 +250,7 @@ public class AndroidCheck {
         assertNotNull(find("Goal  ·  Health"));
         press("Back without changes");assertNotNull(find("Year 0"));assertEquals("Reduce hunger",field().getText().toString());
         field().setText("Reduce hunger");press("Interpret my goal");finishJob();
-        Outlook projected=new Outlook(new Civilization(42,3));
+        Outlook projected=new Outlook(new Civilization(42,7));
         press("Run one year  ·  "+Civilization.POLICY[projected.best(3)]);
         assertNotNull(find("Year 1"));press("Undo last year");
         press("Change scenario");press("Start River valley");

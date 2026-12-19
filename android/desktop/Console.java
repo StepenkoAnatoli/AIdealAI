@@ -14,10 +14,11 @@ public final class Console {
         if(model==null) throw new IllegalArgumentException("Unknown model");
         File dir=new File("build/weights");
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create "+dir);
-        System.out.println("AIdealAI 0.001 · "+model.label+" · "+model.space());
+        System.out.println("AIdealAI 0.006 · "+model.label+" · "+model.space());
         File file=model.install(dir,()->false,s->System.err.print("\r"+s+"    "));
         System.err.println();
         try (LocalAI ai=new LocalAI(file,4)) {
+            if(model==Weights.ALL[0])ai.chatStrength=ChatWeights.SCALE;
             Civilization world=new Civilization(42);
             System.out.println(ai.parameters+" parameters · /year GOAL · /ideals TEXT · /clear · /quit");
             BufferedReader reader=new BufferedReader(new InputStreamReader(System.in,StandardCharsets.UTF_8));

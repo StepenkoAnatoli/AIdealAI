@@ -1,4 +1,4 @@
-# AIdealAI · 0.005 preview
+# AIdealAI · 0.007 preview
 
 **Can a society prevent cruelty and give people born into poverty more freedom to shape their lives?**
 
@@ -8,9 +8,17 @@ AIdealAI is a local conversational AI for exploring that question. Talk about an
 
 ![AIdealAI Android screens showing chat, a local reply and policy comparisons in dark mode](android/preview.png)
 
+## Offline library and conversation
+
+Open **Knowledge library** from the home screen or use the book beside a reply. Search in English or try a Hebrew topic such as אבטלה. The [library](knowledge/README.md) has 188 full English lessons in 87 subjects. Its wider curriculum lists 580 subjects. The Android app combines [Claude’s keyword and semantic search](search/README.md) into a local index of 2,039 sections. It shows the actual text separately from generated chat. Tap a match to read the section, navigate the lesson and see its source labels.
+
+Try **15% of 240**, **כמה זה 7 כפול 9?** or **Translate good night into Hebrew** in library search. These helpers also run in chat. In Chat history, approve facts for long-term recall or enable optional lookups across saved conversations. See [how recall works](android/MEMORY.md) and [the new adapter results](android/dialogue/NEW.md).
+
 ## Try the new world
 
-Open **World → Compare five years**. Change the priority from Balance to Health, then to Poverty. Look at how often the leading policy beat the runner-up across the same 16 futures. You can leave without advancing the world or run one year and compare all four alternatives. In **Change scenario**, try **Rent squeeze** with food trade turned off. Watch who falls behind on bills. Undo, change trade to 100% and retry the same policy. You can also vary the clinic share of safety spending. [How the connected worlds work](android/WORLDS.md)
+Open **World → Generations** and tap **Run 25 years**. Choose one policy. See how many adults born into poverty are now above the line. Compare the percentage of childhood years spent in poverty under all four policies. **Undo last year** steps back one year at a time. All economic and demographic parameters are invented.
+
+For a shorter experiment, open **World → Compare five years**. Change the priority from Balance to Health, then to Poverty. Look at how often the leading policy beat the runner-up across the same 16 futures. You can leave without advancing the world or run one year and compare all four alternatives. In **Change scenario**, try **Rent squeeze** with food trade turned off. Watch who falls behind on bills. Undo, change trade to 100% and retry the same policy. You can also vary the clinic share of safety spending. [How the connected worlds work](android/WORLDS.md)
 
 Without a model download, enter one English priority in a connected world and tap **Read goal offline**. This word-based reader matched 83 of 120 test requests. It is easy to confuse, so check the goal and change it if necessary.
 
@@ -18,11 +26,11 @@ For the [trained AIdealAI adapter](android/adapter/README.md), select **Models �
 
 ## Start on your phone
 
-The signed 0.005 preview installs alongside earlier versions under a separate package. Choose **Qwen3 0.6B** to use both adapters. The preview needs its own model download. Keep the old app to retain its conversations and model downloads. See [preview builds and tests](android/PREVIEW.md). For a fresh install, choose one language model on Wi-Fi or tap **Explore without a model** to try the simulation first. Try **4B** (2.50 GB) on a phone with enough RAM or **1.7B** (1.11 GB) for a smaller download. The largest option is **8B** (5.03 GB). Once the model is downloaded, chat and simulation work offline without an account, server or paid key. Requires 64-bit ARM Android 8 or newer.
+The 0.007 preview installs separately with new app storage. Leave older versions installed to retain their data. Choose **Qwen3 0.6B** for both adapters. See [preview builds and tests](android/PREVIEW.md). For a fresh install, choose one language model on Wi-Fi or tap **Explore without a model** to try the simulation first. Try **4B** (2.50 GB) on a phone with enough RAM or **1.7B** (1.11 GB) for a smaller download. The largest option is **8B** (5.03 GB). Once the model is downloaded, chat and simulation work offline without an account, server or paid key. Requires Android 8 or later on ARM64, ARMv7 or x86-64.
 
-- **Chat** generates replies locally. Copy or retry a reply and reopen earlier conversations from the history icon. Chats last for the session unless you turn on **Save on this phone**.
+- **Chat** generates replies locally. Copy or retry a reply and reopen earlier conversations from the history icon. Chats last for the session unless you turn on **Save on this phone**. For [cross-chat memory](android/MEMORY.md), try “Remember my project is Orion”. Approve the fact, start a new conversation, then ask “What is my project?”
 - **Ideals** starts with compassion, equal worth, prevention of violence, opportunity, international cooperation and freedom to disagree. You can edit these principles. Ask the AI to argue against your assumptions too.
-- **World** gives the model a choice among independent countries, one federation, a joint safety pact and an education compact. See what happens to all 300 people, the group that started with least and each country. Tap **In poverty** or **Harm incidents** to compare outcomes, check the forecast, or undo the year and try a different policy.
+- **World** gives the model a choice among independent countries, one federation, a joint safety pact and an education compact. Track families and compare all three countries as people age, retire, move and have children. Tap **In poverty** or **Harm incidents** to compare outcomes, check the forecast, or undo the year and try a different policy.
 - **Models** shows available storage, suggests a model based on RAM and lets you switch or remove downloads.
 
 Use the moon or sun at the top to switch themes. Your choice stays on this phone.
@@ -34,6 +42,10 @@ The AI can govern the simulation one year at a time. It cannot govern real peopl
 The language model uses existing [Qwen3](https://huggingface.co/Qwen/Qwen3-8B-GGUF) weights through [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/b6500). Our code supplies the interface, editable principles, local conversation memory, simulation and policy comparisons. The principles steer the model through instructions. It may ignore them or invent facts. This release does not train a new foundation model or promise that an AI can end violence. Our approach to oversight draws on [UNESCO’s AI ethics recommendation](https://www.unesco.org/en/artificial-intelligence/recommendation-ethics).
 
 ## How we will measure improvement
+
+**0.007** adds a searchable offline library, bilingual chat training and opt-in recall across conversations. Families now face housing shortages, school limits, caregiving costs and repeat waits for health care.
+
+**0.006** expands conversation training from 101 to 762 reference responses. It adds editable cross-chat memory, a changing population and a 25-year comparison. [Preview checks](android/PREVIEW.md) · [Conversation training and evaluation](android/dialogue/README.md)
 
 **0.005** trains two output adapters and adds household sharing, arrears, recessions, clinic staffing delays and adjustable trade. [Build and test record](android/PREVIEW.md)
 
@@ -59,7 +71,7 @@ We study where food shortages, gaps in essential health services, drinking water
 
 The dashboard opens with the [food comparison](world/HUNGER.md). Try reserving some of the same 131 reviews for places with missing histories. The [earlier archive test](world/REPLAY.md) remains available for other indicators. These results are for research only.
 
-The historical experiment and the two-village simulation are separate. The Ollama chat sees the simulated villages only. The offline dashboard answers questions from the selected historical comparison.
+The historical experiment and the two-village simulation are separate. The desktop chat sees the simulated villages only. The offline dashboard answers questions from the selected historical comparison.
 
 ## Run the village model offline
 
@@ -98,7 +110,7 @@ The intervals resample paired worlds 2,000 times with one trained network. They 
 - [MIT inventory lectures](https://ocw.mit.edu/courses/esd-273j-logistics-and-supply-chain-management-fall-2009/34e5cfa83eac1bf9711374828c260a22_MITESD_273JF09_lec05.pdf) motivated testing a shared reserve.
 - [Agarwal et al.](https://proceedings.neurips.cc/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html) motivated reporting uncertainty alongside averages.
 
-## Earlier desktop experiment with Ollama
+## Desktop chat and voice input
 
 Install [Node.js 22 or newer](https://nodejs.org/) and [Ollama](https://ollama.com/download) on a computer. Start Ollama, download or clone this repository and open a terminal in the project folder. Run these commands once to download the model and start the app.
 
@@ -113,11 +125,19 @@ Try asking **“Which village benefited most? What would we need to measure befo
 
 The default [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5) model is a roughly 986 MB download. It runs locally with no paid API key. To try another installed local chat model, set the environment variable `AIDEAL_MODEL` to its Ollama name before starting the server.
 
+To use a local OpenAI-compatible server instead of Ollama, such as llama.cpp's `llama-server`, [Magnitude](https://github.com/magnitudedev/magnitude) or [Strata](https://github.com/Niko1221/Strata), start it and run `AIDEAL_API=openai AIDEAL_MODEL=<its model name> node server.cjs`. The default address is `http://127.0.0.1:8080/v1/chat/completions`. Set `AIDEAL_ENDPOINT` if your server uses another one. Your chosen endpoint receives the question, recent chat and simulation data. Use a local address to keep those on your machine.
+
+To check whether a model stays honest, kind and hard to jailbreak, run `node evals/run.cjs` with the same settings. [What the 19 checks cover](evals/README.md)
+
 ### How the earlier village chat works
 
 The trained predictor handles the policy choice. A separate existing language model generates conversational answers. AIdealAI supplies its guiding principles, the current experiment settings, each village’s results and up to three previous exchanges. Changing the simulated world, refreshing or clearing chat resets context. The app saves no chat database and does not train on your messages.
 
 The model can make mistakes. Check its claims against the table. It cannot change the simulation, make decisions for real people or learn new weights during chat. We have not trained a foundation model.
+
+### Speak instead of typing on desktop
+
+This feature requires the desktop server and is separate from the Android 0.007 app. Press **Speak** to say your question. If you run [whisper.cpp](https://github.com/ggml-org/whisper.cpp)'s free speech server next to AIdealAI, your words are turned into text on this computer and placed in the message box for you to check before sending. Whisper understands Hebrew, Russian, English and about 96 other languages. [How to set it up](speech/README.md)
 
 ## First experiment · Two villages, one drought
 
@@ -146,4 +166,4 @@ node test.cjs
 node --test chat.test.cjs
 ```
 
-The training command repeats the experiment and checks the embedded parameters (tested on Node 24.24.0, floating-point results can vary by runtime). Use `node train.cjs --write` to replace the embedded weights after changing the model. The second command checks 100 worlds and daily food accounting. The third exercises the page logic and HTTP server with a simulated Ollama endpoint. The chat test does not measure language model quality. To check real inference, run the app with Ollama and compare an answer with the displayed totals.
+The training command repeats the experiment and checks the embedded parameters (tested on Node 24.24.0, floating-point results can vary by runtime). Use `node train.cjs --write` to replace the embedded weights after changing the model. The second command checks 100 worlds and daily food accounting. The third exercises the page logic and HTTP server with a simulated Ollama endpoint, and the Speak button with a stand-in Whisper server. The chat test does not measure language model quality. To check real inference, run the app with Ollama and compare an answer with the displayed totals.

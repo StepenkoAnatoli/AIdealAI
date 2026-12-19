@@ -22,6 +22,11 @@ jobs:
           node-version: '24'
       - name: Check model files, simulation, learner and recorded choices
         run: bash android/test/check.sh
+      - name: Check lesson search and reasoning
+        run: |
+          node knowledge/tool.cjs check
+          node --test knowledge/knowledge.test.cjs search/search.test.cjs
+          bash android/test/tools.sh
       - name: Check dashboard, questions and offline chat fixture
         run: |
           node test.cjs

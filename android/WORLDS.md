@@ -1,6 +1,26 @@
-# Connected worlds in 0.005
+# Connected worlds in 0.007
 
-There are 300 working-age residents and three countries. Everyone keeps their own savings, skill, employment, hunger, illness and original economic cohort. For the same seed all four connected scenarios start from identical conditions. Use **Change scenario** at year zero to change the seed. Undo replays previous choices and the same events. Runs last for this app session.
+## Generations
+
+The default scenario starts with 120 households, 300 residents and three countries. [Generations.java](src/Generations.java) implements a synthetic population. Use this to study assumptions. No country data, demographic fit or causal estimates underpin the model.
+
+Each annual step proceeds in this order.
+
+1. Age each person. Mortality rises with age, illness and food insecurity. Survivors inherit the shared balance. If nobody survives, the net estate leaves the simulation. A home with only minors joins an adult household in the same country if possible.
+2. At age 22, some young adults leave with a share of the household's positive wealth. A household may move to a country with a more attractive mix of rents, jobs, food and trust. Moving costs cash. Arrears reduce the chance of leaving.
+3. Adults aged 21–40 may have children. Fertility depends on health, hunger and population pressure. The model uses individual probabilities without matching partners. A newborn's origin flag uses household resources per person just before that birth. Initial residents get a separate starting observation. The opportunity goal tracks those born or initially poor.
+4. Available workers support grain production and compete for jobs. Wage income starts at 18 and ends at 66. Dependents, jobless people and low-income households get extra weight in transfers. Countries with retirees reserve 19% of transfers for equal pensions. Care for young children and people facing repeated treatment delays can reduce work hours. Healthy older relatives can help. Policy budgets, trade and clinic settings work as in the other connected scenarios. Households pay for food, rent and illness, share a common balance and can carry debt.
+5. Update skills, health, trust and family finances. Children facing poverty, illness or hunger learn more slowly by assumption. Skills affect future pay. Below three savings units per person counts as poor. Deaths and births are separate from surviving residents entering or leaving poverty.
+
+Each country has a housing stock. Construction responds to a shortage with a year of delay, and recessions limit new starts. Families sharing space pay less rent but face more illness and school absences. School capacity responds to prior education spending. A missed school year reduces skill growth, and successive missed years reduce it further. Repeated delays in care affect health, mortality and family workloads. All these relationships are assumptions.
+
+**Run 25 years** enacts one policy and computes three other paths from the same initial state. Common annual draws are keyed by resident or household ID. Population changes in one path do not shift everyone else's random sequence. The chart divides poor child-years by total child-years across the full period. The adult count is a snapshot of surviving adults born poor since the start of the run. It excludes those already alive at year zero. Population composition can differ across policies. Later one-year charts hold everything fixed up to the previous year.
+
+The [50-year comparison](test/lifetimes.csv) runs 30 matching seeds for each of four policies. At the end, the education compact had 785 of 1,174 surviving adults born poor above the line. The safety pact had 444 of 1,678. The denominators differ. These numbers reflect assumed economic and demographic rules. They cannot establish real-world policy effects. A separate 125-year stress test alternates policies under extreme settings.
+
+## Fixed populations
+
+Trading coast, Dry frontier, Clinic surge and Rent squeeze retain the earlier equations. There are 300 working-age residents and three countries. Everyone keeps their own savings, skill, employment, hunger, illness and original economic cohort. For the same seed all four connected scenarios start from identical conditions. Use **Change scenario** at year zero to change the seed. Undo replays previous choices and the same events. Runs last for this app session.
 
 ## Annual sequence
 
@@ -19,7 +39,7 @@ All parameters are fictional. [Economic equations](src/Economy.java) and [budget
 
 One-year forecasts use 16 draws and an unseen trial zero for the actual year. Each policy gets the same random draws. Five-year projections hold each policy constant for five steps with feedback. Each plotted range spans the 16 path averages. It is neither a confidence interval nor a prediction of a real region. Only one year is enacted at a time.
 
-[Outlook](src/Outlook.java) ranks lower annual burdens first. Counts use a denominator of 300 except opportunity, which looks at the original lowest 100. Education minimizes the gap from 100% mean skill. Balance is the unweighted mean of these seven rates, so poverty appears both overall and for the starting cohort. Results show pairwise wins against the runner-up. Tiny differences may round away. When scores tie, select a policy manually.
+[Outlook](src/Outlook.java) ranks lower annual burdens first. Counts use the current population, fixed at 300 in the original worlds. Opportunity uses the disadvantaged cohort, fixed at the original lowest 100 in those worlds. Education minimizes the gap from 100% mean skill. Balance is the unweighted mean of these seven rates, so poverty appears both overall and for the starting cohort. Results show pairwise wins against the runner-up. Tiny differences may round away. When scores tie, select a policy manually.
 
 ## What changed under stress
 

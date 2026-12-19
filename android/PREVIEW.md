@@ -1,59 +1,27 @@
-# AIdealAI 0.005 preview
+# Android 0.007 preview
 
-Build with the SDK, NDK r27d and Java prerequisites in README.md. From the repo root run one of these.
+Install the supplied APK as a new app. Its package is `io.github.stepenkoanatoli.aidealai.v7`, version code 10. It uses a new local preview key. Older apps have separate storage, and the preview cannot import their models or chats. Do not remove an earlier installation to try this build.
 
-| Command | Package | Target |
-|---|---|---|
-| `bash android/build.sh preview` | io.github.stepenkoanatoli.aidealai.preview5 | 64-bit ARM phone |
-| `bash android/build.sh emulator` | io.github.stepenkoanatoli.aidealai.preview5 | x86-64 emulator |
-| `bash android/build.sh release` | io.github.stepenkoanatoli.aidealai | ARM, requires the original signer to update stable |
+The APK contains ARM64, ARMv7 and x86-64 libraries. Android 8 or later is required. Only Qwen3 0.6B is offered for download by the 32-bit process. Chat speed and memory requirements vary by device. Open **Knowledge library** or **World** to try the app without downloading a model.
 
-The phone preview and stable app store downloads and chats separately. Leave the older installation in place. The phone output path is shared by release and preview builds. Check the package ID before distribution. The emulator filename ends in -x86_64.apk. Do not commit local keys or weights.
+## Installation checks
 
-## Phone walkthrough
+The supplied file has 9,319,431 bytes. Its SHA-256 digest is `bda20bdee3b5ce51eeb81d7235dc08d3ec1e6f509bb1a95cffbdcdd6323d4bbb`. Its signing certificate SHA-256 is `5800d84bf20a726b3f0880ebbe77dd3186fe6f5e1b2e2bb44b4360be0377d3f3`. A rebuild with a different key has different digests.
 
-Open Chat and choose Explore without a model. Start **Trading coast** and compare five-year outlooks without a download. Type a single English priority and choose **Read goal offline** to try the word reader. Use Change scenario to try Rent squeeze, Dry frontier and Clinic surge or select a classic scenario. See [the simulation assumptions](WORLDS.md). Select Qwen3 0.6B to try [the goal adapter](adapter/README.md) in a connected world.
+SDK signature checks succeeded for API 26, 28, 33, 35 and 36. API 26 warned that it did not recognize the later v3 signature scheme. The ZIP check passed, and all three libraries have 16 KB ELF load alignment. The old 0.006 file matched its original checksum and verified successfully, but provided only an arm64-v8a library. The archived 0.005 and 0.006 packages shared the same signing certificate and package name.
 
-The three classic scenarios remain available. Early industry scales initial skill by 0.65, multiplies earnings by 1.16 and changes the annual shock cost from 0.85 to 1.5. Open schools equalizes starting skill at 0.55. River valley retains the original equations. These are illustrative assumptions, not historical reconstructions. In World, choose a policy, compare counts, inspect Year by year and undo. Reset clears the current run and allows a scenario change. Timeline data is session-only.
+On the same Android 13 AOSP x86-64 emulator, 0.006 failed with `INSTALL_FAILED_NO_MATCHING_ABIS` and the signed 0.007 preview installed successfully. The initial launch command exceeded its wait time. The home screen rendered behind a System UI timeout dialog. Several Android services stalled on this software-only emulator. Treat this as an install and initial render check. It does not establish normal phone performance. Android's generic installation error cannot identify the cause on an individual phone.
 
-Models shows storage requirements and partial downloads. Compare models shows relative file sizes. Only the four existing Qwen variants are offered on the phone. The other two are desktop research candidates.
+For a more specific installation result on your own trusted Android test device, run `adb install -r AIdealAI-0.007.apk` with Android platform tools. Record the exact INSTALL_FAILED code. Do not disable device protections. A phone must have room for the app, working storage and any model downloaded later.
 
-## Verification
+Set `APK` to the absolute APK path when running `bash android/test/tools.sh` to include the package checks. A separate host check opened the actual APK lesson asset with a 32 MB Java heap. It found 173 of the 188 exact lesson titles first and all 188 in the top ten. This title check is easier than the question set below. A randomized check of 10,000 integer budget comparisons passed.
 
-- `bash android/test/check.sh` compiles the simulation tests, benchmark and export. Run the Node checks in README.md as well.
-- After `bash android/native/build.sh host`, use `bash android/test/android-check.sh`. Set TEST_JARS to an absolute directory containing JUnit 4.13.2, Robolectric 4.14.1 and transitive dependencies, extracted classes jars from AndroidX monitor 1.7.2 and espresso-idling-resource 3.6.1, and android-all-instrumented jars 13-robolectric-9030017-i7 and 15-robolectric-12650502-i7. WEIGHTS points to the absolute folder with verified Qwen3-0.6B-Q4_K_M.gguf. Layout captures go to build/screens.
-- Run `python android/test_apk.py` with Playwright installed and CHROMIUM set to a compatible executable. It checks the ARM archive and embedded dashboard.
-- For a device run, install the matching preview on a clean test profile. Use `maestro test android/test/flows`. These are deterministic manual-authored flows and need no AI service. They have not been replayed on hardware. For optional mobile-agent-testers exploration supply the emulator build with its custom APK inputs. Review any generated trace, replace volatile coordinates with element names and add a visible assertion before saving a regression. There is no automatic model-spending workflow.
+## Test and reproduce
 
-## Recorded local checks
+Use the [build instructions](README.md). The preview build uses Node to generate the search index from the bundled lessons, and compiles the three native targets. The emulator-only variant uses x86-64. Keep the local signing key outside the repository.
 
-The ARM and x86-64 builds passed signature validation at API 26, 33, 35 and 36, zip alignment and 16 KB ELF LOAD alignment. The cross-compiler feature probe warned about armv8-a on the x86 host. The build targeted armv8-a and the packaged library identified as AArch64. Seven Android 13 Robolectric tests passed on Linux, including a real 0.6B reply, cancelled retry, AI vote, fixtures for switching models after restart, 150% Hebrew text, short layouts, partial download removal and manual scenarios. Dashboard checks passed at four viewport sizes. The Node tests passed, including 126 dashboard answer checks. The 1,000-step deterministic replay and file tests passed. Connected scenarios passed 16,000 simulated years with 64,000 outcomes, plus a separate 19,200-year policy sweep. The new Android tests cover goal recognition, correction, cancellation before enactment, history deletion, simulation record retrieval, a new seed and all connected scenarios. No emulator or real phone was used.
-
-The final build is version code 8. The old preview signer was unavailable. The new package installs alongside previous versions. Leave them installed to retain their data. Download Qwen3 0.6B again for the [chat adapter](dialogue/README.md) and World goals.
-
-Physical installation, real keyboard resizing, on-device speed, RAM pressure, real network interruptions, emulator boot and Maestro playback remain unverified. The local preview signer is distinct from the original. No private signing material is included.
-
-## Preview identification
-
-The phone build SHA-256 is `e6cafada7abd2b8d5e603d5f37ccf6a38e91e7d5054b1243b94944cda21db82f`. The certificate SHA-256 is `b290de4c358c900fdf1c00a09113ab4813cf9cae0b8f2750f738e692ee1e42ce`. API 26 verification produced a warning about the later v3 signature scheme. The signature check succeeded. The emulator build SHA-256 is `f919a85a4bbe33daf1963ebafe5b39d4d7cc590fb37f4c3c92bfe8146c198fb5`. A fresh local signing key produces different digests.
-
-Under Models, open Compare models and scroll below the storage chart to see the six desktop results. The smallest Qwen variant uses a trained goal interpreter on connected worlds. Classic worlds retain the direct vote warning. The model remains available for local conversation and supervised experiments.
-
-## Historical 0.004 chat recall test
-
-On the desktop JNI engine, all four verified phone models completed a direct vote on reducing hunger and then answered a question asking which policy they chose. This single case used Dry frontier, seed 73. It bypasses the adapter deliberately. It tests recall, without assuming the selected policy was good.
-
-| Model | Direct vote | Raw reply named the vote |
-|---|---|---|
-| 0.6B | Independent countries | No, it named Education compact |
-| 1.7B | One federation | Yes |
-| 4B | Education compact | Yes |
-| 8B | Joint safety pact | Yes |
-
-The Android conversation now uses the attached simulation record directly for supported English questions such as “Which policy did we choose?” and “How many people went hungry?” The response label says **World record**. Tap **Check simulation record** in the conversation to compare other replies with the original. Open-ended responses can still be wrong.
-
-To reproduce the raw model check after compiling the offline suite and host JNI, run from android/ with WEIGHTS pointing to the directory containing all four files.
-
-```sh
-java -Djava.library.path="$PWD/build/host" -cp build/check io.github.stepenkoanatoli.aidealai.PhoneModels "$WEIGHTS"
-```
+- Run `bash android/test/check.sh` for the reproducible simulation, trained weight and reference score checks.
+- Run `node knowledge/tool.cjs check`, `node --test knowledge/knowledge.test.cjs search/search.test.cjs` and `bash android/test/tools.sh` to validate the corpus, calculations and phone search. On the 80 existing English questions the phone index found a matching lesson first 59 times and in its first three 73 times. The Hebrew query tests check topic aliases. The 188 lessons are in English.
+- Run `bash android/native/build.sh host` and `bash android/test/android-check.sh` for the host Android 13 tests. Set WEIGHTS to the absolute folder containing Qwen3-0.6B-Q4_K_M.gguf and TEST_JARS to a folder with JUnit 4.13.2, Robolectric 4.14.1, transitive dependencies, extracted AndroidX monitor and espresso idling resource classes and Android 13 and 15 instrumented jars. The library UI test injects the compiled index. The APK dashboard test reads the actual archive.
+- Run `python android/test_apk.py` with Playwright and a working Chromium executable in CHROMIUM. The embedded dashboard is exercised at 320×640, 360×740, 412×915 and 740×360.
+- A separate device suite is available with `maestro test android/test/flows`. No physical phone or Maestro result is claimed here.

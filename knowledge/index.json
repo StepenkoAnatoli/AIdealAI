@@ -1,0 +1,9138 @@
+{
+ "scheme": {
+  "name": "ISCED Fields of Education and Training 2013 (ISCED-F 2013)",
+  "publisher": "UNESCO Institute for Statistics",
+  "structure": "11 broad, 29 narrow and about 80 detailed fields",
+  "checked_at": "https://ec.europa.eu/eurostat/statistics-explained/SEPDF/cache/44322.pdf"
+ },
+ "levels": {
+  "name": "ISCED 2011 levels of education",
+  "values": {
+   "0": "Early childhood",
+   "1": "Primary",
+   "2": "Lower secondary",
+   "3": "Upper secondary",
+   "4": "Post-secondary non-tertiary",
+   "5": "Short-cycle tertiary",
+   "6": "Bachelor's or equivalent",
+   "7": "Master's or equivalent",
+   "8": "Doctoral or equivalent"
+  }
+ },
+ "everywhere": [
+  "wikipedia-en",
+  "wikipedia-simple",
+  "wikidata"
+ ],
+ "fields": [
+  {
+   "code": "00",
+   "name": "Generic programmes and qualifications",
+   "narrow": [
+    {
+     "code": "001",
+     "name": "Basic programmes and qualifications",
+     "detailed": [
+      {
+       "code": "0011",
+       "name": "Basic programmes and qualifications",
+       "subjects": [
+        {
+         "slug": "general-knowledge",
+         "name": "General knowledge for everyday life",
+         "levels": [
+          1,
+          2
+         ],
+         "sources": [
+          "wikipedia-simple"
+         ]
+        },
+        {
+         "slug": "civic-and-life-knowledge",
+         "name": "Everyday civic and life knowledge",
+         "levels": [
+          1,
+          2,
+          3
+         ],
+         "sources": [
+          "wikipedia-simple"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "002",
+     "name": "Literacy and numeracy",
+     "detailed": [
+      {
+       "code": "0021",
+       "name": "Literacy and numeracy",
+       "subjects": [
+        {
+         "slug": "reading-and-writing",
+         "name": "Reading and writing",
+         "levels": [
+          1,
+          2
+         ],
+         "sources": [
+          "wiktionary",
+          "tatoeba"
+         ]
+        },
+        {
+         "slug": "basic-arithmetic",
+         "name": "Basic arithmetic",
+         "levels": [
+          1,
+          2
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "phonics-and-early-reading",
+         "name": "Phonics and early reading",
+         "levels": [
+          1,
+          2,
+          3
+         ],
+         "sources": [
+          "wiktionary",
+          "tatoeba",
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "handwriting-and-spelling",
+         "name": "Handwriting and spelling",
+         "levels": [
+          1,
+          2,
+          3
+         ],
+         "sources": [
+          "wiktionary",
+          "tatoeba",
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "numeracy-for-adults",
+         "name": "Numeracy for adults",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wiktionary",
+          "tatoeba",
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "digital-literacy",
+         "name": "Digital literacy",
+         "levels": [
+          1,
+          2,
+          3
+         ],
+         "sources": [
+          "wiktionary",
+          "tatoeba",
+          "wikibooks"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "003",
+     "name": "Personal skills and development",
+     "detailed": [
+      {
+       "code": "0031",
+       "name": "Personal skills and development",
+       "subjects": [
+        {
+         "slug": "study-skills",
+         "name": "Study skills and learning how to learn",
+         "levels": [
+          2,
+          3
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "personal-finance",
+         "name": "Personal finance basics",
+         "levels": [
+          2,
+          3
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "critical-thinking",
+         "name": "Critical thinking",
+         "levels": [
+          3,
+          6,
+          7
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "communication-skills",
+         "name": "Communication and public speaking",
+         "levels": [
+          3,
+          6,
+          7
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "time-management",
+         "name": "Time management and planning",
+         "levels": [
+          3,
+          6,
+          7
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "wellbeing-and-resilience",
+         "name": "Wellbeing and resilience",
+         "levels": [
+          1,
+          2,
+          3
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "careers-and-job-seeking",
+         "name": "Careers and job seeking",
+         "levels": [
+          3,
+          6,
+          7
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "01",
+   "name": "Education",
+   "narrow": [
+    {
+     "code": "011",
+     "name": "Education",
+     "detailed": [
+      {
+       "code": "0111",
+       "name": "Education science",
+       "subjects": [
+        {
+         "slug": "learning-science",
+         "name": "How people learn",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "curriculum-and-assessment",
+         "name": "Curriculum design and assessment",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "educational-psychology",
+         "name": "Educational psychology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "special-and-inclusive-education",
+         "name": "Special and inclusive education",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "history-of-education",
+         "name": "History of education",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "online-and-distance-learning",
+         "name": "Online and distance learning",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0112",
+       "name": "Training for pre-school teachers",
+       "subjects": [
+        {
+         "slug": "early-childhood",
+         "name": "Early childhood development",
+         "levels": [
+          5,
+          6
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "play-and-learning",
+         "name": "Play-based learning",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0113",
+       "name": "Teacher training without subject specialisation",
+       "subjects": [
+        {
+         "slug": "teaching-methods",
+         "name": "Teaching methods",
+         "levels": [
+          6
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "classroom-management",
+         "name": "Classroom management",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "primary-teaching",
+         "name": "Primary school teaching",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0114",
+       "name": "Teacher training with subject specialisation",
+       "subjects": [
+        {
+         "slug": "subject-teaching",
+         "name": "Teaching a specific subject",
+         "levels": [
+          6,
+          7
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "teaching-maths-and-science",
+         "name": "Teaching maths and science",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "teaching-languages",
+         "name": "Teaching languages",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "02",
+   "name": "Arts and humanities",
+   "narrow": [
+    {
+     "code": "021",
+     "name": "Arts",
+     "detailed": [
+      {
+       "code": "0211",
+       "name": "Audio-visual techniques and media production",
+       "subjects": [
+        {
+         "slug": "film-and-media",
+         "name": "Film, photography and media production",
+         "levels": [
+          3,
+          4,
+          5,
+          6
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "photography",
+         "name": "Photography",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "filmmaking",
+         "name": "Filmmaking and video editing",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "animation",
+         "name": "Animation",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "sound-and-music-production",
+         "name": "Sound and music production",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "broadcasting",
+         "name": "Broadcasting",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0212",
+       "name": "Fashion, interior and industrial design",
+       "subjects": [
+        {
+         "slug": "design",
+         "name": "Design principles",
+         "levels": [
+          3,
+          4,
+          5,
+          6
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "graphic-design",
+         "name": "Graphic design",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "industrial-design",
+         "name": "Industrial and product design",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "interior-design",
+         "name": "Interior design",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "fashion-design",
+         "name": "Fashion design",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "ux-and-interface-design",
+         "name": "UX and interface design",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "typography",
+         "name": "Typography",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0213",
+       "name": "Fine arts",
+       "subjects": [
+        {
+         "slug": "visual-art",
+         "name": "Visual art and art history",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-art-history",
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "drawing-and-painting",
+         "name": "Drawing and painting",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-art-history",
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "sculpture",
+         "name": "Sculpture",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-art-history",
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "printmaking",
+         "name": "Printmaking",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "boundless-art-history",
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "art-history-ancient-to-medieval",
+         "name": "Art history: ancient to medieval",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-art-history",
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "art-history-modern",
+         "name": "Art history: Renaissance to today",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-art-history",
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "world-art-traditions",
+         "name": "World art traditions",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-art-history",
+          "wikibooks"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0214",
+       "name": "Handicrafts",
+       "subjects": [
+        {
+         "slug": "crafts",
+         "name": "Crafts and making",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "woodworking-crafts",
+         "name": "Woodworking crafts",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "pottery-and-ceramics",
+         "name": "Pottery and ceramics",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "jewellery-making",
+         "name": "Jewellery making",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "sewing-and-textile-crafts",
+         "name": "Sewing and textile crafts",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0215",
+       "name": "Music and performing arts",
+       "subjects": [
+        {
+         "slug": "music",
+         "name": "Music theory and history",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "theatre-and-dance",
+         "name": "Theatre and dance",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "music-theory",
+         "name": "Music theory",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "music-history",
+         "name": "Music history",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "playing-an-instrument",
+         "name": "Playing an instrument",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "singing",
+         "name": "Singing",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "composition",
+         "name": "Composition",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "acting",
+         "name": "Acting",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "dance",
+         "name": "Dance",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "film-studies",
+         "name": "Film studies",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "022",
+     "name": "Humanities (except languages)",
+     "detailed": [
+      {
+       "code": "0221",
+       "name": "Religion and theology",
+       "subjects": [
+        {
+         "slug": "world-religions",
+         "name": "World religions",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus"
+         ],
+         "note": "Describe beliefs neutrally, as their followers and scholars describe them."
+        },
+        {
+         "slug": "judaism",
+         "name": "Judaism",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "christianity",
+         "name": "Christianity",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "islam",
+         "name": "Islam",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "hinduism",
+         "name": "Hinduism",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "buddhism",
+         "name": "Buddhism",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "sikhism-and-other-traditions",
+         "name": "Sikhism and other traditions",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "comparative-religion",
+         "name": "Comparative religion",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "secularism-and-non-religious-views",
+         "name": "Secularism and non-religious worldviews",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0222",
+       "name": "History and archaeology",
+       "subjects": [
+        {
+         "slug": "history",
+         "name": "History",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-world-history",
+          "ung-world-history-to-1500",
+          "american-yawp",
+          "gutenberg-herodotus-1",
+          "gutenberg-thucydides",
+          "perseus",
+          "wikisource",
+          "seshat",
+          "maddison-2023",
+          "yale-oyc"
+         ]
+        },
+        {
+         "slug": "archaeology",
+         "name": "Archaeology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "cultural-anthropology-evans",
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "jewish-history",
+         "name": "Jewish history",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-world-history",
+          "ung-world-history-to-1500",
+          "american-yawp",
+          "gutenberg-herodotus-1",
+          "gutenberg-thucydides",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "history-of-the-middle-east",
+         "name": "History of the Middle East",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-world-history",
+          "ung-world-history-to-1500",
+          "american-yawp",
+          "gutenberg-herodotus-1",
+          "gutenberg-thucydides",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "history-of-europe",
+         "name": "History of Europe",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-world-history",
+          "ung-world-history-to-1500",
+          "american-yawp",
+          "gutenberg-herodotus-1",
+          "gutenberg-thucydides",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "history-of-africa",
+         "name": "History of Africa",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-world-history",
+          "ung-world-history-to-1500",
+          "american-yawp",
+          "gutenberg-herodotus-1",
+          "gutenberg-thucydides",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "history-of-asia",
+         "name": "History of Asia",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-world-history",
+          "ung-world-history-to-1500",
+          "american-yawp",
+          "gutenberg-herodotus-1",
+          "gutenberg-thucydides",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "history-of-the-americas",
+         "name": "History of the Americas",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-world-history",
+          "ung-world-history-to-1500",
+          "american-yawp",
+          "gutenberg-herodotus-1",
+          "gutenberg-thucydides",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "history-of-oceania",
+         "name": "History of Oceania",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-world-history",
+          "ung-world-history-to-1500",
+          "american-yawp",
+          "gutenberg-herodotus-1",
+          "gutenberg-thucydides",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "history-of-science-and-technology",
+         "name": "History of science and technology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-world-history",
+          "ung-world-history-to-1500",
+          "american-yawp",
+          "gutenberg-herodotus-1",
+          "gutenberg-thucydides",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "military-history",
+         "name": "Military history",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-world-history",
+          "ung-world-history-to-1500",
+          "american-yawp",
+          "gutenberg-herodotus-1",
+          "gutenberg-thucydides",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "economic-and-social-history",
+         "name": "Economic and social history",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-world-history",
+          "ung-world-history-to-1500",
+          "american-yawp",
+          "gutenberg-herodotus-1",
+          "gutenberg-thucydides",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "history-of-ideas",
+         "name": "History of ideas",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-world-history",
+          "ung-world-history-to-1500",
+          "american-yawp",
+          "gutenberg-herodotus-1",
+          "gutenberg-thucydides",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "genealogy-and-local-history",
+         "name": "Genealogy and local history",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-world-history",
+          "ung-world-history-to-1500",
+          "american-yawp",
+          "gutenberg-herodotus-1",
+          "gutenberg-thucydides",
+          "perseus"
+         ]
+        },
+        {
+         "slug": "museum-and-heritage-studies",
+         "name": "Museum and heritage studies",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-world-history",
+          "ung-world-history-to-1500",
+          "american-yawp",
+          "gutenberg-herodotus-1",
+          "gutenberg-thucydides",
+          "perseus"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0223",
+       "name": "Philosophy and ethics",
+       "subjects": [
+        {
+         "slug": "philosophy",
+         "name": "Philosophy",
+         "levels": [
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "perseus",
+          "wikisource",
+          "sep",
+          "iep"
+         ]
+        },
+        {
+         "slug": "ethics",
+         "name": "Ethics",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "sep",
+          "iep",
+          "udhr"
+         ],
+         "note": "Central to AIdealAI's ideals: compassion, equal worth, prevention of violence."
+        },
+        {
+         "slug": "logic",
+         "name": "Logic",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "perseus",
+          "wikisource",
+          "sep",
+          "iep",
+          "udhr"
+         ]
+        },
+        {
+         "slug": "epistemology",
+         "name": "Epistemology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "perseus",
+          "wikisource",
+          "sep",
+          "iep",
+          "udhr"
+         ]
+        },
+        {
+         "slug": "metaphysics",
+         "name": "Metaphysics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "perseus",
+          "wikisource",
+          "sep",
+          "iep",
+          "udhr"
+         ]
+        },
+        {
+         "slug": "philosophy-of-mind",
+         "name": "Philosophy of mind",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "perseus",
+          "wikisource",
+          "sep",
+          "iep",
+          "udhr"
+         ]
+        },
+        {
+         "slug": "philosophy-of-science",
+         "name": "Philosophy of science",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "perseus",
+          "wikisource",
+          "sep",
+          "iep",
+          "udhr"
+         ]
+        },
+        {
+         "slug": "political-philosophy",
+         "name": "Political philosophy",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "perseus",
+          "wikisource",
+          "sep",
+          "iep",
+          "udhr"
+         ]
+        },
+        {
+         "slug": "history-of-philosophy",
+         "name": "History of philosophy",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "perseus",
+          "wikisource",
+          "sep",
+          "iep",
+          "udhr"
+         ]
+        },
+        {
+         "slug": "bioethics",
+         "name": "Bioethics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "perseus",
+          "wikisource",
+          "sep",
+          "iep",
+          "udhr"
+         ]
+        },
+        {
+         "slug": "ethics-of-technology-and-ai",
+         "name": "Ethics of technology and AI",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "perseus",
+          "wikisource",
+          "sep",
+          "iep",
+          "udhr"
+         ]
+        },
+        {
+         "slug": "eastern-philosophy",
+         "name": "Eastern philosophy",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "perseus",
+          "wikisource",
+          "sep",
+          "iep",
+          "udhr"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "023",
+     "name": "Languages",
+     "detailed": [
+      {
+       "code": "0231",
+       "name": "Language acquisition",
+       "subjects": [
+        {
+         "slug": "english",
+         "name": "English",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wiktionary",
+          "tatoeba",
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "hebrew",
+         "name": "Hebrew",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wiktionary",
+          "tatoeba",
+          "wikipedia-he"
+         ]
+        },
+        {
+         "slug": "other-languages",
+         "name": "Other languages",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wiktionary",
+          "tatoeba",
+          "universal-dependencies"
+         ]
+        },
+        {
+         "slug": "arabic",
+         "name": "Arabic",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wiktionary",
+          "tatoeba",
+          "wikibooks",
+          "wikipedia-he",
+          "universal-dependencies"
+         ]
+        },
+        {
+         "slug": "russian",
+         "name": "Russian",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wiktionary",
+          "tatoeba",
+          "wikibooks",
+          "wikipedia-he",
+          "universal-dependencies"
+         ]
+        },
+        {
+         "slug": "spanish",
+         "name": "Spanish",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wiktionary",
+          "tatoeba",
+          "wikibooks",
+          "wikipedia-he",
+          "universal-dependencies"
+         ]
+        },
+        {
+         "slug": "french",
+         "name": "French",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wiktionary",
+          "tatoeba",
+          "wikibooks",
+          "wikipedia-he",
+          "universal-dependencies"
+         ]
+        },
+        {
+         "slug": "german",
+         "name": "German",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wiktionary",
+          "tatoeba",
+          "wikibooks",
+          "wikipedia-he",
+          "universal-dependencies"
+         ]
+        },
+        {
+         "slug": "mandarin-chinese",
+         "name": "Mandarin Chinese",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wiktionary",
+          "tatoeba",
+          "wikibooks",
+          "wikipedia-he",
+          "universal-dependencies"
+         ]
+        },
+        {
+         "slug": "sign-languages",
+         "name": "Sign languages",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wiktionary",
+          "tatoeba",
+          "wikibooks",
+          "wikipedia-he",
+          "universal-dependencies"
+         ]
+        },
+        {
+         "slug": "translation-and-interpreting",
+         "name": "Translation and interpreting",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wiktionary",
+          "tatoeba",
+          "wikibooks",
+          "wikipedia-he",
+          "universal-dependencies"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0232",
+       "name": "Literature and linguistics",
+       "subjects": [
+        {
+         "slug": "literature",
+         "name": "Literature",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus",
+          "internet-archive"
+         ],
+         "note": "Use only public-domain or openly licensed works."
+        },
+        {
+         "slug": "linguistics",
+         "name": "Linguistics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "universal-dependencies",
+          "wiktionary"
+         ]
+        },
+        {
+         "slug": "poetry",
+         "name": "Poetry",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus",
+          "internet-archive",
+          "universal-dependencies",
+          "wiktionary"
+         ]
+        },
+        {
+         "slug": "the-novel",
+         "name": "The novel",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus",
+          "internet-archive",
+          "universal-dependencies",
+          "wiktionary"
+         ]
+        },
+        {
+         "slug": "drama-and-playwriting",
+         "name": "Drama and playwriting",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus",
+          "internet-archive",
+          "universal-dependencies",
+          "wiktionary"
+         ]
+        },
+        {
+         "slug": "creative-writing",
+         "name": "Creative writing",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus",
+          "internet-archive",
+          "universal-dependencies",
+          "wiktionary"
+         ]
+        },
+        {
+         "slug": "literary-theory",
+         "name": "Literary theory",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus",
+          "internet-archive",
+          "universal-dependencies",
+          "wiktionary"
+         ]
+        },
+        {
+         "slug": "world-literature",
+         "name": "World literature",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus",
+          "internet-archive",
+          "universal-dependencies",
+          "wiktionary"
+         ]
+        },
+        {
+         "slug": "hebrew-literature",
+         "name": "Hebrew literature",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus",
+          "internet-archive",
+          "universal-dependencies",
+          "wiktionary"
+         ]
+        },
+        {
+         "slug": "phonetics-and-phonology",
+         "name": "Phonetics and phonology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus",
+          "internet-archive",
+          "universal-dependencies",
+          "wiktionary"
+         ]
+        },
+        {
+         "slug": "syntax-and-semantics",
+         "name": "Syntax and semantics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus",
+          "internet-archive",
+          "universal-dependencies",
+          "wiktionary"
+         ]
+        },
+        {
+         "slug": "sociolinguistics",
+         "name": "Sociolinguistics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus",
+          "internet-archive",
+          "universal-dependencies",
+          "wiktionary"
+         ]
+        },
+        {
+         "slug": "historical-linguistics",
+         "name": "Historical linguistics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus",
+          "internet-archive",
+          "universal-dependencies",
+          "wiktionary"
+         ]
+        },
+        {
+         "slug": "computational-linguistics",
+         "name": "Computational linguistics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus",
+          "internet-archive",
+          "universal-dependencies",
+          "wiktionary"
+         ]
+        },
+        {
+         "slug": "humour-and-comedy",
+         "name": "Humour and comedy",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikisource",
+          "perseus",
+          "internet-archive",
+          "wikibooks"
+         ],
+         "note": "Jokes in the lessons are written for this library or are traditional public-domain riddles; copyrighted routines are never copied."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "03",
+   "name": "Social sciences, journalism and information",
+   "narrow": [
+    {
+     "code": "031",
+     "name": "Social and behavioural sciences",
+     "detailed": [
+      {
+       "code": "0311",
+       "name": "Economics",
+       "subjects": [
+        {
+         "slug": "economics",
+         "name": "Economics",
+         "levels": [
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-economics",
+          "core-econ",
+          "mit-ocw",
+          "yale-oyc",
+          "gutenberg-smith-wealth",
+          "gutenberg-ricardo",
+          "gutenberg-malthus",
+          "world-bank-wdi",
+          "maddison-2023",
+          "pwt-11",
+          "owid",
+          "fred",
+          "imf-data",
+          "ilostat"
+         ]
+        },
+        {
+         "slug": "microeconomics",
+         "name": "Microeconomics",
+         "levels": [
+          3,
+          6,
+          7
+         ],
+         "sources": [
+          "boundless-economics",
+          "core-econ",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "macroeconomics",
+         "name": "Macroeconomics",
+         "levels": [
+          3,
+          6,
+          7
+         ],
+         "sources": [
+          "boundless-economics",
+          "core-econ",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "econometrics",
+         "name": "Econometrics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-economics",
+          "core-econ",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "development-economics",
+         "name": "Development economics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-economics",
+          "core-econ",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "labour-economics",
+         "name": "Labour economics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-economics",
+          "core-econ",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "public-economics",
+         "name": "Public economics and taxation",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-economics",
+          "core-econ",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "international-economics",
+         "name": "International economics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-economics",
+          "core-econ",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "behavioural-economics",
+         "name": "Behavioural economics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-economics",
+          "core-econ",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "game-theory",
+         "name": "Game theory",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-economics",
+          "core-econ",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "environmental-economics",
+         "name": "Environmental and resource economics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-economics",
+          "core-econ",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "economic-history",
+         "name": "Economic history",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-economics",
+          "core-econ",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "health-economics",
+         "name": "Health economics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-economics",
+          "core-econ",
+          "mit-ocw"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0312",
+       "name": "Political sciences and civics",
+       "subjects": [
+        {
+         "slug": "civics",
+         "name": "Civics and government",
+         "levels": [
+          1,
+          2,
+          3
+         ],
+         "sources": [
+          "lumen-american-government-libretexts",
+          "us-code",
+          "eur-lex",
+          "udhr"
+         ],
+         "note": "Compare systems neutrally; describe each in its supporters' and critics' terms."
+        },
+        {
+         "slug": "political-science",
+         "name": "Political science",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "lumen-american-government-libretexts"
+         ]
+        },
+        {
+         "slug": "international-relations",
+         "name": "International relations",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "lumen-american-government-libretexts",
+          "us-code",
+          "eur-lex",
+          "udhr"
+         ]
+        },
+        {
+         "slug": "comparative-politics",
+         "name": "Comparative politics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "lumen-american-government-libretexts",
+          "us-code",
+          "eur-lex",
+          "udhr"
+         ]
+        },
+        {
+         "slug": "public-policy",
+         "name": "Public policy",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "lumen-american-government-libretexts",
+          "us-code",
+          "eur-lex",
+          "udhr"
+         ]
+        },
+        {
+         "slug": "public-administration",
+         "name": "Public administration",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "lumen-american-government-libretexts",
+          "us-code",
+          "eur-lex",
+          "udhr"
+         ]
+        },
+        {
+         "slug": "human-rights",
+         "name": "Human rights",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "lumen-american-government-libretexts",
+          "us-code",
+          "eur-lex",
+          "udhr"
+         ]
+        },
+        {
+         "slug": "peace-and-conflict-studies",
+         "name": "Peace and conflict studies",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "lumen-american-government-libretexts",
+          "us-code",
+          "eur-lex",
+          "udhr"
+         ]
+        },
+        {
+         "slug": "elections-and-democracy",
+         "name": "Elections and democracy",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "lumen-american-government-libretexts",
+          "us-code",
+          "eur-lex",
+          "udhr"
+         ]
+        },
+        {
+         "slug": "geopolitics",
+         "name": "Geopolitics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "lumen-american-government-libretexts",
+          "us-code",
+          "eur-lex",
+          "udhr"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0313",
+       "name": "Psychology",
+       "subjects": [
+        {
+         "slug": "psychology",
+         "name": "Psychology",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "gutenberg-james-psychology-1",
+          "gutenberg-james-psychology-2"
+         ]
+        },
+        {
+         "slug": "developmental-psychology",
+         "name": "Developmental psychology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "gutenberg-james-psychology-1",
+          "gutenberg-james-psychology-2"
+         ]
+        },
+        {
+         "slug": "cognitive-psychology",
+         "name": "Cognitive psychology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "gutenberg-james-psychology-1",
+          "gutenberg-james-psychology-2"
+         ]
+        },
+        {
+         "slug": "social-psychology",
+         "name": "Social psychology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "gutenberg-james-psychology-1",
+          "gutenberg-james-psychology-2"
+         ]
+        },
+        {
+         "slug": "clinical-psychology",
+         "name": "Clinical psychology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "gutenberg-james-psychology-1",
+          "gutenberg-james-psychology-2"
+         ]
+        },
+        {
+         "slug": "neuroscience-and-behaviour",
+         "name": "Neuroscience and behaviour",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "gutenberg-james-psychology-1",
+          "gutenberg-james-psychology-2"
+         ]
+        },
+        {
+         "slug": "personality",
+         "name": "Personality",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "gutenberg-james-psychology-1",
+          "gutenberg-james-psychology-2"
+         ]
+        },
+        {
+         "slug": "research-methods-in-psychology",
+         "name": "Research methods in psychology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "gutenberg-james-psychology-1",
+          "gutenberg-james-psychology-2"
+         ]
+        },
+        {
+         "slug": "positive-psychology",
+         "name": "Wellbeing and positive psychology",
+         "levels": [
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "gutenberg-james-psychology-1",
+          "gutenberg-james-psychology-2"
+         ]
+        },
+        {
+         "slug": "emotions-and-motivation",
+         "name": "Emotions and motivation",
+         "levels": [
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "gutenberg-james-psychology-1",
+          "gutenberg-james-psychology-2"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0314",
+       "name": "Sociology and cultural studies",
+       "subjects": [
+        {
+         "slug": "sociology",
+         "name": "Sociology",
+         "levels": [
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-sociology"
+         ]
+        },
+        {
+         "slug": "anthropology",
+         "name": "Anthropology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "cultural-anthropology-evans"
+         ]
+        },
+        {
+         "slug": "cultural-studies",
+         "name": "Cultural studies",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-sociology",
+          "cultural-anthropology-evans"
+         ]
+        },
+        {
+         "slug": "demography",
+         "name": "Demography",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-sociology",
+          "cultural-anthropology-evans"
+         ]
+        },
+        {
+         "slug": "criminology",
+         "name": "Criminology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-sociology",
+          "cultural-anthropology-evans"
+         ]
+        },
+        {
+         "slug": "gender-studies",
+         "name": "Gender studies",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-sociology",
+          "cultural-anthropology-evans"
+         ]
+        },
+        {
+         "slug": "urban-studies",
+         "name": "Urban studies",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-sociology",
+          "cultural-anthropology-evans"
+         ]
+        },
+        {
+         "slug": "migration-studies",
+         "name": "Migration studies",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-sociology",
+          "cultural-anthropology-evans"
+         ]
+        },
+        {
+         "slug": "human-geography",
+         "name": "Human geography",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-sociology",
+          "cultural-anthropology-evans"
+         ]
+        },
+        {
+         "slug": "area-studies",
+         "name": "Area studies",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-sociology",
+          "cultural-anthropology-evans"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "032",
+     "name": "Journalism and information",
+     "detailed": [
+      {
+       "code": "0321",
+       "name": "Journalism and reporting",
+       "subjects": [
+        {
+         "slug": "journalism",
+         "name": "Journalism and checking facts",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "news-writing",
+         "name": "News writing",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "media-literacy",
+         "name": "Media literacy",
+         "levels": [
+          1,
+          2,
+          3
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "fact-checking",
+         "name": "Fact-checking and verification",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "public-relations",
+         "name": "Public relations",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "data-journalism",
+         "name": "Data journalism",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0322",
+       "name": "Library, information and archival studies",
+       "subjects": [
+        {
+         "slug": "information-literacy",
+         "name": "Finding and judging sources",
+         "levels": [
+          2,
+          3,
+          6
+         ],
+         "sources": [
+          "wikibooks",
+          "library-of-congress"
+         ]
+        },
+        {
+         "slug": "archives-and-records",
+         "name": "Archives and records",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "library-of-congress"
+         ]
+        },
+        {
+         "slug": "knowledge-organisation",
+         "name": "Cataloguing and knowledge organisation",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "library-of-congress"
+         ]
+        },
+        {
+         "slug": "digital-libraries",
+         "name": "Digital libraries",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "library-of-congress"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "04",
+   "name": "Business, administration and law",
+   "narrow": [
+    {
+     "code": "041",
+     "name": "Business and administration",
+     "detailed": [
+      {
+       "code": "0411",
+       "name": "Accounting and taxation",
+       "subjects": [
+        {
+         "slug": "accounting",
+         "name": "Accounting",
+         "levels": [
+          3,
+          4,
+          5,
+          6
+         ],
+         "sources": [
+          "mit-ocw",
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "bookkeeping",
+         "name": "Bookkeeping",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw",
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "financial-accounting",
+         "name": "Financial accounting",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "management-accounting",
+         "name": "Management accounting",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "auditing",
+         "name": "Auditing",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "taxation",
+         "name": "Taxation",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "wikibooks"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0412",
+       "name": "Finance, banking and insurance",
+       "subjects": [
+        {
+         "slug": "finance",
+         "name": "Finance",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "yale-oyc"
+         ]
+        },
+        {
+         "slug": "corporate-finance",
+         "name": "Corporate finance",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "yale-oyc"
+         ]
+        },
+        {
+         "slug": "investments",
+         "name": "Investments",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "yale-oyc"
+         ]
+        },
+        {
+         "slug": "banking",
+         "name": "Banking",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "yale-oyc"
+         ]
+        },
+        {
+         "slug": "insurance-and-risk",
+         "name": "Insurance and risk",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "yale-oyc"
+         ]
+        },
+        {
+         "slug": "personal-finance-advanced",
+         "name": "Personal finance",
+         "levels": [
+          3,
+          6,
+          7
+         ],
+         "sources": [
+          "mit-ocw",
+          "yale-oyc"
+         ]
+        },
+        {
+         "slug": "financial-markets",
+         "name": "Financial markets",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "yale-oyc"
+         ]
+        },
+        {
+         "slug": "actuarial-science",
+         "name": "Actuarial science",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "yale-oyc"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0413",
+       "name": "Management and administration",
+       "subjects": [
+        {
+         "slug": "management",
+         "name": "Management",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "entrepreneurship",
+         "name": "Entrepreneurship and starting a business",
+         "levels": [
+          3,
+          6,
+          7
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "strategy",
+         "name": "Business strategy",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "operations-management",
+         "name": "Operations and supply chain",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "human-resources",
+         "name": "Human resources",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "project-management",
+         "name": "Project management",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "leadership",
+         "name": "Leadership",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "business-ethics",
+         "name": "Business ethics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "nonprofit-management",
+         "name": "Nonprofit management",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0414",
+       "name": "Marketing and advertising",
+       "subjects": [
+        {
+         "slug": "marketing",
+         "name": "Marketing",
+         "levels": [
+          5,
+          6
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "digital-marketing",
+         "name": "Digital marketing",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "consumer-behaviour",
+         "name": "Consumer behaviour",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "market-research",
+         "name": "Market research",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "branding",
+         "name": "Branding",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "sales",
+         "name": "Sales",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0415",
+       "name": "Secretarial and office work",
+       "subjects": [
+        {
+         "slug": "office-work",
+         "name": "Office work",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "office-software",
+         "name": "Office software",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "business-writing",
+         "name": "Business writing",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0416",
+       "name": "Wholesale and retail sales",
+       "subjects": [
+        {
+         "slug": "retail",
+         "name": "Retail and sales",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "e-commerce",
+         "name": "E-commerce",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "customer-service",
+         "name": "Customer service",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "import-and-export",
+         "name": "Import and export",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0417",
+       "name": "Work skills",
+       "subjects": [
+        {
+         "slug": "work-skills",
+         "name": "Work skills",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "teamwork",
+         "name": "Teamwork",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "negotiation",
+         "name": "Negotiation",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "042",
+     "name": "Law",
+     "detailed": [
+      {
+       "code": "0421",
+       "name": "Law",
+       "subjects": [
+        {
+         "slug": "law",
+         "name": "Law",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ],
+         "note": "Law differs by country. Israeli legislation is not yet sourced."
+        },
+        {
+         "slug": "constitutional-law",
+         "name": "Constitutional law",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "criminal-law",
+         "name": "Criminal law",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "contract-law",
+         "name": "Contract law",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "tort-law",
+         "name": "Tort and civil liability",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "property-law",
+         "name": "Property law",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "family-law",
+         "name": "Family law",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "labour-law",
+         "name": "Labour and employment law",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "company-law",
+         "name": "Company and commercial law",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "international-law",
+         "name": "International law",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "human-rights-law",
+         "name": "Human rights law",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "intellectual-property",
+         "name": "Intellectual property",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "tax-law",
+         "name": "Tax law",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "environmental-law",
+         "name": "Environmental law",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "technology-and-data-law",
+         "name": "Technology, privacy and data law",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "israeli-law",
+         "name": "Israeli law",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "legal-reasoning",
+         "name": "Legal reasoning and writing",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "jewish-law",
+         "name": "Jewish law (halakha)",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        },
+        {
+         "slug": "islamic-law",
+         "name": "Islamic law",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "us-code",
+          "eur-lex",
+          "udhr",
+          "wikisource"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "05",
+   "name": "Natural sciences, mathematics and statistics",
+   "narrow": [
+    {
+     "code": "051",
+     "name": "Biological and related sciences",
+     "detailed": [
+      {
+       "code": "0511",
+       "name": "Biology",
+       "subjects": [
+        {
+         "slug": "biology",
+         "name": "Biology",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-biology",
+          "libretexts",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "botany",
+         "name": "Botany",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-biology",
+          "libretexts",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "zoology",
+         "name": "Zoology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-biology",
+          "libretexts",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "microbiology",
+         "name": "Microbiology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-biology",
+          "libretexts",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "genetics",
+         "name": "Genetics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-biology",
+          "libretexts",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "evolutionary-biology",
+         "name": "Evolutionary biology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-biology",
+          "libretexts",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "marine-biology",
+         "name": "Marine biology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-biology",
+          "libretexts",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "neuroscience",
+         "name": "Neuroscience",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-biology",
+          "libretexts",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "immunology",
+         "name": "Immunology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-biology",
+          "libretexts",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "cell-biology",
+         "name": "Cell biology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-biology",
+          "libretexts",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "developmental-biology",
+         "name": "Developmental biology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-biology",
+          "libretexts",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "bioinformatics",
+         "name": "Bioinformatics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-biology",
+          "libretexts",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "biotechnology",
+         "name": "Biotechnology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-biology",
+          "libretexts",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "mycology",
+         "name": "Mycology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-biology",
+          "libretexts",
+          "mit-ocw"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0512",
+       "name": "Biochemistry",
+       "subjects": [
+        {
+         "slug": "biochemistry",
+         "name": "Biochemistry",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "libretexts",
+          "pubchem",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "molecular-biology",
+         "name": "Molecular biology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "libretexts",
+          "pubchem",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "structural-biology",
+         "name": "Structural biology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "libretexts",
+          "pubchem",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "metabolism",
+         "name": "Metabolism",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "libretexts",
+          "pubchem",
+          "mit-ocw"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "052",
+     "name": "Environment",
+     "detailed": [
+      {
+       "code": "0521",
+       "name": "Environmental sciences",
+       "subjects": [
+        {
+         "slug": "environmental-science",
+         "name": "Environmental and climate science",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "noaa-nws",
+          "nasa",
+          "usgs",
+          "ipcc-ar6"
+         ]
+        },
+        {
+         "slug": "climate-science",
+         "name": "Climate science",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "noaa-nws",
+          "nasa",
+          "usgs",
+          "ipcc-ar6"
+         ]
+        },
+        {
+         "slug": "pollution",
+         "name": "Pollution and its control",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "noaa-nws",
+          "nasa",
+          "usgs",
+          "ipcc-ar6"
+         ]
+        },
+        {
+         "slug": "sustainability",
+         "name": "Sustainability",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "noaa-nws",
+          "nasa",
+          "usgs",
+          "ipcc-ar6"
+         ]
+        },
+        {
+         "slug": "energy-and-environment",
+         "name": "Energy and the environment",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "noaa-nws",
+          "nasa",
+          "usgs",
+          "ipcc-ar6"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0522",
+       "name": "Natural environments and wildlife",
+       "subjects": [
+        {
+         "slug": "ecology",
+         "name": "Ecology and wildlife",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs",
+          "boundless-biology"
+         ]
+        },
+        {
+         "slug": "conservation-biology",
+         "name": "Conservation biology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs",
+          "boundless-biology"
+         ]
+        },
+        {
+         "slug": "oceans-and-coasts",
+         "name": "Oceans and coasts",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs",
+          "boundless-biology"
+         ]
+        },
+        {
+         "slug": "forests-and-grasslands",
+         "name": "Forests and grasslands",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs",
+          "boundless-biology"
+         ]
+        },
+        {
+         "slug": "deserts",
+         "name": "Deserts and drylands",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs",
+          "boundless-biology"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "053",
+     "name": "Physical sciences",
+     "detailed": [
+      {
+       "code": "0531",
+       "name": "Chemistry",
+       "subjects": [
+        {
+         "slug": "chemistry",
+         "name": "Chemistry",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "libretexts",
+          "pubchem",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "organic-chemistry",
+         "name": "Organic chemistry",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "libretexts",
+          "pubchem",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "inorganic-chemistry",
+         "name": "Inorganic chemistry",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "libretexts",
+          "pubchem",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "physical-chemistry",
+         "name": "Physical chemistry",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "libretexts",
+          "pubchem",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "analytical-chemistry",
+         "name": "Analytical chemistry",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "libretexts",
+          "pubchem",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "polymer-chemistry",
+         "name": "Polymer chemistry",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "libretexts",
+          "pubchem",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "nuclear-chemistry",
+         "name": "Nuclear chemistry",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "libretexts",
+          "pubchem",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "green-chemistry",
+         "name": "Green chemistry",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "libretexts",
+          "pubchem",
+          "mit-ocw"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0532",
+       "name": "Earth sciences",
+       "subjects": [
+        {
+         "slug": "earth-science",
+         "name": "Earth science and geography",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs",
+          "noaa-nws",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "geology",
+         "name": "Geology",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs",
+          "noaa-nws",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "mineralogy",
+         "name": "Mineralogy and petrology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs",
+          "noaa-nws",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "oceanography",
+         "name": "Oceanography",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs",
+          "noaa-nws",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "meteorology",
+         "name": "Meteorology",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs",
+          "noaa-nws",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "hydrology",
+         "name": "Hydrology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs",
+          "noaa-nws",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "seismology-and-volcanology",
+         "name": "Earthquakes and volcanoes",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs",
+          "noaa-nws",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "physical-geography",
+         "name": "Physical geography",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs",
+          "noaa-nws",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "maps-and-gis",
+         "name": "Maps and GIS",
+         "levels": [
+          3,
+          6,
+          7
+         ],
+         "sources": [
+          "usgs",
+          "noaa-nws",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "soil-science",
+         "name": "Soil science",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs",
+          "noaa-nws",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "paleontology",
+         "name": "Paleontology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs",
+          "noaa-nws",
+          "nasa"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0533",
+       "name": "Physics",
+       "subjects": [
+        {
+         "slug": "physics",
+         "name": "Physics",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata"
+         ]
+        },
+        {
+         "slug": "astronomy",
+         "name": "Astronomy and space",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "nasa",
+          "light-and-matter"
+         ]
+        },
+        {
+         "slug": "classical-mechanics",
+         "name": "Classical mechanics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "electromagnetism",
+         "name": "Electromagnetism",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "optics",
+         "name": "Optics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "thermodynamics-and-statistical-mechanics",
+         "name": "Thermodynamics and statistical mechanics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "quantum-mechanics",
+         "name": "Quantum mechanics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "relativity",
+         "name": "Relativity",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "nuclear-and-particle-physics",
+         "name": "Nuclear and particle physics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "condensed-matter-physics",
+         "name": "Condensed matter physics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "plasma-physics",
+         "name": "Plasma physics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "biophysics",
+         "name": "Biophysics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "medical-physics",
+         "name": "Medical physics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "cosmology",
+         "name": "Cosmology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "planetary-science",
+         "name": "Planetary science",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "astrophysics",
+         "name": "Astrophysics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "fluid-dynamics",
+         "name": "Fluid dynamics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata",
+          "nasa"
+         ]
+        },
+        {
+         "slug": "acoustics",
+         "name": "Acoustics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "light-and-matter",
+          "schnick-calculus-based-physics",
+          "martin-neary-introductory-physics",
+          "mit-ocw",
+          "feynman-lectures",
+          "nist-codata",
+          "nasa"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "054",
+     "name": "Mathematics and statistics",
+     "detailed": [
+      {
+       "code": "0541",
+       "name": "Mathematics",
+       "subjects": [
+        {
+         "slug": "arithmetic-and-algebra",
+         "name": "Arithmetic and algebra",
+         "levels": [
+          1,
+          2,
+          3
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus"
+         ]
+        },
+        {
+         "slug": "geometry",
+         "name": "Geometry and trigonometry",
+         "levels": [
+          2,
+          3
+         ],
+         "sources": [
+          "wikibooks",
+          "proofwiki"
+         ]
+        },
+        {
+         "slug": "calculus",
+         "name": "Calculus",
+         "levels": [
+          3,
+          6
+         ],
+         "sources": [
+          "active-calculus",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "linear-algebra",
+         "name": "Linear algebra",
+         "levels": [
+          6
+         ],
+         "sources": [
+          "hefferon-linear-algebra",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "proof-and-discrete-maths",
+         "name": "Proof and discrete mathematics",
+         "levels": [
+          6,
+          7
+         ],
+         "sources": [
+          "proofwiki",
+          "book-of-proof",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "advanced-mathematics",
+         "name": "Advanced mathematics",
+         "levels": [
+          7,
+          8
+         ],
+         "sources": [
+          "arxiv",
+          "proofwiki",
+          "nlab"
+         ]
+        },
+        {
+         "slug": "number-theory",
+         "name": "Number theory",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus",
+          "proofwiki",
+          "mit-ocw",
+          "hefferon-linear-algebra",
+          "book-of-proof"
+         ]
+        },
+        {
+         "slug": "abstract-algebra",
+         "name": "Abstract algebra",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus",
+          "proofwiki",
+          "mit-ocw",
+          "hefferon-linear-algebra",
+          "book-of-proof"
+         ]
+        },
+        {
+         "slug": "real-analysis",
+         "name": "Real analysis",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus",
+          "proofwiki",
+          "mit-ocw",
+          "hefferon-linear-algebra",
+          "book-of-proof"
+         ]
+        },
+        {
+         "slug": "complex-analysis",
+         "name": "Complex analysis",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus",
+          "proofwiki",
+          "mit-ocw",
+          "hefferon-linear-algebra",
+          "book-of-proof"
+         ]
+        },
+        {
+         "slug": "differential-equations",
+         "name": "Differential equations",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus",
+          "proofwiki",
+          "mit-ocw",
+          "hefferon-linear-algebra",
+          "book-of-proof"
+         ]
+        },
+        {
+         "slug": "topology",
+         "name": "Topology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus",
+          "proofwiki",
+          "mit-ocw",
+          "hefferon-linear-algebra",
+          "book-of-proof"
+         ]
+        },
+        {
+         "slug": "differential-geometry",
+         "name": "Differential geometry",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus",
+          "proofwiki",
+          "mit-ocw",
+          "hefferon-linear-algebra",
+          "book-of-proof"
+         ]
+        },
+        {
+         "slug": "combinatorics",
+         "name": "Combinatorics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus",
+          "proofwiki",
+          "mit-ocw",
+          "hefferon-linear-algebra",
+          "book-of-proof"
+         ]
+        },
+        {
+         "slug": "graph-theory",
+         "name": "Graph theory",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus",
+          "proofwiki",
+          "mit-ocw",
+          "hefferon-linear-algebra",
+          "book-of-proof"
+         ]
+        },
+        {
+         "slug": "set-theory-and-logic",
+         "name": "Set theory and mathematical logic",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus",
+          "proofwiki",
+          "mit-ocw",
+          "hefferon-linear-algebra",
+          "book-of-proof"
+         ]
+        },
+        {
+         "slug": "numerical-analysis",
+         "name": "Numerical analysis",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus",
+          "proofwiki",
+          "mit-ocw",
+          "hefferon-linear-algebra",
+          "book-of-proof"
+         ]
+        },
+        {
+         "slug": "optimisation",
+         "name": "Optimisation",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus",
+          "proofwiki",
+          "mit-ocw",
+          "hefferon-linear-algebra",
+          "book-of-proof"
+         ]
+        },
+        {
+         "slug": "mathematical-modelling",
+         "name": "Mathematical modelling",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus",
+          "proofwiki",
+          "mit-ocw",
+          "hefferon-linear-algebra",
+          "book-of-proof"
+         ]
+        },
+        {
+         "slug": "cryptography-maths",
+         "name": "Mathematics of cryptography",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus",
+          "proofwiki",
+          "mit-ocw",
+          "hefferon-linear-algebra",
+          "book-of-proof"
+         ]
+        },
+        {
+         "slug": "history-of-mathematics",
+         "name": "History of mathematics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus",
+          "proofwiki",
+          "mit-ocw",
+          "hefferon-linear-algebra",
+          "book-of-proof"
+         ]
+        },
+        {
+         "slug": "recreational-maths",
+         "name": "Puzzles and recreational mathematics",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "active-calculus",
+          "proofwiki",
+          "mit-ocw",
+          "hefferon-linear-algebra",
+          "book-of-proof"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0542",
+       "name": "Statistics",
+       "subjects": [
+        {
+         "slug": "statistics",
+         "name": "Statistics and probability",
+         "levels": [
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "openintro-statistics",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "data-science",
+         "name": "Data science",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "openintro-statistics",
+          "d2l"
+         ],
+         "note": "No separate ISCED-F code; placed under statistics by our judgement."
+        },
+        {
+         "slug": "probability-theory",
+         "name": "Probability theory",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "openintro-statistics",
+          "mit-ocw",
+          "d2l"
+         ]
+        },
+        {
+         "slug": "statistical-inference",
+         "name": "Statistical inference",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "openintro-statistics",
+          "mit-ocw",
+          "d2l"
+         ]
+        },
+        {
+         "slug": "regression-and-modelling",
+         "name": "Regression and modelling",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "openintro-statistics",
+          "mit-ocw",
+          "d2l"
+         ]
+        },
+        {
+         "slug": "bayesian-statistics",
+         "name": "Bayesian statistics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "openintro-statistics",
+          "mit-ocw",
+          "d2l"
+         ]
+        },
+        {
+         "slug": "experimental-design",
+         "name": "Experimental design",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "openintro-statistics",
+          "mit-ocw",
+          "d2l"
+         ]
+        },
+        {
+         "slug": "survey-methods",
+         "name": "Survey methods",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "openintro-statistics",
+          "mit-ocw",
+          "d2l"
+         ]
+        },
+        {
+         "slug": "time-series",
+         "name": "Time series",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "openintro-statistics",
+          "mit-ocw",
+          "d2l"
+         ]
+        },
+        {
+         "slug": "biostatistics",
+         "name": "Biostatistics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "openintro-statistics",
+          "mit-ocw",
+          "d2l"
+         ]
+        },
+        {
+         "slug": "data-visualisation",
+         "name": "Data visualisation",
+         "levels": [
+          3,
+          6,
+          7
+         ],
+         "sources": [
+          "openintro-statistics",
+          "mit-ocw",
+          "d2l"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "06",
+   "name": "Information and Communication Technologies (ICTs)",
+   "narrow": [
+    {
+     "code": "061",
+     "name": "Information and Communication Technologies (ICTs)",
+     "detailed": [
+      {
+       "code": "0611",
+       "name": "Computer use",
+       "subjects": [
+        {
+         "slug": "computer-basics",
+         "name": "Using computers and the internet safely",
+         "levels": [
+          1,
+          2,
+          3
+         ],
+         "sources": [
+          "wikibooks",
+          "mdn"
+         ]
+        },
+        {
+         "slug": "office-and-productivity-tools",
+         "name": "Office and productivity tools",
+         "levels": [
+          1,
+          2,
+          3
+         ],
+         "sources": [
+          "wikibooks",
+          "mdn"
+         ]
+        },
+        {
+         "slug": "online-safety-and-privacy",
+         "name": "Online safety and privacy",
+         "levels": [
+          1,
+          2,
+          3
+         ],
+         "sources": [
+          "wikibooks",
+          "mdn"
+         ]
+        },
+        {
+         "slug": "using-ai-tools",
+         "name": "Using AI tools well",
+         "levels": [
+          1,
+          2,
+          3
+         ],
+         "sources": [
+          "wikibooks",
+          "mdn"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0612",
+       "name": "Database and network design and administration",
+       "subjects": [
+        {
+         "slug": "databases",
+         "name": "Databases",
+         "levels": [
+          3,
+          4,
+          5,
+          6
+         ],
+         "sources": [
+          "wikibooks",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "networks",
+         "name": "Computer networks and security",
+         "levels": [
+          3,
+          4,
+          5,
+          6
+         ],
+         "sources": [
+          "mdn",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "sql",
+         "name": "SQL",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks",
+          "mit-ocw",
+          "mdn"
+         ]
+        },
+        {
+         "slug": "database-design",
+         "name": "Database design",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "mit-ocw",
+          "mdn"
+         ]
+        },
+        {
+         "slug": "system-administration",
+         "name": "System administration and Linux",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks",
+          "mit-ocw",
+          "mdn"
+         ]
+        },
+        {
+         "slug": "cloud-computing",
+         "name": "Cloud computing",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "mit-ocw",
+          "mdn"
+         ]
+        },
+        {
+         "slug": "cybersecurity",
+         "name": "Cybersecurity",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "mit-ocw",
+          "mdn"
+         ]
+        },
+        {
+         "slug": "network-protocols",
+         "name": "Network protocols and the internet",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "mit-ocw",
+          "mdn"
+         ]
+        },
+        {
+         "slug": "devops",
+         "name": "DevOps and deployment",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks",
+          "mit-ocw",
+          "mdn"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0613",
+       "name": "Software and applications development and analysis",
+       "subjects": [
+        {
+         "slug": "programming",
+         "name": "Programming",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs"
+         ]
+        },
+        {
+         "slug": "algorithms",
+         "name": "Algorithms and data structures",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "open-data-structures",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "computer-science-theory",
+         "name": "Theory of computation",
+         "levels": [
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "arxiv"
+         ]
+        },
+        {
+         "slug": "artificial-intelligence",
+         "name": "Artificial intelligence and machine learning",
+         "levels": [
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "d2l",
+          "artint-3e",
+          "udl",
+          "murphy-pml",
+          "deeplearningbook",
+          "arxiv",
+          "mit-ocw"
+         ],
+         "note": "ISCED-F has no separate AI code; universities usually report AI programmes under 0613 or as inter-disciplinary ICT. Placement is our judgement."
+        },
+        {
+         "slug": "web-development",
+         "name": "Web development",
+         "levels": [
+          3,
+          6,
+          7
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "mobile-app-development",
+         "name": "Mobile app development",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "software-engineering",
+         "name": "Software engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "operating-systems",
+         "name": "Operating systems",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "computer-architecture",
+         "name": "Computer architecture",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "compilers-and-languages",
+         "name": "Compilers and programming languages",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "distributed-systems",
+         "name": "Distributed systems",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "computer-graphics",
+         "name": "Computer graphics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "game-development",
+         "name": "Game development",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "human-computer-interaction",
+         "name": "Human-computer interaction",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "cryptography",
+         "name": "Cryptography",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "quantum-computing",
+         "name": "Quantum computing",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "embedded-systems",
+         "name": "Embedded systems",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "machine-learning",
+         "name": "Machine learning",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "deep-learning",
+         "name": "Deep learning",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "natural-language-processing",
+         "name": "Natural language processing",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "computer-vision",
+         "name": "Computer vision",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "reinforcement-learning",
+         "name": "Reinforcement learning",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "robotics-software",
+         "name": "Robotics software",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "ai-engineering",
+         "name": "AI engineering: building with language models",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "d2l",
+          "python-docs",
+          "arxiv",
+          "wikipedia-en"
+         ]
+        },
+        {
+         "slug": "ai-safety",
+         "name": "AI safety and alignment",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        },
+        {
+         "slug": "data-engineering",
+         "name": "Data engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "python-docs",
+          "mdn",
+          "byte-of-python",
+          "thinkcspy-interactive",
+          "sicp",
+          "swc-git-novice",
+          "github-docs",
+          "open-data-structures"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "07",
+   "name": "Engineering, manufacturing and construction",
+   "narrow": [
+    {
+     "code": "071",
+     "name": "Engineering and engineering trades",
+     "detailed": [
+      {
+       "code": "0711",
+       "name": "Chemical engineering and processes",
+       "subjects": [
+        {
+         "slug": "chemical-engineering",
+         "name": "Chemical engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "process-engineering",
+         "name": "Process engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "petroleum-and-refining",
+         "name": "Petroleum and refining",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "pharmaceutical-engineering",
+         "name": "Pharmaceutical engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0712",
+       "name": "Environmental protection technology",
+       "subjects": [
+        {
+         "slug": "environmental-engineering",
+         "name": "Environmental engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "usgs"
+         ]
+        },
+        {
+         "slug": "water-and-wastewater-treatment",
+         "name": "Water and wastewater treatment",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "usgs"
+         ]
+        },
+        {
+         "slug": "waste-management-and-recycling",
+         "name": "Waste management and recycling",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw",
+          "usgs"
+         ]
+        },
+        {
+         "slug": "air-quality-engineering",
+         "name": "Air quality engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "usgs"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0713",
+       "name": "Electricity and energy",
+       "subjects": [
+        {
+         "slug": "electrical-engineering",
+         "name": "Electrical engineering and power",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "electrician",
+         "name": "Electrician trade",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "osha-1926"
+         ],
+         "note": "Wiring rules are national codes and mostly not open. Placement in 0713 is our judgement."
+        },
+        {
+         "slug": "power-systems",
+         "name": "Power systems and the grid",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts",
+          "osha-1926"
+         ]
+        },
+        {
+         "slug": "renewable-energy",
+         "name": "Renewable energy",
+         "levels": [
+          3,
+          6,
+          7
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts",
+          "osha-1926"
+         ]
+        },
+        {
+         "slug": "solar-installation",
+         "name": "Solar installation",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts",
+          "osha-1926"
+         ]
+        },
+        {
+         "slug": "batteries-and-storage",
+         "name": "Batteries and energy storage",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts",
+          "osha-1926"
+         ]
+        },
+        {
+         "slug": "nuclear-engineering",
+         "name": "Nuclear engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts",
+          "osha-1926"
+         ]
+        },
+        {
+         "slug": "hvac",
+         "name": "Heating, ventilation and air conditioning",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts",
+          "osha-1926"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0714",
+       "name": "Electronics and automation",
+       "subjects": [
+        {
+         "slug": "electronics",
+         "name": "Electronics and robotics",
+         "levels": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "analog-electronics",
+         "name": "Analog electronics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "digital-electronics",
+         "name": "Digital electronics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "microcontrollers",
+         "name": "Microcontrollers and Arduino",
+         "levels": [
+          3,
+          6,
+          7
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "control-systems",
+         "name": "Control systems",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "robotics",
+         "name": "Robotics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "telecommunications",
+         "name": "Telecommunications",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "signal-processing",
+         "name": "Signal processing",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "semiconductors-and-chips",
+         "name": "Semiconductors and chip design",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "electronics-repair",
+         "name": "Electronics repair",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0715",
+       "name": "Mechanics and metal trades",
+       "subjects": [
+        {
+         "slug": "mechanical-engineering",
+         "name": "Mechanical engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "otl-engineering-statics",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "metalwork-and-welding",
+         "name": "Metalwork and welding",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "osha-1926"
+         ],
+         "note": "Placement is our judgement."
+        },
+        {
+         "slug": "machining-and-cnc",
+         "name": "Machining and CNC",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "otl-engineering-statics",
+          "mit-ocw",
+          "osha-1926"
+         ]
+        },
+        {
+         "slug": "engineering-drawing-and-cad",
+         "name": "Engineering drawing and CAD",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "otl-engineering-statics",
+          "mit-ocw",
+          "osha-1926"
+         ]
+        },
+        {
+         "slug": "manufacturing-processes",
+         "name": "Manufacturing processes",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "otl-engineering-statics",
+          "mit-ocw",
+          "osha-1926"
+         ]
+        },
+        {
+         "slug": "mechatronics",
+         "name": "Mechatronics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "otl-engineering-statics",
+          "mit-ocw",
+          "osha-1926"
+         ]
+        },
+        {
+         "slug": "thermodynamics-engineering",
+         "name": "Engineering thermodynamics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "otl-engineering-statics",
+          "mit-ocw",
+          "osha-1926"
+         ]
+        },
+        {
+         "slug": "fluid-mechanics",
+         "name": "Fluid mechanics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "otl-engineering-statics",
+          "mit-ocw",
+          "osha-1926"
+         ]
+        },
+        {
+         "slug": "machine-design",
+         "name": "Machine design",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "otl-engineering-statics",
+          "mit-ocw",
+          "osha-1926"
+         ]
+        },
+        {
+         "slug": "3d-printing",
+         "name": "3D printing and additive manufacturing",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "otl-engineering-statics",
+          "mit-ocw",
+          "osha-1926"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0716",
+       "name": "Motor vehicles, ships and aircraft",
+       "subjects": [
+        {
+         "slug": "vehicles",
+         "name": "Vehicle, ship and aircraft engineering",
+         "levels": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "nasa-ntrs"
+         ]
+        },
+        {
+         "slug": "automotive-mechanics",
+         "name": "Automotive mechanics",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw",
+          "nasa-ntrs"
+         ]
+        },
+        {
+         "slug": "electric-vehicles",
+         "name": "Electric vehicles",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw",
+          "nasa-ntrs"
+         ]
+        },
+        {
+         "slug": "aerospace-engineering",
+         "name": "Aerospace engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "nasa-ntrs"
+         ]
+        },
+        {
+         "slug": "aircraft-maintenance",
+         "name": "Aircraft maintenance",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw",
+          "nasa-ntrs"
+         ]
+        },
+        {
+         "slug": "marine-engineering",
+         "name": "Marine engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "nasa-ntrs"
+         ]
+        },
+        {
+         "slug": "naval-architecture",
+         "name": "Naval architecture",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "nasa-ntrs"
+         ]
+        },
+        {
+         "slug": "railway-engineering",
+         "name": "Railway engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "nasa-ntrs"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "072",
+     "name": "Manufacturing and processing",
+     "detailed": [
+      {
+       "code": "0721",
+       "name": "Food processing",
+       "subjects": [
+        {
+         "slug": "food-processing",
+         "name": "Food processing and safety",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications"
+         ]
+        },
+        {
+         "slug": "food-science",
+         "name": "Food science",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "fao-publications"
+         ]
+        },
+        {
+         "slug": "food-safety",
+         "name": "Food safety and hygiene",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications"
+         ]
+        },
+        {
+         "slug": "baking",
+         "name": "Baking",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications"
+         ]
+        },
+        {
+         "slug": "brewing-and-fermentation",
+         "name": "Brewing and fermentation",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0722",
+       "name": "Materials (glass, paper, plastic and wood)",
+       "subjects": [
+        {
+         "slug": "materials",
+         "name": "Materials science",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "metallurgy",
+         "name": "Metallurgy",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "polymers-and-plastics",
+         "name": "Polymers and plastics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "ceramics-and-glass",
+         "name": "Ceramics and glass",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "wood-technology",
+         "name": "Wood technology",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        },
+        {
+         "slug": "nanomaterials",
+         "name": "Nanomaterials",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "libretexts"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0723",
+       "name": "Textiles (clothes, footwear and leather)",
+       "subjects": [
+        {
+         "slug": "textiles",
+         "name": "Textiles",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "tailoring",
+         "name": "Tailoring and garment making",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "textile-technology",
+         "name": "Textile technology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "leather-and-footwear",
+         "name": "Leather and footwear",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0724",
+       "name": "Mining and extraction",
+       "subjects": [
+        {
+         "slug": "mining",
+         "name": "Mining and extraction",
+         "levels": [
+          3,
+          4,
+          5,
+          6
+         ],
+         "sources": [
+          "usgs"
+         ]
+        },
+        {
+         "slug": "mining-engineering",
+         "name": "Mining engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs"
+         ]
+        },
+        {
+         "slug": "quarrying",
+         "name": "Quarrying",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "usgs"
+         ]
+        },
+        {
+         "slug": "oil-and-gas-extraction",
+         "name": "Oil and gas extraction",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "usgs"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "073",
+     "name": "Architecture and construction",
+     "detailed": [
+      {
+       "code": "0731",
+       "name": "Architecture and town planning",
+       "subjects": [
+        {
+         "slug": "architecture",
+         "name": "Architecture and town planning",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "architectural-design",
+         "name": "Architectural design",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "urban-planning",
+         "name": "Urban planning",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "landscape-architecture",
+         "name": "Landscape architecture",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "history-of-architecture",
+         "name": "History of architecture",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "sustainable-buildings",
+         "name": "Sustainable and green buildings",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "mit-ocw",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "surveying",
+         "name": "Surveying",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw",
+          "icc-codes"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0732",
+       "name": "Building and civil engineering",
+       "subjects": [
+        {
+         "slug": "civil-engineering",
+         "name": "Civil and structural engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "building-trades",
+         "name": "Building trades: carpentry, masonry, plumbing",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ],
+         "note": "Building codes are national and mostly copyrighted. Placement of each trade is our judgement."
+        },
+        {
+         "slug": "structural-engineering",
+         "name": "Structural engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "geotechnical-engineering",
+         "name": "Geotechnical engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "transportation-engineering",
+         "name": "Roads, bridges and transport engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "water-resources-engineering",
+         "name": "Water resources engineering",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "construction-management",
+         "name": "Construction management",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "quantity-surveying",
+         "name": "Quantity surveying and estimating",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "carpentry",
+         "name": "Carpentry and joinery",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "masonry",
+         "name": "Masonry and bricklaying",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "concrete-work",
+         "name": "Concrete work",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "plumbing",
+         "name": "Plumbing",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "roofing",
+         "name": "Roofing",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "painting-and-decorating",
+         "name": "Painting and decorating",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "tiling-and-flooring",
+         "name": "Tiling and flooring",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "plastering-and-drywall",
+         "name": "Plastering and drywall",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "welding",
+         "name": "Welding",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "heavy-equipment",
+         "name": "Heavy equipment operation",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "renovation-and-repair",
+         "name": "Renovation and home repair",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        },
+        {
+         "slug": "earthquake-resistant-design",
+         "name": "Earthquake-resistant design",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "otl-essential-mechanics",
+          "mit-ocw",
+          "osha-1926",
+          "far-acquisition-gov",
+          "icc-codes"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "08",
+   "name": "Agriculture, forestry, fisheries and veterinary",
+   "narrow": [
+    {
+     "code": "081",
+     "name": "Agriculture",
+     "detailed": [
+      {
+       "code": "0811",
+       "name": "Crop and livestock production",
+       "subjects": [
+        {
+         "slug": "farming",
+         "name": "Farming",
+         "levels": [
+          3,
+          4,
+          5,
+          6
+         ],
+         "sources": [
+          "fao-publications",
+          "faostat"
+         ]
+        },
+        {
+         "slug": "agronomy",
+         "name": "Agronomy and field crops",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "fao-publications",
+          "faostat"
+         ]
+        },
+        {
+         "slug": "animal-husbandry",
+         "name": "Animal husbandry",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications",
+          "faostat"
+         ]
+        },
+        {
+         "slug": "soil-and-irrigation",
+         "name": "Soil and irrigation",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications",
+          "faostat"
+         ]
+        },
+        {
+         "slug": "organic-farming",
+         "name": "Organic farming",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications",
+          "faostat"
+         ]
+        },
+        {
+         "slug": "agricultural-machinery",
+         "name": "Agricultural machinery",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications",
+          "faostat"
+         ]
+        },
+        {
+         "slug": "beekeeping",
+         "name": "Beekeeping",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications",
+          "faostat"
+         ]
+        },
+        {
+         "slug": "agricultural-economics",
+         "name": "Agricultural economics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "fao-publications",
+          "faostat"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0812",
+       "name": "Horticulture",
+       "subjects": [
+        {
+         "slug": "horticulture",
+         "name": "Horticulture",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications"
+         ]
+        },
+        {
+         "slug": "gardening",
+         "name": "Gardening",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "fao-publications"
+         ]
+        },
+        {
+         "slug": "greenhouse-growing",
+         "name": "Greenhouse growing",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications"
+         ]
+        },
+        {
+         "slug": "fruit-growing",
+         "name": "Fruit and vineyard growing",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications"
+         ]
+        },
+        {
+         "slug": "landscaping",
+         "name": "Landscaping",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "082",
+     "name": "Forestry",
+     "detailed": [
+      {
+       "code": "0821",
+       "name": "Forestry",
+       "subjects": [
+        {
+         "slug": "forestry",
+         "name": "Forestry",
+         "levels": [
+          3,
+          4,
+          5,
+          6
+         ],
+         "sources": [
+          "fao-publications",
+          "faostat"
+         ]
+        },
+        {
+         "slug": "forest-management",
+         "name": "Forest management",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "fao-publications",
+          "faostat"
+         ]
+        },
+        {
+         "slug": "arboriculture",
+         "name": "Arboriculture and tree care",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications",
+          "faostat"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "083",
+     "name": "Fisheries",
+     "detailed": [
+      {
+       "code": "0831",
+       "name": "Fisheries",
+       "subjects": [
+        {
+         "slug": "fisheries",
+         "name": "Fisheries",
+         "levels": [
+          3,
+          4,
+          5,
+          6
+         ],
+         "sources": [
+          "fao-publications",
+          "faostat"
+         ]
+        },
+        {
+         "slug": "aquaculture",
+         "name": "Aquaculture",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications",
+          "faostat"
+         ]
+        },
+        {
+         "slug": "fisheries-management",
+         "name": "Fisheries management",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "fao-publications",
+          "faostat"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "084",
+     "name": "Veterinary",
+     "detailed": [
+      {
+       "code": "0841",
+       "name": "Veterinary",
+       "subjects": [
+        {
+         "slug": "veterinary",
+         "name": "Veterinary science",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "fao-publications"
+         ]
+        },
+        {
+         "slug": "animal-health",
+         "name": "Animal health",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications"
+         ]
+        },
+        {
+         "slug": "veterinary-nursing",
+         "name": "Veterinary nursing",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "fao-publications"
+         ]
+        },
+        {
+         "slug": "pet-care",
+         "name": "Pet care",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "fao-publications"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "09",
+   "name": "Health and welfare",
+   "narrow": [
+    {
+     "code": "091",
+     "name": "Health",
+     "detailed": [
+      {
+       "code": "0911",
+       "name": "Dental studies",
+       "subjects": [
+        {
+         "slug": "dentistry",
+         "name": "Dentistry",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        },
+        {
+         "slug": "oral-health",
+         "name": "Oral health",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        },
+        {
+         "slug": "dental-hygiene",
+         "name": "Dental hygiene",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0912",
+       "name": "Medicine",
+       "subjects": [
+        {
+         "slug": "human-body",
+         "name": "The human body",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus"
+         ]
+        },
+        {
+         "slug": "medicine",
+         "name": "Medicine",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "nci-seer-anatomy",
+          "cdc-agency-materials",
+          "statpearls"
+         ],
+         "note": "Never a substitute for a doctor."
+        },
+        {
+         "slug": "anatomy",
+         "name": "Anatomy",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        },
+        {
+         "slug": "physiology",
+         "name": "Physiology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        },
+        {
+         "slug": "pathology",
+         "name": "Pathology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        },
+        {
+         "slug": "pharmacology",
+         "name": "Pharmacology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        },
+        {
+         "slug": "public-health",
+         "name": "Public health",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        },
+        {
+         "slug": "epidemiology",
+         "name": "Epidemiology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        },
+        {
+         "slug": "internal-medicine",
+         "name": "Internal medicine",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        },
+        {
+         "slug": "surgery",
+         "name": "Surgery",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        },
+        {
+         "slug": "paediatrics",
+         "name": "Paediatrics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        },
+        {
+         "slug": "psychiatry",
+         "name": "Psychiatry",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        },
+        {
+         "slug": "obstetrics-and-gynaecology",
+         "name": "Obstetrics and gynaecology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        },
+        {
+         "slug": "emergency-medicine",
+         "name": "Emergency medicine",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        },
+        {
+         "slug": "first-aid",
+         "name": "First aid",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        },
+        {
+         "slug": "nutrition",
+         "name": "Nutrition",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        },
+        {
+         "slug": "sleep-and-health",
+         "name": "Sleep and health",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        },
+        {
+         "slug": "medical-ethics",
+         "name": "Medical ethics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        },
+        {
+         "slug": "global-health",
+         "name": "Global health",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "boundless-anatomy-physiology",
+          "nci-seer-anatomy",
+          "medlineplus",
+          "who-data",
+          "who-publications",
+          "cdc-agency-materials",
+          "statpearls"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0913",
+       "name": "Nursing and midwifery",
+       "subjects": [
+        {
+         "slug": "nursing",
+         "name": "Nursing",
+         "levels": [
+          5,
+          6
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        },
+        {
+         "slug": "midwifery",
+         "name": "Midwifery",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        },
+        {
+         "slug": "community-nursing",
+         "name": "Community nursing",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0914",
+       "name": "Medical diagnostic and treatment technology",
+       "subjects": [
+        {
+         "slug": "medical-technology",
+         "name": "Medical technology",
+         "levels": [
+          5,
+          6
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        },
+        {
+         "slug": "medical-imaging",
+         "name": "Medical imaging",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        },
+        {
+         "slug": "laboratory-medicine",
+         "name": "Laboratory medicine",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        },
+        {
+         "slug": "paramedic-practice",
+         "name": "Paramedic practice",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        },
+        {
+         "slug": "optometry",
+         "name": "Optometry",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        },
+        {
+         "slug": "audiology",
+         "name": "Audiology",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0915",
+       "name": "Therapy and rehabilitation",
+       "subjects": [
+        {
+         "slug": "rehabilitation",
+         "name": "Therapy and rehabilitation",
+         "levels": [
+          6
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        },
+        {
+         "slug": "physiotherapy",
+         "name": "Physiotherapy",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        },
+        {
+         "slug": "occupational-therapy",
+         "name": "Occupational therapy",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        },
+        {
+         "slug": "speech-therapy",
+         "name": "Speech and language therapy",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        },
+        {
+         "slug": "mental-health-support",
+         "name": "Mental health support",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0916",
+       "name": "Pharmacy",
+       "subjects": [
+        {
+         "slug": "pharmacy",
+         "name": "Pharmacy",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "medlineplus",
+          "pubchem"
+         ]
+        },
+        {
+         "slug": "pharmaceutics",
+         "name": "Pharmaceutics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "medlineplus",
+          "pubchem"
+         ]
+        },
+        {
+         "slug": "medicines-safety",
+         "name": "Using medicines safely",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "medlineplus",
+          "pubchem"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0917",
+       "name": "Traditional and complementary medicine and therapy",
+       "subjects": [
+        {
+         "slug": "complementary-medicine",
+         "name": "Traditional and complementary medicine",
+         "levels": [
+          6
+         ],
+         "sources": [
+          "medlineplus"
+         ],
+         "note": "State the evidence for each practice."
+        },
+        {
+         "slug": "evidence-and-complementary-therapies",
+         "name": "Evidence and complementary therapies",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "medlineplus"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "092",
+     "name": "Welfare",
+     "detailed": [
+      {
+       "code": "0921",
+       "name": "Care of the elderly and of disabled adults",
+       "subjects": [
+        {
+         "slug": "elderly-care",
+         "name": "Care of older and disabled adults",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "who-publications",
+          "nci-seer-anatomy",
+          "cdc-agency-materials"
+         ]
+        },
+        {
+         "slug": "caregiving",
+         "name": "Caregiving",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "who-publications",
+          "nci-seer-anatomy",
+          "cdc-agency-materials"
+         ]
+        },
+        {
+         "slug": "dementia-care",
+         "name": "Dementia care",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "who-publications",
+          "nci-seer-anatomy",
+          "cdc-agency-materials"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0922",
+       "name": "Child care and youth services",
+       "subjects": [
+        {
+         "slug": "child-care",
+         "name": "Child care and youth services",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "who-publications",
+          "nci-seer-anatomy",
+          "cdc-agency-materials"
+         ]
+        },
+        {
+         "slug": "parenting",
+         "name": "Parenting",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "who-publications",
+          "nci-seer-anatomy",
+          "cdc-agency-materials"
+         ]
+        },
+        {
+         "slug": "youth-work",
+         "name": "Youth work",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "who-publications",
+          "nci-seer-anatomy",
+          "cdc-agency-materials"
+         ]
+        },
+        {
+         "slug": "child-protection",
+         "name": "Child protection",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "who-publications",
+          "nci-seer-anatomy",
+          "cdc-agency-materials"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "0923",
+       "name": "Social work and counselling",
+       "subjects": [
+        {
+         "slug": "social-work",
+         "name": "Social work",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "who-publications",
+          "nci-seer-anatomy",
+          "cdc-agency-materials"
+         ]
+        },
+        {
+         "slug": "counselling",
+         "name": "Counselling",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "who-publications",
+          "nci-seer-anatomy",
+          "cdc-agency-materials"
+         ]
+        },
+        {
+         "slug": "community-work",
+         "name": "Community work",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "who-publications",
+          "nci-seer-anatomy",
+          "cdc-agency-materials"
+         ]
+        },
+        {
+         "slug": "social-policy",
+         "name": "Social policy",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "who-publications",
+          "nci-seer-anatomy",
+          "cdc-agency-materials"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "10",
+   "name": "Services",
+   "narrow": [
+    {
+     "code": "101",
+     "name": "Personal services",
+     "detailed": [
+      {
+       "code": "1011",
+       "name": "Domestic services",
+       "subjects": [
+        {
+         "slug": "home-skills",
+         "name": "Cooking and home skills",
+         "levels": [
+          2,
+          3
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "cooking",
+         "name": "Cooking",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "household-management",
+         "name": "Household management",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "cleaning",
+         "name": "Cleaning",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "1012",
+       "name": "Hair and beauty services",
+       "subjects": [
+        {
+         "slug": "hair-and-beauty",
+         "name": "Hair and beauty",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "hairdressing",
+         "name": "Hairdressing",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "beauty-therapy",
+         "name": "Beauty therapy",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "1013",
+       "name": "Hotel, restaurants and catering",
+       "subjects": [
+        {
+         "slug": "hospitality",
+         "name": "Hospitality and catering",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "culinary-arts",
+         "name": "Culinary arts",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "hotel-management",
+         "name": "Hotel management",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "bartending",
+         "name": "Bartending",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "1014",
+       "name": "Sports",
+       "subjects": [
+        {
+         "slug": "sport",
+         "name": "Sport and physical education",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "coaching",
+         "name": "Sports coaching",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "sports-science",
+         "name": "Sports science",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "exercise-and-fitness",
+         "name": "Exercise and fitness",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "rules-of-sports",
+         "name": "Rules of major sports",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "chess-and-mind-sports",
+         "name": "Chess and mind sports",
+         "levels": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "1015",
+       "name": "Travel, tourism and leisure",
+       "subjects": [
+        {
+         "slug": "tourism",
+         "name": "Travel and tourism",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "tour-guiding",
+         "name": "Tour guiding",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        },
+        {
+         "slug": "event-management",
+         "name": "Event management",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "wikibooks"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "102",
+     "name": "Hygiene and occupational health services",
+     "detailed": [
+      {
+       "code": "1021",
+       "name": "Community sanitation",
+       "subjects": [
+        {
+         "slug": "sanitation",
+         "name": "Water and sanitation",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "who-data",
+          "world-bank-wdi"
+         ]
+        },
+        {
+         "slug": "public-hygiene",
+         "name": "Public hygiene",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "who-data",
+          "world-bank-wdi"
+         ]
+        },
+        {
+         "slug": "pest-control",
+         "name": "Pest control",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "who-data",
+          "world-bank-wdi"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "1022",
+       "name": "Occupational health and safety",
+       "subjects": [
+        {
+         "slug": "workplace-safety",
+         "name": "Workplace safety",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "osha-1926"
+         ]
+        },
+        {
+         "slug": "risk-assessment",
+         "name": "Risk assessment",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "osha-1926"
+         ]
+        },
+        {
+         "slug": "ergonomics",
+         "name": "Ergonomics",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "osha-1926"
+         ]
+        },
+        {
+         "slug": "fire-safety",
+         "name": "Fire safety",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "osha-1926"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "103",
+     "name": "Security services",
+     "detailed": [
+      {
+       "code": "1031",
+       "name": "Military and defence",
+       "subjects": [
+        {
+         "slug": "defence",
+         "name": "Military history and defence",
+         "levels": [
+          6,
+          7
+         ],
+         "sources": [
+          "wikipedia-en"
+         ],
+         "note": "Covered for understanding and preventing violence, not operations."
+        },
+        {
+         "slug": "strategy-and-international-security",
+         "name": "Strategy and international security",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikipedia-en"
+         ]
+        },
+        {
+         "slug": "arms-control",
+         "name": "Arms control and disarmament",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "wikipedia-en"
+         ]
+        }
+       ]
+      },
+      {
+       "code": "1032",
+       "name": "Protection of persons and property",
+       "subjects": [
+        {
+         "slug": "public-safety",
+         "name": "Public safety and emergencies",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "noaa-nws"
+         ]
+        },
+        {
+         "slug": "firefighting",
+         "name": "Firefighting",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "noaa-nws"
+         ]
+        },
+        {
+         "slug": "policing",
+         "name": "Policing",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "noaa-nws"
+         ]
+        },
+        {
+         "slug": "emergency-management",
+         "name": "Emergency and disaster management",
+         "levels": [
+          6,
+          7,
+          8
+         ],
+         "sources": [
+          "noaa-nws"
+         ]
+        },
+        {
+         "slug": "security-services",
+         "name": "Security services",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "noaa-nws"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "code": "104",
+     "name": "Transport services",
+     "detailed": [
+      {
+       "code": "1041",
+       "name": "Transport services",
+       "subjects": [
+        {
+         "slug": "transport",
+         "name": "Transport and logistics",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "driving",
+         "name": "Driving and road safety",
+         "levels": [
+          1,
+          2,
+          3
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "logistics",
+         "name": "Logistics and supply chain",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "aviation-and-piloting",
+         "name": "Aviation and piloting",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "maritime-and-seafaring",
+         "name": "Maritime and seafaring",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        },
+        {
+         "slug": "public-transport",
+         "name": "Public transport",
+         "levels": [
+          3,
+          4,
+          5
+         ],
+         "sources": [
+          "mit-ocw"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

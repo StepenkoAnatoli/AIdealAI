@@ -1,6 +1,6 @@
-# AIdealAI 0.005 preview
+# AIdealAI 0.007 preview
 
-[Build and test 0.005](PREVIEW.md) · [Benchmark](COMPARISON.md)
+[Build and test 0.007](PREVIEW.md) · [Benchmark](COMPARISON.md)
 
 ## Previous stable release 0.002
 
@@ -8,8 +8,8 @@
 
 ## On your phone
 
-1. Open the APK on a 64-bit ARM phone with Android 8 or newer. Tap **Install**. See [Android’s installation guide](https://support.google.com/android/answer/9457058) if prompted about the source.
-2. The new preview has separate storage. Keep older installations to retain their data. Use Wi-Fi and choose **Qwen3 0.6B** for both trained adapters. Tap **Download** for the suggested model or choose **Models** to change it. Keep the app open. The first download is large. You only need one model.
+1. Open the APK on an ARM64, ARMv7 or x86-64 device with Android 8 or newer. Tap **Install**. See [Android’s installation guide](https://support.google.com/android/answer/9457058) if prompted about the source.
+2. This preview installs separately and starts with empty storage. Keep earlier separate installations to retain their data. Use Wi-Fi and choose **Qwen3 0.6B** for both trained adapters. Tap **Download** for the suggested model or choose **Models** to change it. Keep the app open. The first download is large. You only need one model.
 3. Try **Chat** with a question of your own. A useful starting point is “If people are born with very different resources, what can society change without taking away their freedom?”
 4. Edit **Ideals** and save. That starts a fresh conversation. Open **World**. Tap **Compare five years** without a download. With Qwen3 0.6B on a connected world, tap **Interpret my goal** and review the goal. Other models offer **Let AI choose**. You can also tap **Choose a policy myself** with or without a model.
 
@@ -20,8 +20,8 @@
 ![Native Android views showing the chat home, a Qwen3 0.6B reply and a manually selected policy](preview.png)
 
 - **Chat** uses the [conversation adapter](dialogue/README.md) by default with Qwen3 0.6B. Toggle it under Models. Chat has a fixed message box. The pencil starts a new conversation, the clock reopens chats and the moon switches themes. The model name opens the model list. Copy a response or use the circular arrows to regenerate the latest one. Stopping a retry restores the original response.
-- **History** keeps the 12 most recent chats and up to 20 exchanges in each. Tap **Save on this phone** to retain them between sessions. Turning it off removes the stored copy after confirmation. The trash icon removes one conversation. A saved conversation about a simulation includes that year's results.
-- **World** shows how the budget is split before you choose. After a decision, switch between poverty and harm counts. Each comparison uses the same events. Tap **View forecast and countries** to compare the selected forecast with its outcome. **Undo last year** replays earlier choices so you can try a different one. **Discuss this year** starts a separate conversation with the results attached. The world itself stays in memory for this session.
+- **History** keeps the 16 most recent chats and up to 48 exchanges in each. Use [Saved memories](MEMORY.md) for facts you want to use across chats. Tap **Save on this phone** to retain them between sessions. Turning it off removes the stored copy after confirmation. The trash icon removes one conversation. A saved conversation about a simulation includes that year's results.
+- **World** starts in Generations with 300 people in 120 households. Choose one policy for 25 years and compare childhood poverty against three other paths. World also shows how the budget is split before you choose. After a decision, switch between poverty and harm counts. Each comparison uses the same events. Tap **View forecast and countries** to compare the selected forecast with its outcome. **Undo last year** replays earlier choices so you can try a different one. **Discuss this year** starts a separate conversation with the results attached. The world itself stays in memory for this session.
 - **Ideals** accepts your own text and optional suggestions. Save to apply it. The model can still ignore a principle or get an answer wrong.
 
 ## Which model?
@@ -37,7 +37,7 @@ Sizes use decimal GB. The APK contains the engine. Models are separate Q4_K_M GG
 
 The app requests internet access for model downloads from Hugging Face and its file hosts. These services can see the download request, including your network address. The downloader checks the size and SHA-256 of the file, attempts to resume interrupted downloads and starts over if the server ignores a range request. Remove a model in **Models** to free storage. Model names, checksums and source URLs are listed in [Weights.java](src/Weights.java). The APK contains no model service key.
 
-Chat and policy votes run locally on the CPU. The chat retains up to six earlier turns as space allows, with a 2,048-token window and up to 320 reply tokens. The screen can show more messages than the model remembers. The model receives only completed exchanges from the selected conversation. History is in memory by default. Opted-in history, saved principles, theme and model selection use Android app-private storage. Saved text has no additional app-level encryption. Anyone with access to the unlocked app can read it. Saving new principles changes the model’s instructions. No training on your messages occurs. The separate optional research dashboard uses Android System WebView. External source links open your web browser.
+Chat and policy votes run locally on the CPU. The chat retains up to six earlier turns as space allows, with a 2,048-token window and up to 320 reply tokens. The screen can show more messages than the model remembers. The app can retrieve relevant older user messages in this chat and explicitly approved facts. Other conversations are excluded. History is in memory by default. Approved memories, opted-in history, saved principles, theme and model selection use Android app-private storage. Saved text has no additional app-level encryption. Anyone with access to the unlocked app can read it. Saving new principles changes the model’s instructions. No training on your messages occurs. The separate optional research dashboard uses Android System WebView. External source links open your web browser.
 
 ## How the simulated government works
 
@@ -68,11 +68,11 @@ Type a question or use `/year Prioritize violence prevention`, `/ideals`, `/idea
 
 ## Build from source
 
-For the APK also install Android SDK platform 35, build tools 35.0.0, NDK r27d, Python 3.10+ and zip. Set ANDROID_HOME and ANDROID_NDK_HOME. The download script verifies the [llama.cpp b6500](https://github.com/ggml-org/llama.cpp/tree/b6500) source archive. If using an existing copy, set LLAMA_SRC to its absolute path. The build includes its license and the JSON library notice in the APK.
+For the APK also install Android SDK platform 35, build tools 35.0.0, NDK r27d, Node 22+, Python 3.10+ and zip. Set ANDROID_HOME and ANDROID_NDK_HOME. The download script verifies the [llama.cpp b6500](https://github.com/ggml-org/llama.cpp/tree/b6500) source archive. If using an existing copy, set LLAMA_SRC to its absolute path. The build includes its license and the JSON library notice in the APK.
 
 ```sh
 bash android/build.sh preview
-"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-0.005.apk
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-0.007.apk
 (cd android/releases && sha256sum -c SHA256SUMS)
 ```
 
