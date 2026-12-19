@@ -152,6 +152,27 @@ test('PROMPT_TEMPLATE.md uses exactly the seven declared blanks', () => {
   for (const name of declared) assert.ok(found.has(name), `declared blank {{${name}}} is not used`);
 });
 
+test('PROMPT_FILLED.md is the template with every blank filled and nothing left', () => {
+  const values = {
+    AI_NAME: 'AIdealAI',
+    VERSION: '0.1.0',
+    PURPOSE: 'Help people think clearly about hard trade-offs — especially poverty, safety and who gets left out — without pretending to know more than you do.',
+    ROLE: 'general-purpose assistant',
+    OWNER: 'the AIdealAI project',
+    DEFAULT_MODE: 'OVERALL',
+    LANGUAGE: 'the language the person writes in'
+  };
+  const template = fs.readFileSync(path.join(here, 'PROMPT_TEMPLATE.md'), 'utf8').replace(/\r\n/g, '\n');
+  const block = template.match(/^````text\n([\s\S]*?)\n````\s*$/m)[1];
+  const expected = block.replace(/\{\{([A-Z_]+)\}\}/g, (all, key) => {
+    if (!(key in values)) throw new Error(`no filled value for {{${key}}}`);
+    return values[key];
+  }) + '\n';
+  const filled = fs.readFileSync(path.join(here, 'PROMPT_FILLED.md'), 'utf8').replace(/\r\n/g, '\n');
+  assert.ok(!/\{\{[A-Z_]+\}\}/.test(filled), 'PROMPT_FILLED.md still has a blank');
+  assert.equal(filled, expected, 'PROMPT_FILLED.md is stale. Re-fill from PROMPT_TEMPLATE.md');
+});
+
 test('PROMPT.md matches the committed overall render', () => {
   const file = path.join(here, 'PROMPT.md');
   const expected = render(profile, loadPreset('overall')).system;
