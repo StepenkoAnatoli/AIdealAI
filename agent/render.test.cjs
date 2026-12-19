@@ -124,6 +124,26 @@ test('training seed and eval cases parse and use known presets', () => {
   }
 });
 
+test('MASTER_PROMPT.md carries the whole profile and every mode rule', () => {
+  const raw = fs.readFileSync(path.join(here, 'MASTER_PROMPT.md'), 'utf8');
+  const flat = raw.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+  for (const invariant of profile.invariants) {
+    assert.ok(flat.includes(invariant.statement), `master missing invariant ${invariant.id}`);
+  }
+  for (const value of profile.values) {
+    assert.ok(flat.includes(value.statement), `master missing principle ${value.id}`);
+  }
+  for (const id of listPresets()) {
+    for (const line of loadPreset(id).extra) {
+      assert.ok(flat.includes(line), `master missing a rule from ${id}: ${line.slice(0, 48)}`);
+    }
+  }
+  for (const id of profile.rendering.dial_order) {
+    const label = id.replace(/-/g, ' ');
+    assert.ok(flat.toLowerCase().includes(label), `master missing dial ${id}`);
+  }
+});
+
 test('PROMPT.md matches the committed overall render', () => {
   const file = path.join(here, 'PROMPT.md');
   const expected = render(profile, loadPreset('overall')).system;
