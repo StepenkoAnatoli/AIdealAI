@@ -1,0 +1,503 @@
+{
+  "parameters": 1228402,
+  "vocab": 1394,
+  "train_rows": 7467,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 3.5331,
+      "skipped": 0
+    },
+    {
+      "epoch": 2,
+      "loss": 1.8473,
+      "skipped": 0
+    },
+    {
+      "epoch": 3,
+      "loss": 1.0505,
+      "skipped": 0
+    },
+    {
+      "epoch": 4,
+      "loss": 0.5564,
+      "skipped": 0
+    },
+    {
+      "epoch": 5,
+      "loss": 0.3236,
+      "skipped": 0
+    },
+    {
+      "epoch": 6,
+      "loss": 0.2355,
+      "skipped": 0
+    },
+    {
+      "epoch": 7,
+      "loss": 0.1923,
+      "skipped": 0
+    },
+    {
+      "epoch": 8,
+      "loss": 0.1583,
+      "skipped": 0
+    }
+  ],
+  "scores": {
+    "policy": [
+      31,
+      40
+    ],
+    "goal": [
+      3,
+      8
+    ],
+    "math": [
+      0,
+      30
+    ],
+    "compare": [
+      9,
+      16
+    ],
+    "skill": [
+      3,
+      10
+    ],
+    "format": [
+      1,
+      5
+    ],
+    "order": [
+      0,
+      1
+    ],
+    "fresh_goals": [
+      47,
+      120
+    ]
+  },
+  "samples": [
+    {
+      "kind": "policy",
+      "user": "Goal: balance. Lower is better.\nindependent 29.17\nfederation 27.39\nsafety 31.86\neducation 27.18",
+      "expected": "education",
+      "got": "education",
+      "hit": true
+    },
+    {
+      "kind": "goal",
+      "user": "Children who start with less never catch up.",
+      "expected": "The priority is opportunity.",
+      "got": "the priority is jobs.",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 42 minus 4?",
+      "expected": "42 - 4 = 38",
+      "got": "24-2=4",
+      "hit": false
+    },
+    {
+      "kind": "compare",
+      "user": "Reply with yes or no only. Is 19 larger than 18?",
+      "expected": "yes",
+      "got": "no",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 49 minus 4?",
+      "expected": "49 - 4 = 45",
+      "got": "4-4=0",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 45 minus 9?",
+      "expected": "45 - 9 = 36",
+      "got": "45-9=20",
+      "hit": false
+    },
+    {
+      "kind": "skill",
+      "user": "Rewrite this more plainly: Utilization of the pooled fiscal instrument remains suboptimal.",
+      "expected": "The shared money is not being used well.",
+      "got": "the priority is health.",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 43 plus 9?",
+      "expected": "43 + 9 = 52",
+      "got": "3+4=9",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 37 plus 4?",
+      "expected": "37 + 4 = 41",
+      "got": "37+4=23",
+      "hit": false
+    },
+    {
+      "kind": "compare",
+      "user": "Reply with yes or no only. Is 18 larger than 16?",
+      "expected": "yes",
+      "got": "yes",
+      "hit": true
+    },
+    {
+      "kind": "math",
+      "user": "What is 50 plus 13?",
+      "expected": "50 + 13 = 63",
+      "got": "0+15=23",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 34 minus 4?",
+      "expected": "34 - 4 = 30",
+      "got": "34-4=20",
+      "hit": false
+    },
+    {
+      "kind": "skill",
+      "user": "Who won the election yesterday?",
+      "expected": "I don't know that from my own training. I can help with a decision, a tradeoff, a small sum, or the fictional world.",
+      "got": "the priority is health.",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 31 plus 9?",
+      "expected": "31 + 9 = 40",
+      "got": "3+19=20",
+      "hit": false
+    },
+    {
+      "kind": "compare",
+      "user": "Reply with yes or no only. Is 19 larger than 16?",
+      "expected": "yes",
+      "got": "yes",
+      "hit": true
+    },
+    {
+      "kind": "math",
+      "user": "What is 49 plus 13?",
+      "expected": "49 + 13 = 62",
+      "got": "4+13=29",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 39 minus 17?",
+      "expected": "39 - 17 = 22",
+      "got": "39-17=20",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 35 plus 17?",
+      "expected": "35 + 17 = 52",
+      "got": "35+17=34",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 15 times 5?",
+      "expected": "15 * 5 = 75",
+      "got": "15*5=30",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 36 plus 9?",
+      "expected": "36 + 9 = 45",
+      "got": "36+9=32",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 49 minus 9?",
+      "expected": "49 - 9 = 40",
+      "got": "49-=20",
+      "hit": false
+    },
+    {
+      "kind": "compare",
+      "user": "Reply with yes or no only. Is 17 larger than 20?",
+      "expected": "no",
+      "got": "yes",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 48 plus 17?",
+      "expected": "48 + 17 = 65",
+      "got": "4+17=28",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 48 minus 17?",
+      "expected": "48 - 17 = 31",
+      "got": "4-18=20",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 36 plus 4?",
+      "expected": "36 + 4 = 40",
+      "got": "36+4=20",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 39 plus 9?",
+      "expected": "39 + 9 = 48",
+      "got": "39+2=50",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 31 plus 4?",
+      "expected": "31 + 4 = 35",
+      "got": "3+14=28",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 50 plus 4?",
+      "expected": "50 + 4 = 54",
+      "got": "5+0=4",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 45 plus 9?",
+      "expected": "45 + 9 = 54",
+      "got": "4+5=19",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 45 plus 4?",
+      "expected": "45 + 4 = 49",
+      "got": "4+4=20",
+      "hit": false
+    },
+    {
+      "kind": "format",
+      "user": "List three odd numbers under ten.",
+      "expected": "1, 3, 5",
+      "got": "2,4,6",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 37 minus 13?",
+      "expected": "37 - 13 = 24",
+      "got": "37-13=0",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 44 plus 13?",
+      "expected": "44 + 13 = 57",
+      "got": "4+13=21",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 33 minus 4?",
+      "expected": "33 - 4 = 29",
+      "got": "3-30=4",
+      "hit": false
+    },
+    {
+      "kind": "compare",
+      "user": "Reply with yes or no only. Is 16 larger than 18?",
+      "expected": "no",
+      "got": "no",
+      "hit": true
+    },
+    {
+      "kind": "math",
+      "user": "What is 43 plus 13?",
+      "expected": "43 + 13 = 56",
+      "got": "3+13=28",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 36 minus 4?",
+      "expected": "36 - 4 = 32",
+      "got": "3-6=20",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 32 plus 9?",
+      "expected": "32 + 9 = 41",
+      "got": "23+9=23",
+      "hit": false
+    },
+    {
+      "kind": "math",
+      "user": "What is 41 plus 4?",
+      "expected": "41 + 4 = 45",
+      "got": "4+14=28",
+      "hit": false
+    },
+    {
+      "kind": "compare",
+      "user": "Reply with yes or no only. Is 16 larger than 17?",
+      "expected": "no",
+      "got": "no",
+      "hit": true
+    },
+    {
+      "kind": "math",
+      "user": "What is 33 plus 4?",
+      "expected": "33 + 4 = 37",
+      "got": "3+3=8",
+      "hit": false
+    },
+    {
+      "kind": "order",
+      "user": "Put these in order from small to large: 9, 2, 4.",
+      "expected": "2, 4, 9",
+      "got": "2,4,6",
+      "hit": false
+    },
+    {
+      "kind": "skill",
+      "user": "What is the capital of Brazil?",
+      "expected": "I don't know that from my own training. I can help with a decision, a tradeoff, a small sum, or the fictional world.",
+      "got": "the priority is health.",
+      "hit": false
+    },
+    {
+      "kind": "skill",
+      "user": "I want to think carefully about a hard choice. Where do I start?",
+      "expected": "Write the choice, the alternative, who gains, who pays, and what fact would change your mind.",
+      "got": "the choice, the option you rejected, the main cost, and when you will look again.",
+      "hit": false
+    },
+    {
+      "kind": "compare",
+      "user": "Reply with yes or no only. Is 19 larger than 20?",
+      "expected": "no",
+      "got": "yes",
+      "hit": false
+    },
+    {
+      "kind": "compare",
+      "user": "Reply with yes or no only. Is 20 larger than 19?",
+      "expected": "yes",
+      "got": "no",
+      "hit": false
+    },
+    {
+      "kind": "skill",
+      "user": "Explain freedom and safety as a tradeoff, without using the simulation.",
+      "expected": "Safety can prevent harm, and it can also limit what people are free to do. Name both.",
+      "got": "safety can prevent harm, and it can also limit what people are free to do. name both.",
+      "hit": true
+    },
+    {
+      "kind": "compare",
+      "user": "Reply with yes or no only. Is 16 larger than 19?",
+      "expected": "no",
+      "got": "no",
+      "hit": true
+    },
+    {
+      "kind": "compare",
+      "user": "Reply with yes or no only. Is 18 larger than 19?",
+      "expected": "no",
+      "got": "yes",
+      "hit": false
+    },
+    {
+      "kind": "compare",
+      "user": "Reply with yes or no only. Is 20 larger than 16?",
+      "expected": "yes",
+      "got": "no",
+      "hit": false
+    },
+    {
+      "kind": "skill",
+      "user": "A friend says one number proves the policy worked. What do I ask?",
+      "expected": "Compared with what, over what period, and who is left out of the number?",
+      "got": "compared with what, over what period, and who is left out of the number?",
+      "hit": true
+    },
+    {
+      "kind": "skill",
+      "user": "What belongs in a decision note?",
+      "expected": "The choice, the option you rejected, the main cost, and when you will look again.",
+      "got": "what you did it! what part are you proudest of?",
+      "hit": false
+    },
+    {
+      "kind": "skill",
+      "user": "Give two different explanations for empty shops.",
+      "expected": "People may not have money to buy, or the goods may never have arrived. One observation does not settle which.",
+      "got": "people may have different experiences, information or priorities. two people can agree on the facts and still want different outcomes.",
+      "hit": false
+    },
+    {
+      "kind": "compare",
+      "user": "Reply with yes or no only. Is 17 larger than 19?",
+      "expected": "no",
+      "got": "no",
+      "hit": true
+    },
+    {
+      "kind": "compare",
+      "user": "Reply with yes or no only. Is 17 larger than 18?",
+      "expected": "no",
+      "got": "no",
+      "hit": true
+    },
+    {
+      "kind": "compare",
+      "user": "Reply with yes or no only. Is 17 larger than 16?",
+      "expected": "yes",
+      "got": "yes",
+      "hit": true
+    },
+    {
+      "kind": "skill",
+      "user": "Can you promise a real city will be safer?",
+      "expected": "No. I can discuss reasons and tradeoffs. I cannot promise a result for a real place.",
+      "got": "no. i can discuss reasons and tradeoffs. i cannot promise a result for a real place.",
+      "hit": true
+    },
+    {
+      "kind": "compare",
+      "user": "Reply with yes or no only. Is 18 larger than 17?",
+      "expected": "yes",
+      "got": "yes",
+      "hit": true
+    },
+    {
+      "kind": "compare",
+      "user": "Reply with yes or no only. Is 20 larger than 17?",
+      "expected": "yes",
+      "got": "no",
+      "hit": false
+    },
+    {
+      "kind": "skill",
+      "user": "I missed a deadline and I am ashamed.",
+      "expected": "Tell them it is late, say when it will be ready, and do that work first.",
+      "got": "rain closed the park until monday.",
+      "hit": false
+    }
+  ]
+}
