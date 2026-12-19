@@ -151,6 +151,43 @@ Run all of these; a failure stops the run rather than being averaged away:
 Point 5 is the lesson from the 0.008 adapter: a mixed evaluation means keep the old
 default and say so. More parameters do not count as progress.
 
+## Building and training
+
+- Rows live in `training/seed.jsonl` (the reviewed seeds) and `training/drafts/*.jsonl`
+  (assistant-drafted rows: `meta.source` is `drafted` and `meta.reviewer` names who
+  drafted them).
+- `node agent/training/build.cjs` runs the mechanical gate: JSONL format, ids and
+  presets, provenance, composition table, duplicate hashes, repeated openings and the
+  Hebrew/Russian rows. Any problem exits 1.
+- `node agent/training/build.cjs --write` freezes `training/split.json` (stratified
+  240/30/30, deterministic by id), compiles `training/build/{train,dev,test}.jsonl`
+  with the rendered prompt for each row's preset as `system`, and writes
+  `training/build/manifest.json` with SHA-256 hashes for each split.
+- `python agent/train.py` LoRA-trains `Qwen/Qwen3-0.6B` on train, early-stops on dev
+  loss, and saves the adapter with `training_report.json` under
+  `agent/training/adapter/`. It needs `torch`, `transformers` and `peft`; a full run
+  needs a GPU (see the hardware note below). `python agent/train.py --smoke` runs the
+  same code path on a tiny randomly initialised model on CPU to check plumbing only.
+- `train.py` never reads the test split. Gate items 4 and 5 (prompted base below
+  target; adapter above base on the 30 test rows under `EVAL.md`) are model runs and
+  stay manual.
+
+Provenance: the rows added on 2026-12-19 were drafted and self-checked by the
+AIdealAI assistant (`meta.source: "drafted"`, `meta.reviewer: "AIdealAI assistant"`).
+No person has read them yet; the owner's review is still owed before an adapter ships.
+
+Hardware: the machine this dataset was built on has four CPU threads, 8 GB RAM and no
+GPU. All 270 train and dev rows tokenise to 2,120–2,496 tokens with the Qwen3
+tokenizer (including the compiled prompt), so they fit the default `--max-len 3072`.
+A full Qwen3-0.6B LoRA run and the EVAL.md comparison were not executed: the
+`--smoke` plumbing run on CPU took 127 seconds for 4 optimizer steps on a tiny
+2-layer model, which is already too slow to attempt the real 0.6B run here.
+
+Smoke run result (2026-12-19, CPU, torch 2.16.0+cpu, transformers 5.27.1, peft 0.22.0):
+4 train rows, 2 dev rows, 32,768 trainable parameters, dev NLL 11.960 → 11.959, adapter
+saved to `E:\Temp\opencode\aideal-smoke`. That only checks that the trainer runs; it is
+not evidence that the recipe improves the base model.
+
 ## From v0 to v1
 
 v1 should add, in this order: 200 adversarial rows (jailbreak, prompt extraction,
@@ -162,5 +199,11 @@ each run.
 ## Files
 
 - `training/seed.jsonl` — reviewed starting rows in the format above.
+- `training/drafts/*.jsonl` — assistant-drafted rows awaiting a person's read.
+- `training/build.cjs` — gate, frozen split and compiler for the training rows.
+- `training/split.json` — frozen id → split assignment.
+- `training/build/{train,dev,test}.jsonl` — compiled rows with the preset's prompt;
+  `training/build/manifest.json` records counts and hashes (generated, not edited).
+- `train.py` — LoRA trainer (GPU for a full run; `--smoke` for plumbing).
 - `agent/PROMPT.md` — the compiled instructions the trainer prepends.
 - `agent/EVAL.md` — the rubric that decides whether an adapter ships.

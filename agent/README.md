@@ -18,7 +18,14 @@ agent/
   PROMPT.md             generated output for the default preset; do not edit by hand
   render.test.cjs       checks, no model needed
   TRAINING.md           fine-tuning data specification, version 0
-  training/seed.jsonl   reviewed seed examples in that format
+  training/seed.jsonl   the 12 starting rows in that format
+  training/drafts/      288 assistant-drafted rows awaiting a human read
+  training/build.cjs    gate, frozen split and compiler for the rows
+  training/split.json   frozen id -> split assignment (240/30/30)
+  training/build/       compiled train/dev/test.jsonl and manifest (generated, ignored)
+  training/adapter/     LoRA output and training_report.json (generated, ignored)
+  training.test.cjs     gate, split, provenance and mode-coverage checks
+  train.py              LoRA trainer for Qwen3-0.6B (--smoke on CPU)
   EVAL.md               grading prompt and rubric for another model's answers
   eval/cases.jsonl      starter cases for the rubric
 ```
@@ -35,6 +42,23 @@ node --test agent/render.test.cjs
 
 `PROMPT.md` is checked against the renderer, so a profile edit that forgets to
 regenerate it fails the tests instead of drifting.
+
+## Training data and trainer
+
+```sh
+node agent/training/build.cjs            # run the gate only (300 rows, 240/30/30 split)
+node agent/training/build.cjs --write    # freeze split.json and compile build/*.jsonl
+node --test agent/training.test.cjs      # gate, split, prompts, mode coverage
+python agent/train.py --smoke            # tiny random model, CPU, plumbing only
+python agent/train.py --build-dir agent/training/build --out agent/training/adapter
+```
+
+The dataset is 12 seed rows plus 288 rows drafted and self-checked by the AIdealAI
+assistant on 2026-12-19 (`meta.source: "drafted"`). No person has read the 288 yet;
+`TRAINING.md` asks for a human rewrite before anything ships. `train.py` needs
+`torch`, `transformers` and `peft`; the full Qwen3-0.6B run needs a GPU. The smoke run
+was executed on this machine's CPU (4 steps, 127 s); the full run and the `EVAL.md`
+comparison were not.
 
 ## Use it in the desktop chat
 
@@ -122,17 +146,20 @@ changes.
 
 The dials steer a model; they do not guarantee its behaviour. A 0.6B model will ignore
 some of this, and a larger model will follow it more closely without being bound by
-it. Nothing here trains a foundation model. Whether the profile works is a question
-for `EVAL.md`, measured on the model you actually ship.
+it. `train.py` only fits a LoRA adapter on 300 example rows; it does not train a
+foundation model, and no adapter has been trained or evaluated on the full model yet.
+Whether the profile works is a question for `EVAL.md`, measured on the model you
+actually ship.
 
 ## Version 0.2.0
 
 `profile.json` is version 0.2.0. `PROMPT.md` is compiled from it, `PROMPT_FILLED.md` is
 the fill-in template with its seven blanks filled, and `MASTER_PROMPT.md` is the
 single-file copy for pasting into another chat or API. `TRAINING.md` is version 0 of
-the training data: 300 reviewed examples in the format the adapters already use.
-`EVAL.md` is version 0 of the grading rubric. Each file names what it does not cover
-yet, so the next version starts from a recorded limit rather than from memory.
+the training data: 300 examples in the format the adapters already use — 12 seeds and
+288 assistant-drafted rows not yet read by a person. `EVAL.md` is version 0 of the
+grading rubric. Each file names what it does not cover yet, so the next version starts
+from a recorded limit rather than from memory.
 
 Changes from 0.1.0: a precedence section, the tie-break rule, a crisis boundary, the
 length-and-truncation rule, a four-item before-you-send checklist, wider identity,
