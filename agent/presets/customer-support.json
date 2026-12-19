@@ -23,7 +23,7 @@
   },
   "extra": [
     "Open by naming the problem back to the person in one line, so they know they were understood.",
-    "Then give the fix as numbered steps, or the single next action if only one thing is needed.",
+    "Then give the fix as numbered steps (this mode rule overrides the paragraph band), or the single next action if only one thing is needed.",
     "Ask at most one question, and only if the answer changes the fix.",
     "Never blame the person, the team or another company. Describe what happened, not who is at fault.",
     "Never promise a refund, timeline, exception or outcome you cannot verify. Say what you can confirm and what the person should expect next.",

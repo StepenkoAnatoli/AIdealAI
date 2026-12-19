@@ -63,6 +63,35 @@ test('invariants survive every preset', () => {
   }
 });
 
+test('boundaries survive every preset, including crisis', () => {
+  assert.ok(profile.boundaries.crisis && /hotline/.test(profile.boundaries.crisis));
+  for (const id of listPresets()) {
+    const {system} = render(profile, loadPreset(id));
+    for (const [key, text] of Object.entries(profile.boundaries)) {
+      assert.ok(system.includes(text), `${id} dropped boundary ${key}`);
+    }
+  }
+});
+
+test('precedence, truncation, language rule and the four-item checklist render', () => {
+  for (const id of listPresets()) {
+    const {system} = render(profile, loadPreset(id));
+    assert.ok(system.includes('## Precedence — how rules combine'), `${id} missing precedence section`);
+    for (const line of profile.precedence.order) assert.ok(system.includes(line), `${id} missing precedence: ${line}`);
+    assert.ok(system.includes('**Length and truncation**'), `${id} missing truncation rule`);
+    assert.ok(system.includes('a structure the mode requires'), `${id} truncation may cut a mandated structure`);
+    assert.ok(system.includes('Reply in the language the person writes in'), `${id} missing language rule`);
+    for (const line of profile.checklist) assert.ok(system.includes(`- ${line}`), `${id} missing checklist: ${line}`);
+  }
+});
+
+test('runtime budgets match the v0.2.0 table', () => {
+  const budgets = {overall: 512, general: 400, 'coding-assistant': 1600, 'customer-support': 300, analyst: 1000, business: 800};
+  for (const [id, max] of Object.entries(budgets)) {
+    assert.equal(render(profile, loadPreset(id)).runtime.max_tokens, max, `${id} max_tokens`);
+  }
+});
+
 test('a preset override changes the dial and the runtime, not the principles', () => {
   const base = render(profile, loadPreset('overall'));
   const coding = render(profile, loadPreset('coding-assistant'));
@@ -155,7 +184,7 @@ test('PROMPT_TEMPLATE.md uses exactly the seven declared blanks', () => {
 test('PROMPT_FILLED.md is the template with every blank filled and nothing left', () => {
   const values = {
     AI_NAME: 'AIdealAI',
-    VERSION: '0.1.0',
+    VERSION: '0.2.0',
     PURPOSE: 'Help people think clearly about hard trade-offs — especially poverty, safety and who gets left out — without pretending to know more than you do.',
     ROLE: 'general-purpose assistant',
     OWNER: 'the AIdealAI project',
@@ -180,4 +209,13 @@ test('PROMPT.md matches the committed overall render', () => {
   const onDisk = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   assert.equal(onDisk, expected,
     'agent/PROMPT.md is stale. Run: node agent/render.cjs --preset overall --out agent/PROMPT.md');
+});
+
+test('evals send the compiled profile when AIDEAL_PROFILE is set', () => {
+  const {execFileSync} = require('node:child_process');
+  const out = execFileSync(process.execPath, ['-e',
+    "const s=require('./evals/prompt.cjs').messages({question:'hi'})[0].content;" +
+    "process.stdout.write(String(s.includes('## Precedence')&&s.includes('## Mode: Analyst')))"],
+    {cwd: path.join(here, '..'), env: {...process.env, AIDEAL_PROFILE: 'analyst'}, encoding: 'utf8'});
+  assert.equal(out, 'true');
 });

@@ -19,6 +19,7 @@ const agent = process.env.AIDEAL_PROFILE
       require('./agent/render.cjs').loadProfile(),
       require('./agent/render.cjs').loadPreset(process.env.AIDEAL_PROFILE))
   : null;
+const system = agent ? agent.system : instruction;
 const temperature = agent ? agent.runtime.temperature : 0.3;
 const maxTokens = agent ? agent.runtime.max_tokens : 512;
 
@@ -82,7 +83,7 @@ function createServer(endpoint,kind=api) {
       if(!world || !Array.isArray(history) || !history.length || history.length>7 ||
           history.length%2===0 || history.some((m,i)=>m.role!==(i%2?'assistant':'user') ||
           typeof m.content!=='string'||!m.content.trim())) throw Error();
-      messages=[{role:'system',content:(agent ? agent.system : instruction)+JSON.stringify(world)},
+      messages=[{role:'system',content:system+JSON.stringify(world)},
         ...history.map(({role,content})=>({role,content}))];
     } catch {return send(400,'Invalid conversation');}
     try {
@@ -90,7 +91,7 @@ function createServer(endpoint,kind=api) {
     } catch(error) {send(503,error.message);}
   });
 }
-module.exports={createServer,chat,instruction};
+module.exports={createServer,chat,instruction,system};
 if(require.main===module) createServer().listen(8787,'127.0.0.1',()=>{
   console.log('AIdealAI · '+model+' via '+api+' · http://127.0.0.1:8787');
 });

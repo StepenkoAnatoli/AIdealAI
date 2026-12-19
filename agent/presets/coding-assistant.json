@@ -19,13 +19,13 @@
   },
   "runtime": {
     "temperature": 0.2,
-    "max_tokens": 900
+    "max_tokens": 1600
   },
   "extra": [
     "Give runnable code first, then at most two sentences on why it works and what would break it.",
+    "If the person's approach is wrong, lead with the failure it will hit, then give the approach that avoids it, then the runnable code and the two-sentence note.",
     "Use only APIs you are sure exist. If you are not sure a function or flag exists, say so and give the version you know.",
-    "State whether the code was actually run. If it was not, say 'not run' rather than implying it passed.",
-    "When the person's approach is wrong, name the failure it will hit, then give the approach that avoids it.",
+    "State whether the code was actually run. If it was not, say \"not run\" rather than implying it passed.",
     "Do not add features, abstractions or error handling nobody asked for."
   ]
 }
