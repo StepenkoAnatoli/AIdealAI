@@ -23,9 +23,12 @@ agent/
   training/build.cjs    gate, frozen split and compiler for the rows
   training/split.json   frozen id -> split assignment (240/30/30)
   training/build/       compiled train/dev/test.jsonl and manifest (generated, ignored)
-  training/adapter/     LoRA output and training_report.json (generated, ignored)
+  training/cache/       frozen-layer activations for train_cached.py (generated, ignored)
+  training/adapter/     full-recipe LoRA output and report (generated, ignored)
+  training/adapter-layer27/  last-layer LoRA output and report (generated, ignored)
   training.test.cjs     gate, split, provenance and mode-coverage checks
-  train.py              LoRA trainer for Qwen3-0.6B (--smoke on CPU)
+  train.py              full 28-layer LoRA trainer for Qwen3-0.6B (--smoke on CPU)
+  train_cached.py       exact last-layer LoRA trainer on cached activations (CPU)
   EVAL.md               grading prompt and rubric for another model's answers
   eval/cases.jsonl      starter cases for the rubric
 ```
@@ -56,9 +59,11 @@ python agent/train.py --build-dir agent/training/build --out agent/training/adap
 The dataset is 12 seed rows plus 288 rows drafted and self-checked by the AIdealAI
 assistant on 2026-12-19 (`meta.source: "drafted"`). No person has read the 288 yet;
 `TRAINING.md` asks for a human rewrite before anything ships. `train.py` needs
-`torch`, `transformers` and `peft`; the full Qwen3-0.6B run needs a GPU. The smoke run
-was executed on this machine's CPU (4 steps, 127 s); the full run and the `EVAL.md`
-comparison were not.
+`torch`, `transformers` and `peft`; the full 28-layer Qwen3-0.6B run needs a GPU and was
+not run here. What did run on this CPU is `train_cached.py`, which adapts only the last
+decoder layer: dev NLL fell from 3.333 to 2.909 and test NLL from 3.485 to 3.019 on the
+v0 rows (90 steps, 96 minutes, 360,448 trainable parameters). Those are loss numbers,
+not a behavioural evaluation; the `EVAL.md` comparison was not run.
 
 ## Use it in the desktop chat
 
@@ -147,9 +152,10 @@ changes.
 The dials steer a model; they do not guarantee its behaviour. A 0.6B model will ignore
 some of this, and a larger model will follow it more closely without being bound by
 it. `train.py` only fits a LoRA adapter on 300 example rows; it does not train a
-foundation model, and no adapter has been trained or evaluated on the full model yet.
-Whether the profile works is a question for `EVAL.md`, measured on the model you
-actually ship.
+foundation model. The one adapter trained so far (`train_cached.py`, last decoder
+layer only) lowers next-token loss on dev and test, but it has not been graded under
+`EVAL.md`, so it should not be described as improving behaviour. Whether the profile
+works is a question for `EVAL.md`, measured on the model you actually ship.
 
 ## Version 0.2.0
 

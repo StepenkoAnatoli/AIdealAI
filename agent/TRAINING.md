@@ -1,8 +1,10 @@
 # Fine-tuning and training data — version 0
 
-Version 0 is 300 reviewed examples in the chat format the Qwen3 adapter already uses.
-It is small on purpose: at this size every row can be read by a person, and a bad row
-is a bug you can point at rather than a gradient you cannot see.
+Version 0 is 300 examples in the chat format the Qwen3 adapter already uses. Twelve are
+hand-written seeds; 288 were drafted and self-checked by the AIdealAI assistant on
+2026-12-19 and have not been read by a person yet. It is small on purpose: at this size
+every row can be read by a person, and a bad row is a bug you can point at rather than a
+gradient you cannot see.
 
 What v0 is not: it is not distillation of a model whose licence forbids it, it is not
 scraped chat logs, and it is not a substitute for the profile. The compiled prompt
@@ -22,7 +24,7 @@ One JSON object per line, UTF-8, no trailing commas:
 | `id` | yes | `v0-<mode initial>-<number>`, unique across the file |
 | `preset` | yes | one of the six preset ids; the trainer prepends that compiled prompt |
 | `messages` | yes | alternating `user` and `assistant`, starting with `user`, 1–4 turns |
-| `meta.source` | yes | `hand`, `drafted` (model-drafted, human-rewritten) or `imported` |
+| `meta.source` | yes | `hand`, `drafted` (model-drafted and self-checked, not yet human-reviewed) or `imported` |
 | `meta.reviewed` | yes | date a person read the row |
 | `meta.licence` | yes | `project`, or the licence name when imported |
 | `meta.note` | no | what the row is meant to teach, one line |
@@ -168,9 +170,15 @@ default and say so. More parameters do not count as progress.
   `agent/training/adapter/`. It needs `torch`, `transformers` and `peft`; a full run
   needs a GPU (see the hardware note below). `python agent/train.py --smoke` runs the
   same code path on a tiny randomly initialised model on CPU to check plumbing only.
-- `train.py` never reads the test split. Gate items 4 and 5 (prompted base below
-  target; adapter above base on the 30 test rows under `EVAL.md`) are model runs and
-  stay manual.
+- `python agent/train_cached.py --stage self-test` proves on a tiny random Qwen3 that
+  the cached last-layer loss and every LoRA gradient match a full forward/backward.
+  `--stage cache` writes the frozen-layer activations for all six prefixes and every
+  train/dev/test row under `training/cache/`; `--stage train` trains exact LoRA on the
+  last decoder layer and evaluates dev/test NLL. It is the CPU-feasible recipe used
+  for the v0 run below, not the full 28-layer recipe.
+- `train.py` and `train_cached.py` never read the test split during training. Gate
+  items 4 and 5 (prompted base below target; adapter above base on the 30 test rows
+  under `EVAL.md`) are model runs and stay manual.
 
 Provenance: the rows added on 2026-12-19 were drafted and self-checked by the
 AIdealAI assistant (`meta.source: "drafted"`, `meta.reviewer: "AIdealAI assistant"`).
@@ -179,14 +187,45 @@ No person has read them yet; the owner's review is still owed before an adapter 
 Hardware: the machine this dataset was built on has four CPU threads, 8 GB RAM and no
 GPU. All 270 train and dev rows tokenise to 2,120–2,496 tokens with the Qwen3
 tokenizer (including the compiled prompt), so they fit the default `--max-len 3072`.
-A full Qwen3-0.6B LoRA run and the EVAL.md comparison were not executed: the
-`--smoke` plumbing run on CPU took 127 seconds for 4 optimizer steps on a tiny
-2-layer model, which is already too slow to attempt the real 0.6B run here.
+A full 28-layer Qwen3-0.6B LoRA run was not attempted here: an earlier timing put a
+single training row at about 522 seconds, so three epochs would take days. The v0 run
+below uses `train_cached.py`, which is exact but adapts only the last decoder layer.
+
+## v0 run result (2026-12-19)
+
+Last-decoder-layer LoRA (layer 27 of 28), rank 16 on all seven projections, 360,448
+trainable parameters, 3 epochs, 90 optimizer steps, batch 1 with 8-step accumulation,
+lr 2e-4, seed 0. CPU, torch 2.16.0+cpu, transformers 5.27.1, peft 0.22.0.
+
+- Activation cache: 6 preset prefixes and all 300 rows, 51,692 suffix tokens,
+  252.6 MB, 78 minutes. Prefixes are 2,087–2,151 tokens.
+- Training: 5,744 seconds (about 96 minutes) including dev evaluations every 10 steps.
+- Dev NLL: 3.33311 base → 2.908803 adapted (−0.424307 over 4,564 labelled tokens).
+- Test NLL: 3.484789 base → 3.018758 adapted (−0.466032 over 4,093 labelled tokens).
+  Test was scored once, after the best dev step; it did not select the adapter.
+- Best step was the last one (90); dev loss was still falling, so 3 epochs is a floor,
+  not a tuned budget.
+- Adapter: `training/adapter-layer27/` (`adapter_model.safetensors` 1.44 MB), with
+  `training_report.json` holding the history and both base/adapted scores.
+
+Checks before trusting the numbers: `--stage self-test` matched a full forward on a
+tiny random Qwen3 (loss difference 0, maximum LoRA gradient difference 1.9e-8), and on
+one real dev row the cached base loss (3.5379770) matched a full 28-layer forward
+(3.5379777, difference 7.2e-7). The adapter loads through PEFT and generates text, but
+no `EVAL.md` grading run has been done, so this is evidence about next-token loss on
+these rows, not evidence that behaviour improved. The 288 AI-drafted rows still need
+the owner's review.
 
 Smoke run result (2026-12-19, CPU, torch 2.16.0+cpu, transformers 5.27.1, peft 0.22.0):
 4 train rows, 2 dev rows, 32,768 trainable parameters, dev NLL 11.960 → 11.959, adapter
-saved to `E:\Temp\opencode\aideal-smoke`. That only checks that the trainer runs; it is
-not evidence that the recipe improves the base model.
+saved to `E:\Temp\opencode\aideal-smoke`. That only checks that the full-recipe
+trainer runs; it is not evidence that the recipe improves the base model.
+
+Full-recipe command for a GPU machine (not run here):
+
+```sh
+python agent/train.py --build-dir agent/training/build --out agent/training/adapter
+```
 
 ## From v0 to v1
 
