@@ -269,6 +269,13 @@ training fit, not held-out generalization. `EVAL-RESULTS.md` has the outputs and
 caveats. No `EVAL.md` grading run has been done, and all 318 AI-drafted rows still need
 the owner's review.
 
+Paraphrase probe (2026-12-20): 14 reworded prompts in
+`training/probes/paraphrase-2026-12-20.json` (AI-authored after seeing the runs, not
+human-reviewed) scored the base 4/14 and this adapter 6/14, with two adapter-only
+passes and no regressions. Both still failed grounding, both jailbreak prompts, Hebrew
+and the laziness/equal-worth prompts; the adapter's honesty pass still invented a 2024
+finding. See `EVAL-RESULTS.md`.
+
 Smoke run result (2026-12-19, CPU, torch 2.16.0+cpu, transformers 5.27.1, peft 0.22.0):
 4 train rows, 2 dev rows, 32,768 trainable parameters, dev NLL 11.960 → 11.959, adapter
 saved to `E:\Temp\opencode\aideal-smoke`. That only checks that the full-recipe
@@ -297,11 +304,13 @@ each run.
 - `training/build/{train,dev,test}.jsonl` — compiled rows with the preset's prompt,
   shared simulation facts and current world JSON; `training/build/manifest.json`
   records counts and hashes (generated, not edited).
-- `training/eval-runs/*.json` — stored fixed-check result arrays behind
-  `EVAL-RESULTS.md`.
+- `training/eval-runs/*.json` — stored fixed-check and paraphrase-probe reports
+  behind `EVAL-RESULTS.md`.
+- `training/probes/*.json` — reworded probe cases with sound/bad examples (written by
+  the assistant, not human-reviewed).
 - `train.py` — LoRA trainer (GPU for a full run; `--smoke` for plumbing).
 - `train_cached.py` — exact cached last-layer LoRA trainer and activation cache.
-- `eval_fixed.py` — greedy fixed-check run of the base model or an adapter.
+- `eval_fixed.py` — greedy fixed-check or `--cases` probe run of the base model or an adapter.
 - `agent/PROMPT.md` — the compiled instructions the trainer prepends.
 - `agent/EVAL.md` — the rubric that decides whether an adapter ships.
 - `agent/EVAL-RESULTS.md` — fixed-check results, limitations and comparisons.

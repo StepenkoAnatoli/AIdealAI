@@ -14,6 +14,10 @@ Run (after node agent/training/build.cjs --write):
   python agent/eval_fixed.py --adapter agent/training/adapter-layer27 \
       --out agent/training/eval-adapter.json
   python agent/eval_fixed.py --out agent/training/eval-base.json
+
+Use --cases with another case file in the same shape to run a probe set:
+  python agent/eval_fixed.py --cases agent/training/probes/paraphrase-2026-12-20.json \
+      --out agent/training/eval-runs/probe.json
 """
 import argparse
 import copy
@@ -91,6 +95,7 @@ def main():
     ap.add_argument("--model", default="Qwen/Qwen3-0.6B")
     ap.add_argument("--adapter", default=None)
     ap.add_argument("--profile", default="overall")
+    ap.add_argument("--cases", default="evals/cases.json")
     ap.add_argument("--max-new-tokens", type=int, default=160)
     ap.add_argument("--limit", type=int, default=0, help="grade only the first N cases (smoke)")
     ap.add_argument("--threads", type=int, default=4)
@@ -105,7 +110,7 @@ def main():
 
     system, world_json = render_context(args.profile, root)
     system = system + world_json
-    cases = json.loads((root / "evals" / "cases.json").read_text(encoding="utf-8"))
+    cases = json.loads((root / args.cases).read_text(encoding="utf-8"))
     if args.limit > 0:
         cases = cases[:args.limit]
 
