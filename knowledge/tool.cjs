@@ -58,7 +58,7 @@ function lessons(lib) {
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir).sort()) {
       if (!/^\d\d-[a-z0-9-]+\.md$/.test(f)) continue;
-      const text = fs.readFileSync(path.join(dir, f), 'utf8');
+      const text = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r\n/g, '\n');
       out.push({ entry: e, file: `${e.dir}/${f}`, name: f, text, fm: frontMatter(text) });
     }
   }
@@ -206,7 +206,7 @@ function check(lib) {
   if (fs.existsSync(path.join(lib.root, 'fields'))) walk('fields');
   for (const [rel, text] of build(lib)) {
     const p = path.join(lib.root, rel);
-    if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== text) err(`${rel}: out of date, run: node knowledge/tool.cjs build`);
+    if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n') !== text) err(`${rel}: out of date, run: node knowledge/tool.cjs build`);
   }
   return errors;
 }
