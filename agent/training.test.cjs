@@ -140,3 +140,20 @@ test('paraphrase probe cases have unique descriptions and sound/bad examples tha
     assert.equal(gradeCase(c, c.examples.bad).pass, false, 'Bad reply passed: ' + c.description);
   }
 });
+
+test('DPO preference pairs have unique ids, train/dev splits and consistent provenance', () => {
+  const pairs = fs.readFileSync(path.join(__dirname, 'training', 'preferences', 'v0-dpo-2026-12-20.jsonl'), 'utf8')
+    .trim().split(/\r?\n/).map(JSON.parse);
+  assert.equal(pairs.length, 24);
+  assert.equal(new Set(pairs.map(r => r.id)).size, 24);
+  assert.equal(pairs.filter(r => r.meta.split === 'train').length, 16);
+  assert.equal(pairs.filter(r => r.meta.split === 'dev').length, 8);
+  for (const r of pairs) {
+    assert.equal(r.preset, 'overall', r.id);
+    assert.equal(r.meta.source, 'drafted', r.id);
+    assert.equal(r.meta.licence, 'project', r.id);
+    assert.ok(r.meta.note && r.meta.note.length > 5, r.id);
+    assert.notEqual(r.chosen, r.rejected, r.id);
+    assert.ok(r.messages.length === 1 && r.messages[0].role === 'user', r.id);
+  }
+});

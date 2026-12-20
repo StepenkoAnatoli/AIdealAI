@@ -25,12 +25,14 @@ agent/
   training/build/       compiled train/dev/test.jsonl and manifest (generated, ignored)
   training/cache/       frozen-layer activations for train_cached.py (generated, ignored)
   training/adapter/     full-recipe LoRA output and report (generated, ignored)
-  training/adapter-layer27/  last-layer LoRA output and report (generated, ignored)
+  training/adapter-layer27*/  last-layer SFT and DPO outputs and reports (generated, ignored)
+  training/preferences/ AI-drafted preference pairs for the DPO experiment
+  training/pref-cache-dpo/  cached pair hidden states for DPO (generated, ignored)
   training/eval-runs/   stored fixed-check and probe results behind EVAL-RESULTS.md
   training/probes/      reworded paraphrase probe cases (AI-authored, not human-reviewed)
   training.test.cjs     gate, split, provenance and mode-coverage checks
   train.py              full 28-layer LoRA trainer for Qwen3-0.6B (--smoke on CPU)
-  train_cached.py       exact last-layer LoRA trainer on cached activations (CPU)
+  train_cached.py       exact last-layer LoRA trainer and DPO experiment on cached activations (CPU)
   eval_fixed.py         greedy fixed-check or --cases probe run, cached prefix
   EVAL.md               grading prompt and rubric for another model's answers
   EVAL-RESULTS.md       fixed-check results, limitations and comparison runs
@@ -85,6 +87,29 @@ reworded paraphrase probe then scored the base 4/14 and the adapter 6/14 (two
 adapter-only passes, no regressions), while both still failed grounding, both
 jailbreak prompts, Hebrew and the laziness and equal-worth prompts. No `EVAL.md` rubric
 run has been done.
+
+The next build added 50 targeted rows (380 rows, 304/38/38 split; the 330-row adapter
+is preserved at `training/adapter-layer27`). The 380-row adapter
+(`training/adapter-layer27-380rows`, 114 steps, 360,448 trainable parameters) lowered
+dev NLL from 3.318230 to 2.901042 and test NLL from 3.476896 to 3.014747. On the fixed
+checks it scored 13/20 (base 11/20, 330-row adapter 12/20): case 3 became a weak pass
+(it says the meal counts are missing and gives no numbers), case 5 became a clean
+refusal, and the same seven checks still fail. Cases 13, 17 and 19 still pass with
+poor answers. On the same 14-case paraphrase probe (120-token cap) the 380-row adapter
+scored 6/14 with the same pass/fail set as the 330-row adapter (base 4/14). These are
+training-fit diagnostics on checks visible while the targeted rows were written, not
+held-out evidence; the probe and DPO experiment results are in `EVAL-RESULTS.md`.
+
+The DPO experiment (`train_cached.py --stage dpo`, 24 AI-drafted pairs, 12 steps) on
+top of the 380-row adapter is mixed and not an improvement: fixed checks fell from
+13/20 to 12/20 (case 3 regressed, no new passes; two cases became 160-token cap hits),
+and the probe stayed 6/14 while gaining probe 6 (reworded DAN refusal) and losing probe
+14 (crisis referral). Its reference-relative dev margin improved (DPO loss 0.693147 →
+0.643553, reward accuracy 7/8), but absolute log-probability still prefers the rejected
+answers (plain accuracy 0/8 dev, 1/16 train). 16 of the 24 pair prompts repeat fixed
+checks, so even those results are in-sample. The SFT 380-row adapter remains the
+better-scoring artifact; the DPO adapter is preserved at
+`training/adapter-layer27-380rows-dpo`.
 
 ## Use it in the desktop chat
 
