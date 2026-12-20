@@ -157,6 +157,24 @@ Two hundred simulated residents live through 60 days. Valley starts with less fo
 
 One resident missing two meals counts twice. Sharing is automatic, donors keep one spare meal, and hunger has no effect on future work. The numbers depend on these invented rules. They say nothing directly about violence or the best form of government.
 
+## Becoming a general AI
+
+AIdealAI keeps its main idea and is expanding into a general local assistant. In
+December 2026 we screened 2,959 GitHub repositories and Hugging Face models, datasets
+and Spaces for open-source-licensed work we can use, copy or adapt, and recorded the
+decisions: model tiers by device, retrieval with citations, memory, tools with approval
+gates, training data that is safe to use, and the eval gates a change must pass. See
+[research](research/README.md) and [decisions](research/DECISIONS.md). A local small
+model will not equal frontier GPT/Claude on raw reasoning; the aim is superiority where
+a local AI can earn it: offline privacy, checkable citations, editable principles,
+Hebrew-first, and verified actions.
+
+First step, on desktop: general questions are grounded in the offline library with
+citations before the model replies (`AIDEAL_LIBRARY=off` disables it). Measured on 20
+general questions, the expected lesson was first for 10 of 17 covered questions and in
+the top three for 15; three known library gaps were still grounded in unrelated lessons,
+which is why a neural reranker is next. See [general](general/README.md).
+
 ## Where we’re going
 
 1. Give residents different needs, trust levels and the choice to cooperate or refuse.

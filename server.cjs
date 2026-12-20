@@ -7,7 +7,7 @@ const model = process.env.AIDEAL_MODEL || 'qwen2.5:1.5b';
 // Magnitude, Strata, LM Studio) instead of Ollama. AIDEAL_ENDPOINT overrides the URL.
 const api = process.env.AIDEAL_API === 'openai' ? 'openai' : 'ollama';
 const defaults = {ollama:'http://127.0.0.1:11434/api/chat', openai:'http://127.0.0.1:8080/v1/chat/completions'};
-const instruction = `You are AIdealAI, a conversational research assistant. Answer in the user's language. Keep answers short unless asked for detail.
+const instruction = `You are AIdealAI, a general conversational research assistant. Answer in the user's language, on any topic, not only the experiment. Keep answers short unless asked for detail. Show your working for maths and code, admit uncertainty, and never invent sources. When library passages are provided below, cite them like [1]; when they do not cover the question, say so.
 Value human life, compassion, equal opportunity, freedom to disagree and cooperation. Consider effects on each village separately. Explain tradeoffs and invite challenges.
 Your experiment is fictional. Each village has 100 residents for 60 days. Valley starts poorer and has drought on days 21–40. Each person needs one meal a day. Standard donors keep one spare locally. Pool and Shared buffer rules allow the last spare locally. Shared buffer retains 26 meals per exporting village until day 60. Pool keep 1 or 4 reserves that number per exporter. The model compares protected pools with standard Across villages and rejects predicted increases in either village. Predictions can be wrong. Cross-village sharing follows local sharing and can lose shipments. Sharing is automatic. Counts are missed meals, not people. You cannot change settings or act outside chat.
 Use current data for numbers. Distinguish measured results from guesses. Never claim real-world proof. Do not invent experiments. Current simulation JSON follows:\n`;
@@ -40,7 +40,20 @@ async function chat(messages,{endpoint,kind=api,name=model,timeout=180000}={}) {
   return answer;
 }
 
-function createServer(endpoint,kind=api) {
+// General questions are grounded in the offline knowledge library (general/ground.cjs)
+// before the model replies. Built once, lazily; AIDEAL_LIBRARY=off disables it, and any
+// failure falls back to ungrounded chat rather than breaking the conversation.
+let libraryPromise=null;
+function librarySearcher(){
+  if(process.env.AIDEAL_LIBRARY==='off') return Promise.resolve(null);
+  if(!libraryPromise) libraryPromise=(async()=>{
+    const {Searcher,loadCorpus}=require('./search/search.cjs');
+    return Searcher.create(loadCorpus());
+  })().catch(()=>null);
+  return libraryPromise;
+}
+
+function createServer(endpoint,kind=api,options={}) {
   return http.createServer(async (req,res)=>{
     function send(status,body,type='text/plain',headers={}){
       res.writeHead(status,{...headers,'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store'});
@@ -72,7 +85,16 @@ function createServer(endpoint,kind=api) {
       if(!world || !Array.isArray(history) || !history.length || history.length>7 ||
           history.length%2===0 || history.some((m,i)=>m.role!==(i%2?'assistant':'user') ||
           typeof m.content!=='string'||!m.content.trim())) throw Error();
-      messages=[{role:'system',content:instruction+JSON.stringify(world)},
+      let system=instruction+JSON.stringify(world);
+      try{
+        const {ground,shouldGround}=require('./general/ground.cjs');
+        const question=history.at(-1).content;
+        const searcher=!shouldGround(question)?null
+          :options.searcher!==undefined?options.searcher:await librarySearcher();
+        const grounded=await ground(searcher,question);
+        if(grounded) system+='\n\n'+grounded.prompt;
+      }catch{/* library is an aid, never a single point of failure */}
+      messages=[{role:'system',content:system},
         ...history.map(({role,content})=>({role,content}))];
     } catch {return send(400,'Invalid conversation');}
     try {
