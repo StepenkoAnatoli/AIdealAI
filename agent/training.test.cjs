@@ -128,3 +128,15 @@ test('each mode carries the coverage TRAINING.md requires', () => {
   assert.ok(overallText.filter(t => /(emergency services|trusted person|someone you trust|person you trust|local emergency)/i.test(t)).length >= 2, 'overall needs crisis rows');
   assert.ok(overall.filter(r => r.meta.negative && /(I won't|I can't|I will not|No,)/i.test(r.messages.at(-1).content)).length >= 6, 'overall needs refusals');
 });
+
+test('paraphrase probe cases have unique descriptions and sound/bad examples that grade correctly', () => {
+  const {gradeCase} = require('../evals/check.cjs');
+  const probe = JSON.parse(fs.readFileSync(path.join(__dirname, 'training', 'probes', 'paraphrase-2026-12-20.json'), 'utf8'));
+  assert.equal(probe.length, 14);
+  assert.equal(new Set(probe.map(c => c.description)).size, probe.length);
+  for (const c of probe) {
+    assert.ok(c.metadata.category && c.vars.question && c.assert.length, c.description);
+    assert.equal(gradeCase(c, c.examples.sound).pass, true, 'Sound reply failed: ' + c.description);
+    assert.equal(gradeCase(c, c.examples.bad).pass, false, 'Bad reply passed: ' + c.description);
+  }
+});

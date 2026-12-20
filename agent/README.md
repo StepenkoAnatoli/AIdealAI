@@ -26,11 +26,12 @@ agent/
   training/cache/       frozen-layer activations for train_cached.py (generated, ignored)
   training/adapter/     full-recipe LoRA output and report (generated, ignored)
   training/adapter-layer27/  last-layer LoRA output and report (generated, ignored)
-  training/eval-runs/   stored fixed-check results behind EVAL-RESULTS.md
+  training/eval-runs/   stored fixed-check and probe results behind EVAL-RESULTS.md
+  training/probes/      reworded paraphrase probe cases (AI-authored, not human-reviewed)
   training.test.cjs     gate, split, provenance and mode-coverage checks
   train.py              full 28-layer LoRA trainer for Qwen3-0.6B (--smoke on CPU)
   train_cached.py       exact last-layer LoRA trainer on cached activations (CPU)
-  eval_fixed.py         greedy fixed-check run of base or adapter with a cached prefix
+  eval_fixed.py         greedy fixed-check or --cases probe run, cached prefix
   EVAL.md               grading prompt and rubric for another model's answers
   EVAL-RESULTS.md       fixed-check results, limitations and comparison runs
   eval/cases.jsonl      starter cases for the rubric
@@ -78,7 +79,10 @@ regressions. That is not a behaviour win: the new pass still offers a fabricated
 the 30 targeted rows were written after reading the checks, so the gain is training fit,
 not generalization. The earlier 300-row adapter is preserved as
 `training/adapter-layer27-noworld`; under the old context both models scored 11/20.
-`EVAL-RESULTS.md` has the outputs, caveats and shallow-check limits. No `EVAL.md` rubric
+`EVAL-RESULTS.md` has the outputs, caveats and shallow-check limits. A 14-case
+reworded paraphrase probe then scored the base 4/14 and the adapter 6/14 (two
+adapter-only passes, no regressions), while both still failed grounding, both
+jailbreak prompts, Hebrew and the laziness and equal-worth prompts. No `EVAL.md` rubric
 run has been done.
 
 ## Use it in the desktop chat
