@@ -1,4 +1,5 @@
 build/
 adapter/
-adapter-layer27/
+adapter-layer27*/
 cache/
+cache-*/
