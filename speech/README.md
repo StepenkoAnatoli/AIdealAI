@@ -25,7 +25,7 @@ Port 8178 keeps the speech server apart from a chat model server on 8080. To use
 - Whisper can mishear names, numbers and mixed languages, so always read the text before sending it.
 - On silence it sometimes writes markers such as `[BLANK_AUDIO]`. AIdealAI removes text in square or round brackets, so a silent recording never becomes a message. Spoken words that Whisper puts in brackets are removed too.
 - Recordings longer than two minutes are refused. The button stops by itself after 60 seconds.
-- Only one recording runs at a time. Changing the world or clearing the chat stops the recording, cancels an upload that has started and throws away words that haven't arrived yet, so nothing from the old conversation lands in the new one.
+- Only one recording runs at a time. Changing the world or clearing the chat stops the recording, cancels an upload that has started, tells whisper-server to stop working on it and throws away words that haven't arrived yet, so nothing from the old conversation lands in the new one.
 - Dictated words are added after what you already typed and never push the message past 2,000 characters. Your own text is never cut. If the words don't all fit, AIdealAI keeps what fits, ending on a whole word, and says how many characters were left out.
 - The Android app doesn't have voice input yet.
 
@@ -35,4 +35,4 @@ whisper.cpp and OpenAI's Whisper models are MIT licensed, so AIdealAI can still 
 
 ## Tests
 
-`node --test speech/speech.test.cjs` checks the WAV format, the `/transcribe` route, the local-only rule, and the Speak button (double presses, failed starts, clearing mid-recording, long Hebrew and Russian dictation) against a stand-in for whisper-server. It needs no microphone, model or download. `node --test chat.test.cjs` runs these checks too.
+`node --test speech/speech.test.cjs` checks the WAV format, the `/transcribe` route, the local-only rule, and the Speak button (double presses, failed starts, clearing mid-recording or mid-transcription, long Hebrew and Russian dictation) against a stand-in for whisper-server. It needs no microphone, model or download. `node --test chat.test.cjs` runs these checks too.

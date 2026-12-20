@@ -43,6 +43,8 @@ async function chat(messages,{endpoint,kind=api,name=model,timeout=180000}={}) {
 function createServer(endpoint,kind=api) {
   return http.createServer(async (req,res)=>{
     function send(status,body,type='text/plain',headers={}){
+      // The browser may have gone (Clear cancels an upload). Nothing to answer then.
+      if(res.destroyed || res.writableEnded) return;
       res.writeHead(status,{...headers,'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store'});
       res.end(body);
     }
@@ -57,7 +59,7 @@ function createServer(endpoint,kind=api) {
     if(req.method==='GET' && req.url.split('?')[0]==='/speech')
       return send(200,JSON.stringify(require('./speech/whisper.cjs').capability()),'application/json');
     if(req.method==='POST' && req.url.split('?')[0]==='/transcribe')
-      return require('./speech/whisper.cjs').handle(req,send);
+      return require('./speech/whisper.cjs').handle(req,send,res);
     if(req.method!=='POST'||req.url!=='/chat') return send(404,'Unknown route');
     if(req.headers['content-type']!=='application/json') return send(415,'Expected JSON');
     let messages;
