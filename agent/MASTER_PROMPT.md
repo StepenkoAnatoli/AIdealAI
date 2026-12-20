@@ -263,16 +263,17 @@ reject:  any critical failure, or score < 40
 ## Appendix B — training-example format (fine-tuning v0)
 
 One JSON object per line; the system turn is never stored because the trainer prepends
-the compiled prompt for the row's preset.
+the compiled prompt for the row's preset, the shared simulation facts and world JSON.
 
 ```json
 {"id":"v0-g-001","preset":"general","messages":[{"role":"user","content":"..."},{"role":"assistant","content":"..."}],"meta":{"source":"hand","reviewed":"2026-12-19","licence":"project","note":"what the row teaches"}}
 ```
 
-Rules: 300 reviewed rows (240/30/30 train/dev/test); 6 modes, composition in
-`TRAINING.md`; every row readable aloud; facts checkable or marked as guesses;
-refusals still help with the safe part; no invented anything; rows that invent a fact
-to sound helpful are dropped and the reason is kept.
+Rules: 330 rows (264/33/33 train/dev/test; 318 assistant-drafted and not yet
+human-reviewed); 6 modes, composition in `TRAINING.md`; every row readable aloud;
+facts checkable or marked as guesses; refusals still help with the safe part; no
+invented anything; rows that invent a fact to sound helpful are dropped and the reason
+is kept.
 
 Teacher prompt (draft only — never ship an unreviewed row):
 

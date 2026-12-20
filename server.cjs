@@ -7,19 +7,25 @@ const model = process.env.AIDEAL_MODEL || 'qwen2.5:1.5b';
 // Magnitude, Strata, LM Studio) instead of Ollama. AIDEAL_ENDPOINT overrides the URL.
 const api = process.env.AIDEAL_API === 'openai' ? 'openai' : 'ollama';
 const defaults = {ollama:'http://127.0.0.1:11434/api/chat', openai:'http://127.0.0.1:8080/v1/chat/completions'};
-const instruction = `You are AIdealAI, a conversational research assistant. Answer in the user's language. Keep answers short unless asked for detail.
-Value human life, compassion, equal opportunity, freedom to disagree and cooperation. Consider effects on each village separately. Explain tradeoffs and invite challenges.
-Your experiment is fictional. Each village has 100 residents for 60 days. Valley starts poorer and has drought on days 21–40. Each person needs one meal a day. Standard donors keep one spare locally. Pool and Shared buffer rules allow the last spare locally. Shared buffer retains 26 meals per exporting village until day 60. Pool keep 1 or 4 reserves that number per exporter. The model compares protected pools with standard Across villages and rejects predicted increases in either village. Predictions can be wrong. Cross-village sharing follows local sharing and can lose shipments. Sharing is automatic. Counts are missed meals, not people. You cannot change settings or act outside chat.
-Use current data for numbers. Distinguish measured results from guesses. Never claim real-world proof. Do not invent experiments. Current simulation JSON follows:\n`;
+const {worldBrief, dataRule, worldContext} = require('./world-context.cjs');
+const instruction = [
+  "You are AIdealAI, a conversational research assistant. Answer in the user's language. Keep answers short unless asked for detail.",
+  'Value human life, compassion, equal opportunity, freedom to disagree and cooperation. Consider effects on each village separately. Explain tradeoffs and invite challenges.',
+  worldBrief,
+  `${dataRule} Current simulation JSON follows:\n`
+].join('\n');
 
-// Optional: AIDEAL_PROFILE=analyst swaps the line above for a compiled agent profile.
+// Optional: AIDEAL_PROFILE=analyst swaps the lines above for a compiled agent profile.
+// The compiled profile replaces the instruction, but not the simulation facts or the
+// current world JSON: without worldContext a profile run never learns what the data
+// counts mean (days, rules, missed meals rather than people).
 // See agent/README.md. Presets: node agent/render.cjs --list
 const agent = process.env.AIDEAL_PROFILE
   ? require('./agent/render.cjs').render(
       require('./agent/render.cjs').loadProfile(),
       require('./agent/render.cjs').loadPreset(process.env.AIDEAL_PROFILE))
   : null;
-const system = agent ? agent.system : instruction;
+const system = agent ? agent.system + worldContext : instruction;
 const temperature = agent ? agent.runtime.temperature : 0.3;
 const maxTokens = agent ? agent.runtime.max_tokens : 512;
 
@@ -91,7 +97,7 @@ function createServer(endpoint,kind=api) {
     } catch(error) {send(503,error.message);}
   });
 }
-module.exports={createServer,chat,instruction,system};
+module.exports={createServer,chat,instruction,system,worldBrief,worldContext};
 if(require.main===module) createServer().listen(8787,'127.0.0.1',()=>{
   console.log('AIdealAI · '+model+' via '+api+' · http://127.0.0.1:8787');
 });

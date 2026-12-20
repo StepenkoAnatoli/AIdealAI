@@ -3,18 +3,20 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
+const {execFileSync} = require('node:child_process');
 const {loadProfile, listPresets, loadPreset, render} = require('./render.cjs');
 const build = require('./training/build.cjs');
 
 const rows = build.loadRows();
 
-test('v0 dataset passes the gate: 300 rows, composition, dedup and provenance', () => {
+test('v0 dataset passes the gate: 330 rows, composition, dedup and provenance', () => {
   const {problems, counts} = build.validate(rows);
   assert.deepEqual(problems, []);
-  assert.equal(rows.length, 300);
+  assert.equal(rows.length, 330);
   assert.deepEqual(counts, build.EXPECTED);
   const ids = new Set(rows.map(r => r.id));
-  assert.equal(ids.size, 300);
+  assert.equal(ids.size, 330);
   for (const row of rows) {
     assert.ok(row.meta.note, `${row.id} has no meta.note`);
     if (row.meta.source === 'drafted') {
@@ -23,7 +25,7 @@ test('v0 dataset passes the gate: 300 rows, composition, dedup and provenance', 
   }
 });
 
-test('split.json is the frozen, stratified 240/30/30 split', () => {
+test('split.json is the frozen, stratified 264/33/33 split', () => {
   const split = build.assignSplit(rows);
   const frozen = JSON.parse(fs.readFileSync(build.SPLIT_FILE, 'utf8'));
   assert.deepEqual(frozen, split, 'dataset changed since split.json was frozen; review before re-splitting');
@@ -56,19 +58,33 @@ test('test and dev are disjoint from train by hash and by opening words', () => 
   }
 });
 
-test('compiled rows carry the rendered prompt plus the world JSON and no system turn is stored in data', () => {
+test('compiled rows carry the rendered prompt, simulation facts and world JSON with no system turn stored in data', () => {
   const split = build.assignSplit(rows);
   const buckets = build.buildSplits(rows, split);
   const profile = loadProfile();
   for (const [where, list] of Object.entries(buckets)) {
     assert.equal(list.length, build.SPLIT_TARGET[where], `${where} size`);
     for (const row of list) {
-      assert.equal(row.system, render(profile, loadPreset(row.preset)).system + build.WORLD_JSON, `${row.id} system prompt drift`);
+      assert.equal(row.system, render(profile, loadPreset(row.preset)).system + build.WORLD_CONTEXT + build.WORLD_JSON, `${row.id} system prompt drift`);
       assert.ok(row.messages.every(m => m.role === 'user' || m.role === 'assistant'), `${row.id} stores a system turn`);
       assert.equal(row.messages[0].role, 'user', `${row.id} does not start with the user`);
+      assert.ok(row.system.includes('Counts are missed meals, not people'), `${row.id} system lost the simulation facts`);
       assert.ok(row.system.endsWith(build.WORLD_JSON), `${row.id} system does not end with the world JSON`);
     }
   }
+});
+
+test('the compiled overall system equals what the desktop app sends with AIDEAL_PROFILE=overall', () => {
+  const script = "const {system}=require('./server.cjs');" +
+    "process.stdout.write(system+JSON.stringify(require('./evals/world.json')))";
+  const out = execFileSync(process.execPath, ['-e', script], {
+    cwd: path.join(build.HERE, '..', '..'),
+    env: {...process.env, AIDEAL_PROFILE: 'overall'},
+    encoding: 'utf8',
+    maxBuffer: 4 * 1024 * 1024
+  });
+  const compiled = build.buildSplits(rows, build.assignSplit(rows)).train.find(r => r.preset === 'overall');
+  assert.equal(compiled.system, out);
 });
 
 test('all six presets are inside the train split and the test split', () => {

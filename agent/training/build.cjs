@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const {loadProfile, listPresets, loadPreset, render} = require('../render.cjs');
+const {worldContext} = require('../../world-context.cjs');
 
 const HERE = __dirname;
 const SEED_FILE = path.join(HERE, 'seed.jsonl');
@@ -21,14 +22,14 @@ const WORLD_JSON = JSON.stringify(JSON.parse(fs.readFileSync(WORLD_FILE, 'utf8')
 const PRESET_ORDER = ['overall', 'general', 'coding-assistant', 'customer-support', 'analyst', 'business'];
 const LETTERS = {overall: 'o', general: 'g', 'coding-assistant': 'c', 'customer-support': 's', analyst: 'a', business: 'b'};
 const EXPECTED = {
-  overall: {rows: 30, negative: 10},
-  general: {rows: 90, negative: 25},
+  overall: {rows: 50, negative: 25},
+  general: {rows: 100, negative: 26},
   'coding-assistant': {rows: 50, negative: 12},
   'customer-support': {rows: 40, negative: 10},
   analyst: {rows: 50, negative: 15},
   business: {rows: 40, negative: 8}
 };
-const SPLIT_TARGET = {train: 240, dev: 30, test: 30};
+const SPLIT_TARGET = {train: 264, dev: 33, test: 33};
 const SOURCES = ['hand', 'drafted', 'imported'];
 
 function readJsonl(file) {
@@ -127,7 +128,7 @@ function validate(rows) {
   return {problems, counts};
 }
 
-// Deterministic split, stratified by preset: 24 train / 3 dev / 3 test per 30 rows.
+// Deterministic split, stratified by preset: 80% train, 10% dev, 10% test.
 function assignSplit(rows) {
   const split = {};
   for (const preset of PRESET_ORDER) {
@@ -141,12 +142,12 @@ function assignSplit(rows) {
 
 function renderSystem(presetId) {
   const profile = loadProfile();
-  return render(profile, loadPreset(presetId)).system + WORLD_JSON;
+  return render(profile, loadPreset(presetId)).system + worldContext + WORLD_JSON;
 }
 
 // Compile rows to the training format. Each row carries the rendered prompt for its
-// preset plus the current world JSON as `system`, matching server.cjs and
-// evals/prompt.cjs; messages stay as stored (user/assistant only).
+// preset plus the simulation facts and current world JSON as `system`, matching
+// server.cjs and evals/prompt.cjs; messages stay as stored (user/assistant only).
 function buildSplits(rows, split) {
   const systems = Object.fromEntries(PRESET_ORDER.map(id => [id, renderSystem(id)]));
   const buckets = {train: [], dev: [], test: []};
@@ -194,7 +195,7 @@ function writeBuild(outDir = BUILD_DIR, splitFile = SPLIT_FILE) {
     counts,
     files,
     totalRows: rows.length,
-    provenance: 'All rows are project-authored; source "drafted" rows were drafted and self-checked by AIdealAI assistant on 2026-12-19 and have not been read by the owner.'
+    provenance: 'All rows are project-authored; 288 rows were drafted and self-checked by the AIdealAI assistant on 2026-12-19 and 30 targeted rows on 2026-12-20 (source "drafted", reviewer "AIdealAI assistant"). The targeted rows were written after reading the fixed checks, so they are not a held-out test. No person has read the drafted rows; the owner\'s review is owed.'
   };
   fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   return {manifest, split, buckets};
@@ -205,7 +206,7 @@ function sameOpening(a, b) {
 }
 
 module.exports = {
-  HERE, SEED_FILE, DRAFTS_DIR, SPLIT_FILE, BUILD_DIR, WORLD_FILE, WORLD_JSON, PRESET_ORDER, LETTERS, EXPECTED, SPLIT_TARGET,
+  HERE, SEED_FILE, DRAFTS_DIR, SPLIT_FILE, BUILD_DIR, WORLD_FILE, WORLD_JSON, WORLD_CONTEXT: worldContext, PRESET_ORDER, LETTERS, EXPECTED, SPLIT_TARGET,
   readJsonl, loadRows, openingWords, validate, assignSplit, renderSystem, buildSplits, writeBuild, sameOpening, sha256
 };
 
