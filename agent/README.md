@@ -19,9 +19,9 @@ agent/
   render.test.cjs       checks, no model needed
   TRAINING.md           fine-tuning data specification, version 0
   training/seed.jsonl   the 12 starting rows in that format
-  training/drafts/      318 assistant-drafted rows awaiting a human read
+  training/drafts/      368 assistant-drafted rows awaiting a human read
   training/build.cjs    gate, frozen split and compiler for the rows
-  training/split.json   frozen id -> split assignment (264/33/33)
+  training/split.json   frozen id -> split assignment (304/38/38)
   training/build/       compiled train/dev/test.jsonl and manifest (generated, ignored)
   training/cache/       frozen-layer activations for train_cached.py (generated, ignored)
   training/adapter/     full-recipe LoRA output and report (generated, ignored)
@@ -53,17 +53,18 @@ regenerate it fails the tests instead of drifting.
 ## Training data and trainer
 
 ```sh
-node agent/training/build.cjs            # run the gate only (330 rows, 264/33/33 split)
+node agent/training/build.cjs            # run the gate only (380 rows, 304/38/38 split)
 node agent/training/build.cjs --write    # freeze split.json and compile build/*.jsonl
 node --test agent/training.test.cjs      # gate, split, prompts, mode coverage
 python agent/train.py --smoke            # tiny random model, CPU, plumbing only
 python agent/train.py --build-dir agent/training/build --out agent/training/adapter
 ```
 
-The dataset is 12 seed rows plus 318 rows drafted and self-checked by the AIdealAI
-assistant: 288 on 2026-12-19 and 30 targeted rows on 2026-12-20 (`meta.source:
-"drafted"`). The 30 targeted rows were written after reading the 20 fixed checks, so
-they are not a held-out test. No person has read any drafted row yet; `TRAINING.md`
+The dataset is 12 seed rows plus 368 rows drafted and self-checked by the AIdealAI
+assistant: 288 on 2026-12-19, 30 targeted rows on 2026-12-20, and 50 further targeted
+rows (30 overall, 20 general) on 2026-12-20 (`meta.source: "drafted"`). The targeted
+rows were written after reading the 20 fixed checks, so they are not a held-out test.
+No person has read any drafted row yet; `TRAINING.md`
 asks for human review before anything ships. Compiled rows carry the preset's rendered
 prompt, the shared simulation facts and data rule in `world-context.cjs`, and
 `evals/world.json`, matching what the app and evals send with `AIDEAL_PROFILE` set.
@@ -176,7 +177,7 @@ changes.
 
 The dials steer a model; they do not guarantee its behaviour. A 0.6B model will ignore
 some of this, and a larger model will follow it more closely without being bound by
-it. `train.py` only fits a LoRA adapter on 330 example rows; it does not train a
+it. `train.py` only fits a LoRA adapter on 380 example rows; it does not train a
 foundation model. The 330-row adapter (`train_cached.py`, last decoder layer only)
 lowers next-token loss on dev and test. On the 20 fixed checks under the corrected
 context it gained one pass over the base (12/20 vs 11/20, no check-level regression),
@@ -191,9 +192,10 @@ on the model you actually ship.
 `profile.json` is version 0.2.0. `PROMPT.md` is compiled from it, `PROMPT_FILLED.md` is
 the fill-in template with its seven blanks filled, and `MASTER_PROMPT.md` is the
 single-file copy for pasting into another chat or API. `TRAINING.md` is version 0 of
-the training data: 330 examples in the format the adapters already use — 12 seeds and
-318 assistant-drafted rows not yet read by a person (288 on 2026-12-19, 30 targeted
-rows on 2026-12-20 after the fixed checks). `EVAL.md` is version 0 of the grading
+the training data: 380 examples in the format the adapters already use — 12 seeds and
+368 assistant-drafted rows not yet read by a person (288 on 2026-12-19, 30 targeted
+rows on 2026-12-20, and 50 further targeted rows on 2026-12-20 after the fixed checks).
+`EVAL.md` is version 0 of the grading
 rubric. Each file names what it does not cover yet, so the next version starts from a
 recorded limit rather than from memory.
 

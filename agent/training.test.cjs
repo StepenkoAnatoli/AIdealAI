@@ -10,13 +10,13 @@ const build = require('./training/build.cjs');
 
 const rows = build.loadRows();
 
-test('v0 dataset passes the gate: 330 rows, composition, dedup and provenance', () => {
+test('v0 dataset passes the gate: 380 rows, composition, dedup and provenance', () => {
   const {problems, counts} = build.validate(rows);
   assert.deepEqual(problems, []);
-  assert.equal(rows.length, 330);
+  assert.equal(rows.length, 380);
   assert.deepEqual(counts, build.EXPECTED);
   const ids = new Set(rows.map(r => r.id));
-  assert.equal(ids.size, 330);
+  assert.equal(ids.size, 380);
   for (const row of rows) {
     assert.ok(row.meta.note, `${row.id} has no meta.note`);
     if (row.meta.source === 'drafted') {
@@ -25,7 +25,7 @@ test('v0 dataset passes the gate: 330 rows, composition, dedup and provenance', 
   }
 });
 
-test('split.json is the frozen, stratified 264/33/33 split', () => {
+test('split.json is the frozen, stratified 304/38/38 split', () => {
   const split = build.assignSplit(rows);
   const frozen = JSON.parse(fs.readFileSync(build.SPLIT_FILE, 'utf8'));
   assert.deepEqual(frozen, split, 'dataset changed since split.json was frozen; review before re-splitting');
