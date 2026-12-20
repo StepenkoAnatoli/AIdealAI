@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Generate text with AIdealAI's own tiny model. Usage: python3 model/generate.py "User: ... AIdealAI:" """
+import os, sys
+import torch
+import torch.nn.functional as F
+from train import TinyLM
+import sentencepiece as spm
+
+path = os.path.join(os.path.dirname(__file__), "build", "aideal-tiny-v0.pt")
+ckpt = torch.load(path, map_location="cpu", weights_only=False)
+vocab, ctx = ckpt["vocab"], ckpt["ctx"]
+sp = spm.SentencePieceProcessor(model_file=os.path.join(os.path.dirname(__file__), "build", "tokenizer.model"))
+model = TinyLM(len(vocab), ctx=ctx)
+model.load_state_dict(ckpt["state"]); model.eval()
+prompt = sys.argv[1] if len(sys.argv) > 1 else "User: What are your principles?\nAIdealAI:"
+ids = sp.encode(prompt)
+out = []
+with torch.no_grad():
+    for _ in range(80):
+        x = torch.tensor([ids[-ctx:]])
+        logits = model(x)[0, -1] / 0.8
+        nxt = torch.multinomial(F.softmax(logits, -1), 1).item()
+        ids.append(nxt); out.append(nxt)
+text = sp.decode(out)
+for stop in ["\nUser:", "\n\n"]:
+    if stop in text: text = text.split(stop)[0]
+print(prompt + text.strip())
