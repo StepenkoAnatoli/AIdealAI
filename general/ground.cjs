@@ -19,8 +19,10 @@ const SIMULATION = /\b(village|valley|hill|missed meals|simulation|simulated|dro
 function shouldGround(question) {
   const q = String(question || '').trim();
   if (!q || GREETING.test(q) || SIMULATION.test(q)) return false;
-  // Need at least two content words for retrieval to mean anything.
-  return tokenize(q).length >= 2;
+  // Need at least two content words for retrieval to mean anything. Hebrew words count:
+  // the library tokenizer is English, but a multilingual embedder can still retrieve.
+  const hebrew = q.match(/[\u0590-\u05FF]{2,}/g) || [];
+  return tokenize(q).length + hebrew.length >= 2;
 }
 
 function truncate(text, max) {
@@ -50,17 +52,22 @@ function formatGrounding(passages, { maxChars = 2400 } = {}) {
  * BM25 score must be positive. Without a gate, hybrid search always returns *something*,
  * and irrelevant passages make small models worse, not smarter.
  */
-async function ground(searcher, question, { limit = 3, maxChars = 2400 } = {}) {
+async function ground(searcher, question, { limit = 3, maxChars = 2400, mode = 'hybrid', minScore = null } = {}) {
   if (!searcher || !shouldGround(question)) return null;
-  const hits = await searcher.search(question, { mode: 'hybrid', limit });
+  const hits = await searcher.search(question, { mode, limit });
   if (!hits.length) return null;
+  // Score gate (neural embedders): below minScore the library probably does not cover
+  // this, so abstain instead of grounding in the least-irrelevant lesson. The threshold
+  // is model-specific; general/BAKEOFF.md records how the default was chosen.
+  if (minScore !== null && hits[0].score !== null && hits[0].score < minScore) return null;
   const queryTokens = new Set(tokenize(question));
   const relevant = hits.filter((h) => {
+    if (minScore !== null && h.score !== null) return h.score >= minScore;
     const passageTokens = new Set(tokenize(`${h.title} ${h.section} ${h.passage}`));
     return [...queryTokens].some((t) => passageTokens.has(t));
   });
   if (!relevant.length) return null;
-  if (searcher.bm25) {
+  if (minScore === null && searcher.bm25 && queryTokens.size) {
     const scores = searcher.bm25.scores(tokenize(question));
     if (Math.max(...scores) <= 0) return null;
   }

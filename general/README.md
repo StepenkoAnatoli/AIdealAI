@@ -30,11 +30,14 @@ or cooking lesson yet):
   the relevance gate (query-word overlap) is too weak to abstain. The prompt's
   "say the library does not cover it" instruction is currently the only defence.
 
-That failure is the point of measuring: the next step (DECISIONS.md P0) is a neural
-embedding + reranker bake-off (BGE-M3 / Qwen3-Embedding-0.6B / multilingual-e5-small,
-bge-reranker-v2-m3) with an EN/HE golden set and a false-ground budget, before this
-wiring is trusted on the phone. Hebrew questions are not grounded yet: the library and
-its tokenizer are English, so Hebrew needs the multilingual embedding first.
+That failure is the point of measuring. The bake-off that followed is in
+[`BAKEOFF.md`](BAKEOFF.md): on a 127-question EN/HE golden set, BGE-M3 (desktop,
+569 MB) reaches Hebrew Recall@1 0.65 vs 0.06 for BM25+LSA, and an abstention
+threshold of 0.52 keeps false-grounding near 1/13; multilingual-e5-small (118 MB)
+is the phone candidate at threshold 0.82. Neural grounding is opt-in on desktop
+(`AIDEAL_EMBED=Xenova/bge-m3 node server.cjs`); without it, BM25+LSA and no
+download. Hebrew questions can now ground through the multilingual embedder;
+Android wiring and on-device tests are still to do.
 
 ## Checks
 

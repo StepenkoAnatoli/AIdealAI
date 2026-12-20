@@ -44,7 +44,7 @@ async function miniLM({ models, model = MINILM, batch = 32, cache = path.join(__
   const embed = async (texts) => {
     const out = [];
     for (let i = 0; i < texts.length; i += batch) {
-      const t = await extract(texts.slice(i, i + batch), { pooling: 'mean', normalize: true });
+      const t = await extract(texts.slice(i, i + batch).map((x) => x.slice(0, 2000)), { pooling: 'mean', normalize: true });
       const [n, d] = t.dims;
       for (let r = 0; r < n; r++) out.push(Float32Array.from(t.data.subarray(r * d, (r + 1) * d)));
     }
@@ -89,4 +89,52 @@ async function bgeReranker({ models, model = RERANKER } = {}) {
   };
 }
 
-module.exports = { miniLM, bgeReranker, MINILM, RERANKER };
+// Per-model query/passage prefixes and pooling, from each model card. Getting these
+// wrong silently halves retrieval quality, so they live beside the loader.
+function recipe(model) {
+  if (/e5/i.test(model)) return { query: (q) => 'query: ' + q, passage: (p) => 'passage: ' + p, pooling: 'mean' };
+  if (/Qwen3-Embedding/i.test(model)) return {
+    query: (q) => 'Instruct: Given a question, retrieve relevant passages that answer the question\nQuery: ' + q,
+    passage: (p) => p, pooling: 'last_token',
+  };
+  if (/bge-m3/i.test(model)) return { query: (q) => q, passage: (p) => p, pooling: 'cls' };
+  return { query: (q) => q, passage: (p) => p, pooling: 'mean' };
+}
+
+/** Any Transformers.js feature-extraction model as a Searcher embedder, vectors cached. */
+async function embeddingModel({ models, model, dtype = 'q8', batch = 4, cache = path.join(__dirname, 'build') } = {}) {
+  const { pipeline } = await transformers(models);
+  const extract = await load(model, models, () => pipeline('feature-extraction', model, { dtype }));
+  const { query, passage, pooling } = recipe(model);
+  const embed = async (texts) => {
+    const out = [];
+    for (let i = 0; i < texts.length; i += batch) {
+      const t = await extract(texts.slice(i, i + batch).map((x) => x.slice(0, 2000)), { pooling, normalize: true, truncation: true, max_length: 512 });
+      const [n, d] = t.dims;
+      for (let r = 0; r < n; r++) out.push(Float32Array.from(t.data.subarray(r * d, (r + 1) * d)));
+    }
+    return out;
+  };
+  return {
+    name: model,
+    async embedDocs(texts) {
+      const prefixed = texts.map(passage);
+      const key = crypto.createHash('sha256').update(model + dtype + pooling).update(JSON.stringify(prefixed)).digest('hex').slice(0, 16);
+      const file = path.join(cache, `vectors-${key}.f32`);
+      if (fs.existsSync(file)) {
+        const all = new Float32Array(new Uint8Array(fs.readFileSync(file)).buffer);
+        const d = all.length / texts.length;
+        if (Number.isInteger(d)) return texts.map((_, i) => all.slice(i * d, (i + 1) * d));
+      }
+      const vectors = await embed(prefixed);
+      fs.mkdirSync(cache, { recursive: true });
+      const flat = new Float32Array(vectors.reduce((n, v) => n + v.length, 0));
+      let o = 0; for (const v of vectors) { flat.set(v, o); o += v.length; }
+      fs.writeFileSync(file, Buffer.from(flat.buffer));
+      return vectors;
+    },
+    embedQuery: async (text) => (await embed([query(text)]))[0],
+  };
+}
+
+module.exports = { miniLM, bgeReranker, embeddingModel, recipe, MINILM, RERANKER };

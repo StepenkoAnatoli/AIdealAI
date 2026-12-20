@@ -39,3 +39,10 @@ test('formatGrounding caps total size and numbers passages', () => {
   assert.match(out, /\[1\] A — S/);
   assert.ok(out.length < 1200, `prompt too long: ${out.length}`);
 });
+
+test('abstains below a score threshold and grounds Hebrew questions', async () => {
+  const searcher = await Searcher.create(rows);
+  assert.equal(shouldGround('איך מטוסים נשארים באוויר?'), true);
+  const g = await ground(searcher, 'How does a wing make lift?', { minScore: 0.99 });
+  assert.equal(g, null);
+});

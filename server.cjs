@@ -48,9 +48,27 @@ function librarySearcher(){
   if(process.env.AIDEAL_LIBRARY==='off') return Promise.resolve(null);
   if(!libraryPromise) libraryPromise=(async()=>{
     const {Searcher,loadCorpus}=require('./search/search.cjs');
+    // AIDEAL_EMBED=<Transformers.js model> uses neural vectors (see general/BAKEOFF.md);
+    // without it, model-free BM25+LSA. First neural run downloads the model and embeds
+    // the library once, then caches vectors in search/build/.
+    if(process.env.AIDEAL_EMBED){
+      const {embeddingModel}=require('./search/neural.cjs');
+      const embedder=await embeddingModel({model:process.env.AIDEAL_EMBED,models:process.env.AIDEAL_EMBED_MODELS});
+      return Searcher.create(loadCorpus(),{embedder});
+    }
     return Searcher.create(loadCorpus());
   })().catch(()=>null);
   return libraryPromise;
+}
+// Neural grounding: vector mode (hybrid BM25 hurts Hebrew) with an abstention threshold.
+// Default chosen in general/BAKEOFF.md for multilingual-e5-small; override per model.
+function groundOptions(){
+  if(!process.env.AIDEAL_EMBED) return {};
+  const t=Number(process.env.AIDEAL_GROUND_THRESHOLD);
+  // Abstention thresholds are model-specific (cosine scales differ); measured in
+  // general/BAKEOFF.md. BGE-M3 separates gaps far better than e5-small.
+  const fallback=/bge-m3/i.test(process.env.AIDEAL_EMBED)?0.52:0.82;
+  return {mode:'vector',minScore:Number.isFinite(t)&&process.env.AIDEAL_GROUND_THRESHOLD? t:fallback};
 }
 
 function createServer(endpoint,kind=api,options={}) {
@@ -91,7 +109,7 @@ function createServer(endpoint,kind=api,options={}) {
         const question=history.at(-1).content;
         const searcher=!shouldGround(question)?null
           :options.searcher!==undefined?options.searcher:await librarySearcher();
-        const grounded=await ground(searcher,question);
+        const grounded=await ground(searcher,question,options.ground||groundOptions());
         if(grounded) system+='\n\n'+grounded.prompt;
       }catch{/* library is an aid, never a single point of failure */}
       messages=[{role:'system',content:system},
