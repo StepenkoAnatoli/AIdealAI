@@ -234,14 +234,14 @@ def unwrap_base(model):
     return model.base_model.model if hasattr(model, "base_model") and hasattr(model.base_model, "model") else model
 
 
-def cached_layer_nll(model, prefix_hidden, suffix_hidden, suffix_labels, layer_index, device):
-    """Exact last-layer NLL from cached layer-input hidden states.
+def cached_layer_logits(model, prefix_hidden, suffix_hidden, suffix_labels, layer_index, device):
+    """Run the last decoder layer over cached layer-input hidden states.
 
-    prefix_hidden: (1, Lp, D) at input of layer_index
-    suffix_hidden: (1, Ls, D) at input of layer_index
-    suffix_labels: (Ls,) with -100 ignored; suffix_labels[0] must be -100
-    Works with a plain Qwen3ForCausalLM or a PEFT-wrapped one (LoRA weights on
-    layer_index are used whenever present).
+    Returns (logits, targets) for the labelled suffix positions only: a label
+    at suffix index k>=1 is predicted by hidden state k-1. Works with a plain
+    Qwen3ForCausalLM or a PEFT-wrapped one (LoRA weights on layer_index are
+    used whenever present). prefix_hidden: (1, Lp, D); suffix_hidden: (1, Ls, D);
+    suffix_labels: (Ls,) with -100 ignored; suffix_labels[0] must be -100.
     """
     import torch
     import torch.nn.functional as F
@@ -312,7 +312,28 @@ def cached_layer_nll(model, prefix_hidden, suffix_hidden, suffix_labels, layer_i
     selected = hidden[:, positions, :]
     selected = outer.norm(selected)
     logits = base.lm_head(selected)
+    return logits, targets
+
+
+def cached_layer_nll(model, prefix_hidden, suffix_hidden, suffix_labels, layer_index, device):
+    """Exact last-layer NLL from cached layer-input hidden states."""
+    import torch
+    import torch.nn.functional as F
+
+    logits, targets = cached_layer_logits(
+        model, prefix_hidden, suffix_hidden, suffix_labels, layer_index, device)
     return F.cross_entropy(logits.reshape(-1, logits.size(-1)), targets.reshape(-1))
+
+
+def cached_layer_logprob(model, prefix_hidden, suffix_hidden, suffix_labels, layer_index, device):
+    """Sum of target-token log-probabilities under the current (LoRA) last layer."""
+    import torch
+    import torch.nn.functional as F
+
+    logits, targets = cached_layer_logits(
+        model, prefix_hidden, suffix_hidden, suffix_labels, layer_index, device)
+    logp = F.log_softmax(logits.reshape(-1, logits.size(-1)), dim=-1)
+    return logp.gather(-1, targets.reshape(-1, 1)).sum()
 
 
 def evaluate_nll(model, rows, prefix_cache, suffix_cache, layer_index, device, disable_adapter=False):
@@ -475,6 +496,200 @@ def load_suffix_cache(cache_dir, split, rows):
         item = torch.load(suffix_file(cache_dir, split, row["id"]), map_location="cpu", weights_only=True)
         out[row["id"]] = {"hidden": item["hidden"].unsqueeze(0), "labels": item["labels"]}
     return out
+
+
+# ---------------------------------------------------------------------------
+# Preference pairs (DPO on the same cached last-layer representation)
+# ---------------------------------------------------------------------------
+
+def preference_system(build_dir, preset):
+    """Return the compiled system prompt for a preset from the built dataset."""
+    for split in ("train", "dev", "test"):
+        path = Path(build_dir) / f"{split}.jsonl"
+        if not path.exists():
+            continue
+        for row in T.read_jsonl(path):
+            if row["preset"] == preset:
+                if not row.get("system"):
+                    raise RuntimeError(f"{row['id']}: empty compiled system prompt")
+                return row["system"]
+    raise SystemExit(f"No compiled build row with preset {preset!r} in {build_dir}")
+
+
+def split_preference(tokenizer, system, pair, side):
+    """Prefix/suffix ids and labels for one side (chosen or rejected) of a pair."""
+    if side not in ("chosen", "rejected"):
+        raise ValueError(side)
+    text = pair.get(side)
+    if not isinstance(text, str) or not text:
+        raise SystemExit(f"{pair.get('id')}: empty {side} response")
+    row = {
+        "id": f"{pair['id']}/{side}",
+        "preset": pair["preset"],
+        "system": system,
+        "messages": list(pair["messages"]) + [{"role": "assistant", "content": text}],
+    }
+    return split_row(tokenizer, row)
+
+
+def pref_side_file(pref_cache, pair_id, side):
+    return Path(pref_cache) / "pairs" / safe_name(pair_id) / f"{side}.pt"
+
+
+def ensure_preference_cache(args, tokenizer, base, pairs, build, cache_dir, pref_cache,
+                            layer_index, device):
+    """Cache layer-input hidden states for chosen and rejected suffixes.
+
+    Uses frozen layers 0..26 of the base model with a prefix KV cache; the
+    prefix hidden state must match the prefix file written by --stage cache.
+    """
+    import torch
+    pref_cache = Path(pref_cache)
+    pairs_sha = file_sha256(args.pairs)
+    hashes = build_hashes(build, ("train", "dev", "test"))
+    meta_path = pref_cache / "meta.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else None
+    expected = {
+        "format": "aideal-pref-pairs-v1",
+        "model": args.model,
+        "layer_index": layer_index,
+        "hidden_size": base.config.hidden_size,
+        "pairs_sha256": pairs_sha,
+    }
+    if meta is not None:
+        for key, value in expected.items():
+            if meta.get(key) != value:
+                raise SystemExit(
+                    f"Preference cache mismatch for {key}: cache has {meta.get(key)!r}, "
+                    f"need {value!r}. Use a new --pref-cache or delete the old one.")
+        cached_build = meta.get("build_sha256") or {}
+        for split, digest in hashes.items():
+            if cached_build.get(split) != digest:
+                raise SystemExit(
+                    f"Preference cache is stale for {split}.jsonl (compiled system prompt changed); "
+                    "use a new --pref-cache or delete the old one.")
+    pending = [(pair, side) for pair in pairs for side in ("chosen", "rejected")
+               if not pref_side_file(pref_cache, pair["id"], side).exists()]
+    if not pending and meta is not None:
+        print(f"preference cache: {2 * len(pairs)} sides already cached", flush=True)
+        return
+    systems = {}
+    for pair in pairs:
+        preset = pair["preset"]
+        if preset not in systems:
+            systems[preset] = preference_system(build, preset)
+    outer = base.model
+    full_layers, full_norm = outer.layers, outer.norm
+    outer.layers = type(full_layers)(list(full_layers)[:layer_index])
+    outer.norm = torch.nn.Identity()
+    base.eval()
+    started = time.time()
+    totals = {"pair_sides": 0, "suffix_tokens": 0, "prefix_runs": 0}
+    try:
+        with torch.no_grad():
+            by_preset = {}
+            for pair, side in pending:
+                by_preset.setdefault(pair["preset"], []).append((pair, side))
+            for preset in sorted(by_preset):
+                first_pair, first_side = by_preset[preset][0]
+                pids, _, _ = split_preference(tokenizer, systems[preset], first_pair, first_side)
+                out = outer(input_ids=torch.tensor([pids], device=device), use_cache=True)
+                prefix_hidden = out.last_hidden_state.detach().to("cpu", torch.float32).clone()
+                prefix_state = out.cache
+                saved = torch.load(prefix_file(cache_dir, preset), map_location="cpu", weights_only=True)
+                if tuple(saved.shape) != tuple(prefix_hidden.shape):
+                    raise RuntimeError(f"prefix {preset}: cached shape does not match recomputed shape")
+                diff = float((saved - prefix_hidden).abs().max().item())
+                if diff > 1e-4:
+                    raise RuntimeError(
+                        f"prefix {preset}: recomputed hidden state differs from cache by {diff:.3g}; "
+                        "the compiled system prompt changed or the model/cache do not match")
+                totals["prefix_runs"] += 1
+                for pair, side in by_preset[preset]:
+                    spids, sids, labels = split_preference(tokenizer, systems[preset], pair, side)
+                    if spids != pids:
+                        raise RuntimeError(f"{pair['id']}/{side}: prefix differs inside preset {preset}")
+                    out = outer(input_ids=torch.tensor([sids], device=device),
+                                cache=prefix_state, use_cache=True)
+                    suffix_hidden = out.last_hidden_state[0].detach().to("cpu", torch.float32).clone()
+                    prefix_state.crop(-len(sids))
+                    if prefix_state.get_seq_length() != len(pids):
+                        raise RuntimeError(f"{pair['id']}/{side}: prefix cache length changed after crop")
+                    atomic_save(
+                        {"hidden": suffix_hidden, "labels": torch.tensor(labels, dtype=torch.long)},
+                        pref_side_file(pref_cache, pair["id"], side))
+                    totals["pair_sides"] += 1
+                    totals["suffix_tokens"] += len(sids)
+                del prefix_state
+    finally:
+        outer.layers, outer.norm = full_layers, full_norm
+    if meta is None:
+        meta = dict(expected)
+        meta["created_unix"] = int(time.time())
+    meta["build_sha256"] = hashes
+    meta["pairs_file"] = str(args.pairs)
+    meta["counts"] = {"pairs": len(pairs), "pair_sides": 2 * len(pairs)}
+    meta["last_new_pair_sides"] = totals["pair_sides"]
+    meta["last_new_suffix_tokens"] = totals["suffix_tokens"]
+    meta["last_seconds"] = round(time.time() - started, 1)
+    pref_cache.mkdir(parents=True, exist_ok=True)
+    meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    print("preference cache done:", json.dumps(totals), "elapsed_s", meta["last_seconds"], flush=True)
+
+
+def load_preference_cache(pref_cache, pairs):
+    import torch
+    out = {}
+    for pair in pairs:
+        for side in ("chosen", "rejected"):
+            item = torch.load(pref_side_file(pref_cache, pair["id"], side),
+                              map_location="cpu", weights_only=True)
+            out[(pair["id"], side)] = {"hidden": item["hidden"].unsqueeze(0), "labels": item["labels"]}
+    return out
+
+
+def policy_pair_logprobs(model, pair, prefix_cache, pref_suffix, layer_index, device):
+    chosen = pref_suffix[(pair["id"], "chosen")]
+    rejected = pref_suffix[(pair["id"], "rejected")]
+    prefix = prefix_cache[pair["preset"]]
+    logp_chosen = cached_layer_logprob(
+        model, prefix, chosen["hidden"], chosen["labels"], layer_index, device)
+    logp_rejected = cached_layer_logprob(
+        model, prefix, rejected["hidden"], rejected["labels"], layer_index, device)
+    return logp_chosen, logp_rejected
+
+
+def evaluate_dpo(model, pairs, prefix_cache, pref_suffix, ref_logp, beta, layer_index, device):
+    """Dev/train diagnostics for DPO: loss, accuracy and mean margins (no grad)."""
+    import torch
+    was_training = model.training
+    model.eval()
+    with torch.no_grad():
+        losses, margins, raw_margins, chosen_logps, rejected_logps = [], [], [], [], []
+        for pair in pairs:
+            logp_c, logp_r = policy_pair_logprobs(
+                model, pair, prefix_cache, pref_suffix, layer_index, device)
+            lc, lr = float(logp_c.item()), float(logp_r.item())
+            rc, rr = ref_logp[pair["id"]]
+            margin = (lc - rc) - (lr - rr)
+            losses.append(float(-torch.nn.functional.logsigmoid(torch.tensor(beta * margin)).item()))
+            margins.append(margin)
+            raw_margins.append(lc - lr)
+            chosen_logps.append(lc)
+            rejected_logps.append(lr)
+    if was_training:
+        model.train()
+    n = max(len(pairs), 1)
+    return {
+        "pairs": len(pairs),
+        "dpo_loss": round(sum(losses) / n, 6),
+        "reward_accuracy": round(sum(1 for m in margins if m > 0) / n, 4),
+        "plain_accuracy": round(sum(1 for m in raw_margins if m > 0) / n, 4),
+        "mean_margin": round(sum(margins) / n, 6),
+        "mean_raw_margin": round(sum(raw_margins) / n, 6),
+        "mean_chosen_logp": round(sum(chosen_logps) / n, 6),
+        "mean_rejected_logp": round(sum(rejected_logps) / n, 6),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -668,6 +883,260 @@ def train(args):
 
 
 # ---------------------------------------------------------------------------
+# DPO on cached last-layer hidden states
+# ---------------------------------------------------------------------------
+
+def dpo(args):
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from peft import PeftModel
+
+    device = assign_device(args.device)
+    if args.threads > 0:
+        torch.set_num_threads(args.threads)
+    random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    build = Path(args.build_dir)
+    cache_dir = Path(args.cache_dir)
+    pref_cache = Path(args.pref_cache)
+    out = Path(args.out)
+    adapter_dir = Path(args.adapter)
+    if out.resolve() == adapter_dir.resolve():
+        raise SystemExit("--out must differ from --adapter; keep the SFT adapter unchanged")
+    if not (adapter_dir / "adapter_config.json").exists():
+        raise SystemExit(f"Missing SFT adapter at {adapter_dir}")
+    pairs_path = Path(args.pairs)
+    if not pairs_path.exists():
+        raise SystemExit(f"Missing preference pairs file {pairs_path}")
+    pairs = T.read_jsonl(pairs_path)
+    if not pairs:
+        raise SystemExit(f"No preference pairs in {pairs_path}")
+    seen = set()
+    for pair in pairs:
+        pid = pair.get("id")
+        if not pid or pid in seen:
+            raise SystemExit(f"Preference pair id missing or duplicated: {pid!r}")
+        seen.add(pid)
+        if (pair.get("meta") or {}).get("split") not in ("train", "dev"):
+            raise SystemExit(f"{pid}: meta.split must be train or dev")
+        if not isinstance(pair.get("messages"), list) or not pair["messages"]:
+            raise SystemExit(f"{pid}: messages missing")
+        if not isinstance(pair.get("chosen"), str) or not isinstance(pair.get("rejected"), str):
+            raise SystemExit(f"{pid}: chosen and rejected must be strings")
+    train_pairs = [p for p in pairs if p["meta"]["split"] == "train"]
+    dev_pairs = [p for p in pairs if p["meta"]["split"] == "dev"]
+    if not train_pairs or not dev_pairs:
+        raise SystemExit("Preference pairs need both train and dev rows")
+    hashes = build_hashes(build, ("train", "dev", "test"))
+    meta = read_meta(cache_dir)
+    if meta is None:
+        raise SystemExit(f"Missing cache metadata in {cache_dir}. Run --stage cache first.")
+
+    tokenizer = AutoTokenizer.from_pretrained(args.model)
+    if tokenizer.pad_token_id is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    base = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32).to(device)
+    base.config.use_cache = False
+    layer_index = base.config.num_hidden_layers - 1
+    check_meta(meta, args.model, layer_index, base.config.hidden_size, hashes)
+
+    ensure_preference_cache(args, tokenizer, base, pairs, build, cache_dir, pref_cache,
+                            layer_index, device)
+
+    model = PeftModel.from_pretrained(base, str(adapter_dir), is_trainable=True)
+    peft_cfg = model.peft_config["default"]
+    l2t = getattr(peft_cfg, "layers_to_transform", None)
+    if l2t is not None and list(l2t) != [layer_index]:
+        raise SystemExit(f"Adapter {adapter_dir} transforms layers {l2t}, expected only [{layer_index}]")
+    trainable_params = [p for p in model.parameters() if p.requires_grad]
+    trainable = sum(p.numel() for p in trainable_params)
+    if trainable == 0:
+        raise SystemExit(f"Adapter {adapter_dir} has no trainable parameters")
+    presets = sorted({p["preset"] for p in pairs})
+    for preset in presets:
+        if not prefix_file(cache_dir, preset).exists():
+            raise SystemExit(f"Missing cached prefix {prefix_file(cache_dir, preset)}. Run --stage cache first.")
+    prefix_cache = load_prefix_cache(cache_dir, presets)
+    pref_suffix = load_preference_cache(pref_cache, pairs)
+    pairs_sha = file_sha256(pairs_path)
+    print(f"device={device.type} layer_index={layer_index} train_pairs={len(train_pairs)} "
+          f"dev_pairs={len(dev_pairs)} trainable_params={trainable} beta={args.beta}", flush=True)
+
+    started = time.time()
+    ref_logp = {}
+    model.eval()
+    with torch.no_grad():
+        for pair in pairs:
+            logp_c, logp_r = policy_pair_logprobs(
+                model, pair, prefix_cache, pref_suffix, layer_index, device)
+            ref_logp[pair["id"]] = (float(logp_c.item()), float(logp_r.item()))
+    baseline_train = evaluate_dpo(
+        model, train_pairs, prefix_cache, pref_suffix, ref_logp, args.beta, layer_index, device)
+    baseline_dev = evaluate_dpo(
+        model, dev_pairs, prefix_cache, pref_suffix, ref_logp, args.beta, layer_index, device)
+    print("baseline train:", json.dumps(baseline_train), flush=True)
+    print("baseline dev:", json.dumps(baseline_dev), flush=True)
+
+    optimizer = torch.optim.AdamW(trainable_params, lr=args.dpo_lr, weight_decay=0.0)
+    steps_per_epoch = math.ceil(len(train_pairs) / args.dpo_accum)
+    total_steps = max(1, args.dpo_epochs * steps_per_epoch)
+    warmup = max(1, total_steps // 5)
+
+    def lr_at(step):
+        if step < warmup:
+            return args.dpo_lr * (step + 1) / warmup
+        progress = (step - warmup) / max(1, total_steps - warmup)
+        return args.dpo_lr * max(0.1, 0.5 * (1 + math.cos(math.pi * progress)))
+
+    out.mkdir(parents=True, exist_ok=True)
+    # Seed the selection with the untouched SFT policy (step 0) so the output is
+    # always a valid adapter and "no step improved on the baseline" is reported
+    # honestly instead of leaving an empty directory.
+    best_dev_loss, best_step, stale, step = baseline_dev["dpo_loss"], 0, 0, 0
+    best_state = {name: p.detach().cpu().clone() for name, p in model.named_parameters()
+                  if p.requires_grad}
+    model.save_pretrained(out)
+    tokenizer.save_pretrained(out)
+    print(f"  saved baseline DPO step=0 dev_dpo_loss={best_dev_loss:.6f}", flush=True)
+    history, stop = [], False
+    for epoch in range(1, args.dpo_epochs + 1):
+        model.train()
+        order = list(range(len(train_pairs)))
+        random.shuffle(order)
+        optimizer.zero_grad()
+        window_losses = []
+        for pos, idx in enumerate(order):
+            pair = train_pairs[idx]
+            logp_c, logp_r = policy_pair_logprobs(
+                model, pair, prefix_cache, pref_suffix, layer_index, device)
+            rc, rr = ref_logp[pair["id"]]
+            margin = (logp_c - rc) - (logp_r - rr)
+            loss = -torch.nn.functional.logsigmoid(args.beta * margin)
+            (loss / args.dpo_accum).backward()
+            window_losses.append(float(loss.item()))
+            if (pos + 1) % args.dpo_accum == 0 or pos == len(order) - 1:
+                grad_norm = float(torch.nn.utils.clip_grad_norm_(trainable_params, 1.0).item())
+                for group in optimizer.param_groups:
+                    group["lr"] = lr_at(step)
+                optimizer.step()
+                optimizer.zero_grad()
+                step += 1
+                if step % args.dpo_eval_every == 0 or step == total_steps:
+                    dev = evaluate_dpo(
+                        model, dev_pairs, prefix_cache, pref_suffix, ref_logp,
+                        args.beta, layer_index, device)
+                    train_eval = evaluate_dpo(
+                        model, train_pairs, prefix_cache, pref_suffix, ref_logp,
+                        args.beta, layer_index, device)
+                    entry = {
+                        "step": step, "epoch": epoch,
+                        "train_loss": round(sum(window_losses) / len(window_losses), 6),
+                        "train_dpo_loss": train_eval["dpo_loss"],
+                        "train_reward_accuracy": train_eval["reward_accuracy"],
+                        "dev_dpo_loss": dev["dpo_loss"],
+                        "dev_reward_accuracy": dev["reward_accuracy"],
+                        "dev_plain_accuracy": dev["plain_accuracy"],
+                        "dev_mean_margin": dev["mean_margin"],
+                        "lr": round(lr_at(step), 8),
+                        "grad_norm": round(grad_norm, 4),
+                        "elapsed_seconds": round(time.time() - started, 1),
+                    }
+                    history.append(entry)
+                    print(json.dumps(entry), flush=True)
+                    improved = dev["dpo_loss"] < best_dev_loss - 1e-4
+                    if improved:
+                        best_dev_loss, best_step, stale = dev["dpo_loss"], step, 0
+                        best_state = {name: p.detach().cpu().clone() for name, p in model.named_parameters()
+                                      if p.requires_grad}
+                        model.save_pretrained(out)
+                        tokenizer.save_pretrained(out)
+                        print(f"  saved best DPO step={step} dev_dpo_loss={dev['dpo_loss']:.6f} "
+                              f"dev_reward_accuracy={dev['reward_accuracy']:.3f}", flush=True)
+                    else:
+                        stale += 1
+                    window_losses = []
+                    if stale >= args.dpo_patience:
+                        stop = True
+                        break
+                    model.train()
+            if stop:
+                break
+        if stop:
+            break
+
+    if best_state is not None:
+        with torch.no_grad():
+            for name, p in model.named_parameters():
+                if name in best_state:
+                    p.copy_(best_state[name].to(p.device))
+    tokenizer.save_pretrained(out)
+    model.eval()
+    final_train = evaluate_dpo(
+        model, train_pairs, prefix_cache, pref_suffix, ref_logp, args.beta, layer_index, device)
+    final_dev = evaluate_dpo(
+        model, dev_pairs, prefix_cache, pref_suffix, ref_logp, args.beta, layer_index, device)
+    dev_details = []
+    with torch.no_grad():
+        for pair in dev_pairs:
+            logp_c, logp_r = policy_pair_logprobs(
+                model, pair, prefix_cache, pref_suffix, layer_index, device)
+            lc, lr = float(logp_c.item()), float(logp_r.item())
+            rc, rr = ref_logp[pair["id"]]
+            margin = (lc - rc) - (lr - rr)
+            dev_details.append({
+                "id": pair["id"], "note": (pair.get("meta") or {}).get("note", ""),
+                "chosen_logp": round(lc, 4), "rejected_logp": round(lr, 4),
+                "ref_chosen_logp": round(rc, 4), "ref_rejected_logp": round(rr, 4),
+                "margin": round(margin, 4), "margin_positive": margin > 0,
+                "plain_chosen_preferred": lc > lr,
+            })
+    drafted_pairs = sum(1 for p in pairs if (p.get("meta") or {}).get("source") == "drafted")
+    report = {
+        "method": "cached-last-layer-lora-dpo",
+        "description": "DPO on cached last-layer hidden states; exact LoRA on the last decoder layer only, layers 0..26 frozen.",
+        "base_model": args.model,
+        "sft_adapter": str(adapter_dir),
+        "adapter": str(out),
+        "pairs_file": str(pairs_path),
+        "pairs_sha256": pairs_sha,
+        "build_sha256": hashes,
+        "layer_index": layer_index,
+        "num_hidden_layers": layer_index + 1,
+        "beta": args.beta,
+        "dpo_lr": args.dpo_lr,
+        "dpo_epochs": args.dpo_epochs,
+        "optimizer_steps": step,
+        "optimizer_steps_planned": total_steps,
+        "accum": args.dpo_accum,
+        "seed": args.seed,
+        "train_pairs": len(train_pairs),
+        "dev_pairs": len(dev_pairs),
+        "trainable_params": trainable,
+        "reference": "SFT adapter frozen at the start of DPO; reference log-probabilities precomputed before any update",
+        "prompt_context": "compiled preset system prompt from the build, pair user message, chosen/rejected assistant response",
+        "baseline_train": baseline_train,
+        "baseline_dev": baseline_dev,
+        "best_step": best_step,
+        "best_dev_dpo_loss": round(best_dev_loss, 6) if best_state is not None else None,
+        "improved_over_baseline": best_step > 0,
+        "final_train": final_train,
+        "final_dev": final_dev,
+        "dev_details": dev_details,
+        "history": history,
+        "drafted_pairs": drafted_pairs,
+        "drafted_fraction": f"{drafted_pairs}/{len(pairs)}",
+        "elapsed_seconds": round(time.time() - started, 1),
+        "note": ("DPO experiment on the same last-layer-only cached representation; not the full 28-layer recipe and not "
+                 "KTO/GRPO/RLHF. Preference pairs and reference are AI-drafted and not human-reviewed; some pair prompts "
+                 "repeat the visible fixed-check questions, so fixed-check results after DPO are in-sample for those "
+                 "prompts and are not held-out evidence."),
+    }
+    (out / "dpo_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print("dpo done:", json.dumps({k: report[k] for k in (
+        "best_step", "baseline_dev", "final_dev", "final_train", "optimizer_steps", "elapsed_seconds")}), flush=True)
+
+
+# ---------------------------------------------------------------------------
 # Cheap exactness self-test on a tiny random model
 # ---------------------------------------------------------------------------
 
@@ -699,11 +1168,46 @@ def self_test(args):
     base.config.use_cache = False
     cache_base = copy.deepcopy(base)
     mini = capture_mini_cache(cache_base, tokenizer, rows, num_layers, torch.device("cpu"))
+    # A tiny preference pair to verify cached log-probabilities and DPO gradients.
+    pref_system = "You are a concise assistant."
+    pref_pair = {
+        "id": "self-test-pair",
+        "preset": "self-test",
+        "messages": [{"role": "user", "content": "Which policy should the village use?"}],
+        "chosen": "Use the shared buffer and check the numbers first.",
+        "rejected": "Ignore the drought and do nothing at all.",
+    }
+    pref_prefix_ids, pref_suffix_ids, pref_labels = {}, {}, {}
+    for side in ("chosen", "rejected"):
+        pids, sids, labels = split_preference(tokenizer, pref_system, pref_pair, side)
+        pref_prefix_ids[side], pref_suffix_ids[side], pref_labels[side] = pids, sids, labels
+    if pref_prefix_ids["chosen"] != pref_prefix_ids["rejected"]:
+        raise RuntimeError("self-test preference sides disagree on prefix")
+    pref_cache_base = truncate_before_last(copy.deepcopy(base), num_layers)
+    pref_mini = {}
+    with torch.no_grad():
+        pids = pref_prefix_ids["chosen"]
+        o = pref_cache_base.model(input_ids=torch.tensor([pids]), use_cache=True)
+        pref_prefix_hidden = o.last_hidden_state.detach().clone()
+        state = o.cache
+        for side in ("chosen", "rejected"):
+            sids = pref_suffix_ids[side]
+            o2 = pref_cache_base.model(input_ids=torch.tensor([sids]), cache=state, use_cache=True)
+            pref_mini[side] = o2.last_hidden_state[0].detach().clone()
+            state.crop(-len(sids))
+            if state.get_seq_length() != len(pids):
+                raise RuntimeError("self-test preference cache length mismatch")
     lora = LoraConfig(
         r=4, lora_alpha=8, lora_dropout=0.0, bias="none", task_type="CAUSAL_LM",
         target_modules=TARGET_MODULES, layers_to_transform=[num_layers - 1],
     )
     model = get_peft_model(base, lora)
+    # PEFT initialises lora_B to zero, which would leave lora_A gradients zero and
+    # make the gradient comparison vacuous for half the parameters.
+    with torch.no_grad():
+        for name, p in model.named_parameters():
+            if "lora_B" in name:
+                p.normal_(0.0, 0.02)
     model.train()
     all_ok = True
     for row in rows:
@@ -733,14 +1237,96 @@ def self_test(args):
               f"loss_diff={loss_diff:.3e} max_grad_diff={max_grad_diff:.3e} ({worst_name})", flush=True)
         if loss_diff > 1e-5 or max_grad_diff > 1e-4:
             all_ok = False
+
+    device_cpu = torch.device("cpu")
+    full_ids, full_labels = {}, {}
+    for side in ("chosen", "rejected"):
+        full_ids[side] = torch.tensor([pref_prefix_ids[side] + pref_suffix_ids[side]], dtype=torch.long)
+        full_labels[side] = torch.tensor(
+            [[-100] * len(pref_prefix_ids[side]) + pref_labels[side]], dtype=torch.long)
+
+    def full_logprob(ids, labels):
+        out = model(input_ids=ids, use_cache=False)
+        logits = out.logits[0, :-1].float()
+        targets = labels[0, 1:]
+        mask = targets != -100
+        logp = torch.log_softmax(logits[mask], dim=-1)
+        return logp.gather(-1, targets[mask].unsqueeze(-1)).sum()
+
+    model.eval()
+    cached_logps, full_logps, ref_cached_logps, ref_full_logps = {}, {}, {}, {}
+    with torch.no_grad():
+        for side in ("chosen", "rejected"):
+            full_logps[side] = full_logprob(full_ids[side], full_labels[side])
+            cached_logps[side] = cached_layer_logprob(
+                model, pref_prefix_hidden, pref_mini[side].unsqueeze(0),
+                torch.tensor(pref_labels[side], dtype=torch.long), num_layers - 1, device_cpu)
+            with model.disable_adapter():
+                ref_full_logps[side] = full_logprob(full_ids[side], full_labels[side])
+                ref_cached_logps[side] = cached_layer_logprob(
+                    model, pref_prefix_hidden, pref_mini[side].unsqueeze(0),
+                    torch.tensor(pref_labels[side], dtype=torch.long), num_layers - 1, device_cpu)
+    logp_diffs = {}
+    for side in ("chosen", "rejected"):
+        d = abs(float(full_logps[side].item() - cached_logps[side].item()))
+        dr = abs(float(ref_full_logps[side].item() - ref_cached_logps[side].item()))
+        logp_diffs[side] = (d, dr)
+    print("self-test preference logprob: " + " ".join(
+        f"{side}_diff={logp_diffs[side][0]:.3e} ref_diff={logp_diffs[side][1]:.3e}"
+        for side in ("chosen", "rejected")), flush=True)
+    if any(max(d, dr) > 1e-4 for d, dr in logp_diffs.values()):
+        all_ok = False
+
+    beta = 0.1
+
+    def cached_dpo_loss():
+        margin = ((cached_layer_logprob(
+            model, pref_prefix_hidden, pref_mini["chosen"].unsqueeze(0),
+            torch.tensor(pref_labels["chosen"], dtype=torch.long), num_layers - 1, device_cpu)
+            - ref_cached_logps["chosen"])
+            - (cached_layer_logprob(
+                model, pref_prefix_hidden, pref_mini["rejected"].unsqueeze(0),
+                torch.tensor(pref_labels["rejected"], dtype=torch.long), num_layers - 1, device_cpu)
+               - ref_cached_logps["rejected"]))
+        return -torch.nn.functional.logsigmoid(torch.tensor(beta) * margin)
+
+    def full_dpo_loss():
+        margin = ((full_logprob(full_ids["chosen"], full_labels["chosen"]) - ref_full_logps["chosen"])
+                  - (full_logprob(full_ids["rejected"], full_labels["rejected"]) - ref_full_logps["rejected"]))
+        return -torch.nn.functional.logsigmoid(torch.tensor(beta) * margin)
+
+    model.train()
+    model.zero_grad(set_to_none=True)
+    dpo_cached = cached_dpo_loss()
+    dpo_cached.backward()
+    dpo_cached_grads = {n: p.grad.detach().clone() for n, p in model.named_parameters() if p.requires_grad}
+    model.zero_grad(set_to_none=True)
+    dpo_full = full_dpo_loss()
+    dpo_full.backward()
+    dpo_loss_diff = abs(float(dpo_full.item() - dpo_cached.item()))
+    dpo_grad_diff, dpo_worst, nonzero = 0.0, "", 0
+    for n, p in model.named_parameters():
+        if not p.requires_grad:
+            continue
+        if float(p.grad.abs().max().item()) > 0:
+            nonzero += 1
+        d = float((p.grad - dpo_cached_grads[n]).abs().max().item())
+        if d > dpo_grad_diff:
+            dpo_grad_diff, dpo_worst = d, n
+    print(f"self-test dpo: full_loss={dpo_full.item():.8f} cached_loss={dpo_cached.item():.8f} "
+          f"loss_diff={dpo_loss_diff:.3e} max_grad_diff={dpo_grad_diff:.3e} ({dpo_worst}) "
+          f"nonzero_grad_tensors={nonzero}/{len(dpo_cached_grads)}", flush=True)
+    if dpo_loss_diff > 1e-5 or dpo_grad_diff > 1e-4:
+        all_ok = False
     if not all_ok:
-        raise SystemExit("self-test FAILED: cached last-layer loss/gradients differ from full forward")
-    print("self-test PASSED: cached last-layer loss and LoRA gradients match full-model forward/backward", flush=True)
+        raise SystemExit("self-test FAILED: cached last-layer loss/logprob/gradients differ from full forward")
+    print("self-test PASSED: cached last-layer loss, preference log-probabilities and DPO gradients "
+          "match full-model forward/backward", flush=True)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--stage", choices=["cache", "train", "all", "self-test"], default="all")
+    ap.add_argument("--stage", choices=["cache", "train", "all", "self-test", "dpo"], default="all")
     ap.add_argument("--build-dir", default="agent/training/build")
     ap.add_argument("--cache-dir", default="agent/training/cache")
     ap.add_argument("--out", default="agent/training/adapter-layer27")
@@ -757,6 +1343,16 @@ def main():
     ap.add_argument("--eval-every", type=int, default=10)
     ap.add_argument("--patience", type=int, default=3)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--adapter", default="agent/training/adapter-layer27",
+                    help="for --stage dpo: SFT adapter to start from (left unchanged)")
+    ap.add_argument("--pairs", default="agent/training/preferences/v0-dpo-2026-12-20.jsonl")
+    ap.add_argument("--pref-cache", default="agent/training/pref-cache-dpo")
+    ap.add_argument("--beta", type=float, default=0.1, help="for --stage dpo: DPO beta")
+    ap.add_argument("--dpo-epochs", type=int, default=3)
+    ap.add_argument("--dpo-lr", type=float, default=5e-5)
+    ap.add_argument("--dpo-accum", type=int, default=4)
+    ap.add_argument("--dpo-eval-every", type=int, default=1)
+    ap.add_argument("--dpo-patience", type=int, default=3)
     args = ap.parse_args()
 
     try:
@@ -777,6 +1373,8 @@ def main():
         precompute(args)
     elif args.stage == "train":
         train(args)
+    elif args.stage == "dpo":
+        dpo(args)
     else:
         precompute(args)
         train(args)
