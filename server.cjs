@@ -57,7 +57,21 @@ async function chat(messages,{endpoint,kind=api,name=model,timeout=180000}={}) {
   return answer;
 }
 
-function createServer(endpoint,kind=api) {
+// General questions are grounded in the offline knowledge library (general/ground.cjs,
+// ported from PR #17) before the model replies. Built once, lazily; AIDEAL_LIBRARY=off
+// disables it, and any failure falls back to ungrounded chat rather than breaking the
+// conversation.
+let libraryPromise=null;
+function librarySearcher(){
+  if(process.env.AIDEAL_LIBRARY==='off') return Promise.resolve(null);
+  if(!libraryPromise) libraryPromise=(async()=>{
+    const {Searcher,loadCorpus}=require('./search/search.cjs');
+    return Searcher.create(loadCorpus());
+  })().catch(()=>null);
+  return libraryPromise;
+}
+
+function createServer(endpoint,kind=api,options={}) {
   return http.createServer(async (req,res)=>{
     function send(status,body,type='text/plain',headers={}){
       res.writeHead(status,{...headers,'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store'});
@@ -89,7 +103,16 @@ function createServer(endpoint,kind=api) {
       if(!world || !Array.isArray(history) || !history.length || history.length>7 ||
           history.length%2===0 || history.some((m,i)=>m.role!==(i%2?'assistant':'user') ||
           typeof m.content!=='string'||!m.content.trim())) throw Error();
-      messages=[{role:'system',content:system+JSON.stringify(world)},
+      let systemText=system+JSON.stringify(world);
+      try{
+        const {ground,shouldGround}=require('./general/ground.cjs');
+        const question=history.at(-1).content;
+        const searcher=!shouldGround(question)?null
+          :options.searcher!==undefined?options.searcher:await librarySearcher();
+        const grounded=await ground(searcher,question);
+        if(grounded) systemText+='\n\n'+grounded.prompt;
+      }catch{/* library is an aid, never a single point of failure */}
+      messages=[{role:'system',content:systemText},
         ...history.map(({role,content})=>({role,content}))];
     } catch {return send(400,'Invalid conversation');}
     try {

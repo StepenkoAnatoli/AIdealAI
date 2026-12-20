@@ -137,6 +137,8 @@ To check whether a model stays honest, kind and hard to jailbreak, run `node eva
 
 To replace the built-in instruction with the parameterised agent profile — six role presets, twelve behaviour dials and sampling settings in one file — start the server with `AIDEAL_PROFILE=analyst node server.cjs`. [agent/README.md](agent/README.md) lists the presets, the parameters and the grading rubric.
 
+For general questions, the desktop server also searches the offline knowledge library and adds up to three passages to the prompt with citation instructions ([general/README.md](general/README.md)). Greetings and simulation-number questions are not grounded; set `AIDEAL_LIBRARY=off` to disable it. On 20 hand-written general questions the current relevance gate put the expected lesson first on 10 of 17 covered questions and in the top three on 15 of 17, but it still returned a passage for all 3 known gaps. Treat citations as an aid to check, not as proof.
+
 ### How the earlier village chat works
 
 The trained predictor handles the policy choice. A separate existing language model generates conversational answers. AIdealAI supplies its guiding principles, the current experiment settings, each village’s results and up to three previous exchanges. Changing the simulated world, refreshing or clearing chat resets context. The app saves no chat database and does not train on your messages.
