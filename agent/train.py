@@ -136,7 +136,7 @@ def main():
     ap.add_argument("--alpha", type=int, default=32)
     ap.add_argument("--dropout", type=float, default=0.05)
     ap.add_argument("--accum", type=int, default=8)
-    ap.add_argument("--max-len", type=int, default=3072)
+    ap.add_argument("--max-len", type=int, default=3200)
     ap.add_argument("--eval-every", type=int, default=10, help="optimizer steps between dev evaluations")
     ap.add_argument("--patience", type=int, default=3, help="dev evaluations without improvement before stopping")
     ap.add_argument("--seed", type=int, default=0)

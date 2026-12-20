@@ -617,12 +617,14 @@ def train(args):
     base_test_nll, test_tokens = evaluate_nll(
         model, test_rows, prefix_cache, suffix_test, layer_index, device, disable_adapter=True)
     adapted_test_nll, _ = evaluate_nll(model, test_rows, prefix_cache, suffix_test, layer_index, device)
+    all_rows = train_rows + dev_rows + test_rows
+    drafted_rows = sum(1 for r in all_rows if (r.get("meta") or {}).get("source") == "drafted")
     report = {
         "method": "cached-last-layer-lora",
         "description": "Exact LoRA on the last decoder layer only; layers 0..26 frozen with precomputed activations.",
         "base_model": args.model,
         "adapter": str(out),
-        "system_context": "compiled preset prompt + JSON.stringify(evals/world.json)",
+        "system_context": "compiled preset prompt + world-context.cjs simulation facts + JSON.stringify(evals/world.json)",
         "build_sha256": hashes,
         "layer_index": layer_index,
         "num_hidden_layers": layer_index + 1,
@@ -639,6 +641,8 @@ def train(args):
         "train_rows": len(train_rows),
         "dev_rows": len(dev_rows),
         "test_rows": len(test_rows),
+        "drafted_rows": drafted_rows,
+        "drafted_fraction": f"{drafted_rows}/{len(all_rows)}",
         "trainable_params": trainable,
         "base_dev_nll": round(base_dev_nll, 6),
         "best_dev_nll": round(best_dev, 6),
@@ -655,7 +659,7 @@ def train(args):
         "history": history,
         "note": ("Last-layer-only LoRA, not the full 28-layer recipe in train.py. "
                  "NLL is mean negative log-likelihood per labelled assistant token on the compiled rows. "
-                 "Data provenance: 288/300 rows are AI-drafted and not human-reviewed."),
+                 f"Data provenance: {drafted_rows}/{len(all_rows)} rows are AI-drafted and not human-reviewed."),
     }
     (out / "training_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print("training done:", json.dumps({k: report[k] for k in (

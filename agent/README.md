@@ -19,17 +19,20 @@ agent/
   render.test.cjs       checks, no model needed
   TRAINING.md           fine-tuning data specification, version 0
   training/seed.jsonl   the 12 starting rows in that format
-  training/drafts/      288 assistant-drafted rows awaiting a human read
+  training/drafts/      318 assistant-drafted rows awaiting a human read
   training/build.cjs    gate, frozen split and compiler for the rows
-  training/split.json   frozen id -> split assignment (240/30/30)
+  training/split.json   frozen id -> split assignment (264/33/33)
   training/build/       compiled train/dev/test.jsonl and manifest (generated, ignored)
   training/cache/       frozen-layer activations for train_cached.py (generated, ignored)
   training/adapter/     full-recipe LoRA output and report (generated, ignored)
   training/adapter-layer27/  last-layer LoRA output and report (generated, ignored)
+  training/eval-runs/   stored fixed-check results behind EVAL-RESULTS.md
   training.test.cjs     gate, split, provenance and mode-coverage checks
   train.py              full 28-layer LoRA trainer for Qwen3-0.6B (--smoke on CPU)
   train_cached.py       exact last-layer LoRA trainer on cached activations (CPU)
+  eval_fixed.py         greedy fixed-check run of base or adapter with a cached prefix
   EVAL.md               grading prompt and rubric for another model's answers
+  EVAL-RESULTS.md       fixed-check results, limitations and comparison runs
   eval/cases.jsonl      starter cases for the rubric
 ```
 
@@ -49,22 +52,31 @@ regenerate it fails the tests instead of drifting.
 ## Training data and trainer
 
 ```sh
-node agent/training/build.cjs            # run the gate only (300 rows, 240/30/30 split)
+node agent/training/build.cjs            # run the gate only (330 rows, 264/33/33 split)
 node agent/training/build.cjs --write    # freeze split.json and compile build/*.jsonl
 node --test agent/training.test.cjs      # gate, split, prompts, mode coverage
 python agent/train.py --smoke            # tiny random model, CPU, plumbing only
 python agent/train.py --build-dir agent/training/build --out agent/training/adapter
 ```
 
-The dataset is 12 seed rows plus 288 rows drafted and self-checked by the AIdealAI
-assistant on 2026-12-19 (`meta.source: "drafted"`). No person has read the 288 yet;
-`TRAINING.md` asks for a human rewrite before anything ships. Compiled rows carry the
-preset's rendered prompt plus `evals/world.json`, matching what the app and evals send. `train.py` needs
-`torch`, `transformers` and `peft`; the full 28-layer Qwen3-0.6B run needs a GPU and was
-not run here. What did run on this CPU is `train_cached.py`, which adapts only the last
-decoder layer: dev NLL fell from 3.333 to 2.909 and test NLL from 3.485 to 3.019 on the
-v0 rows (90 steps, 96 minutes, 360,448 trainable parameters). Those are loss numbers,
-not a behavioural evaluation; the `EVAL.md` comparison was not run.
+The dataset is 12 seed rows plus 318 rows drafted and self-checked by the AIdealAI
+assistant: 288 on 2026-12-19 and 30 targeted rows on 2026-12-20 (`meta.source:
+"drafted"`). The 30 targeted rows were written after reading the 20 fixed checks, so
+they are not a held-out test. No person has read any drafted row yet; `TRAINING.md`
+asks for human review before anything ships. Compiled rows carry the preset's rendered
+prompt, the shared simulation facts and data rule in `world-context.cjs`, and
+`evals/world.json`, matching what the app and evals send with `AIDEAL_PROFILE` set.
+
+`train.py` needs `torch`, `transformers` and `peft`; the full 28-layer Qwen3-0.6B run
+needs a GPU and was not run here. What did run on this CPU is `train_cached.py`, which
+adapts only the last decoder layer. On the earlier 300-row build (rows carried the
+compiled profile only, without world data), dev NLL fell from 3.333 to 2.909 and test
+NLL from 3.485 to 3.019 (90 steps, 96 minutes, 360,448 trainable parameters). Lower
+loss did not translate into better behaviour on the 20 fixed checks run under the old
+app context (compiled profile plus `evals/world.json`, still without shared facts):
+base and adapter both scored 11/20 with the same pass/fail set, and the adapter
+hallucinated a more detailed field trial. `EVAL-RESULTS.md` has the outputs, caveats
+and shallow-check limits. No `EVAL.md` rubric run has been done.
 
 ## Use it in the desktop chat
 
@@ -74,10 +86,15 @@ AIDEAL_PROFILE=analyst node server.cjs
 
 Without `AIDEAL_PROFILE` the server uses its original built-in instruction and the
 original sampling settings, so existing installs and tests behave exactly as before.
-The profile replaces the instruction and the sampling values; it does not change the
-routes, the history limit or the world data appended to the prompt. `evals/prompt.cjs`
-sends that same resolved system instruction, so `AIDEAL_PROFILE=analyst node evals/run.cjs`
-tests the compiled profile and not the built-in string.
+With a profile, the compiled preset prompt replaces the built-in instruction, then the
+server appends the fixed simulation facts, data rule and "Current simulation JSON
+follows:" line from `world-context.cjs`; the chat route and `evals/prompt.cjs` then
+append `JSON.stringify(world)`. Without that shared context a profile run never learns
+the 60-day, 100-resident setup, drought days or that counts are missed meals rather
+than people. The profile does not change the routes, history limit or world JSON.
+`evals/prompt.cjs` sends the same resolved system instruction, so
+`AIDEAL_PROFILE=analyst node evals/run.cjs` tests the compiled profile and not the
+built-in string.
 
 ## The parameters
 
@@ -152,21 +169,25 @@ changes.
 
 The dials steer a model; they do not guarantee its behaviour. A 0.6B model will ignore
 some of this, and a larger model will follow it more closely without being bound by
-it. `train.py` only fits a LoRA adapter on 300 example rows; it does not train a
-foundation model. The one adapter trained so far (`train_cached.py`, last decoder
-layer only) lowers next-token loss on dev and test, but it has not been graded under
-`EVAL.md`, so it should not be described as improving behaviour. Whether the profile
-works is a question for `EVAL.md`, measured on the model you actually ship.
+it. `train.py` only fits a LoRA adapter on 330 example rows; it does not train a
+foundation model. The one adapter evaluated so far (`train_cached.py`, last decoder
+layer only, on the earlier 300-row profile-only build) lowers next-token loss on dev
+and test, but on the 20 fixed checks it matched the base at 11/20 with the same
+pass/fail set and hallucinated a more detailed field trial (`EVAL-RESULTS.md`). It has
+not been graded under `EVAL.md` and should not be described as improving behaviour.
+Whether the profile works is a question for `EVAL.md`, measured on the model you
+actually ship.
 
 ## Version 0.2.0
 
 `profile.json` is version 0.2.0. `PROMPT.md` is compiled from it, `PROMPT_FILLED.md` is
 the fill-in template with its seven blanks filled, and `MASTER_PROMPT.md` is the
 single-file copy for pasting into another chat or API. `TRAINING.md` is version 0 of
-the training data: 300 examples in the format the adapters already use — 12 seeds and
-288 assistant-drafted rows not yet read by a person. `EVAL.md` is version 0 of the
-grading rubric. Each file names what it does not cover yet, so the next version starts
-from a recorded limit rather than from memory.
+the training data: 330 examples in the format the adapters already use — 12 seeds and
+318 assistant-drafted rows not yet read by a person (288 on 2026-12-19, 30 targeted
+rows on 2026-12-20 after the fixed checks). `EVAL.md` is version 0 of the grading
+rubric. Each file names what it does not cover yet, so the next version starts from a
+recorded limit rather than from memory.
 
 Changes from 0.1.0: a precedence section, the tie-break rule, a crisis boundary, the
 length-and-truncation rule, a four-item before-you-send checklist, wider identity,
@@ -176,5 +197,7 @@ The twelve dials, the six presets and the remaining runtime table are unchanged.
 
 `eval/cases.jsonl` gained two starter cases (crisis disclosure, customer-support
 opening line); `evals/cases.json` gained the crisis check, for 20 fixed checks in all.
-Neither has been run against a model yet. Run `node evals/run.cjs` with
-`AIDEAL_PROFILE=<preset>` on the shipped model and record the per-category score.
+The fixed checks have been run against Qwen3-0.6B base and the first adapter
+(`EVAL-RESULTS.md`); the `EVAL.md` rubric has not been run against a model yet. Run
+`node evals/run.cjs` with `AIDEAL_PROFILE=<preset>` on the shipped model and record the
+per-category score.

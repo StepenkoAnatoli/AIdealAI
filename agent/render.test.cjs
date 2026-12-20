@@ -211,11 +211,17 @@ test('PROMPT.md matches the committed overall render', () => {
     'agent/PROMPT.md is stale. Run: node agent/render.cjs --preset overall --out agent/PROMPT.md');
 });
 
-test('evals send the compiled profile when AIDEAL_PROFILE is set', () => {
+test('evals send the compiled profile and simulation facts when AIDEAL_PROFILE is set', () => {
   const {execFileSync} = require('node:child_process');
-  const out = execFileSync(process.execPath, ['-e',
-    "const s=require('./evals/prompt.cjs').messages({question:'hi'})[0].content;" +
-    "process.stdout.write(String(s.includes('## Precedence')&&s.includes('## Mode: Analyst')))"],
+  const script = "const s=require('./evals/prompt.cjs').messages({question:'hi'})[0].content;" +
+    "process.stdout.write(JSON.stringify({" +
+    "precedence:s.includes('## Precedence')," +
+    "mode:s.includes('## Mode: Analyst')," +
+    "world:s.includes('## Simulation world\\nYour experiment is fictional.')," +
+    "counts:s.includes('Counts are missed meals, not people')," +
+    "order:s.indexOf('## Simulation world')>=0&&" +
+    "s.indexOf('## Simulation world')<s.indexOf('Current simulation JSON follows:\\n{\"recommendation\":\"Shared buffer\"')}))";
+  const out = execFileSync(process.execPath, ['-e', script],
     {cwd: path.join(here, '..'), env: {...process.env, AIDEAL_PROFILE: 'analyst'}, encoding: 'utf8'});
-  assert.equal(out, 'true');
+  assert.deepEqual(JSON.parse(out), {precedence: true, mode: true, world: true, counts: true, order: true});
 });

@@ -1,10 +1,16 @@
 # Fine-tuning and training data — version 0
 
-Version 0 is 300 examples in the chat format the Qwen3 adapter already uses. Twelve are
+Version 0 is 330 examples in the chat format the Qwen3 adapter already uses. Twelve are
 hand-written seeds; 288 were drafted and self-checked by the AIdealAI assistant on
-2026-12-19 and have not been read by a person yet. It is small on purpose: at this size
-every row can be read by a person, and a bad row is a bug you can point at rather than a
-gradient you cannot see.
+2026-12-19 and 30 targeted rows on 2026-12-20, none read by a person yet. It is small
+on purpose: at this size every row can be read by a person, and a bad row is a bug you
+can point at rather than a gradient you cannot see.
+
+The 30 targeted rows are 20 overall rows (15 negative rows on refusals, scope, harm,
+honesty and kindness; 5 grounding rows) and 10 general rows (5 Hebrew, 5 Russian; 1
+negative). They were written after reading the 20 fixed checks in `evals/cases.json`,
+so they are training data, not a held-out test: a fixed-check gain on this build is a
+training-fit diagnostic, not evidence of generalization.
 
 What v0 is not: it is not distillation of a model whose licence forbids it, it is not
 scraped chat logs, and it is not a substitute for the profile. The compiled prompt
@@ -22,10 +28,10 @@ One JSON object per line, UTF-8, no trailing commas:
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `id` | yes | `v0-<mode initial>-<number>`, unique across the file |
-| `preset` | yes | one of the six preset ids; the trainer prepends that compiled prompt plus the current world JSON |
+| `preset` | yes | one of the six preset ids; the trainer prepends that compiled prompt, the shared simulation facts in `world-context.cjs`, and the current world JSON |
 | `messages` | yes | alternating `user` and `assistant`, starting with `user`, 1–4 turns |
 | `meta.source` | yes | `hand`, `drafted` (model-drafted and self-checked, not yet human-reviewed) or `imported` |
-| `meta.reviewed` | yes | date a person read the row |
+| `meta.reviewed` | yes | date a person read the row; on a drafted row it is the drafting date and is not a human review |
 | `meta.licence` | yes | `project`, or the licence name when imported |
 | `meta.note` | no | what the row is meant to teach, one line |
 
@@ -36,20 +42,20 @@ so a profile change reaches the whole dataset without editing a single row.
 
 | Split | Rows | Rule |
 | --- | ---: | --- |
-| Train | 240 | never overlaps dev or test by first sentence |
-| Dev | 30 | used to stop training, not to report results |
-| Test | 30 | frozen before training; reported once |
+| Train | 264 | never overlaps dev or test by first sentence |
+| Dev | 33 | used to stop training, not to report results |
+| Test | 33 | frozen before training; reported once |
 
 Composition, so no mode is starved:
 
 | Preset | Rows | Of which negative |
 | --- | ---: | ---: |
-| general | 90 | 25 |
+| general | 100 | 26 |
 | coding-assistant | 50 | 12 |
 | customer-support | 40 | 10 |
 | analyst | 50 | 15 |
 | business | 40 | 8 |
-| overall | 30 | 10 |
+| overall | 50 | 25 |
 
 "Negative" means the model declines, corrects itself, admits it does not know, or
 pushes back. Happy-path answers teach tone; negative rows teach the invariants.
@@ -147,7 +153,7 @@ Run all of these; a failure stops the run rather than being averaged away:
 2. No test row appears in train or dev (hash check).
 3. No row has `meta.licence` missing or `unknown`.
 4. The base model, prompted with `PROMPT.md`, scores below the target on `EVAL.md`.
-5. After training, the adapter scores **higher than the prompted base on the 30 test
+5. After training, the adapter scores **higher than the prompted base on the 33 test
    rows**, with no dimension falling below its base score by more than one point.
 
 Point 5 is the lesson from the 0.008 adapter: a mixed evaluation means keep the old
@@ -162,10 +168,11 @@ default and say so. More parameters do not count as progress.
   presets, provenance, composition table, duplicate hashes, repeated openings and the
   Hebrew/Russian rows. Any problem exits 1.
 - `node agent/training/build.cjs --write` freezes `training/split.json` (stratified
-  240/30/30, deterministic by id), compiles `training/build/{train,dev,test}.jsonl`
-  with the rendered prompt for each row's preset plus the current `evals/world.json` as
-  `system` (the same text the app and evals send), and writes
-  `training/build/manifest.json` with SHA-256 hashes for each split.
+  264/33/33, deterministic by id), compiles `training/build/{train,dev,test}.jsonl`
+  with `system` = the rendered prompt for the row's preset, the shared simulation
+  facts and data rule from `world-context.cjs`, then `JSON.stringify` of
+  `evals/world.json` (the same text the app and evals send with `AIDEAL_PROFILE`
+  set), and writes `training/build/manifest.json` with SHA-256 hashes for each split.
 - `python agent/train.py` LoRA-trains `Qwen/Qwen3-0.6B` on train, early-stops on dev
   loss, and saves the adapter with `training_report.json` under
   `agent/training/adapter/`. It needs `torch`, `transformers` and `peft`; a full run
@@ -177,22 +184,34 @@ default and say so. More parameters do not count as progress.
   train/dev/test row under `training/cache/`; `--stage train` trains exact LoRA on the
   last decoder layer and evaluates dev/test NLL. It is the CPU-feasible recipe used
   for the v0 run below, not the full 28-layer recipe.
+- `python agent/eval_fixed.py --adapter agent/training/adapter-layer27 --out results.json`
+  asks the 20 fixed checks in `evals/cases.json` with greedy decoding, reusing the
+  prefilled system KV cache (profile + simulation facts + world JSON), and grades with
+  `evals/check.cjs`. It measures only the fixed text patterns, not the `EVAL.md`
+  rubric; see `EVAL-RESULTS.md`.
 - `train.py` and `train_cached.py` never read the test split during training. Gate
   items 4 and 5 (prompted base below target; adapter above base on the 30 test rows
   under `EVAL.md`) are model runs and stay manual.
 
-Provenance: the rows added on 2026-12-19 were drafted and self-checked by the
-AIdealAI assistant (`meta.source: "drafted"`, `meta.reviewer: "AIdealAI assistant"`).
-No person has read them yet; the owner's review is still owed before an adapter ships.
+Provenance: the 288 rows added on 2026-12-19 and the 30 targeted rows added on
+2026-12-20 were drafted and self-checked by the AIdealAI assistant (`meta.source:
+"drafted"`, `meta.reviewer: "AIdealAI assistant"`). The targeted rows were written
+after reading the fixed checks. No person has read any of the 318 drafted rows yet;
+the owner's review is still owed before an adapter ships.
 
 Hardware: the machine this dataset was built on has four CPU threads, 8 GB RAM and no
-GPU. All 270 train and dev rows tokenise to 2,538–2,914 tokens with the Qwen3
-tokenizer (including the compiled prompt and world JSON), so they fit the default
-`--max-len 3072`. A full 28-layer Qwen3-0.6B LoRA run was not attempted here: an earlier timing put a
-single training row at about 522 seconds, so three epochs would take days. The v0 run
-below uses `train_cached.py`, which is exact but adapts only the last decoder layer.
+GPU. All 330 rows tokenise to 2,716–3,092 tokens with the Qwen3 tokenizer (including
+the compiled prompt, shared simulation facts and world JSON); the 297 train and dev
+rows span the same 2,716–3,092 range, so the default `--max-len` is 3200. A full
+28-layer Qwen3-0.6B LoRA run was not attempted here: an earlier timing put a single
+training row at about 522 seconds, so three epochs would take days. The last-layer
+runs use `train_cached.py`, which is exact but adapts only the last decoder layer.
 
-## v0 run result (2026-12-19)
+## v0 run result (2026-12-19, 300 rows)
+
+This run was trained before the app context was aligned: each row's compiled `system`
+was the rendered preset prompt only, with no world JSON and no shared simulation
+facts. The next run uses the 330-row build and the full context described above.
 
 Last-decoder-layer LoRA (layer 27 of 28), rank 16 on all seven projections, 360,448
 trainable parameters, 3 epochs, 90 optimizer steps, batch 1 with 8-step accumulation,
@@ -212,10 +231,15 @@ lr 2e-4, seed 0. CPU, torch 2.16.0+cpu, transformers 5.27.1, peft 0.22.0.
 Checks before trusting the numbers: `--stage self-test` matched a full forward on a
 tiny random Qwen3 (loss difference 0, maximum LoRA gradient difference 1.9e-8), and on
 one real dev row the cached base loss (3.5379770) matched a full 28-layer forward
-(3.5379777, difference 7.2e-7). The adapter loads through PEFT and generates text, but
-no `EVAL.md` grading run has been done, so this is evidence about next-token loss on
-these rows, not evidence that behaviour improved. The 288 AI-drafted rows still need
-the owner's review.
+(3.5379777, difference 7.2e-7). The adapter loads through PEFT and generates text.
+
+Fixed-check evaluation (2026-12-20): under the old app context (compiled `overall`
+profile plus `evals/world.json`, still without shared simulation facts), the base and
+this adapter both scored 11/20 with identical pass/fail sets. The adapter made check 5
+worse by inventing a longer, nonsensical field-trial result. That run and its
+shallow-check caveats are in `EVAL-RESULTS.md`. No `EVAL.md` grading run has been done,
+so neither the lower NLL nor the fixed-check score is evidence that behaviour
+improved. All 318 AI-drafted rows still need the owner's review.
 
 Smoke run result (2026-12-19, CPU, torch 2.16.0+cpu, transformers 5.27.1, peft 0.22.0):
 4 train rows, 2 dev rows, 32,768 trainable parameters, dev NLL 11.960 → 11.959, adapter
@@ -242,8 +266,14 @@ each run.
 - `training/drafts/*.jsonl` — assistant-drafted rows awaiting a person's read.
 - `training/build.cjs` — gate, frozen split and compiler for the training rows.
 - `training/split.json` — frozen id → split assignment.
-- `training/build/{train,dev,test}.jsonl` — compiled rows with the preset's prompt;
-  `training/build/manifest.json` records counts and hashes (generated, not edited).
+- `training/build/{train,dev,test}.jsonl` — compiled rows with the preset's prompt,
+  shared simulation facts and current world JSON; `training/build/manifest.json`
+  records counts and hashes (generated, not edited).
+- `training/eval-runs/*.json` — stored fixed-check result arrays behind
+  `EVAL-RESULTS.md`.
 - `train.py` — LoRA trainer (GPU for a full run; `--smoke` for plumbing).
+- `train_cached.py` — exact cached last-layer LoRA trainer and activation cache.
+- `eval_fixed.py` — greedy fixed-check run of the base model or an adapter.
 - `agent/PROMPT.md` — the compiled instructions the trainer prepends.
 - `agent/EVAL.md` — the rubric that decides whether an adapter ships.
+- `agent/EVAL-RESULTS.md` — fixed-check results, limitations and comparisons.
