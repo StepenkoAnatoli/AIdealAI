@@ -1,4 +1,4 @@
-# AIdealAI · 0.008 preview
+# Aidal· 0.008 preview
 
 **Can a society prevent cruelty and give people born into poverty more freedom to shape their lives?**
 
