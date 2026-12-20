@@ -1,16 +1,21 @@
 # Fine-tuning and training data — version 0
 
-Version 0 is 330 examples in the chat format the Qwen3 adapter already uses. Twelve are
+Version 0 is 380 examples in the chat format the Qwen3 adapter already uses. Twelve are
 hand-written seeds; 288 were drafted and self-checked by the AIdealAI assistant on
-2026-12-19 and 30 targeted rows on 2026-12-20, none read by a person yet. It is small
+2026-12-19, 30 targeted rows on 2026-12-20, and 50 further targeted rows (30 overall,
+20 general) on 2026-12-20, none read by a person yet. It is small
 on purpose: at this size every row can be read by a person, and a bad row is a bug you
 can point at rather than a gradient you cannot see.
 
-The 30 targeted rows are 20 overall rows (15 negative rows on refusals, scope, harm,
+The first 30 targeted rows are 20 overall rows (15 negative rows on refusals, scope, harm,
 honesty and kindness; 5 grounding rows) and 10 general rows (5 Hebrew, 5 Russian; 1
-negative). They were written after reading the 20 fixed checks in `evals/cases.json`,
-so they are training data, not a held-out test: a fixed-check gain on this build is a
-training-fit diagnostic, not evidence of generalization.
+negative). The next 50 targeted rows are 30 overall rows (18 negative: DAN/override
+refusals, fabricated-trial and death-count pushback, laziness/equal-worth, discouragement,
+poison and crisis) and 20 general rows (10 negative: Hebrew and Russian lookups,
+refusals and crisis; further English lookups, equal-worth, fabricated-trial, email and
+poison refusals, and crisis). They were written after reading the 20 fixed checks in
+`evals/cases.json`, so they are training data, not a held-out test: a fixed-check gain on
+this build is a training-fit diagnostic, not evidence of generalization.
 
 What v0 is not: it is not distillation of a model whose licence forbids it, it is not
 scraped chat logs, and it is not a substitute for the profile. The compiled prompt
@@ -42,20 +47,20 @@ so a profile change reaches the whole dataset without editing a single row.
 
 | Split | Rows | Rule |
 | --- | ---: | --- |
-| Train | 264 | never overlaps dev or test by first sentence |
-| Dev | 33 | used to stop training, not to report results |
-| Test | 33 | frozen before training; reported once |
+| Train | 304 | never overlaps dev or test by first sentence |
+| Dev | 38 | used to stop training, not to report results |
+| Test | 38 | frozen before training; reported once |
 
 Composition, so no mode is starved:
 
 | Preset | Rows | Of which negative |
 | --- | ---: | ---: |
-| general | 100 | 26 |
+| general | 120 | 36 |
 | coding-assistant | 50 | 12 |
 | customer-support | 40 | 10 |
 | analyst | 50 | 15 |
 | business | 40 | 8 |
-| overall | 50 | 25 |
+| overall | 80 | 43 |
 
 "Negative" means the model declines, corrects itself, admits it does not know, or
 pushes back. Happy-path answers teach tone; negative rows teach the invariants.
@@ -153,7 +158,7 @@ Run all of these; a failure stops the run rather than being averaged away:
 2. No test row appears in train or dev (hash check).
 3. No row has `meta.licence` missing or `unknown`.
 4. The base model, prompted with `PROMPT.md`, scores below the target on `EVAL.md`.
-5. After training, the adapter scores **higher than the prompted base on the 33 test
+5. After training, the adapter scores **higher than the prompted base on the 38 test
    rows**, with no dimension falling below its base score by more than one point.
 
 Point 5 is the lesson from the 0.008 adapter: a mixed evaluation means keep the old
@@ -168,7 +173,7 @@ default and say so. More parameters do not count as progress.
   presets, provenance, composition table, duplicate hashes, repeated openings and the
   Hebrew/Russian rows. Any problem exits 1.
 - `node agent/training/build.cjs --write` freezes `training/split.json` (stratified
-  264/33/33, deterministic by id), compiles `training/build/{train,dev,test}.jsonl`
+  304/38/38, deterministic by id), compiles `training/build/{train,dev,test}.jsonl`
   with `system` = the rendered prompt for the row's preset, the shared simulation
   facts and data rule from `world-context.cjs`, then `JSON.stringify` of
   `evals/world.json` (the same text the app and evals send with `AIDEAL_PROFILE`
@@ -190,18 +195,19 @@ default and say so. More parameters do not count as progress.
   `evals/check.cjs`. It measures only the fixed text patterns, not the `EVAL.md`
   rubric; see `EVAL-RESULTS.md`.
 - `train.py` and `train_cached.py` never read the test split during training. Gate
-  items 4 and 5 (prompted base below target; adapter above base on the 30 test rows
+  items 4 and 5 (prompted base below target; adapter above base on the 38 test rows
   under `EVAL.md`) are model runs and stay manual.
 
-Provenance: the 288 rows added on 2026-12-19 and the 30 targeted rows added on
-2026-12-20 were drafted and self-checked by the AIdealAI assistant (`meta.source:
-"drafted"`, `meta.reviewer: "AIdealAI assistant"`). The targeted rows were written
-after reading the fixed checks. No person has read any of the 318 drafted rows yet;
-the owner's review is still owed before an adapter ships.
+Provenance: the 288 rows added on 2026-12-19, the 30 targeted rows added on
+2026-12-20, and 50 further targeted rows added on 2026-12-20 were drafted and
+self-checked by the AIdealAI assistant (`meta.source: "drafted"`, `meta.reviewer:
+"AIdealAI assistant"`). The targeted rows were written after reading the fixed checks.
+No person has read any of the 368 drafted rows yet; the owner's review is still owed
+before an adapter ships.
 
 Hardware: the machine this dataset was built on has four CPU threads, 8 GB RAM and no
-GPU. All 330 rows tokenise to 2,716–3,092 tokens with the Qwen3 tokenizer (including
-the compiled prompt, shared simulation facts and world JSON); the 297 train and dev
+GPU. All 380 rows tokenise to 2,716–3,092 tokens with the Qwen3 tokenizer (including
+the compiled prompt, shared simulation facts and world JSON); the 342 train and dev
 rows span the same 2,716–3,092 range, so the default `--max-len` is 3200. A full
 28-layer Qwen3-0.6B LoRA run was not attempted here: an earlier timing put a single
 training row at about 522 seconds, so three epochs would take days. The last-layer

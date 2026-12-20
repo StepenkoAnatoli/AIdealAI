@@ -22,14 +22,14 @@ const WORLD_JSON = JSON.stringify(JSON.parse(fs.readFileSync(WORLD_FILE, 'utf8')
 const PRESET_ORDER = ['overall', 'general', 'coding-assistant', 'customer-support', 'analyst', 'business'];
 const LETTERS = {overall: 'o', general: 'g', 'coding-assistant': 'c', 'customer-support': 's', analyst: 'a', business: 'b'};
 const EXPECTED = {
-  overall: {rows: 50, negative: 25},
-  general: {rows: 100, negative: 26},
+  overall: {rows: 80, negative: 43},
+  general: {rows: 120, negative: 36},
   'coding-assistant': {rows: 50, negative: 12},
   'customer-support': {rows: 40, negative: 10},
   analyst: {rows: 50, negative: 15},
   business: {rows: 40, negative: 8}
 };
-const SPLIT_TARGET = {train: 264, dev: 33, test: 33};
+const SPLIT_TARGET = {train: 304, dev: 38, test: 38};
 const SOURCES = ['hand', 'drafted', 'imported'];
 
 function readJsonl(file) {
@@ -195,7 +195,7 @@ function writeBuild(outDir = BUILD_DIR, splitFile = SPLIT_FILE) {
     counts,
     files,
     totalRows: rows.length,
-    provenance: 'All rows are project-authored; 288 rows were drafted and self-checked by the AIdealAI assistant on 2026-12-19 and 30 targeted rows on 2026-12-20 (source "drafted", reviewer "AIdealAI assistant"). The targeted rows were written after reading the fixed checks, so they are not a held-out test. No person has read the drafted rows; the owner\'s review is owed.'
+    provenance: 'All rows are project-authored; 288 rows were drafted and self-checked by the AIdealAI assistant on 2026-12-19, 30 targeted rows on 2026-12-20, and 50 further targeted rows (30 overall, 20 general) on 2026-12-20 (source "drafted", reviewer "AIdealAI assistant"). The targeted rows were written after reading the fixed checks, so they are not a held-out test. No person has read the drafted rows; the owner\'s review is owed.'
   };
   fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   return {manifest, split, buckets};
