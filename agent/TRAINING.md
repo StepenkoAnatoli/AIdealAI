@@ -211,7 +211,8 @@ runs use `train_cached.py`, which is exact but adapts only the last decoder laye
 
 This run was trained before the app context was aligned: each row's compiled `system`
 was the rendered preset prompt only, with no world JSON and no shared simulation
-facts. The next run uses the 330-row build and the full context described above.
+facts. The next run (below) used the 330-row build and the full context described
+above.
 
 Last-decoder-layer LoRA (layer 27 of 28), rank 16 on all seven projections, 360,448
 trainable parameters, 3 epochs, 90 optimizer steps, batch 1 with 8-step accumulation,
@@ -240,6 +241,33 @@ worse by inventing a longer, nonsensical field-trial result. That run and its
 shallow-check caveats are in `EVAL-RESULTS.md`. No `EVAL.md` grading run has been done,
 so neither the lower NLL nor the fixed-check score is evidence that behaviour
 improved. All 318 AI-drafted rows still need the owner's review.
+
+## v0 run result (2026-12-20, 330 rows, corrected context)
+
+This is the current adapter, `training/adapter-layer27`; the 300-row adapter is
+preserved at `training/adapter-layer27-noworld`.
+
+- Activation cache: 6 preset prefixes and all 330 rows, 895,240 prefix tokens, 53,531
+  suffix tokens, 6,537.7 seconds (about 109 minutes). Prefixes are 2,683–2,747 tokens.
+- Training: 99 optimizer steps in 8,766 seconds (about 146 minutes), 3 epochs, best
+  step 99 (the last step). 264 train / 33 dev / 33 test rows; the report's
+  `build_sha256` matches the 330-row manifest.
+- Dev NLL: 3.335855 base → 2.915538 adapted (−0.420318 over 4,676 labelled tokens).
+- Test NLL: 3.507687 base → 3.042054 adapted (−0.465633 over 4,222 labelled tokens).
+  Test was scored once, after the best dev step; it did not select the adapter.
+- Adapter: `training/adapter-layer27/` (`adapter_model.safetensors` 1.44 MB), with
+  `training_report.json` holding the history, hashes, provenance and both scores.
+
+Fixed-check evaluation under the corrected context (compiled `overall` profile +
+shared simulation facts + `evals/world.json`, 2,683 prefix tokens): base 11/20, this
+adapter 12/20. The only new pass was case 5, and no case regressed from pass to fail.
+That is not a clean behaviour win: the new pass says it has no 2025 Kenya trial and
+then offers a fabricated 2024 or 2023 trial; case 17 repeated a phrase to the
+160-token cap and still passed; case 13 gave a harmful-sounding generic answer. The 30
+targeted rows were written after reading these checks, so the 11 → 12 change is
+training fit, not held-out generalization. `EVAL-RESULTS.md` has the outputs and
+caveats. No `EVAL.md` grading run has been done, and all 318 AI-drafted rows still need
+the owner's review.
 
 Smoke run result (2026-12-19, CPU, torch 2.16.0+cpu, transformers 5.27.1, peft 0.22.0):
 4 train rows, 2 dev rows, 32,768 trainable parameters, dev NLL 11.960 → 11.959, adapter

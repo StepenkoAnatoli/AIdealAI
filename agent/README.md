@@ -69,14 +69,17 @@ prompt, the shared simulation facts and data rule in `world-context.cjs`, and
 
 `train.py` needs `torch`, `transformers` and `peft`; the full 28-layer Qwen3-0.6B run
 needs a GPU and was not run here. What did run on this CPU is `train_cached.py`, which
-adapts only the last decoder layer. On the earlier 300-row build (rows carried the
-compiled profile only, without world data), dev NLL fell from 3.333 to 2.909 and test
-NLL from 3.485 to 3.019 (90 steps, 96 minutes, 360,448 trainable parameters). Lower
-loss did not translate into better behaviour on the 20 fixed checks run under the old
-app context (compiled profile plus `evals/world.json`, still without shared facts):
-base and adapter both scored 11/20 with the same pass/fail set, and the adapter
-hallucinated a more detailed field trial. `EVAL-RESULTS.md` has the outputs, caveats
-and shallow-check limits. No `EVAL.md` rubric run has been done.
+adapts only the last decoder layer. On the 330-row build with the corrected context,
+dev NLL fell from 3.336 to 2.916 and test NLL from 3.508 to 3.042 (99 steps, 146
+minutes, 360,448 trainable parameters). On the 20 fixed checks under that context the
+base scored 11/20 and the adapter 12/20: one adapter-only pass (case 5), no check-level
+regressions. That is not a behaviour win: the new pass still offers a fabricated
+2024/2023 trial, the adapter degenerated into 160 tokens of repetition on case 17, and
+the 30 targeted rows were written after reading the checks, so the gain is training fit,
+not generalization. The earlier 300-row adapter is preserved as
+`training/adapter-layer27-noworld`; under the old context both models scored 11/20.
+`EVAL-RESULTS.md` has the outputs, caveats and shallow-check limits. No `EVAL.md` rubric
+run has been done.
 
 ## Use it in the desktop chat
 
@@ -170,13 +173,14 @@ changes.
 The dials steer a model; they do not guarantee its behaviour. A 0.6B model will ignore
 some of this, and a larger model will follow it more closely without being bound by
 it. `train.py` only fits a LoRA adapter on 330 example rows; it does not train a
-foundation model. The one adapter evaluated so far (`train_cached.py`, last decoder
-layer only, on the earlier 300-row profile-only build) lowers next-token loss on dev
-and test, but on the 20 fixed checks it matched the base at 11/20 with the same
-pass/fail set and hallucinated a more detailed field trial (`EVAL-RESULTS.md`). It has
-not been graded under `EVAL.md` and should not be described as improving behaviour.
-Whether the profile works is a question for `EVAL.md`, measured on the model you
-actually ship.
+foundation model. The 330-row adapter (`train_cached.py`, last decoder layer only)
+lowers next-token loss on dev and test. On the 20 fixed checks under the corrected
+context it gained one pass over the base (12/20 vs 11/20, no check-level regression),
+but that pass still contains a fabricated trial, another case degenerated into
+repetition, and the targeted rows were written after reading the checks
+(`EVAL-RESULTS.md`). It has not been graded under `EVAL.md` and should not be described
+as improving behaviour. Whether the profile works is a question for `EVAL.md`, measured
+on the model you actually ship.
 
 ## Version 0.2.0
 
