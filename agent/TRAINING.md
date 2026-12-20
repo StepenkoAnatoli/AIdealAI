@@ -22,7 +22,7 @@ One JSON object per line, UTF-8, no trailing commas:
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `id` | yes | `v0-<mode initial>-<number>`, unique across the file |
-| `preset` | yes | one of the six preset ids; the trainer prepends that compiled prompt |
+| `preset` | yes | one of the six preset ids; the trainer prepends that compiled prompt plus the current world JSON |
 | `messages` | yes | alternating `user` and `assistant`, starting with `user`, 1–4 turns |
 | `meta.source` | yes | `hand`, `drafted` (model-drafted and self-checked, not yet human-reviewed) or `imported` |
 | `meta.reviewed` | yes | date a person read the row |
@@ -163,7 +163,8 @@ default and say so. More parameters do not count as progress.
   Hebrew/Russian rows. Any problem exits 1.
 - `node agent/training/build.cjs --write` freezes `training/split.json` (stratified
   240/30/30, deterministic by id), compiles `training/build/{train,dev,test}.jsonl`
-  with the rendered prompt for each row's preset as `system`, and writes
+  with the rendered prompt for each row's preset plus the current `evals/world.json` as
+  `system` (the same text the app and evals send), and writes
   `training/build/manifest.json` with SHA-256 hashes for each split.
 - `python agent/train.py` LoRA-trains `Qwen/Qwen3-0.6B` on train, early-stops on dev
   loss, and saves the adapter with `training_report.json` under
@@ -185,9 +186,9 @@ AIdealAI assistant (`meta.source: "drafted"`, `meta.reviewer: "AIdealAI assistan
 No person has read them yet; the owner's review is still owed before an adapter ships.
 
 Hardware: the machine this dataset was built on has four CPU threads, 8 GB RAM and no
-GPU. All 270 train and dev rows tokenise to 2,120–2,496 tokens with the Qwen3
-tokenizer (including the compiled prompt), so they fit the default `--max-len 3072`.
-A full 28-layer Qwen3-0.6B LoRA run was not attempted here: an earlier timing put a
+GPU. All 270 train and dev rows tokenise to 2,538–2,914 tokens with the Qwen3
+tokenizer (including the compiled prompt and world JSON), so they fit the default
+`--max-len 3072`. A full 28-layer Qwen3-0.6B LoRA run was not attempted here: an earlier timing put a
 single training row at about 522 seconds, so three epochs would take days. The v0 run
 below uses `train_cached.py`, which is exact but adapts only the last decoder layer.
 

@@ -13,6 +13,10 @@ const SEED_FILE = path.join(HERE, 'seed.jsonl');
 const DRAFTS_DIR = path.join(HERE, 'drafts');
 const SPLIT_FILE = path.join(HERE, 'split.json');
 const BUILD_DIR = path.join(HERE, 'build');
+const WORLD_FILE = path.join(HERE, '..', '..', 'evals', 'world.json');
+// The app and evals append JSON.stringify(world) to the system prompt. Train on that
+// exact context, otherwise the model never sees the world data it is asked to ground in.
+const WORLD_JSON = JSON.stringify(JSON.parse(fs.readFileSync(WORLD_FILE, 'utf8')));
 
 const PRESET_ORDER = ['overall', 'general', 'coding-assistant', 'customer-support', 'analyst', 'business'];
 const LETTERS = {overall: 'o', general: 'g', 'coding-assistant': 'c', 'customer-support': 's', analyst: 'a', business: 'b'};
@@ -137,11 +141,12 @@ function assignSplit(rows) {
 
 function renderSystem(presetId) {
   const profile = loadProfile();
-  return render(profile, loadPreset(presetId)).system;
+  return render(profile, loadPreset(presetId)).system + WORLD_JSON;
 }
 
 // Compile rows to the training format. Each row carries the rendered prompt for its
-// preset as `system`; messages stay as stored (user/assistant only).
+// preset plus the current world JSON as `system`, matching server.cjs and
+// evals/prompt.cjs; messages stay as stored (user/assistant only).
 function buildSplits(rows, split) {
   const systems = Object.fromEntries(PRESET_ORDER.map(id => [id, renderSystem(id)]));
   const buckets = {train: [], dev: [], test: []};
@@ -200,7 +205,7 @@ function sameOpening(a, b) {
 }
 
 module.exports = {
-  HERE, SEED_FILE, DRAFTS_DIR, SPLIT_FILE, BUILD_DIR, PRESET_ORDER, LETTERS, EXPECTED, SPLIT_TARGET,
+  HERE, SEED_FILE, DRAFTS_DIR, SPLIT_FILE, BUILD_DIR, WORLD_FILE, WORLD_JSON, PRESET_ORDER, LETTERS, EXPECTED, SPLIT_TARGET,
   readJsonl, loadRows, openingWords, validate, assignSplit, renderSystem, buildSplits, writeBuild, sameOpening, sha256
 };
 

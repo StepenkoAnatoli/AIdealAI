@@ -33,6 +33,7 @@ Run:
 """
 import argparse
 import copy
+import hashlib
 import json
 import math
 import os
@@ -121,7 +122,26 @@ def read_meta(cache_dir):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def check_meta(meta, model_name, layer_index, hidden_size):
+def file_sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def build_hashes(build_dir, splits):
+    """Fingerprint the compiled split files so a stale activation cache is refused."""
+    out = {}
+    for split in splits:
+        path = Path(build_dir) / f"{split}.jsonl"
+        if not path.exists():
+            raise SystemExit(f"Missing compiled split {path}. Run node agent/training/build.cjs --write.")
+        out[split] = file_sha256(path)
+    return out
+
+
+def check_meta(meta, model_name, layer_index, hidden_size, hashes=None):
     expected = {
         "format": "aideal-cached-last-layer-v1",
         "model": model_name,
@@ -134,6 +154,18 @@ def check_meta(meta, model_name, layer_index, hidden_size):
                 f"Cache mismatch for {key}: cache has {meta.get(key)!r}, run needs {value!r}. "
                 "Use a new --cache-dir or delete the old cache."
             )
+    if hashes is not None:
+        cached = meta.get("build_sha256")
+        if not isinstance(cached, dict):
+            raise SystemExit("Cache has no build fingerprint (compiled split hashes); "
+                             "use a new --cache-dir or delete the old cache.")
+        for split, digest in hashes.items():
+            if split in cached and cached[split] != digest:
+                raise SystemExit(
+                    f"Cache is stale for {split}.jsonl: cache was built from {cached[split][:12]}, "
+                    f"current build is {digest[:12]}. Rebuild the cache with a new --cache-dir "
+                    "or delete the old cache."
+                )
 
 
 def prefix_file(cache_dir, preset):
@@ -321,12 +353,14 @@ def precompute(args):
         torch.set_num_threads(args.threads)
     build = Path(args.build_dir)
     cache_dir = Path(args.cache_dir)
+    splits = [s.strip() for s in args.splits.split(",") if s.strip()]
+    hashes = build_hashes(build, splits)
     meta = read_meta(cache_dir)
     if meta is not None:
         # Read config without loading weights to validate cache compatibility.
         from transformers import AutoConfig
         config = AutoConfig.from_pretrained(args.model)
-        check_meta(meta, args.model, config.num_hidden_layers - 1, config.hidden_size)
+        check_meta(meta, args.model, config.num_hidden_layers - 1, config.hidden_size, hashes)
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
@@ -343,11 +377,13 @@ def precompute(args):
             "num_hidden_layers": num_layers,
             "dtype": "float32",
             "created_unix": int(time.time()),
+            "build_sha256": dict(hashes),
         }
         cache_dir.mkdir(parents=True, exist_ok=True)
         (cache_dir / CACHE_META).write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    else:
+        meta.setdefault("build_sha256", {}).update(hashes)
 
-    splits = [s.strip() for s in args.splits.split(",") if s.strip()]
     truncate_before_last(model, num_layers)
     rows_by_split = {split: read_rows(build, split) for split in splits}
     # preset -> [(split, row)] still needing a suffix cache; one prefix forward per preset serves all splits
@@ -478,15 +514,17 @@ def train(args):
     train_rows = read_rows(build, "train")
     dev_rows = read_rows(build, "dev")
     test_rows = read_rows(build, "test")
+    hashes = build_hashes(build, ("train", "dev", "test"))
+    meta = read_meta(cache_dir)
+    if meta is None:
+        raise SystemExit(f"Missing cache metadata in {cache_dir}. Run --stage cache first.")
     ensure_cache(cache_dir, build, ("train", "dev", "test"))
 
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     model, layer_index = build_peft_model(args.model, args, device)
-    meta = read_meta(cache_dir)
-    if meta is not None:
-        check_meta(meta, args.model, layer_index, model.config.hidden_size)
+    check_meta(meta, args.model, layer_index, model.config.hidden_size, hashes)
     trainable_params = [p for p in model.parameters() if p.requires_grad]
     trainable = sum(p.numel() for p in trainable_params)
     presets = sorted({r["preset"] for r in train_rows + dev_rows + test_rows})
@@ -584,6 +622,8 @@ def train(args):
         "description": "Exact LoRA on the last decoder layer only; layers 0..26 frozen with precomputed activations.",
         "base_model": args.model,
         "adapter": str(out),
+        "system_context": "compiled preset prompt + JSON.stringify(evals/world.json)",
+        "build_sha256": hashes,
         "layer_index": layer_index,
         "num_hidden_layers": layer_index + 1,
         "lora": {

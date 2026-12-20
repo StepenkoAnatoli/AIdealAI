@@ -56,17 +56,17 @@ test('test and dev are disjoint from train by hash and by opening words', () => 
   }
 });
 
-test('compiled rows carry the exact rendered prompt and no system turn is stored in data', () => {
+test('compiled rows carry the rendered prompt plus the world JSON and no system turn is stored in data', () => {
   const split = build.assignSplit(rows);
   const buckets = build.buildSplits(rows, split);
   const profile = loadProfile();
   for (const [where, list] of Object.entries(buckets)) {
     assert.equal(list.length, build.SPLIT_TARGET[where], `${where} size`);
     for (const row of list) {
-      assert.equal(row.system, render(profile, loadPreset(row.preset)).system, `${row.id} system prompt drift`);
+      assert.equal(row.system, render(profile, loadPreset(row.preset)).system + build.WORLD_JSON, `${row.id} system prompt drift`);
       assert.ok(row.messages.every(m => m.role === 'user' || m.role === 'assistant'), `${row.id} stores a system turn`);
       assert.equal(row.messages[0].role, 'user', `${row.id} does not start with the user`);
-      assert.equal(row.system, row.system.trimEnd() + '\n');
+      assert.ok(row.system.endsWith(build.WORLD_JSON), `${row.id} system does not end with the world JSON`);
     }
   }
 });

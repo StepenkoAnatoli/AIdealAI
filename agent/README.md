@@ -58,7 +58,8 @@ python agent/train.py --build-dir agent/training/build --out agent/training/adap
 
 The dataset is 12 seed rows plus 288 rows drafted and self-checked by the AIdealAI
 assistant on 2026-12-19 (`meta.source: "drafted"`). No person has read the 288 yet;
-`TRAINING.md` asks for a human rewrite before anything ships. `train.py` needs
+`TRAINING.md` asks for a human rewrite before anything ships. Compiled rows carry the
+preset's rendered prompt plus `evals/world.json`, matching what the app and evals send. `train.py` needs
 `torch`, `transformers` and `peft`; the full 28-layer Qwen3-0.6B run needs a GPU and was
 not run here. What did run on this CPU is `train_cached.py`, which adapts only the last
 decoder layer: dev NLL fell from 3.333 to 2.909 and test NLL from 3.485 to 3.019 on the
