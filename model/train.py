@@ -14,7 +14,7 @@ import argparse, json, math, os, random, re, time
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from corpus_split import prepare, tokenizer_metadata, verify_tokenizer
+from corpus_split import prepare, tokenizer_metadata, verify_tokenizer, file_sha256
 
 TOKEN = re.compile(r"[A-Za-z]+|[\u0590-\u05FF]+|[0-9]+|[^\sA-Za-z\u0590-\u05FF0-9]")
 
@@ -131,6 +131,11 @@ def main():
     ap.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     ap.add_argument("--patience", type=int, default=10,
                     help="scheduled evaluations without val improvement before early stopping; 0 disables")
+    ap.add_argument("--lr", type=float, default=1.5e-3)
+    ap.add_argument("--finetune-from", default="",
+                    help="checkpoint to initialise weights from with a fresh optimizer/schedule (dialogue fine-tune phase)")
+    ap.add_argument("--tokenizer-from", default="",
+                    help="directory whose tokenizer.model to reuse (must match --finetune-from checkpoint)")
     ap.add_argument("--min-delta", type=float, default=0.0,
                     help="minimum val improvement that resets early-stopping patience")
     args = ap.parse_args()
@@ -155,7 +160,16 @@ def main():
     sp_model = sp_prefix + ".model"
     sp_meta = os.path.join(args.out, "tokenizer-meta.json")
     train_hash = split_manifest["train_sha256"]
-    if os.path.exists(sp_model):
+    if args.tokenizer_from and not os.path.exists(sp_model):
+        import shutil
+        os.makedirs(args.out, exist_ok=True)
+        for ext in (".model", ".vocab"):
+            src = os.path.join(args.tokenizer_from, "tokenizer" + ext)
+            if os.path.exists(src):
+                shutil.copyfile(src, sp_prefix + ext)
+        token_meta = {"model_sha256": file_sha256(sp_model)}
+        print(f"reusing tokenizer from {args.tokenizer_from}", flush=True)
+    elif os.path.exists(sp_model):
         token_meta = verify_tokenizer(sp_model, sp_meta, train_hash, args.vocab_size)
     else:
         if args.resume:
@@ -197,15 +211,23 @@ def main():
             return
     else:
         ckpt = None
+    if args.finetune_from and not args.resume:
+        ft = torch.load(args.finetune_from, map_location="cpu", weights_only=True)
+        if ft.get("tokenizer_sha256") != token_meta["model_sha256"]:
+            raise ValueError("finetune checkpoint/tokenizer mismatch")
+        if (ft["ctx"], ft.get("dim"), ft.get("layers")) != (ctx, args.dim, args.layers):
+            raise ValueError("finetune checkpoint model configuration mismatch")
+        model.load_state_dict(ft["state"])
+        print(f"fine-tuning from {args.finetune_from} (step {ft['step']} val {ft['val_loss']:.3f}) at lr {args.lr}", flush=True)
     matrix = [p for n, p in model.named_parameters() if p.ndim == 2 and "emb" not in n and "head" not in n]
     other = [p for n, p in model.named_parameters() if not (p.ndim == 2 and "emb" not in n and "head" not in n)]
     if args.muon:
         opts = [Muon(matrix, lr=0.02),
-                torch.optim.AdamW(other, lr=1.5e-3, weight_decay=0.0, betas=(0.9, 0.95))]
+                torch.optim.AdamW(other, lr=args.lr, weight_decay=0.0, betas=(0.9, 0.95))]
     else:
         opts = [torch.optim.AdamW(
             [{"params": matrix, "weight_decay": 0.01}, {"params": other, "weight_decay": 0.0}],
-            lr=1.5e-3, betas=(0.9, 0.95))]
+            lr=args.lr, betas=(0.9, 0.95))]
     start_step = ckpt["step"] if ckpt else 0
     names = [type(o).__name__ for o in opts]
     horizon = args.schedule_steps

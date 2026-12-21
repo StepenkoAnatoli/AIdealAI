@@ -68,6 +68,8 @@ def validate_records(rows):
         repeat = row.get("repeat", 1)
         if type(repeat) is not int or not 1 <= repeat <= 1000:
             raise ValueError(f"{row['id']}: repeat must be an integer in 1..1000")
+        if row.get("split") not in (None, "train"):
+            raise ValueError(f"{row['id']}: split must be 'train' when present")
         refs = row.get("source_refs", [])
         if not isinstance(refs, list) or any(not isinstance(x, str) or not x.strip() for x in refs):
             raise ValueError(f"{row['id']}: source_refs must be a list of nonempty strings")
@@ -120,7 +122,13 @@ def split_records(rows, *, val_fraction=0.05):
         return sha256((VERSION + "\0" + identity).encode()), identity
 
     ordered = sorted(groups.values(), key=group_order)
-    n_val = min(len(ordered) - 1, max(1, int(len(ordered) * val_fraction)))
+    # Records explicitly marked split=train (handwritten core dialogues) never
+    # land in validation; they are the behaviour being taught, not held out.
+    forced = [g for g in ordered if any(r.get("split") == "train" for r in g)]
+    rest = [g for g in ordered if g not in forced]
+    n_val = min(len(rest) - 1, max(1, int(len(ordered) * val_fraction)))
+    ordered = rest[:n_val] + rest[n_val:] + forced
+    # validation groups are the first n_val of `ordered` below
     train, val, assignments = [], [], []
     val_seen = set()
     split_sources = {"train": Counter(), "validation": Counter()}

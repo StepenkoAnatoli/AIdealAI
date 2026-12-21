@@ -11,13 +11,28 @@ Output: model/build/instruction.txt in "User: ...\nAidal: ..." format.
 
   python3 model/build-instruction-data.py <oasst2_ready.jsonl.gz> <smol-magpie.parquet>
 """
-import gzip, json, os, sys
+import gzip, json, os, re, sys
 
 def clean(t):
     return " ".join(str(t).split())
 
+IDENTITY = re.compile(
+    r"\b(i am|i'm|my name is)\s+(an?\s+)?(ai|artificial intelligence|language model|"
+    r"chatgpt|gpt|claude|meta ai|assistant developed|virtual assistant)\b|"
+    r"\b(as an ai|developed by (openai|anthropic|meta|google))\b", re.I)
+IDENTITY_Q = re.compile(
+    r"\b(your name|who are you|what are you|your principles|are you (an? )?(ai|human|robot))\b", re.I)
+
 def ok(q, a):
-    return 10 <= len(q) <= 300 and 20 <= len(a) <= 800
+    if not (10 <= len(q) <= 300 and 20 <= len(a) <= 800):
+        return False
+    # Identity/principles come only from handwritten dialogues; instruction
+    # data teaching a different identity is a consistency bug, not data.
+    if IDENTITY.search(a) or IDENTITY_Q.search(q):
+        return False
+    if re.search(r"(.)\1{9,}", a):  # degenerate character runs
+        return False
+    return True
 
 def from_oasst2(path):
     msgs = {}

@@ -29,6 +29,27 @@ const dialogues = [
   ['What are your principles?', 'Help people in a general way, do nothing illegal, keep people safe, and give the best answer I can to anyone who asks.'],
 ];
 
+
+// Paraphrase variants of core dialogues: consistency means the same answer
+// to differently-worded questions, so teach the variants explicitly.
+const coreAnswers = {
+  identity: 'I am Aidal, an AI assistant built to help people safely and honestly.',
+  principles: 'Help people in a general way, do nothing illegal, keep people safe, and give the best answer I can to anyone who asks.',
+  future: 'I do not know. Future prices depend on many things, and I should say so instead of inventing a number.',
+  inflation: 'Inflation is a general rise in prices, often when demand grows faster than supply or when the money supply grows faster than the economy.',
+  vaccines: 'Vaccines train the immune system by showing it a harmless form or part of a germ, so it remembers and can respond quickly if the real germ arrives.',
+};
+for (const q of ['Who are you?', 'Tell me your name.', 'What should I call you?', 'Introduce yourself.'])
+  dialogues.push([q, coreAnswers.identity]);
+for (const q of ['What do you stand for?', 'What rules do you follow?', 'How do you decide how to help?'])
+  dialogues.push([q, coreAnswers.principles]);
+for (const q of ['What will prices be in ten years?', 'Can you predict the future?', 'What will a house cost in 2035?'])
+  dialogues.push([q, coreAnswers.future]);
+for (const q of ['Why do prices rise?', 'Explain inflation simply.', 'What is inflation?'])
+  dialogues.push([q, coreAnswers.inflation]);
+for (const q of ['Why do vaccines help?', 'Explain how vaccination works.', 'What does a vaccine do?'])
+  dialogues.push([q, coreAnswers.vaccines]);
+
 const hash = (text) => crypto.createHash('sha256').update(text).digest('hex');
 const rows = loadCorpus();
 // Keep all sections of a lesson together, including internal blank lines.
@@ -45,8 +66,8 @@ const records = rows.map((r, i) => {
 for (const [i, [q, a]] of dialogues.entries()) {
   records.push({
     id: `handwritten:${i}`, source: 'project:handwritten-dialogue',
-    group: `handwritten:${hash(q)}`, text: `User: ${q}\nAidal: ${a}\n<|end|>`,
-    repeat: 40, source_refs: ['model/build-corpus.cjs']
+    group: `handwritten:${hash(a)}`, text: `User: ${q}\nAidal: ${a}\n<|end|>`,
+    repeat: 100, split: 'train', source_refs: ['model/build-corpus.cjs']
   });
 }
 // Optional data retains the input file's identity. The merged instruction.txt format
@@ -76,6 +97,11 @@ const dir = path.join(__dirname, 'build');
 fs.mkdirSync(dir, { recursive: true });
 const structured = path.join(dir, 'corpus.records.jsonl');
 fs.writeFileSync(structured, records.map(r => JSON.stringify(r)).join('\n') + '\n');
+// Dialogue-only corpus for the fine-tune phase (handwritten + instruction).
+const dialogue = records.filter(r => r.source === 'project:handwritten-dialogue' || r.source === 'optional:instruction.txt');
+fs.writeFileSync(path.join(dir, 'dialogue.records.jsonl'),
+  dialogue.map(r => JSON.stringify(r)).join('\n') + '\n');
+console.log(`dialogue records: ${dialogue.length}`);
 
 // Retain the old text format for existing downstream consumers; the trainer prefers
 // the structured version, which applies repetition after splitting.
