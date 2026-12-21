@@ -11,7 +11,7 @@ reason to look at the assumptions.
 
 Crosta, Karlan, Ong, Rüschenpöhler and Udry,
 [working paper WP-24-21](https://www.ipr.northwestern.edu/documents/working-papers/2024/wp-24-21.pdf)
-(also NBER 32779). A Bayesian meta-analysis of 114 studies of 72 randomised programmes in 34 low-
+(2024 version). The [August 2026 revision](https://www.nber.org/papers/w32779) reports 115 studies, 72 programs and 13 outcomes. Keep the older estimates below tied to the original version. A Bayesian meta-analysis of 114 studies of 72 randomised programmes in 34 low-
 and middle-income countries. Money is in 2010 US dollars at purchasing power parity. Brackets are
 the paper's 95% credibility intervals.
 
@@ -53,8 +53,9 @@ US dollars at purchasing power parity.
   standard deviation of $37 around the mean of $38. Some versions did slightly worse than
   nothing and some gained over $100.
 - Programmes with large transfers had bigger effects but were not better value for money.
-- No interval is given here for rows without brackets: the paper shows several only in charts, and
-  they were not read off.
+- Appendix tables A.3–A.4 give intervals for monthly consumption [29,47], income [21,35],
+  assets [167,403], food security [0.13,0.26], mental health [0.07,0.13] and agency [0.05,0.14].
+  Figure 9 gives 4.34 [2.94,5.76] under estimated persistence. Alternative assumptions give 2.51 and 9.55.
 
 ### 3. The same package in six countries
 
@@ -96,15 +97,13 @@ income rules in `android/src/Civilization.java` and `Economy.java` are invented 
 | Food | change in missed meals | direction only: fewer |
 | Spread between worlds | SD of the effect ÷ mean effect | near 1 for the package |
 
-3. **Say what happened.** Report inside, above or below the range. Above it means the villages are
-   kinder than reality, most likely because an assumption is too generous.
+3. **Say what happened.** Report inside, above or below the range. Investigate differences without assuming bias. First map simulation units to PPP dollars, households, intervention and duration.
 4. **Fix the test before tuning.** If parameters are ever adjusted to these ranges, use some rows
    to adjust and keep the others to check. A row used for tuning is no longer evidence.
 5. **Keep the harm rule.** Report the worst-off group and any village that lost, not only the
    average. Honduras is the real example of why.
 
-The spread check matters most. A simulation where every seed gives nearly the same benefit is more
-certain than the real evidence is.
+Variation across studies reflects different settings. Compare across scenarios and report random seed noise separately.
 
 ## Wording for the app
 

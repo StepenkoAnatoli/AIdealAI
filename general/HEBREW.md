@@ -11,9 +11,9 @@ Hebrew has not been read by a native speaker. Both are described below.
 [`BAKEOFF.md`](BAKEOFF.md) chose BGE-M3 on 17 Hebrew questions, all translations of English
 ones. Two results there need care:
 
-- **Hebrew Recall@5 was 0.77 (13 of 17), under the 0.80 gate** in
+- **Hebrew Recall@5 was 0.76 (13 of 17), under the 0.80 gate** in
   [`../research/DECISIONS.md`](../research/DECISIONS.md) §6. With 17 questions the 95% interval
-  runs from 0.53 to 0.90, so that set could not show a pass or a fail.
+  runs from 0.53 to 0.90, so the point estimate failed but the population rate remains uncertain.
 - **The 0.52 cutoff was chosen and scored on the same 13 gap questions**, 5 of them in Hebrew.
   A cutoff looks better on the questions that picked it than it will on new ones.
 
@@ -56,11 +56,12 @@ The same labels with the English glosses (`--field en`) test the labels rather t
 | BM25 | 0.74 (0.66-0.80) | 0.94 (0.89-0.97) |
 | Hybrid | 0.71 (0.64-0.78) | 0.93 (0.88-0.96) |
 
-So the lessons are findable and the language is the obstacle. This run also showed that **in
+The gap is consistent with a language barrier. Glosses can also echo lesson wording. This run also showed that **in
 English, library search without an embedder grounds 59 of 60 gap questions in an unrelated lesson**. That is the
 failure `README.md` reported on 3 questions, now on 60, and the reason it stays off by default. A BM25 cutoff picked on the calibration
-glosses would abstain on 55 of 60 but would also drop 34 of 150 covered questions. Nothing in
-the app was changed here.
+glosses would abstain on 55 of 60 but would also drop 34 of 150 covered questions. Of the 116 retained, only 105 have an accepted top-three lesson above the cutoff.
+Hybrid Recall@5 is 19/150 vs 140/150. Retrieval does not guarantee a correct answer.
+Use fresh, native-reviewed questions for decisions after tuning. No app change.
 
 ## Not run
 

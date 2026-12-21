@@ -34,13 +34,13 @@ Sources: [piper-he-noa](https://huggingface.co/thewh1teagle/piper-he-noa),
 
 ## Recommendation
 
-1. **Keep the phone's own Hebrew voice as the default.** It needs no download and no new licence.
+1. **Keep the phone's own Hebrew voice as the default.** Check [network requirements](https://developer.android.com/reference/android/speech/tts/Voice), installed Hebrew data and engine terms. Fall back to text offline.
 2. **Test piper-he-noa first.** It is the only one here that is phone-sized, commercially licensed
    and says where its training speech came from. Run it through a runtime that is not GPL, such as
-   sherpa-onnx (Apache-2.0), and confirm that no GPL pronunciation part comes with it.
+   sherpa-onnx (Apache-2.0), and test preprocessing and native dependencies. GPL permits sales but can require source distribution. Credit [renikud](https://huggingface.co/renikud/renikud) separately if used.
 3. **Compare ZONOS3-Mini on the desktop** if quality matters more than size. Record the unknown
    training data as an open risk.
-4. **Hold BlueV3** until its decoder terms are accepted on purpose. OpenRAIL-M is not an
+4. **Hold BlueV3** until its decoder terms are accepted on purpose. OpenRAIL-M has use restrictions, not a general ban on sales. Review voice and G2P assets separately. It is not an
    open-source licence and this project classes it as restricted.
 
 The last step of piper-he-noa's data chain is still an inference: Chatterbox's own training
