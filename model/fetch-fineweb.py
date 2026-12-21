@@ -29,8 +29,15 @@ def fetch_parquet(docs):
     import pyarrow.parquet as pq
     path = hf_hub_download("HuggingFaceFW/fineweb-edu",
                            "sample/10BT/000_00000.parquet", repo_type="dataset")
-    for row in pq.read_table(path).to_pylist():
-        keep(row, docs)
+    # Stream row groups, needed columns only: loading the whole shard was
+    # SIGKILLed (OOM) in Colab at a 20,000-doc target on 2026-12-21.
+    pf = pq.ParquetFile(path)
+    cols = ["text", "language", "int_score", "token_count"]
+    for batch in pf.iter_batches(batch_size=1000, columns=cols):
+        for row in batch.to_pylist():
+            keep(row, docs)
+            if len(docs) >= TARGET:
+                break
         if len(docs) >= TARGET:
             break
 
