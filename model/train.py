@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Train AIdealAI's own model from scratch (v0, tiny).
 
-A small word-level transformer language model trained only on material this repo
+A small subword transformer language model trained only on material this repo
 has rights to use (see build-corpus.cjs). This is a seed: it proves the full
 own-model pipeline (corpus -> tokenizer -> training -> weights -> generation ->
 eval) that scales to adapters/distillation/bigger runs in research/OWN-MODEL.md.
@@ -14,6 +14,7 @@ import argparse, json, math, os, random, re, time
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from corpus_split import prepare, tokenizer_metadata, verify_tokenizer
 
 TOKEN = re.compile(r"[A-Za-z]+|[\u0590-\u05FF]+|[0-9]+|[^\sA-Za-z\u0590-\u05FF0-9]")
 
@@ -116,33 +117,43 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--steps", type=int, default=1500)
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "build"))
-    ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--resume", action="store_true", help="weights-only continuation; optimizer and step state are not restored")
     ap.add_argument("--ctx", type=int, default=256)
     ap.add_argument("--dim", type=int, default=320)
     ap.add_argument("--layers", type=int, default=8)
     ap.add_argument("--vocab-size", type=int, default=6000)
     ap.add_argument("--name", default="aidal")
     ap.add_argument("--muon", action="store_true", help="Muon for 2D weights, AdamW for the rest")
-    ap.add_argument("--corpus", default=os.path.join(os.path.dirname(__file__), "build", "corpus.txt"))
+    ap.add_argument("--corpus", help="structured JSONL corpus (preferred), or legacy corpus.txt")
     args = ap.parse_args()
+    if args.steps < 1:
+        ap.error("--steps must be positive")
     torch.set_num_threads(max(1, os.cpu_count() or 1))
     random.seed(7); torch.manual_seed(7)
 
-    os.makedirs(args.out, exist_ok=True)
-    blocks = [b for b in open(args.corpus, encoding="utf-8").read().split("\n\n") if b.strip()]
-    rng = random.Random(7); rng.shuffle(blocks)
-    n_val = max(1, int(len(blocks) * 0.05))
-    val_blocks, train_blocks = blocks[:n_val], blocks[n_val:]
-    train_text = "\n\n".join(train_blocks)
-    val_text = "\n\n".join(val_blocks)
+    if args.corpus is None:
+        build = os.path.join(os.path.dirname(__file__), "build")
+        structured = os.path.join(build, "corpus.records.jsonl")
+        args.corpus = structured if os.path.exists(structured) else os.path.join(build, "corpus.txt")
+    train_text, val_text, split_manifest = prepare(args.corpus, args.out)
     train_file = os.path.join(args.out, "train-split.txt")
-    open(train_file, "w", encoding="utf-8").write(train_text)
     sp_prefix = os.path.join(args.out, "tokenizer")
-    if not os.path.exists(sp_prefix + ".model"):
+    sp_model = sp_prefix + ".model"
+    sp_meta = os.path.join(args.out, "tokenizer-meta.json")
+    train_hash = split_manifest["train_sha256"]
+    if os.path.exists(sp_model):
+        token_meta = verify_tokenizer(sp_model, sp_meta, train_hash, args.vocab_size)
+    else:
+        if args.resume:
+            raise ValueError("resume requires the original matching tokenizer")
         import sentencepiece as spm
         spm.SentencePieceTrainer.train(
             input=train_file, model_prefix=sp_prefix, vocab_size=args.vocab_size,
             model_type="bpe", character_coverage=0.9995, byte_fallback=True)
+        token_meta = tokenizer_metadata(sp_model, train_hash, args.vocab_size)
+        with open(sp_meta, "w", encoding="utf-8") as f:
+            json.dump(token_meta, f, indent=2)
+    print(f"grouped split: {split_manifest['groups']}; train SHA256 {train_hash}", flush=True)
     import sentencepiece as spm
     sp = spm.SentencePieceProcessor(model_file=sp_prefix + ".model")
     vocab = list(range(sp.vocab_size()))
@@ -153,10 +164,16 @@ def main():
     print(f"corpus tokens={len(ids)} vocab={len(vocab)} train={len(train)} val={len(val)}", flush=True)
 
     ctx, batch = args.ctx, 16
+    if ctx < 1 or min(len(train), len(val)) < ctx + 1:
+        raise ValueError("train and validation must each contain at least ctx + 1 tokens; use more data or a shorter context")
     model = TinyLM(len(vocab), d=args.dim, layers=args.layers, ctx=ctx)
     print(f"parameters={sum(p.numel() for p in model.parameters())/1e6:.2f}M", flush=True)
     if args.resume:
         ckpt = torch.load(os.path.join(args.out, args.name + ".pt"), map_location="cpu", weights_only=False)
+        if ckpt.get("tokenizer_sha256") != token_meta["model_sha256"] or ckpt.get("train_sha256") != train_hash or ckpt.get("validation_sha256") != split_manifest["validation_sha256"]:
+            raise ValueError("checkpoint corpus/tokenizer identity mismatch; start a fresh run")
+        if (ckpt["ctx"], ckpt.get("dim"), ckpt.get("layers")) != (ctx, args.dim, args.layers):
+            raise ValueError("checkpoint model configuration mismatch")
         model.load_state_dict(ckpt["state"])
         print(f"resumed from step {ckpt['step']} val {ckpt['val_loss']:.3f}", flush=True)
     matrix = [p for n, p in model.named_parameters() if p.ndim == 2 and "emb" not in n and "head" not in n]
@@ -173,7 +190,7 @@ def main():
         else 0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * (st - warmup) / max(1, args.steps - warmup)))) for o in opts]
 
     def get_batch(data):
-        ix = torch.randint(0, len(data) - ctx - 1, (batch,))
+        ix = torch.randint(0, len(data) - ctx, (batch,))
         x = torch.stack([data[i:i + ctx] for i in ix])
         y = torch.stack([data[i + 1:i + ctx + 1] for i in ix])
         return x, y
@@ -196,7 +213,7 @@ def main():
         [o.zero_grad() for o in opts]; loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         [o.step() for o in opts]; [sc.step() for sc in scheds]
-        if step % 100 == 0 or step == 1:
+        if step % 100 == 0 or step == 1 or step == args.steps:
             vl = val_loss()
             print(f"step {step}/{args.steps} train {loss.item():.3f} val {vl:.3f} "
                   f"ppl {math.exp(vl):.1f} bpc {vl / math.log(2) / val_bytes_per_token:.3f} elapsed {time.time()-t0:.0f}s", flush=True)
@@ -210,9 +227,13 @@ def main():
                         ids_s.append(torch.multinomial(F.softmax(logits, -1), 1).item())
                 print("SAMPLE:", sp.decode(ids_s).replace("\n", " | ")[:300], flush=True)
                 model.train()
+            checkpoint_path = os.path.join(args.out, args.name + ".pt")
             torch.save({"state": model.state_dict(), "vocab": vocab, "ctx": ctx,
-                        "step": step, "val_loss": vl, "dim": args.dim, "layers": args.layers},
-                       os.path.join(args.out, args.name + ".pt"))
+                        "step": step, "val_loss": vl, "dim": args.dim, "layers": args.layers,
+                        "tokenizer_sha256": token_meta["model_sha256"], "train_sha256": train_hash,
+                        "validation_sha256": split_manifest["validation_sha256"]},
+                       checkpoint_path + ".tmp")
+            os.replace(checkpoint_path + ".tmp", checkpoint_path)
     print("done", flush=True)
 
 if __name__ == "__main__":

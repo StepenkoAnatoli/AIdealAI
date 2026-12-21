@@ -3,9 +3,10 @@
 // this repo already has rights to use: the offline knowledge library passages
 // (licences recorded in knowledge/sources.json) plus hand-written principles
 // dialogues below. No proprietary-teacher output, no scraped text.
-// Output: model/build/corpus.txt (gitignored; regenerate any time).
+// Output: corpus.records.jsonl (structured provenance) and corpus.txt (legacy export).
 const fs = require('fs');
 const path = require('path');
+const crypto = require('node:crypto');
 const { loadCorpus, passageText } = require('../search/search.cjs');
 
 const dialogues = [
@@ -24,32 +25,57 @@ const dialogues = [
   ['Do you know the future?', 'No. I can reason about possibilities, but I do not know future prices or events, and I should say so instead of inventing an answer.'],
 ];
 
+const hash = (text) => crypto.createHash('sha256').update(text).digest('hex');
 const rows = loadCorpus();
-const parts = rows.map((r) => passageText(r));
-// Repeat the small dialogue set so the tiny model actually learns the format;
-// the library text dominates by volume.
-for (let i = 0; i < 40; i++) {
-  for (const [q, a] of dialogues) parts.push(`User: ${q}\nAidal: ${a}`);
+// Keep all sections of a lesson together, including internal blank lines.
+// Source refs are the library's recorded source IDs; the gate does not grant a licence.
+const records = rows.map((r, i) => {
+  if (typeof r.id !== 'string' || !r.id) throw new Error('Library passage missing id');
+  const text = passageText(r);
+  return {
+    id: `library:${i}:${r.id}`, source: 'knowledge/library',
+    group: `lesson:${r.id.split('#')[0]}`, text,
+    repeat: 1, source_refs: Array.isArray(r.sources) ? r.sources : []
+  };
+});
+for (const [i, [q, a]] of dialogues.entries()) {
+  records.push({
+    id: `handwritten:${i}`, source: 'project:handwritten-dialogue',
+    group: `handwritten:${hash(q)}`, text: `User: ${q}\nAidal: ${a}`,
+    repeat: 40, source_refs: ['model/build-corpus.cjs']
+  });
 }
-// Shuffle (seeded) so train/val splits see the same distribution; dialogues were
-// appended last and otherwise land entirely in validation.
+// Optional data retains the input file's identity. The merged instruction.txt format
+// cannot distinguish its upstream sources per row; provenance is declared, not verified.
+function appendOptional(name) {
+  const file = path.join(__dirname, 'build', name);
+  if (!fs.existsSync(file)) return;
+  const bytes = fs.readFileSync(file);
+  const source = `optional:${name}`;
+  const digest = hash(bytes);
+  const blocks = bytes.toString('utf8').replace(/\r\n/g, '\n').split(/\n\n+/).filter(s => s.trim());
+  for (const [i, text] of blocks.entries()) {
+    records.push({
+      id: `${name}:${i}`, source, group: `${name}:${hash(text)}`,
+      text, repeat: 1, source_refs: [`model/build/${name}`, `sha256:${digest}`]
+    });
+  }
+  console.log(`${name} blocks: ${blocks.length}`);
+}
+appendOptional('instruction.txt');
+appendOptional('fineweb.txt');
+const dir = path.join(__dirname, 'build');
+fs.mkdirSync(dir, { recursive: true });
+const structured = path.join(dir, 'corpus.records.jsonl');
+fs.writeFileSync(structured, records.map(r => JSON.stringify(r)).join('\n') + '\n');
+
+// Retain the old text format for existing downstream consumers; the trainer prefers
+// the structured version, which applies repetition after splitting.
+const parts = records.flatMap(r => Array(r.repeat).fill(r.text));
 let seed = 7;
 const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
 for (let i = parts.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [parts[i], parts[j]] = [parts[j], parts[i]]; }
-const instruction = path.join(__dirname, 'build', 'instruction.txt');
-if (fs.existsSync(instruction)) {
-  const extra = fs.readFileSync(instruction, 'utf8').split(/\n\n+/).filter(Boolean);
-  parts.push(...extra);
-  console.log(`instruction pairs: ${extra.length}`);
-}
-const fineweb = path.join(__dirname, 'build', 'fineweb.txt');
-if (fs.existsSync(fineweb)) {
-  const docs = fs.readFileSync(fineweb, 'utf8').split(/\n\n+/).filter(Boolean);
-  parts.push(...docs);
-  console.log(`fineweb-edu docs: ${docs.length}`);
-}
-const dir = path.join(__dirname, 'build');
-fs.mkdirSync(dir, { recursive: true });
 const file = path.join(dir, 'corpus.txt');
 fs.writeFileSync(file, parts.join('\n\n'));
-console.log(`corpus: ${rows.length} passages, ${fs.statSync(file).size} bytes -> ${file}`);
+console.log(`corpus: ${rows.length} passages, ${records.length} structured records -> ${structured}`);
+console.log(`legacy text: ${fs.statSync(file).size} bytes -> ${file}`);

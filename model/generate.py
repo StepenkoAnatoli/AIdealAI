@@ -5,11 +5,17 @@ import torch
 import torch.nn.functional as F
 from train import TinyLM
 import sentencepiece as spm
+from corpus_split import file_sha256
 
 path = os.path.join(os.path.dirname(__file__), "build", sys.argv[2] if len(sys.argv) > 2 else "aidal.pt")
 ckpt = torch.load(path, map_location="cpu", weights_only=False)
 vocab, ctx = ckpt["vocab"], ckpt["ctx"]
-sp = spm.SentencePieceProcessor(model_file=os.path.join(os.path.dirname(__file__), "build", "tokenizer.model"))
+tokenizer_path = os.path.join(os.path.dirname(path), "tokenizer.model")
+if "tokenizer_sha256" in ckpt and file_sha256(tokenizer_path) != ckpt["tokenizer_sha256"]:
+    raise ValueError("checkpoint/tokenizer mismatch")
+sp = spm.SentencePieceProcessor(model_file=tokenizer_path)
+if sp.vocab_size() != len(vocab):
+    raise ValueError("checkpoint/tokenizer vocabulary size mismatch")
 model = TinyLM(len(vocab), d=ckpt.get("dim",256), layers=ckpt.get("layers",6), ctx=ctx)
 model.load_state_dict(ckpt["state"]); model.eval()
 prompt = sys.argv[1] if len(sys.argv) > 1 else "User: What are your principles?\nAidal:"
