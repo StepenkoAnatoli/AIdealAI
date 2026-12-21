@@ -100,3 +100,11 @@ same val, early stopping not triggered. Samples: vaccines/inflation/
 Paris exact, principles answered with the identity line, name garbled,
 future bread price invented numbers. Still no stop behaviour. Details in
 `model/README.md`.
+
+## Aidal v4 dialogue GPU run (2026-12-21)
+
+Instruction/dialogue 3x + `<|end|>` stop token, free Colab T4, 5,000
+steps from scratch. Final/best val **3.820** (v2 GPU 3.882, changed
+corpus/split). All six sample answers stop cleanly; principles and
+future-price honesty exact, Paris exact, vaccines mostly correct, name
+and inflation garbled. Details in `model/README.md`.

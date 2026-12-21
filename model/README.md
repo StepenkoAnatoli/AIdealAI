@@ -136,3 +136,20 @@ node --test model/test_build_corpus.cjs
   garble/invent. No stop behaviour yet: answers run on into invented
   follow-up turns. Next: dialogue balance, reasoning and end-of-answer
   behaviour before scaling parameters (see `HANDOFF.md`).
+
+## v4 dialogue GPU run (complete, 2026-12-21)
+
+- Dialogue balance + stop-token iteration: instruction/dialogue records
+  upweighted 3x in the train split only, every dialogue ends with the
+  single-token `<|end|>` marker (SentencePiece user-defined symbol),
+  `generate.py` stops there; FineWeb/library stay 1x. Extra handwritten
+  identity/honesty dialogues. Code commit `a5d925c`, notebook `778d5d0`,
+  Drive folder `MyDrive/Aidal/v4-dialogue`, free Colab T4, from scratch.
+- 5,000/5,000 steps in about 20 minutes, early stopping not triggered.
+  Final and best val loss **3.820** at step 5,000 (v2 GPU: 3.882; split
+  and corpus changed with the balance/marker, so treat as indicative).
+- Samples from `aidal-best.pt`: **all six answers stop cleanly**, none
+  run into invented follow-up turns. Principles exact, bread-price-2031
+  honest-unknown exact, Paris exact, vaccines correct then degenerates,
+  name and inflation garbled. Next: more/better licensed English data and
+  identity/knowledge consistency before scaling parameters.
