@@ -112,7 +112,7 @@ test('desktop chat server can use an OpenAI-compatible backend',async t=>{
   const reply=await fetch(url+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({world:require('./world.json'),history:[{role:'user',content:'Compare'}]})});
   assert.equal(reply.status,200);
-  assert.equal(await reply.text(),'Valley missed 96 meals.');
+  assert.deepEqual(await reply.json(),{answer:'Valley missed 96 meals.',sources:[]});
   assert.equal(requests[0].url,'/v1/chat/completions');
   assert.equal(requests[0].body.stream,false);
 });
