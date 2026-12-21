@@ -4,6 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { Searcher, loadCorpus, lessonOf, sameLesson } = require('../search/search.cjs');
+const { ground } = require('./ground.cjs');
 const { questions } = require('./golden-he.json');
 const { wilson, chooseCutoff, atCutoff, gate, evaluate, rankLessons, share } = require('./eval-he.cjs');
 
@@ -53,6 +54,20 @@ test('intervals, cutoff and gate', () => {
   assert.deepEqual([gate(share(13, 17)).met, gate(share(13, 17)).settled], [false, false]);
   assert.deepEqual([gate(share(140, 150)).met, gate(share(140, 150)).settled], [true, true]);
   assert.deepEqual([gate(share(60, 150)).met, gate(share(60, 150)).settled], [false, true]);
+});
+
+test('a right lesson below the cutoff is not useful, because ground() drops it', async () => {
+  const two = [{ id: '1/a/wrong#x', lesson: 'Wrong', section: 'x', text: 'one' }, { id: '1/a/right#x', lesson: 'Right', section: 'x', text: 'two' }];
+  const searcher = await Searcher.create(two, { embedder: { name: 'made-up',
+    embedDocs: async () => [[1, 0, 0], [0, 1, 0]], embedQuery: async () => [0.9, 0.4, 0] } });
+  const [wrong, right] = await rankLessons(searcher, 'שאלה כלשהי כאן', 'vector');
+  const result = { kind: 'covered', rank: 2, score: wrong.score, rightScore: right.score };
+  assert.ok(wrong.score > 0.8 && right.score < 0.8);
+  assert.equal(atCutoff([result], 0.8).coveredKept.k, 1);
+  assert.equal(atCutoff([result], 0.8).coveredUseful.k, 0);
+  assert.equal(atCutoff([result], 0.3).coveredUseful.k, 1);
+  const shown = await ground(searcher, 'שאלה כלשהי כאן', { mode: 'vector', minScore: 0.8 });
+  assert.deepEqual(shown.passages.map((p) => p.title), ['Wrong']);
 });
 
 test('a question that matches nothing gets no lesson, not the first one in the library', async () => {

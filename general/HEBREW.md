@@ -83,8 +83,8 @@ script reports the cutoff chosen on calibration and the one `server.cjs` ships, 
   0.70 to 0.83, so the script says when the set cannot settle it. Near misses need more
   questions, not a second look at the same ones.
 - **Abstention:** report near and far gaps separately. Near gaps are meant to be the harder half.
-- **Useful grounding:** covered questions kept by the cutoff with a right lesson in the top 3,
-  which is what the app shows.
+- **Useful grounding:** covered questions with a right lesson in the top 3 that itself clears the
+  cutoff, because the app drops each lesson below it.
 
 ## Limits
 

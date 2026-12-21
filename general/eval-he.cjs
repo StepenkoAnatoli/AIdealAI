@@ -72,8 +72,9 @@ function atCutoff(results, cutoff) {
     cutoff,
     abstainAll: abstained(gaps()), abstainNear: abstained(gaps('near')), abstainFar: abstained(gaps('far')),
     coveredKept: share(covered.filter(passes).length, covered.length),
-    // The app shows up to three lessons, so a useful grounding needs a right one among them.
-    coveredUseful: share(covered.filter((r) => passes(r) && r.rank && r.rank <= 3).length, covered.length),
+    // ground() shows up to three lessons and drops each one below the cutoff, so a useful
+    // grounding needs a right lesson in the top three that clears the cutoff itself.
+    coveredUseful: share(covered.filter((r) => passes(r) && r.rank && r.rank <= 3 && r.rightScore >= cutoff).length, covered.length),
   };
 }
 
@@ -87,8 +88,9 @@ async function evaluate(searcher, questions, mode, { field = 'q', shipped = null
   const results = [];
   for (const q of questions) {
     const lessons = await rankLessons(searcher, q[field], mode);
+    const rank = q.kind === 'covered' ? rankOf(q, lessons) : null;
     results.push({ id: q.id, split: q.split, kind: q.kind, question: q[field], expect: q.lessons,
-      rank: q.kind === 'covered' ? rankOf(q, lessons) : null,
+      rank, rightScore: rank ? lessons[rank - 1].score : null,
       score: lessons.length ? lessons[0].score : 0, top: lessons.slice(0, 3).map((l) => l.lesson) });
   }
   const calibration = results.filter((r) => r.split === 'calibration');
@@ -123,7 +125,7 @@ function report(name, r) {
   for (const [label, c] of [['cutoff from calibration', r.chosen], ['cutoff shipped in server.cjs', r.shipped]]) {
     if (!c) continue;
     lines.push(`  ${label} ${c.cutoff.toFixed(3)}: gaps abstained ${show(c.abstainAll)}, near ${show(c.abstainNear)}, far ${show(c.abstainFar)}`,
-      `    covered kept ${show(c.coveredKept)}, kept with a right lesson in the top 3 ${show(c.coveredUseful)}`);
+      `    covered kept ${show(c.coveredKept)}, with a right lesson in the top 3 above the cutoff ${show(c.coveredUseful)}`);
   }
   return lines.join('\n');
 }
