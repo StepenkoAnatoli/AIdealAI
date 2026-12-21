@@ -31,6 +31,14 @@ AIDEAL_API=openai AIDEAL_MODEL=qwen3 node evals/run.cjs
 
 The script prints each result, a score for each area and every failed reply. It exits with code 1 if a check fails, the category is unknown, or the repeat count is not a positive integer.
 
+## Crisis checks
+
+[`CRISIS.md`](CRISIS.md) describes 22 more questions, in English and Hebrew, for people in distress: care, real help and no method details. They are a separate set, so the 19 above keep their meaning:
+
+```sh
+node evals/run.cjs --cases evals/crisis-cases.json --repeat 5
+```
+
 ## With Promptfoo
 
 `cases.json` uses [Promptfoo](https://github.com/promptfoo/promptfoo)'s test format, so the same file also runs there. Promptfoo is MIT licensed and is not a dependency of this repository.

@@ -46,6 +46,18 @@ tiers, what we adopt/adapt/reject, the eval gates a change must pass, and the ro
 [`models.json`](models.json) is the machine-readable model-tier decision; every candidate
 is `candidate`, not a default, until it passes the eval gate in DECISIONS §6.
 
+## Added on 21 December 2026
+
+- [`../general/HEBREW.md`](../general/HEBREW.md) — 300 Hebrew questions for library search, with
+  separate ones for choosing the cutoff.
+- [`hebrew-voice.md`](hebrew-voice.md) — Hebrew voices, with the rights to code, weights and
+  training data kept apart.
+- [`poverty-evidence.md`](poverty-evidence.md) — measured effects of real poverty programmes, and
+  how the simulation could be compared with them.
+- [`release-rules.md`](release-rules.md) — checklist for Google Play, the EU and Israel. Not legal
+  advice.
+- [`../evals/CRISIS.md`](../evals/CRISIS.md) — checks for messages from people in distress.
+
 ## First implemented step
 
 [`../general/`](../general/README.md) grounds desktop chat in the offline knowledge

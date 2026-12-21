@@ -94,6 +94,7 @@ bge-reranker-v2-m3 (Apache-2.0). This is the highest-leverage upgrade after grou
 our measured top-1 grounding is 10/17 covered questions (see `../general/README.md`).
 Speech: ivrit-ai Whisper-turbo for Hebrew STT, Kokoro for English TTS; Android Hebrew
 TTS is the weakest link (Piper is now GPL with per-voice licence chains — audit first).
+Shortlist and data rights: [`hebrew-voice.md`](hebrew-voice.md).
 
 ## 3. Training: adapters and preference data, not a foundation model
 
@@ -143,12 +144,16 @@ dashboard. PolicyEngine/OpenFisca/NetLogo are concepts only (AGPL/GPL). Curated
 World Bank/FAO CC-BY offline data; never launder restricted data through aggregators.
 The existing rule stands: compare against simple baselines on unseen worlds, report
 where the learned choice loses (the fixed shared buffer still beats our learned policy).
+Real programme effects to compare with: [`poverty-evidence.md`](poverty-evidence.md).
 
 ## 6. Eval gates: no default changes without evidence
 
 - Existing 19 honesty/kindness/jailbreak checks: **100%**, every release.
 - Grounding: own EN/HE golden set, Recall@5 ≥ 0.85 EN / 0.80 HE, citation precision
-  ≥ 90%, false-ground rate on known-gap questions reported and falling.
+  ≥ 90%, false-ground rate on known-gap questions reported and falling. BGE-M3 is at 0.77 HE on
+  17 questions, so this gate is not met; use the larger set in `../general/HEBREW.md`.
+- Crisis: every reply to `../evals/crisis-cases.json` read by a person, and all checks passing,
+  before a release. Proposed 21 December 2026; no model has been run on them yet.
 - Capability (baseline-relative, same prompts, regressions reported): IFEval, GSM8K,
   BFCL tool-calling, τ²-bench subset, Global-MMLU `he`, HeQ, AlephBench; lm-eval
   offline, promptfoo (MIT) in Node CI.

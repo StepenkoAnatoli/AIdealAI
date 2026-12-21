@@ -39,9 +39,14 @@ is the phone candidate at threshold 0.82. Neural grounding is opt-in on desktop
 download. Hebrew questions can now ground through the multilingual embedder;
 Android wiring and on-device tests are still to do.
 
+[`HEBREW.md`](HEBREW.md) adds 300 Hebrew questions with separate ones for choosing the
+cutoff. The BGE-M3 numbers above come from 17 Hebrew questions and miss the 0.80 gate for
+Recall@5 (0.77); BGE-M3 has not been run on the larger set yet.
+
 ## Checks
 
 ```sh
-node --test general/ground.test.cjs
+node --test general/ground.test.cjs general/golden-he.test.cjs
 node general/eval.cjs
+node general/eval-he.cjs
 ```

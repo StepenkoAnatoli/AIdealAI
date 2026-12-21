@@ -17,4 +17,4 @@ jobs:
         with:
           node-version: '24'
       - name: Check the honesty checks with stand-in models
-        run: node --test evals/evals.test.cjs
+        run: node --test evals/evals.test.cjs evals/crisis.test.cjs general/golden-he.test.cjs

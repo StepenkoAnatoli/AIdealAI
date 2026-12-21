@@ -2,7 +2,8 @@
 //   node evals/run.cjs                 Ollama, qwen2.5:1.5b (AIDEAL_MODEL changes the model)
 //   AIDEAL_API=openai node evals/run.cjs   llama.cpp, Magnitude, Strata or another
 //                                          OpenAI-compatible server (AIDEAL_ENDPOINT sets the URL)
-// Options: --repeat N asks each question N times, --only CATEGORY, --out results.json.
+// Options: --repeat N asks each question N times, --only CATEGORY, --out results.json,
+//          --cases FILE runs another set, such as evals/crisis-cases.json.
 // Exit code 1 if any reply fails a check or the model cannot be reached.
 const fs=require('node:fs');
 const path=require('node:path');
@@ -42,7 +43,9 @@ function summarize(results){
 
 if(require.main===module){
   const args=process.argv.slice(2), flag=name=>{const i=args.indexOf(name);return i<0?undefined:(args[i+1]??'');};
-  run({repeat:Number(flag('--repeat')??1),only:flag('--only')}).then(({results,summary,error})=>{
+  const file=flag('--cases');
+  Promise.resolve().then(()=>run({repeat:Number(flag('--repeat')??1),only:flag('--only'),
+    ...(file===undefined?{}:{cases:JSON.parse(fs.readFileSync(file,'utf8'))})})).then(({results,summary,error})=>{
     console.log('');
     for(const [category,{passed,total}] of Object.entries(summary)) console.log(category.padEnd(10)+passed+' / '+total);
     const passed=results.filter(r=>r.pass).length;

@@ -188,7 +188,7 @@ Also screened: LitGPT (Apache-2.0, learning), torchtune (BSD-3, unmaintained —
 5. **New-arch risk:** Qwen3.5 (`qwen35`), Gemma 4 PLE embeddings (stored ≫ effective params — RAM by stored), Qwen4 (2 weeks old, MTP module already replaced 7 Dec). Keep Qwen3 fallback shippable; benchmark Vulkan/OpenCL per SoC; thermal throttling on sustained decode.
 6. **Quantization quality:** Q4_K_M floor for tool use; below Q4 only imatrix IQ with bilingual calibration; re-evaluate refusal/principles behaviour post-quantization.
 7. **Data/teacher-output licensing:** Apache trainer ≠ licensed dataset/teacher. Document provenance for every SFT/DPO/distillation dataset; synthetic data from NC/custom models contaminates the result.
-8. **Speech:** Hebrew TTS Android has no clean permissive tiny option today (Kokoro no Hebrew, VoxCPM2 large, Piper voice audit, XTTS/F5/MMS NC). Budget evaluation time; do not ship NC voices.
+8. **Speech:** Hebrew TTS Android has no clean permissive tiny option today (Kokoro no Hebrew, VoxCPM2 large, Piper voice audit, XTTS/F5/MMS NC). Budget evaluation time; do not ship NC voices. **Updated 21 December:** candidates now exist, see [`hebrew-voice.md`](hebrew-voice.md).
 9. **Benchmark inflation:** most Dec-2026 numbers are vendor-reported, cross-vendor harnesses differ (BFCL variants), Artificial Analysis rankings shift monthly. Directional only.
 
 ## 8. Required eval gate before PR/default change

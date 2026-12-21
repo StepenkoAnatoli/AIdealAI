@@ -65,6 +65,11 @@ Findings:
 - Thresholds live in `server.cjs` `groundOptions()` (model-aware, overridable with
   `AIDEAL_GROUND_THRESHOLD`).
 
+- **Hebrew gate not met yet.** BGE-M3's Hebrew Recall@5 is 0.77 (13/17), under the 0.80 gate in
+  `research/DECISIONS.md` §6, and 17 questions cannot settle it (95% interval 0.53 to 0.90).
+  The 0.52 cutoff was picked and scored on the same 13 gaps. [`HEBREW.md`](HEBREW.md) has a
+  larger set with separate calibration questions; run it before making BGE-M3 a default.
+
 Model licences: e5-small MIT, BGE-M3 MIT, Qwen3-Embedding
 Apache-2.0, MiniLM Apache-2.0 (MS MARCO training-data caveat in `search/README.md`),
 bge-reranker-base MIT, bge-reranker-v2-m3 Apache-2.0. ONNX copies used are listed in
