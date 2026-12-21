@@ -175,3 +175,20 @@ node --test model/test_build_corpus.cjs
   reset; HF datasets-server rows API failed repeatedly, worked around
   in-session via the FineWeb-Edu parquet shard with identical filters.
   `fetch-fineweb.py` now retries and falls back to that parquet path.
+
+## v6 data-scale GPU run (complete, 2026-12-21)
+
+- Data: FineWeb-Edu 20,000 docs, OASST2 + SmolTalk magpie-ultra 2 shards +
+  smol-rewrite + smol-summarize (Apache-2.0 subsets), identity filter on.
+  Corpus 44,019 records / 90 MB; dialogue 21,980 records.
+- Phase 1 12,000 steps best val **3.514** (final = best); phase 2 dialogue
+  fine-tune 1,500 steps best dialogue val **2.449** at step 1,400.
+  Drive `v6-data` + `v6-data-sft`, free Colab T4.
+- Greedy consistency set: all exact, paraphrases identical, clean stops.
+- Unseen generalisation still weak: 17+25 wrong (bat-and-ball drift),
+  gravity incoherent, haiku refused as edit request. More data improved
+  loss substantially; capability now looks model-size bound.
+- Friction: Drive mount needed OAuth consent popup; FineWeb whole-shard
+  load OOM-killed (fixed: streaming row groups, `25b212f`); browser
+  session moved mid-run, training completed server-side and resumed
+  from Drive checkpoints.
