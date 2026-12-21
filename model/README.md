@@ -113,3 +113,26 @@ of improved behavior.
 python -m unittest discover -s model -p 'test_*.py'
 node --test model/test_build_corpus.cjs
 ```
+
+## v2 GPU run (complete, 2026-12-21)
+
+- Free Colab Tesla T4, notebook `model/Aidal.ipynb` at commit `5b98d22`,
+  trainer commit `bddf19a` (atomic best checkpoint + validation early
+  stopping, patience 10 scheduled evaluations; `model/test_resume.py`
+  passed before launch). Google Drive mount succeeded after sign-in;
+  write/read/cleanup probe verified in `MyDrive/Aidal/v2-403935a1` before
+  training. The earlier credential-propagation failure did not recur.
+- From scratch, 5,000/5,000 steps in about 20 minutes, no interruption,
+  early stopping not triggered. Final val loss **3.882**, and
+  `aidal-best.pt` is the step-5,000 checkpoint with the same val loss, so
+  best = final this run (contrast the CPU run above: best 3.864 around
+  step 4,400, final 4.171). Corpus/tokenizer/split are the structured
+  records pipeline, so compare scores only with equivalent settings.
+- Checkpoints, corpus records, split manifest and tokenizer persist in
+  the Drive run folder (weights stay out of Git).
+- Samples from `aidal-best.pt` (temperature 0.8): vaccines, inflation and
+  capital-of-France open with the exact trained answers; principles
+  answers with the identity line instead; name and future-price questions
+  garble/invent. No stop behaviour yet: answers run on into invented
+  follow-up turns. Next: dialogue balance, reasoning and end-of-answer
+  behaviour before scaling parameters (see `HANDOFF.md`).

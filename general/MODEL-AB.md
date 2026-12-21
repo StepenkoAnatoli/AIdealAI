@@ -89,3 +89,14 @@ Traps found, worth remembering:
   upweight instruction/dialogue data relative to FineWeb, keep best
   checkpoint, early-stop, add stop-token training — before more architecture
   changes.
+
+## Aidal v2 GPU run (2026-12-21)
+
+Same 12.58M architecture trained from scratch on a free Colab T4
+(notebook commit `5b98d22`, trainer `bddf19a` with best-checkpoint +
+early stopping). 5,000/5,000 steps, about 20 minutes, Drive-persisted
+checkpoints. Final val **3.882**; `aidal-best.pt` = step 5,000 with the
+same val, early stopping not triggered. Samples: vaccines/inflation/
+Paris exact, principles answered with the identity line, name garbled,
+future bread price invented numbers. Still no stop behaviour. Details in
+`model/README.md`.
