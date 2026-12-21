@@ -562,3 +562,43 @@ test('Cancelling a partial upload keeps chat alive and sends no partial audio to
   assert.equal(await reply.text(), 'שלום');
   assert.equal(whisper.seen.length, 1);
 });
+
+// Runs AIdealAI's server in its own process, so a crash shows up as an exit instead of
+// taking the tests down with it.
+async function serverProcess(t, env) {
+  const {spawn} = require('node:child_process');
+  const child = spawn(process.execPath, ['-e',
+    `require(${JSON.stringify(path.join(__dirname, '..', 'server.cjs'))}).createServer('http://127.0.0.1:9/unused')
+       .listen(0, '127.0.0.1', function () { console.log(this.address().port); });`],
+    {env: {...process.env, ...env}, stdio: ['ignore', 'pipe', 'pipe']});
+  let stderr = '', exited = null;
+  child.stderr.on('data', d => stderr += d);
+  child.on('exit', code => exited = code);
+  t.after(() => child.kill());
+  const port = await new Promise((resolve, reject) => {
+    child.stdout.once('data', d => resolve(Number(String(d).trim())));
+    child.once('exit', () => reject(Error('server exited: ' + stderr)));
+  });
+  return {url: 'http://127.0.0.1:' + port, port, alive: () => exited === null, stderr: () => stderr};
+}
+
+test('Leaving during transcription cancels the request to whisper and keeps the server up', async t => {
+  let whisperCancelled, answered = false;
+  const cancelled = new Promise(resolve => whisperCancelled = resolve);
+  const slow = await listen(t, http.createServer(async (req, res) => {
+    for await (const chunk of req) void chunk;
+    res.on('close', () => { if (!res.writableFinished) whisperCancelled(); });
+    setTimeout(() => { answered = true; res.end(JSON.stringify({text: 'too late'})); }, 3000).unref();
+  }));
+  const server = await serverProcess(t, {AIDEAL_WHISPER: slow + '/inference'});
+  const browser = new AbortController();
+  const upload = fetch(server.url + '/transcribe', {method: 'POST', headers: {'Content-Type': 'audio/wav'},
+    body: wav(tone(1)), signal: browser.signal}).catch(error => error);
+  await new Promise(resolve => setTimeout(resolve, 300));
+  browser.abort();
+  assert.equal((await upload).name, 'AbortError');
+  await Promise.race([cancelled, new Promise((_, reject) => setTimeout(() => reject(Error('whisper request kept running')), 2000))]);
+  assert.equal(answered, false);
+  assert(server.alive(), 'server exited: ' + server.stderr());
+  assert.equal((await fetch(server.url + '/speech')).status, 200);
+});

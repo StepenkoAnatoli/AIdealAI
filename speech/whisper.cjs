@@ -70,7 +70,7 @@ function capability(env = process.env) {
 // Send one recording to whisper-server and return the words it heard. Errors carry a message
 // that is safe to show the person. Redirects are refused, so a local server cannot pass the
 // recording on to somewhere else.
-async function transcribe(wav, {endpoint, language = 'auto', timeout = 120000} = {}) {
+async function transcribe(wav, {endpoint, language = 'auto', timeout = 120000, signal} = {}) {
   if (!endpoint) endpoint = destination().endpoint;
   const problem = checkWav(wav);
   if (problem) throw Object.assign(Error(problem), {status: 415});
@@ -81,8 +81,11 @@ async function transcribe(wav, {endpoint, language = 'auto', timeout = 120000} =
   form.append('language', language);
   let reply;
   try {
-    reply = await fetch(endpoint, {method: 'POST', body: form, redirect: 'error', signal: AbortSignal.timeout(timeout)});
+    const timer = AbortSignal.timeout(timeout);
+    reply = await fetch(endpoint, {method: 'POST', body: form, redirect: 'error',
+      signal: signal ? AbortSignal.any([signal, timer]) : timer});
   } catch (error) {
+    if (signal?.aborted) throw Object.assign(Error('The browser cancelled the recording.'), {status: 499, cancelled: true});
     if (/redirect/i.test(String(error?.message) + String(error?.cause?.message)))
       throw Object.assign(Error('The speech server at ' + endpoint + ' tried to redirect the recording somewhere else, so AIdealAI stopped. Nothing was transcribed.'), {status: 503});
     reply = null;
@@ -96,7 +99,12 @@ async function transcribe(wav, {endpoint, language = 'auto', timeout = 120000} =
 }
 
 // Route handler for POST /transcribe?lang=xx. The caller has already checked host and origin.
-async function handle(req, send) {
+async function handle(req, send, res) {
+  // When the browser goes away during transcription (Clear cancels the upload), cancel the
+  // request to whisper-server too, so it stops working on a recording nobody wants.
+  const gone = new AbortController();
+  const leave = () => { if (!res?.writableFinished) gone.abort(); };
+  res?.once('close', leave);
   if (req.headers['content-type'] !== 'audio/wav') return send(415, 'Expected audio/wav');
   const lang = new URL(req.url, 'http://local').searchParams.get('lang') || 'auto';
   if (!/^(auto|[a-z]{2,3})$/.test(lang)) return send(400, 'Unknown language');
@@ -120,9 +128,13 @@ async function handle(req, send) {
       warned = true;
       console.warn('AIdealAI: AIDEAL_WHISPER_REMOTE=1, so recordings go to ' + endpoint + ', outside this computer.');
     }
-    const text = await transcribe(Buffer.concat(chunks), {endpoint, language: lang});
-    send(200, text, 'text/plain', remote ? {'X-AIdeal-Speech': 'remote'} : {});
-  } catch (error) { send(error.status || 503, error.message); }
+    const text = await transcribe(Buffer.concat(chunks), {endpoint, language: lang, signal: gone.signal});
+    if (!gone.signal.aborted) send(200, text, 'text/plain', remote ? {'X-AIdeal-Speech': 'remote'} : {});
+  } catch (error) {
+    if (!gone.signal.aborted) send(error.status || 503, error.message);
+  } finally {
+    res?.off('close', leave);
+  }
 }
 
 module.exports = {transcribe, handle, capability, checkWav, clean, isLocal, destination, maxBytes, defaultEndpoint};
