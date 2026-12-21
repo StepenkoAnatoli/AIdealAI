@@ -47,3 +47,6 @@ test('Chat sends paired results, remembers follow-ups and resets on world change
 
 // Voice input through a local whisper.cpp server.
 require('./speech/speech.test.cjs');
+
+// Reading files from a folder the person shared.
+require('./files/files.test.cjs');

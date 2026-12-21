@@ -21,6 +21,7 @@ svg{width:100%;display:block;margin:8px 0}summary{cursor:pointer}details{margin:
 textarea{display:block;width:100%;border:0;resize:vertical;font:inherit;color:inherit}
 #log{max-height:42vh;overflow:auto}
 #log p{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:12px;border-radius:12px;margin:10px 0}
+#log .files{background:none;padding:0 12px;font-size:14px}
 #log .user{margin-left:auto;background:#164f44;color:white}
 button:disabled{opacity:.6}
 </style>
@@ -55,7 +56,7 @@ button:disabled{opacity:.6}
 <small id="status" role="status">Local model · Changing the world clears chat.</small>
 <form id="ask">
 <textarea id="question" rows="2" maxlength="2000" required aria-label="Message AIdealAI" placeholder="Which village benefits most from sharing?"></textarea>
-<div class="row"><span>Current results included</span><span><button id="mic" type="button" aria-pressed="false" title="Speak your message. A local Whisper server turns it into text you can check before sending.">Speak</button> <button id="send">Send</button></span></div>
+<div class="row"><span id="shared">Current results included</span><span><button id="mic" type="button" aria-pressed="false" title="Speak your message. A local Whisper server turns it into text you can check before sending.">Speak</button> <button id="send">Send</button></span></div>
 </form>
 </section>
 <details><summary>How the simulation works</summary>
@@ -216,13 +217,24 @@ el('ask').onsubmit=async event=>{
     if(!response.ok) throw Error(answer);
     history=[...next,{role:'assistant',content:answer}];
     bubble('assistant',answer);
-    el('status').textContent='Local model · Changing the world clears chat.';
+    const note=filesNote(response.headers?.get?.('X-AIdeal-Files'));
+    if(note.startsWith('Read')) bubble('files',note);
+    el('status').textContent=(note&&!note.startsWith('Read')?note+' ':'')+'Local model · Changing the world clears chat.';
   } catch(error){
     if(current===revision) el('status').textContent=error.message;
   } finally {
     if(current===revision) el('send').disabled=false;
   }
 };
+// What the server really opened for this answer, whatever the model says about it.
+function filesNote(header){
+  if(!header) return '';
+  try {
+    const {files,more}=JSON.parse(decodeURIComponent(header));
+    if(!files.length && !more) return 'No file was read for this answer.';
+    return 'Read for this answer: '+files.map(f=>f.file+(f.whole?'':' (part)')).join(', ')+(more?' and '+more+' more':'');
+  } catch {return '';}
+}
 // speech:begin
 // Voice input. Records up to 60 seconds, turns it into a 16 kHz WAV here in the
 // browser and asks the local server to transcribe it with whisper.cpp. The words go into the

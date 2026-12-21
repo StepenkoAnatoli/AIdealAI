@@ -141,6 +141,10 @@ The trained predictor handles the policy choice. A separate existing language mo
 
 The model can make mistakes. Check its claims against the table. It cannot change the simulation, make decisions for real people or learn new weights during chat. We have not trained a foundation model.
 
+### Ask your files on desktop
+
+Start the server with `AIDEAL_FILES` set to a folder, and the model can list and read the text files in it before it answers. It is read-only, stays inside that folder and works only with a model on this computer. The page shows which files were opened. [How to use it, and its limits](files/README.md)
+
 ### Speak instead of typing on desktop
 
 This feature requires the desktop server and is separate from the Android 0.008 app. Press **Speak** to say your question. If you run [whisper.cpp](https://github.com/ggml-org/whisper.cpp)'s free speech server next to AIdealAI, your words are turned into text on this computer and placed in the message box for you to check before sending. Whisper understands Hebrew, Russian, English and about 96 other languages. [How to set it up](speech/README.md)
