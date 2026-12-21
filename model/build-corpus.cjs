@@ -36,6 +36,18 @@ for (let i = 0; i < 40; i++) {
 let seed = 7;
 const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
 for (let i = parts.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [parts[i], parts[j]] = [parts[j], parts[i]]; }
+const instruction = path.join(__dirname, 'build', 'instruction.txt');
+if (fs.existsSync(instruction)) {
+  const extra = fs.readFileSync(instruction, 'utf8').split(/\n\n+/).filter(Boolean);
+  parts.push(...extra);
+  console.log(`instruction pairs: ${extra.length}`);
+}
+const fineweb = path.join(__dirname, 'build', 'fineweb.txt');
+if (fs.existsSync(fineweb)) {
+  const docs = fs.readFileSync(fineweb, 'utf8').split(/\n\n+/).filter(Boolean);
+  parts.push(...docs);
+  console.log(`fineweb-edu docs: ${docs.length}`);
+}
 const dir = path.join(__dirname, 'build');
 fs.mkdirSync(dir, { recursive: true });
 const file = path.join(dir, 'corpus.txt');

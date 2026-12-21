@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Build Aidal's English instruction data from licence-checked open datasets.
+
+Sources (see DATA_MANIFEST.md):
+- OpenAssistant/oasst2 (Apache-2.0): human-written, English subset, ranked replies.
+- HuggingFaceTB/smoltalk config smol-magpie-ultra (Apache-2.0 for this subset).
+
+Filters keep short exchanges a small-context model can learn from: question
+10-300 chars, answer 20-800 chars, English only for OASST2.
+Output: model/build/instruction.txt in "User: ...\nAidal: ..." format.
+
+  python3 model/build-instruction-data.py <oasst2_ready.jsonl.gz> <smol-magpie.parquet>
+"""
+import gzip, json, os, sys
+
+def clean(t):
+    return " ".join(str(t).split())
+
+def ok(q, a):
+    return 10 <= len(q) <= 300 and 20 <= len(a) <= 800
+
+def from_oasst2(path):
+    msgs = {}
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        for line in f:
+            m = json.loads(line)
+            msgs[m["message_id"]] = m
+    pairs = []
+    for m in msgs.values():
+        if m.get("role") != "assistant" or m.get("lang") != "en":
+            continue
+        parent = msgs.get(m.get("parent_id") or "")
+        if not parent or parent.get("role") != "prompter":
+            continue
+        if (m.get("rank") or 0) > 0:
+            continue
+        q, a = clean(parent["text"]), clean(m["text"])
+        if ok(q, a):
+            pairs.append((q, a))
+    return pairs
+
+def from_magpie(path, cap=30000):
+    import pyarrow.parquet as pq
+    table = pq.read_table(path)
+    pairs = []
+    for row in table.to_pylist():
+        msgs = row.get("messages") or []
+        if len(msgs) < 2:
+            continue
+        q = next((m["content"] for m in msgs if m["role"] == "user"), "")
+        a = next((m["content"] for m in msgs if m["role"] == "assistant"), "")
+        q, a = clean(q), clean(a)
+        if ok(q, a):
+            pairs.append((q, a))
+        if len(pairs) >= cap:
+            break
+    return pairs
+
+def main():
+    oasst, magpie = sys.argv[1], sys.argv[2]
+    pairs = from_oasst2(oasst)
+    print(f"oasst2 pairs: {len(pairs)}")
+    mp = from_magpie(magpie)
+    print(f"smol-magpie-ultra pairs: {len(mp)}")
+    pairs += mp
+    out = os.path.join(os.path.dirname(__file__), "build", "instruction.txt")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        for q, a in pairs:
+            f.write(f"User: {q}\nAidal: {a}\n\n")
+    print(f"total {len(pairs)} pairs, {os.path.getsize(out)} bytes -> {out}")
+
+if __name__ == "__main__":
+    main()

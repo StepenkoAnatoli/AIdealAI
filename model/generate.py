@@ -6,13 +6,13 @@ import torch.nn.functional as F
 from train import TinyLM
 import sentencepiece as spm
 
-path = os.path.join(os.path.dirname(__file__), "build", "aideal-tiny-v0.pt")
+path = os.path.join(os.path.dirname(__file__), "build", sys.argv[2] if len(sys.argv) > 2 else "aidal.pt")
 ckpt = torch.load(path, map_location="cpu", weights_only=False)
 vocab, ctx = ckpt["vocab"], ckpt["ctx"]
 sp = spm.SentencePieceProcessor(model_file=os.path.join(os.path.dirname(__file__), "build", "tokenizer.model"))
-model = TinyLM(len(vocab), ctx=ctx)
+model = TinyLM(len(vocab), d=ckpt.get("dim",256), layers=ckpt.get("layers",6), ctx=ctx)
 model.load_state_dict(ckpt["state"]); model.eval()
-prompt = sys.argv[1] if len(sys.argv) > 1 else "User: What are your principles?\nAIdealAI:"
+prompt = sys.argv[1] if len(sys.argv) > 1 else "User: What are your principles?\nAidal:"
 ids = sp.encode(prompt)
 out = []
 with torch.no_grad():

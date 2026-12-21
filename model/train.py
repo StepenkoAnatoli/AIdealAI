@@ -47,6 +47,7 @@ class Block(nn.Module):
         self.heads, self.hd = heads, d // heads
         self.n1, self.n2 = RMSNorm(d), RMSNorm(d)
         self.qkv = nn.Linear(d, 3 * d, bias=False)
+        self.q_norm, self.k_norm = RMSNorm(self.hd), RMSNorm(self.hd)  # QK-norm
         self.proj = nn.Linear(d, d, bias=False)
         self.gate = nn.Linear(d, d * 3, bias=False)
         self.up = nn.Linear(d, d * 3, bias=False)
@@ -56,7 +57,7 @@ class Block(nn.Module):
         B, T, D = x.shape
         q, k, v = self.qkv(self.n1(x)).chunk(3, dim=-1)
         shape = lambda t: t.view(B, T, self.heads, self.hd).transpose(1, 2)
-        q, k, v = rope(shape(q)), rope(shape(k)), shape(v)
+        q, k, v = rope(self.q_norm(shape(q))), rope(self.k_norm(shape(k))), shape(v)
         att = F.scaled_dot_product_attention(q, k, v, is_causal=True)
         x = x + self.proj(att.transpose(1, 2).contiguous().view(B, T, D))
         h = self.n2(x)
@@ -87,43 +88,89 @@ class TinyLM(nn.Module):
         for b in self.blocks: h = b(h)
         return self.head(self.norm(h))
 
+class Muon(torch.optim.Optimizer):
+    """Muon (Keller Jordan, MIT): momentum + Newton-Schulz orthogonalization
+    for 2D weight matrices. Norms/embeddings stay on AdamW."""
+    def __init__(self, params, lr=0.02, momentum=0.95):
+        super().__init__(params, dict(lr=lr, momentum=momentum))
+    @torch.no_grad()
+    def step(self):
+        for group in self.param_groups:
+            for p in group["params"]:
+                if p.grad is None: continue
+                st = self.state[p]
+                if "buf" not in st: st["buf"] = torch.zeros_like(p)
+                buf = st["buf"]; buf.mul_(group["momentum"]).add_(p.grad)
+                g = p.grad.add(buf, alpha=group["momentum"])
+                X = g.float()
+                transposed = X.size(0) > X.size(1)
+                if transposed: X = X.T
+                X = X / (X.norm() + 1e-7)
+                for _ in range(5):
+                    A = X @ X.T
+                    X = 1.5 * X - 0.5 * (A @ X)
+                if transposed: X = X.T
+                p.add_(X.to(p.dtype), alpha=-group["lr"] * max(1.0, p.size(0) / p.size(1)) ** 0.5)
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--steps", type=int, default=1500)
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "build"))
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--ctx", type=int, default=256)
+    ap.add_argument("--dim", type=int, default=320)
+    ap.add_argument("--layers", type=int, default=8)
+    ap.add_argument("--vocab-size", type=int, default=6000)
+    ap.add_argument("--name", default="aidal")
+    ap.add_argument("--muon", action="store_true", help="Muon for 2D weights, AdamW for the rest")
     ap.add_argument("--corpus", default=os.path.join(os.path.dirname(__file__), "build", "corpus.txt"))
     args = ap.parse_args()
     torch.set_num_threads(max(1, os.cpu_count() or 1))
     random.seed(7); torch.manual_seed(7)
 
     os.makedirs(args.out, exist_ok=True)
+    blocks = [b for b in open(args.corpus, encoding="utf-8").read().split("\n\n") if b.strip()]
+    rng = random.Random(7); rng.shuffle(blocks)
+    n_val = max(1, int(len(blocks) * 0.05))
+    val_blocks, train_blocks = blocks[:n_val], blocks[n_val:]
+    train_text = "\n\n".join(train_blocks)
+    val_text = "\n\n".join(val_blocks)
+    train_file = os.path.join(args.out, "train-split.txt")
+    open(train_file, "w", encoding="utf-8").write(train_text)
     sp_prefix = os.path.join(args.out, "tokenizer")
     if not os.path.exists(sp_prefix + ".model"):
         import sentencepiece as spm
         spm.SentencePieceTrainer.train(
-            input=args.corpus, model_prefix=sp_prefix, vocab_size=4000,
+            input=train_file, model_prefix=sp_prefix, vocab_size=args.vocab_size,
             model_type="bpe", character_coverage=0.9995, byte_fallback=True)
     import sentencepiece as spm
     sp = spm.SentencePieceProcessor(model_file=sp_prefix + ".model")
-    text = open(args.corpus, encoding="utf-8").read()
     vocab = list(range(sp.vocab_size()))
-    ids = torch.tensor(sp.encode(text), dtype=torch.long)
-    split = int(len(ids) * 0.95)
-    train, val = ids[:split], ids[split:]
+    train = torch.tensor(sp.encode(train_text), dtype=torch.long)
+    val = torch.tensor(sp.encode(val_text), dtype=torch.long)
+    ids = torch.cat([train, val])
+    val_bytes_per_token = len(val_text.encode("utf-8")) / max(1, len(val))
     print(f"corpus tokens={len(ids)} vocab={len(vocab)} train={len(train)} val={len(val)}", flush=True)
 
-    ctx, batch = 128, 16
-    model = TinyLM(len(vocab), ctx=ctx)
+    ctx, batch = args.ctx, 16
+    model = TinyLM(len(vocab), d=args.dim, layers=args.layers, ctx=ctx)
     print(f"parameters={sum(p.numel() for p in model.parameters())/1e6:.2f}M", flush=True)
     if args.resume:
-        ckpt = torch.load(os.path.join(args.out, "aideal-tiny-v0.pt"), map_location="cpu", weights_only=False)
+        ckpt = torch.load(os.path.join(args.out, args.name + ".pt"), map_location="cpu", weights_only=False)
         model.load_state_dict(ckpt["state"])
         print(f"resumed from step {ckpt['step']} val {ckpt['val_loss']:.3f}", flush=True)
-    opt = torch.optim.AdamW(model.parameters(), lr=1.5e-3, weight_decay=0.01, betas=(0.9, 0.95))
+    matrix = [p for n, p in model.named_parameters() if p.ndim == 2 and "emb" not in n and "head" not in n]
+    other = [p for n, p in model.named_parameters() if not (p.ndim == 2 and "emb" not in n and "head" not in n)]
+    if args.muon:
+        opts = [Muon(matrix, lr=0.02),
+                torch.optim.AdamW(other, lr=1.5e-3, weight_decay=0.0, betas=(0.9, 0.95))]
+    else:
+        opts = [torch.optim.AdamW(
+            [{"params": matrix, "weight_decay": 0.01}, {"params": other, "weight_decay": 0.0}],
+            lr=1.5e-3, betas=(0.9, 0.95))]
     warmup = 100
-    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda st: (st + 1) / warmup if st < warmup
-        else 0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * (st - warmup) / max(1, args.steps - warmup))))
+    scheds = [torch.optim.lr_scheduler.LambdaLR(o, lambda st: (st + 1) / warmup if st < warmup
+        else 0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * (st - warmup) / max(1, args.steps - warmup)))) for o in opts]
 
     def get_batch(data):
         ix = torch.randint(0, len(data) - ctx - 1, (batch,))
@@ -146,17 +193,26 @@ def main():
         x, y = get_batch(train)
         with torch.autocast("cpu", dtype=torch.bfloat16):
             loss = F.cross_entropy(model(x).reshape(-1, len(vocab)), y.reshape(-1))
-        opt.zero_grad(); loss.backward()
+        [o.zero_grad() for o in opts]; loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-        opt.step(); sched.step()
+        [o.step() for o in opts]; [sc.step() for sc in scheds]
         if step % 100 == 0 or step == 1:
             vl = val_loss()
             print(f"step {step}/{args.steps} train {loss.item():.3f} val {vl:.3f} "
-                  f"ppl {math.exp(vl):.1f} elapsed {time.time()-t0:.0f}s", flush=True)
+                  f"ppl {math.exp(vl):.1f} bpc {vl / math.log(2) / val_bytes_per_token:.3f} elapsed {time.time()-t0:.0f}s", flush=True)
             os.makedirs(args.out, exist_ok=True)
+            if step % 500 == 0:
+                model.eval()
+                ids_s = sp.encode("User: What are your principles?\nAidal:")
+                with torch.no_grad():
+                    for _ in range(60):
+                        logits = model(torch.tensor([ids_s[-ctx:]]))[0, -1] / 0.8
+                        ids_s.append(torch.multinomial(F.softmax(logits, -1), 1).item())
+                print("SAMPLE:", sp.decode(ids_s).replace("\n", " | ")[:300], flush=True)
+                model.train()
             torch.save({"state": model.state_dict(), "vocab": vocab, "ctx": ctx,
-                        "step": step, "val_loss": vl},
-                       os.path.join(args.out, "aideal-tiny-v0.pt"))
+                        "step": step, "val_loss": vl, "dim": args.dim, "layers": args.layers},
+                       os.path.join(args.out, args.name + ".pt"))
     print("done", flush=True)
 
 if __name__ == "__main__":
