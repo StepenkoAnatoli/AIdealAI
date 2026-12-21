@@ -4,8 +4,8 @@
 Principles: general helping first, nothing illegal, keep people safe, best possible
 answers to anyone.
 
-Owner decision: create our own model; from other models learn, take and adapt
-what we need and can, under commercial-use licences. **Our model parameters are
+Owner decision (2026-12-20): create our own model; from other models learn, take
+and adapt what we need and can, under commercial-use licences. **Our model parameters are
 trained from scratch; Qwen/Gemma are comparison references, not base weights.**
 
 ## v0 (training)
@@ -21,9 +21,44 @@ trained from scratch; Qwen/Gemma are comparison references, not base weights.**
 The earlier measured configuration (256 hidden dimensions, 6 layers, context 128,
 4,000 vocabulary pieces) has 6,139,520 parameters. Current default arguments
 (320 dimensions, 8 layers, context 256, 6,000 vocabulary pieces) describe a larger
-12,575,680-parameter model with a fresh tokenizer; they are **not** a new measured
-training result. Both are seed models proving pipeline mechanics, not mature chat
+12,575,680-parameter model with a fresh tokenizer; that configuration was trained
+as v2, below. Both are seed models proving pipeline mechanics, not mature chat
 models.
+
+## v2 (complete, 2026-12-21)
+
+- Architecture: 12,575,680 parameters, 8 layers, d=320, context 256, vocab
+  6,000 (SentencePiece BPE trained on the training split only), QK-norm added
+  to the v0 block design.
+- Corpus: 6,105,687 tokens (train 5,786,097 / val 319,590, document-level
+  split): knowledge library + hand-written dialogues + 13,410 licence-checked
+  English instruction pairs (OASST2, Smol-Magpie-Ultra subset) + 4,000
+  FineWeb-Edu docs. Every source and licence is in
+  [DATA_MANIFEST.md](DATA_MANIFEST.md). TinyStories was deliberately rejected
+  (CDLA-Sharing share-alike, GPT-4-generated, storyteller bias).
+- Training: AdamW, warmup+cosine, bf16. Muon was measured ~50% slower per
+  step on this CPU with no clear loss advantage and dropped for this run
+  (kept behind `--muon` for a future GPU run).
+- Run: 5,000 steps total across several segments (runtime restarts; a
+  watchdog resumed from checkpoint). Val loss 8.767 at step 1, best
+  **3.864 (ppl 47.6, bpc 1.513) at about step 4,400 total**.
+- Honest final number: the saved checkpoint (`model/build-v2/aidal.pt`) is the
+  **last**, not the best — `train.py` overwrites the checkpoint every 100
+  steps and does not keep the best one. Final val loss **4.171 (ppl 64.8,
+  bpc 1.633)** at step 5,000, train loss 2.611: late training overfit, and
+  each resumed segment restarted the LR schedule. Keep-best-checkpoint and
+  early stopping are required next run.
+- Samples from the final checkpoint (temperature 0.8): name, vaccines and
+  inflation open with the trained answer ("I am Aidal, an AI assistant built
+  to help people safely and honestly." / "Vaccines train the immune system
+  by showing it a harmless form or part of a germ, …" / "Inflation is a
+  general rise in prices …"), then drift into FineWeb-flavoured noise; the
+  principles prompt garbles from the start. Full samples in
+  `general/MODEL-AB.md`.
+- Diagnosis: FineWeb text dominates the mix, so instruction/dialogue
+  behaviour does not stick. Next iteration upweights instruction/dialogue
+  data relative to FineWeb and adds stop-token training, before further
+  architecture changes.
 
 ## Run
 
