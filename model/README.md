@@ -98,9 +98,8 @@ A legacy `--corpus path/to/corpus.txt` still works, but cannot recover source/le
 metadata. Existing runs trained with the old random split remain historical; do not
 compare their validation losses as equivalent to the new split. Use a fresh
 `--out` directory when corpus, tokenizer recipe or vocabulary changes. A legacy
-tokenizer without matching provenance is not silently reused. `--resume` currently
-loads matching weights only; exact optimizer/scheduler/RNG/step restoration still
-needs implementation.
+tokenizer without matching provenance is not silently reused. `--resume` restores full state for current checkpoints.
+Use the same flags and specify only the remaining steps.
 
 ### Evaluation
 
@@ -192,3 +191,62 @@ node --test model/test_build_corpus.cjs
   load OOM-killed (fixed: streaming row groups, `25b212f`); browser
   session moved mid-run, training completed server-side and resumed
   from Drive checkpoints.
+
+## v7-c · planned, no GPU results
+
+Use the current notebook below instead of the historical v2 handoff.
+Option C keeps capacity fixed while increasing the external dialogue pool
+and doubling the step budget. This changes the distribution and schedule,
+so it cannot isolate model size or data volume. More question types may
+improve instruction following. Losing prose may hurt explanations. Neither
+a lower loss nor arithmetic transfer is guaranteed.
+
+For vocab V, width d, layers L and eight heads, tied parameters are
+Vd + d + L(13d² + 2d + 2d/8). Each step samples 16 × 256 targets with
+replacement. The v6 pretrain budget was 49,152,000 targets, 3.9085 per
+parameter. The table gives arithmetic projections from that budget and the
+v2 T4 observation of about 20 min per 5000 steps. Time scales here with
+parameter count and includes 1500 SFT steps, excluding setup and Drive delays.
+
+| Choice | Parameters | Targets/param at 12k | Steps matching v6 ratio | Estimated minutes at 12k + SFT | FP32 weights, gradients, Adam states |
+|---|---:|---:|---:|---:|---:|
+| C 320×8 | 12,575,680 | 3.91 | 12,000 | 54 | 192 MiB |
+| A 512×8 | 30,344,704 | 1.62 | 28,956 | 130 | 463 MiB |
+| B 512×12 | 43,980,800 | 1.12 | 41,968 | 189 | 671 MiB |
+
+These are 16 bytes/parameter before activations, logits, optimizer temporaries
+and CUDA overhead. Measure peak memory and elapsed time on the actual T4.
+At matched v6 exposure per parameter, A/B budget roughly 118.6M/171.9M
+targets and about 4.9/10.1 hours with SFT. Increase distinct licensed data
+proportionally. B is especially exposed to free session cutoffs. For a
+controlled width comparison run A on the frozen C data with identical
+tokenizer, 24k schedule and evaluation. For B compare against A under
+identical conditions before extending. For a data-only comparison use
+the same 320×8 schedule, tokenizer and held-out set for both mixtures.
+[Scaling evidence](https://arxiv.org/abs/2203.15556) suggests increasing
+data alongside parameters, but these models are below the study range.
+Even 20 targets/parameter would take 61,405 / 148,168 / 214,750 steps
+for C / A / B. That is an illustration, not an established optimum here.
+
+### Launch and recovery
+
+Open [Aidal.ipynb](Aidal.ipynb) at the v7 notebook commit on free Colab
+T4. Check for another running writer, Run all, approve Drive. Allow roughly
+102 minutes of projected training plus data, evaluation and storage overhead.
+Free runtimes can terminate earlier. Reconnect and Run all after confirming
+the old session stopped. Keep both MyDrive/Aidal/v7-c and v7-c-sft intact.
+Latest aidal.pt drives resume, aidal-best.pt drives transfer and evaluation.
+The notebook reads v6-data-sft only for baseline evaluation. Never retrain
+from v6 weights. Use a new directory for changed inputs.
+
+- Fresh 320 width, eight layers, eight heads, context 256, vocabulary 6000,
+  batch 16, AdamW, seed 7. CUDA runs FP32 because autocast in train.py is
+  CPU-only. Both phases warm up for 100 steps then cosine to 10%, patience
+  10 scheduled evaluations every 100 steps. Max 24,000 at 0.0015
+  (98,304,000 targets, 7.82 per parameter), then 1500 at 0.0003
+  (6,144,000) from phase-one best with a fresh optimizer and reused tokenizer.
+- [Data and provenance](DATA_MANIFEST.md) and [success criteria](EVALUATION.md).
+  Check actual external prompt count, tokenized train size and peak CUDA
+  bytes in the log. Exposure includes repeats. This run cannot establish
+  adequate training from the ratio alone. Review greedy.json and, if v6 is
+  available, v6-greedy.json in v7-c-sft before considering a larger model.

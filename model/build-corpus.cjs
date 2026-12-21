@@ -51,7 +51,8 @@ for (const q of ['Why do vaccines help?', 'Explain how vaccination works.', 'Wha
   dialogues.push([q, coreAnswers.vaccines]);
 
 const hash = (text) => crypto.createHash('sha256').update(text).digest('hex');
-const rows = loadCorpus();
+const coreOnly = process.argv.includes('--core-only');
+const rows = coreOnly ? [] : loadCorpus();
 // Keep all sections of a lesson together, including internal blank lines.
 // Source refs are the library's recorded source IDs; the gate does not grant a licence.
 const records = rows.map((r, i) => {
@@ -91,6 +92,11 @@ function appendOptional(name, repeat = 1, endMarker = false) {
 // Dialogue balance: instruction/dialogue upweighted 3x (train split only,
 // via repeat) with an explicit end marker so answers learn to stop;
 // FineWeb/library stay 1x. See model/README.md v4.
+if (coreOnly) {
+  process.stdout.write(JSON.stringify(records));
+  process.exitCode = 0;
+  return;
+}
 appendOptional('instruction.txt', 3, true);
 appendOptional('fineweb.txt');
 const dir = path.join(__dirname, 'build');

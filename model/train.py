@@ -139,6 +139,8 @@ def main():
     ap.add_argument("--min-delta", type=float, default=0.0,
                     help="minimum val improvement that resets early-stopping patience")
     args = ap.parse_args()
+    if args.dim < 16 or args.dim % 16 or args.layers < 1:
+        ap.error("eight RoPE heads require a positive multiple of 16 for dim and positive layers")
     device = args.device
     if device == "cuda" and not torch.cuda.is_available():
         ap.error("CUDA requested but no GPU available")
@@ -160,14 +162,27 @@ def main():
     sp_model = sp_prefix + ".model"
     sp_meta = os.path.join(args.out, "tokenizer-meta.json")
     train_hash = split_manifest["train_sha256"]
-    if args.tokenizer_from and not os.path.exists(sp_model):
+    if args.tokenizer_from:
         import shutil
-        os.makedirs(args.out, exist_ok=True)
-        for ext in (".model", ".vocab"):
-            src = os.path.join(args.tokenizer_from, "tokenizer" + ext)
-            if os.path.exists(src):
-                shutil.copyfile(src, sp_prefix + ext)
-        token_meta = {"model_sha256": file_sha256(sp_model)}
+        source = os.path.join(args.tokenizer_from, "tokenizer.model")
+        source_hash = file_sha256(source)
+        if not os.path.exists(sp_model):
+            if args.resume:
+                raise ValueError("resume requires the original matching tokenizer")
+            shutil.copyfile(source, sp_model + ".tmp")
+            os.replace(sp_model + ".tmp", sp_model)
+        if file_sha256(sp_model) != source_hash:
+            raise ValueError("copied tokenizer differs from source")
+        token_meta = {"model_sha256": source_hash, "reused": True,
+                      "requested_vocab_size": args.vocab_size, "target_train_sha256": train_hash}
+        if os.path.exists(sp_meta):
+            with open(sp_meta, encoding="utf-8") as f:
+                if json.load(f) != token_meta:
+                    raise ValueError("reused tokenizer metadata mismatch")
+        else:
+            with open(sp_meta + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(token_meta, f, indent=2)
+            os.replace(sp_meta + ".tmp", sp_meta)
         print(f"reusing tokenizer from {args.tokenizer_from}", flush=True)
     elif os.path.exists(sp_model):
         token_meta = verify_tokenizer(sp_model, sp_meta, train_hash, args.vocab_size)
@@ -186,11 +201,25 @@ def main():
     import sentencepiece as spm
     sp = spm.SentencePieceProcessor(model_file=sp_prefix + ".model")
     vocab = list(range(sp.vocab_size()))
-    train = torch.tensor(sp.encode(train_text), dtype=torch.long)
-    val = torch.tensor(sp.encode(val_text), dtype=torch.long)
-    ids = torch.cat([train, val])
+    if len(vocab) != args.vocab_size:
+        raise ValueError("tokenizer vocabulary size mismatch")
+
+    def encode(text):
+        # Bound SentencePiece working memory on large corpora. The BPE
+        # recipe maps whitespace to word boundaries including at chunk start.
+        chunks = []
+        start = 0
+        while start < len(text):
+            end = text.find("\n\n", start + 500000)
+            if end < 0:
+                end = len(text)
+            chunks.append(torch.tensor(sp.encode(text[start:end]), dtype=torch.long))
+            start = end + 2
+        return torch.cat(chunks)
+
+    train, val = encode(train_text), encode(val_text)
     val_bytes_per_token = len(val_text.encode("utf-8")) / max(1, len(val))
-    print(f"corpus tokens={len(ids)} vocab={len(vocab)} train={len(train)} val={len(val)}", flush=True)
+    print(f"corpus tokens={len(train)+len(val)} vocab={len(vocab)} train={len(train)} val={len(val)}", flush=True)
 
     ctx, batch = args.ctx, 16
     if ctx < 1 or min(len(train), len(val)) < ctx + 1:
@@ -356,6 +385,8 @@ def main():
                 print(f"early stopping at step {step}: {evals_since_best} scheduled evaluations "
                       f"without improvement; best val {best_val:.3f} at step {best_step}", flush=True)
                 break
+    if device == "cuda":
+        print("peak allocated CUDA bytes", torch.cuda.max_memory_allocated(), flush=True)
     print("done", flush=True)
 
 if __name__ == "__main__":

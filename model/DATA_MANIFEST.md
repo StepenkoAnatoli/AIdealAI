@@ -33,3 +33,44 @@ pairs into Aidal's corpus simply because their old training gate passed.
 
 Source of the adapted approach:
 [PR #15 data gate](https://github.com/StepenkoAnatoli/Aidal/blob/adffba9b971187f859b11eae0b6ec5298915d087/agent/training/build.cjs).
+
+## v7-c training allowlist and attribution
+
+This run starts with fresh weights and a fresh tokenizer. It uses only:
+
+- The 31 project handwritten dialogue records declared in
+  [build-corpus.cjs](build-corpus.cjs), including repeated questions, forced
+  into train with repeat 100 per record. The project identifies these as its
+  own. The v7 builder reads only this array via `--core-only`.
+- Hugging Face TB, [SmolTalk](https://huggingface.co/datasets/HuggingFaceTB/smoltalk#license),
+  Ben Allal et al., [SmolLM2](https://arxiv.org/abs/2502.02737), 2025.
+  Only `data/smol-magpie-ultra/train-0000{0..5}-of-00006.parquet`.
+  The publisher lists this subset under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+  and describes Magpie generation using Llama 3.1 405B Instruct.
+  No teacher calls or model weights. Retain attribution, licence, applicable
+  notices and this modification history with redistributed data. Before any
+  external model release review upstream [Llama output and naming terms](https://www.llama.com/llama3_1/license/)
+  for applicability. This private experiment does not clear a product release.
+
+On first preparation freeze the dataset revision and six LFS SHA-256 values
+in Drive sources.json. Verify bytes before extraction. Record one-based row
+and shard per pair. Use first user/assistant turns only, normalize whitespace,
+limit question/answer to 10–600/20–2400 characters, apply identity, marker,
+repetition, English heuristic and evaluation overlap filters, then deduplicate
+normalized prompts. Phase one uses external pairs once. Phase two triples
+external records of at most 800 characters in training only. See v7.py
+for exact predicates. Language and authorship cannot be proven by regex.
+No GPT/Claude-generated training additions, test fixtures or eval prompts.
+
+### Historical clarification
+
+The older table describes early runs. The v6 notebook targeted 20,000
+[FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu)
+documents (Lozhkov et al., 2024, ODC-By 1.0 and Common Crawl terms),
+[OASST2](https://huggingface.co/datasets/OpenAssistant/oasst2) (OpenAssistant,
+Apache 2.0), Magpie shards 0–1 and SmolTalk smol-rewrite and smol-summarize
+(one shard each, Apache 2.0 per the same publisher). It used instruction
+repeat 3 and project repeat 100. Its merged file lacks per-pair provenance.
+The library cites sources with differing permissions. Citations do not prove
+copying, but lesson commits credit Claude and individual authorship is unclear.
+Exclude the library, all v6 artifacts and all other subsets from v7 training.

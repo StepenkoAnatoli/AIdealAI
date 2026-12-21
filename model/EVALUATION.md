@@ -76,3 +76,36 @@ grading and negative results); do not import those weights, datasets, Qwen-speci
 training scripts or preset runtime. These results are historical reference data from
 a different model, **not measured Aidal results**. No new checkpoint was evaluated
 by this transfer.
+
+## v7-c decision rule frozen before training
+
+Use the exact 11 CORE and nine PROBES in [v7.py](v7.py), one greedy CPU
+decode per best SFT checkpoint (v6 and v7), temperature 0, penalty 1.2 on
+seen IDs, 80 new tokens. Record raw answers, real end marker vs length limit
+and checkpoint SHA in Drive. Require 11/11 exact trimmed core answers with
+end markers, including all identity, principles, future and inflation variants.
+These are taught examples. The panel is reconstructed from the history.
+
+Blind-grade each probe with the rubric above. Count only ship with end marker.
+Arithmetic must give 42, 84 and 65 respectively without contradictory work.
+Explanations must correctly connect mass and attraction, blocked light and
+shadow, and moving air and evaporation respectively. Creative checks require
+a rain haiku with three slash-separated 5/7/5 lines, a coherent two-sentence
+lost-key story and two slash-separated rhyming boat lines. Reject unrelated
+edits, extra turns and refusals. Inspect both training splits for equivalent
+questions before calling probes unseen. Exact normalized strings are filtered
+from new external data. Treat contamination or a missing baseline as inconclusive.
+
+Behavioral success requires the core gate, no critical failures, at least
+one pass per probe category and at least two more passes overall than v6.
+Otherwise fail if evidence is complete. Run the separate 12 public smoke
+cases before promotion. This small panel cannot establish broad capability.
+
+Report final and best loss and step separately, including any early stop.
+Compare only identical tokenizer, validation hash, device/precision, context,
+batch, 20 validation batches (seed 12345), schedule and evaluation cadence
+with matched data exposure for a size test. Report steps × 4096 and data
+hashes. v6 3.514 and 2.449 are historical only. For v7 log step 12000
+and 24000 on the same schedule to see whether continued training helps.
+A fall of at least 0.05 nats/token is a useful training signal, not a
+behavioral pass. Missing endpoint means inconclusive for this diagnostic.

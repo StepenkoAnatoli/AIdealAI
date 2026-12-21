@@ -188,7 +188,12 @@ def prepare(corpus, out_dir):
     out.mkdir(parents=True, exist_ok=True)
     (out / "train-split.txt").write_bytes(train.encode("utf-8"))
     (out / "val-split.txt").write_bytes(val.encode("utf-8"))
-    manifest_file.write_bytes((json.dumps(manifest, indent=2, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8"))
+    if not manifest_file.exists():
+        tmp = manifest_file.with_suffix(".tmp")
+        with tmp.open("w", encoding="utf-8") as f:
+            json.dump(manifest, f, ensure_ascii=False, sort_keys=True)
+            f.write("\n")
+        tmp.replace(manifest_file)
     return train, val, manifest
 
 

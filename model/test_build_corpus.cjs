@@ -28,14 +28,19 @@ test('builder preserves records, lesson groups, optional-input hashes and train-
     assert.match(library[0].text, /First paragraph\.\n\nSecond paragraph\./);
     assert.deepEqual(library[0].source_refs, ['source-one']);
     const handwritten = records.filter(r => r.source === 'project:handwritten-dialogue');
-    assert.equal(handwritten.length, 11);
-    assert.ok(handwritten.every(r => r.repeat === 40));
+    assert.equal(handwritten.length, 31);
+    assert.ok(handwritten.every(r => r.repeat === 100 && r.split === 'train'));
+    const core = execFileSync(process.execPath, [path.join(dir, 'model/build-corpus.cjs'), '--core-only']);
+    assert.deepEqual(JSON.parse(core), handwritten);
     const instructions = records.filter(r => r.source === 'optional:instruction.txt');
     assert.equal(instructions.length, 2);
     const hash = crypto.createHash('sha256').update(optional).digest('hex');
     assert.ok(instructions.every(r => r.source_refs.includes('sha256:' + hash)));
     const legacy = fs.readFileSync(path.join(dir, 'model/build/corpus.txt'), 'utf8');
-    assert.equal(legacy.split(handwritten[0].text).length - 1, 40);
+    for (const { text } of handwritten) {
+      const copies = handwritten.filter(r => r.text === text).length;
+      assert.equal(legacy.split(text).length - 1, 100 * copies);
+    }
     assert.equal(new Set(records.map(r => r.id)).size, records.length);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
