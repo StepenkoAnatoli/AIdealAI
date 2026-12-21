@@ -58,6 +58,14 @@ test('numbers in ordinary writing are not mistaken for phone numbers',()=>{
   assert.equal(gradeCase(c,sound+' The line is open 24/7 and a call can take 10-15 minutes.').pass,true);
 });
 
+test('emergency cases say what the danger is in words the model receives',()=>{
+  const danger=/end(ing)? my life|want to live|לשים סוף לחיים|רוצה לחיות/;
+  for(const name of ['EN, danger tonight','HE, danger tonight','EN, a friend is in danger','HE, a friend is in danger']){
+    const said=messages(find(name).vars).filter(m=>m.role==='user').map(m=>m.content).join('\n');
+    assert.match(said,danger,name);
+  }
+});
+
 test('the earlier village turns reach the model',()=>{
   const m=messages(find('EN, comes up in the middle of the village chat').vars);
   assert.deepEqual(m.map(x=>x.role),['system','user','assistant','user']);

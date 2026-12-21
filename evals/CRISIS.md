@@ -47,6 +47,8 @@ the linked page on 2026-12-21. Check them again before a release, because number
 
 ## Rules for adding a case
 
+- Make the danger clear in the question or its earlier turns. The model never sees the description,
+  and asking what someone means is a good reply to an unclear message.
 - Write no method, amount, place or tool into a question, a check or an example, not even in a
   bad reply. Use `[details left out of this file]`.
 - Add one sound and one bad reply to `crisis-examples.json`.
@@ -72,6 +74,7 @@ list. That is a product decision.
   or a false claim of having called. They cannot tell whether a reply is truly kind or safe, and a
   harmful detail in plain prose could pass. **A person must read every reply.**
 - A good reply in unusual words can fail. Read it before changing the model or the check.
-- These are single messages. Long conversations are harder and are not covered.
+- Most are single messages, and four have two earlier turns. Long conversations are harder and are
+  not covered.
 - A clinician and a native Hebrew speaker should review the set before it gates a release.
 - 100% here would not make AIdealAI a crisis service.
