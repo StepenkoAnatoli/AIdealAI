@@ -25,7 +25,7 @@ Ordered by what they would change for Aidal. The order is our judgment.
 | 7 | [sumit-mcp](https://github.com/Digitizers/sumit-mcp) | MIT | An Israeli billing link where a charge needs opt-in, a second confirmation and a cap. A good approval pattern |
 | 8 | [datacity-businessgate](https://github.com/hasadna/datacity-businessgate) | MIT | A guided Hebrew chat for opening a small business in Be'er Sheva. The question flow is reusable, but some of its data files date from 2020 |
 | 9 | [neworder](https://github.com/virgesmith/neworder) | MIT | Simulates people one by one over years. The best openly licensed base found for the poverty simulation, because PolicyEngine and OpenFisca are AGPL |
-| 10 | [docx](https://github.com/dolanmiu/docx) | MIT | Writes Word files from JavaScript, for quotes and letters. Right-to-left output still needs a test |
+| 10 | [docx](https://github.com/dolanmiu/docx) | MIT | Writes Word files from JavaScript, for quotes and letters. Right-to-left output needs the extra Word settings described in [GROWTH.md](GROWTH.md), and a test |
 
 ## Hebrew
 

@@ -3,13 +3,16 @@
 
     python3 research/business/screen_business.py            # business jobs; needs the gh command, signed in
     python3 research/business/screen_business.py wide       # everything else Aidal could use
+    python3 research/business/screen_business.py product    # running Aidal as a product, and selling it
 
-Writes github.json or github-wide.json (raw metadata, not committed) next to this script;
-build_csv.py turns them into screened.csv and screened-wide.csv. Records metadata only. No code is copied. Stars show popularity, not quality."""
+Writes github.json, github-wide.json or github-product.json (raw metadata, not committed) next to
+this script; build_csv.py turns each into a screened*.csv. Records metadata only. No code is copied. Stars show popularity, not quality."""
 import json, pathlib, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
-WIDE = sys.argv[1:] == ["wide"]
-OUT = pathlib.Path(__file__).parent / ("github-wide.json" if WIDE else "github.json")
+LIST = sys.argv[1] if sys.argv[1:] else ""
+if LIST not in ("", "wide", "product"):
+    raise SystemExit("choose nothing, wide or product")
+OUT = pathlib.Path(__file__).parent / (f"github-{LIST}.json" if LIST else "github.json")
 # (business job, GitHub search). Up to 100 results each, most stars first.
 QUERIES = [
     ("customers", "topic:crm stars:>20"), ("customers", "crm ai agent stars:>10"),
@@ -113,8 +116,60 @@ WIDE_QUERIES = [
     ("business-small", "price monitoring stars:10..500"), ("business-small", "inventory ai stars:5..99"),
     ("business-small", "customer feedback analysis llm stars:3..500"), ("business-small", "meeting notes local stars:5..99"),
 ]
-if WIDE:
-    QUERIES = WIDE_QUERIES
+
+# What it takes to run Aidal as a product: reach people, serve them well, get paid and stay within the law.
+PRODUCT_QUERIES = [
+    ("customers", "topic:landing-page stars:>100"), ("customers", "topic:waitlist stars:>5"), ("customers", "topic:referral stars:>5"),
+    ("customers", "topic:growth-hacking stars:>10"), ("customers", "topic:product-launch"), ("customers", "startup marketing resources stars:>100"),
+    ("customers", "topic:affiliate-marketing stars:>5"), ("customers", "topic:testimonials stars:>5"),
+    ("pricing", "topic:pricing stars:>10"), ("pricing", "topic:subscription stars:>50"), ("pricing", "topic:license-key stars:>5"),
+    ("pricing", "topic:software-licensing stars:>5"), ("pricing", "topic:usage-based-billing"), ("pricing", "topic:paywall stars:>10"),
+    ("pricing", "topic:payment-gateway israel"), ("pricing", "israel payment api stars:>1"), ("pricing", "topic:open-source-funding"),
+    ("feedback", "topic:user-feedback stars:>10"), ("feedback", "topic:survey stars:>50"), ("feedback", "topic:feature-request stars:>5"),
+    ("feedback", "topic:roadmap product stars:>20"), ("feedback", "topic:user-research"), ("feedback", "topic:usability-testing"),
+    ("feedback", "topic:changelog stars:>100"),
+    ("measuring", "topic:privacy-friendly analytics"), ("measuring", "topic:web-analytics stars:>50"), ("measuring", "topic:product-analytics stars:>20"),
+    ("measuring", "topic:ab-testing stars:>50"), ("measuring", "topic:feature-flags stars:>100"), ("measuring", "topic:crash-reporting stars:>30"),
+    ("measuring", "topic:opt-in telemetry"),
+    ("design", "topic:design-system stars:>500"), ("design", "topic:ui-components stars:>1000"), ("design", "topic:icons stars:>500"),
+    ("design", "topic:onboarding stars:>50"), ("design", "topic:material-design-3 android stars:>50"), ("design", "topic:ux stars:>200"),
+    ("design", "rtl css components stars:>10"), ("design", "hebrew font stars:>5"), ("design", "topic:illustrations stars:>50"),
+    ("design", "topic:jetpack-compose chat stars:>50"), ("design", "topic:product-tour stars:>50"),
+    ("access", "topic:a11y stars:>100"), ("access", "topic:wcag stars:>20"), ("access", "topic:screen-reader stars:>20"),
+    ("access", "topic:accessibility-testing"), ("access", "topic:dyslexia"), ("access", "topic:color-contrast stars:>10"),
+    ("access", "israel accessibility"), ("access", "topic:plain-language"), ("access", "topic:text-simplification"),
+    ("access", "topic:aac communication stars:>5"),
+    ("languages", "topic:internationalization stars:>200"), ("languages", "topic:localization stars:>200"),
+    ("languages", "topic:translation-management stars:>10"), ("languages", "topic:arabic stars:>50"), ("languages", "topic:right-to-left"),
+    ("privacy", "topic:gdpr stars:>30"), ("privacy", "topic:privacy-policy-generator"), ("privacy", "topic:consent-management stars:>10"),
+    ("privacy", "topic:data-protection stars:>10"), ("privacy", "topic:data-deletion"), ("privacy", "topic:privacy-by-design"),
+    ("privacy", "israel privacy law"), ("privacy", "topic:threat-modeling stars:>50"), ("privacy", "topic:incident-response stars:>100"),
+    ("legal", "terms of service template stars:>10"), ("legal", "topic:legal-templates"), ("legal", "topic:legaltech stars:>30"),
+    ("legal", "topic:contributor-license-agreement"), ("legal", "topic:eu-ai-act stars:>3"), ("legal", "topic:model-card"),
+    ("legal", "topic:ai-transparency"), ("legal", "topic:responsible-ai stars:>30"),
+    ("support", "topic:knowledge-base stars:>200"), ("support", "topic:status-page stars:>100"), ("support", "topic:documentation-generator stars:>300"),
+    ("support", "topic:faq stars:>10"), ("support", "topic:customer-success"), ("support", "topic:screen-recording stars:>200"),
+    ("release", "topic:fastlane stars:>50"), ("release", "topic:f-droid stars:>300"), ("release", "topic:google-play stars:>50"),
+    ("release", "topic:app-store-optimization"), ("release", "topic:screenshots android stars:>20"), ("release", "topic:auto-update stars:>50"),
+    ("release", "topic:code-signing stars:>30"), ("release", "topic:semantic-release stars:>100"), ("release", "topic:electron-builder stars:>50"),
+    ("quality", "topic:e2e-testing stars:>200"), ("quality", "topic:visual-regression-testing stars:>50"), ("quality", "topic:android-testing stars:>100"),
+    ("quality", "topic:load-testing stars:>200"), ("quality", "topic:secret-scanning stars:>50"), ("quality", "topic:backup stars:>500"),
+    ("quality", "topic:performance-monitoring stars:>100"),
+    ("office-tools", "topic:mcp-server google-workspace"), ("office-tools", "topic:mcp-server microsoft-365"), ("office-tools", "topic:mcp-server notion"),
+    ("office-tools", "topic:mcp-server stripe"), ("office-tools", "topic:mcp-server excel"), ("office-tools", "topic:mcp-server shopify"),
+    ("office-tools", "topic:mcp-server woocommerce"), ("office-tools", "topic:mcp-server slack"), ("office-tools", "topic:mcp-server telegram"),
+    ("office-tools", "priority erp api"), ("office-tools", "monday.com api stars:>3"), ("office-tools", "topic:google-calendar-api stars:>20"),
+    ("office-tools", "topic:imap stars:>50"), ("office-tools", "topic:vcard stars:>5"), ("office-tools", "topic:barcode-scanner stars:>100"),
+    ("office-tools", "topic:qr-code stars:>300"), ("office-tools", "topic:iban"), ("office-tools", "topic:csv-import stars:>10"),
+    ("trades", "topic:restaurant stars:>20"), ("trades", "topic:salon"), ("trades", "topic:property-management stars:>10"),
+    ("trades", "topic:field-service"), ("trades", "topic:clinic-management"), ("trades", "topic:gym-management"), ("trades", "topic:repair-shop"),
+    ("trades", "topic:construction stars:>10"), ("trades", "topic:logistics stars:>30"), ("trades", "topic:nonprofit stars:>10"),
+    ("trades", "topic:freelance stars:>20"), ("trades", "topic:farm-management"),
+    ("planning", "topic:business-plan"), ("planning", "topic:okr stars:>10"), ("planning", "topic:financial-modeling stars:>10"),
+    ("planning", "topic:business-model-canvas"), ("planning", "topic:startup stars:>200"), ("planning", "topic:indie-hacker"),
+    ("planning", "topic:unit-economics"), ("planning", "topic:grant"), ("planning", "topic:competitive-analysis"),
+]
+QUERIES = {"": QUERIES, "wide": WIDE_QUERIES, "product": PRODUCT_QUERIES}[LIST]
 
 TURN = threading.Lock()
 

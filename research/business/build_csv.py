@@ -57,4 +57,5 @@ def build(suffix, earlier):
 first = {r["url"].lower() for r in csv.DictReader(open(HERE.parent / "screened.csv", encoding="utf-8"))}
 business = build("", first)
 wide = build("-wide", first | business)
-print("all three screens together", len(first | business | wide))
+product = build("-product", first | business | wide)
+print("all four screens together", len(first | business | wide | product))

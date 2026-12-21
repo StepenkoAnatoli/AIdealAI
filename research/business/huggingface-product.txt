@@ -1,0 +1,14 @@
+models|feedback|apache-2.0
+Horizon-Labs/multilingual-sentiment-small 2900 1 2026-12-11
+models|feedback|cc-by-4.0
+dicta-il/dictabert-sentiment 21600 1 2024-04-02
+models|safety|apache-2.0
+Horizon-Labs/phishing-scam-detector-base 3500 2 2026-11-29
+models|office-tools|mit
+MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 11400000 410 2024-04-11
+models|office-tools|apache-2.0
+convaiinnovations/laya-multilingual 36300 433 2026-12-02
+models|languages|other
+cis-lmu/glotlid 4300000 115 2026-12-17
+models|languages|apache-2.0
+verbit/hebrew_punctuation 2100 3 2024-10-06
