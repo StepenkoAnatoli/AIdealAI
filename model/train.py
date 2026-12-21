@@ -115,7 +115,10 @@ class Muon(torch.optim.Optimizer):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--steps", type=int, default=1500)
+    ap.add_argument("--steps", type=int, default=1500, help="additional steps this invocation")
+    ap.add_argument("--schedule-steps", type=int, help="total LR schedule length, defaults to first run's --steps. "
+                    "For 5000 steps in chunks, start with --schedule-steps 5000 --steps 1000, "
+                    "then --resume --steps 1000. LR stays at its floor after the schedule.")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "build"))
     ap.add_argument("--resume", action="store_true", help="restore full training state (weights, optimizers, schedulers, RNG, global step)")
     ap.add_argument("--ctx", type=int, default=256)
@@ -187,19 +190,51 @@ def main():
         opts = [torch.optim.AdamW(
             [{"params": matrix, "weight_decay": 0.01}, {"params": other, "weight_decay": 0.0}],
             lr=1.5e-3, betas=(0.9, 0.95))]
-    if ckpt and ckpt.get("optimizers"):
-        for o, state in zip(opts, ckpt["optimizers"]): o.load_state_dict(state)
-    warmup = 100
-    scheds = [torch.optim.lr_scheduler.LambdaLR(o, lambda st: (st + 1) / warmup if st < warmup
-        else 0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * (st - warmup) / max(1, args.steps - warmup)))) for o in opts]
     start_step = ckpt["step"] if ckpt else 0
-    if ckpt and ckpt.get("schedulers"):
-        for sc, state in zip(scheds, ckpt["schedulers"]): sc.load_state_dict(state)
-    if ckpt and ckpt.get("rng") is not None:
-        torch.set_rng_state(ckpt["rng"]); random.setstate(ckpt["py_rng"])
+    names = [type(o).__name__ for o in opts]
+    horizon = args.schedule_steps
+    if ckpt is None:
+        if horizon is None:
+            horizon = args.steps
+    else:
+        if any(ckpt.get(k) is None for k in ("optimizers", "schedulers", "rng", "py_rng")):
+            raise ValueError("incomplete training checkpoint")
+        if any(len(ckpt[k]) != len(opts) for k in ("optimizers", "schedulers")):
+            raise ValueError("optimizer or scheduler count mismatch")
+        if "schedule_steps" in ckpt:
+            if ckpt.get("optimizer_names") != names:
+                raise ValueError("optimizer mismatch")
+            if horizon is not None and horizon != ckpt["schedule_steps"]:
+                raise ValueError("cannot change schedule on resume")
+            horizon = ckpt["schedule_steps"]
+        else:
+            if horizon is None or horizon <= 100:
+                raise ValueError("legacy checkpoint requires explicit --schedule-steps above 100")
+            print("Legacy migration: prior LR history cannot be verified.", flush=True)
+    if type(horizon) is not int or horizon < 1:
+        ap.error("--schedule-steps must be positive")
+    warmup = min(100, max(1, horizon - 1))
 
-    def get_batch(data):
-        ix = torch.randint(0, len(data) - ctx, (batch,))
+    def factor(st):
+        if st >= horizon:
+            return 0.1
+        if st < warmup:
+            return (st + 1) / warmup
+        return 0.1 + 0.45 * (1 + math.cos(math.pi * (st - warmup) / (horizon - warmup)))
+
+    # Construct schedulers first. Their initial step would reset restored optimizer LRs.
+    scheds = [torch.optim.lr_scheduler.LambdaLR(o, factor) for o in opts]
+    if ckpt is not None:
+        for i, (o, sc) in enumerate(zip(opts, scheds)):
+            sc.load_state_dict(ckpt["schedulers"][i])
+            o.load_state_dict(ckpt["optimizers"][i])
+            if sc.last_epoch != start_step or sc.get_last_lr() != [g["lr"] for g in o.param_groups]:
+                raise ValueError("checkpoint optimizer and scheduler are out of sync")
+        torch.set_rng_state(ckpt["rng"])
+        random.setstate(ckpt["py_rng"])
+
+    def get_batch(data, generator=None):
+        ix = torch.randint(0, len(data) - ctx, (batch,), generator=generator)
         x = torch.stack([data[i:i + ctx] for i in ix])
         y = torch.stack([data[i + 1:i + ctx + 1] for i in ix])
         return x, y
@@ -207,8 +242,9 @@ def main():
     @torch.no_grad()
     def val_loss():
         model.eval(); losses = []
+        eval_rng = torch.Generator().manual_seed(12345)
         for _ in range(20):
-            x, y = get_batch(val)
+            x, y = get_batch(val, eval_rng)
             with torch.autocast("cpu", dtype=torch.bfloat16):
                 losses.append(F.cross_entropy(model(x).reshape(-1, len(vocab)), y.reshape(-1)).item())
         model.train()
@@ -222,7 +258,7 @@ def main():
         [o.zero_grad() for o in opts]; loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         [o.step() for o in opts]; [sc.step() for sc in scheds]
-        if step % 100 == 0 or step == start_step + 1 or step == start_step + args.steps:
+        if step % 100 == 0 or step == 1 or step == start_step + args.steps:
             vl = val_loss()
             print(f"step {step}/{start_step + args.steps} train {loss.item():.3f} val {vl:.3f} "
                   f"ppl {math.exp(vl):.1f} bpc {vl / math.log(2) / val_bytes_per_token:.3f} elapsed {time.time()-t0:.0f}s", flush=True)
@@ -230,10 +266,11 @@ def main():
             if step % 500 == 0:
                 model.eval()
                 ids_s = sp.encode("User: What are your principles?\nAidal:")
+                sample_rng = torch.Generator().manual_seed(54321 + step)
                 with torch.no_grad():
                     for _ in range(60):
                         logits = model(torch.tensor([ids_s[-ctx:]]))[0, -1] / 0.8
-                        ids_s.append(torch.multinomial(F.softmax(logits, -1), 1).item())
+                        ids_s.append(torch.multinomial(F.softmax(logits, -1), 1, generator=sample_rng).item())
                 print("SAMPLE:", sp.decode(ids_s).replace("\n", " | ")[:300], flush=True)
                 model.train()
             checkpoint_path = os.path.join(args.out, args.name + ".pt")
@@ -241,6 +278,7 @@ def main():
                         "step": step, "val_loss": vl, "dim": args.dim, "layers": args.layers,
                         "tokenizer_sha256": token_meta["model_sha256"], "train_sha256": train_hash,
                         "validation_sha256": split_manifest["validation_sha256"],
+                        "schedule_steps": horizon, "optimizer_names": names,
                         "optimizers": [o.state_dict() for o in opts],
                         "schedulers": [sc.state_dict() for sc in scheds],
                         "rng": torch.get_rng_state(), "py_rng": random.getstate()},
