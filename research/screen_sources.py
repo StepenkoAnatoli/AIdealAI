@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Screen GitHub repos (via Muse github connector) + Hugging Face models/datasets/spaces.
-Output: screened.json with deduped records, license, category, query provenance.
+Output: screened.json + screened.csv (deterministic licence classification below).
+Reproduce: python3 research/screen_sources.py  # writes both files next to the script
 Only records metadata; license decision made downstream. No code copied."""
 import json, subprocess, urllib.request, urllib.parse, time, pathlib, sys
 OUT = pathlib.Path(__file__).parent / "screened.json"
@@ -120,3 +121,27 @@ print("TOTAL deduped:", len(out))
 print(Counter(r["source"] for r in out))
 print("licenses:", Counter(r["license"] for r in out).most_common(25))
 print("with license:", sum(1 for r in out if r["license"] and r["license"] != "NOASSERTION"))
+
+
+# --- Deterministic CSV inventory + licence classification (the committed screened.csv) ---
+import csv
+PERMISSIVE = {"mit","apache-2.0","bsd-2-clause","bsd-3-clause","cc-by-4.0","cc-by-3.0",
+              "cc0-1.0","odc-by","mpl-2.0","epl-2.0","isc","unlicense","bsl-1.0","ofl-1.1"}
+COPYLEFT = {"gpl-2.0","gpl-3.0","agpl-3.0","lgpl-2.1","lgpl-3.0","cc-by-sa-4.0","cc-by-sa-3.0"}
+def license_class(lic):
+    lic = (lic or "").strip().lower()
+    if lic in PERMISSIVE: return "permissive"
+    if lic in COPYLEFT: return "copyleft"
+    return "restricted-or-unknown"
+csv_path = pathlib.Path(__file__).parent / "screened.csv"
+with csv_path.open("w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerow(["source","name","url","license","license_class","stars","downloads","likes",
+                "language_or_pipeline","updated","categories","description"])
+    for r in out:
+        w.writerow([r.get("source"), r.get("name"), r.get("url"), r.get("license") or "",
+                    license_class(r.get("license")), r.get("stars") or "", r.get("downloads") or "",
+                    r.get("likes") or "", r.get("language") or r.get("pipeline_tag") or "",
+                    r.get("last_modified") or r.get("updated") or "",
+                    ";".join(r.get("categories") or []), (r.get("description") or "")[:200]])
+print("license classes:", Counter(license_class(r.get("license")) for r in out))

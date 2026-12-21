@@ -45,7 +45,10 @@ async function chat(messages,{endpoint,kind=api,name=model,timeout=180000}={}) {
 // failure falls back to ungrounded chat rather than breaking the conversation.
 let libraryPromise=null;
 function librarySearcher(){
-  if(process.env.AIDEAL_LIBRARY==='off') return Promise.resolve(null);
+  // Opt-in: default hybrid grounding false-grounds known gaps (3/3 in the PR #17
+  // benchmark), so it stays off unless AIDEAL_LIBRARY=on, or a neural embedder with a
+  // calibrated abstention threshold is configured via AIDEAL_EMBED.
+  if(process.env.AIDEAL_LIBRARY!=='on' && !process.env.AIDEAL_EMBED) return Promise.resolve(null);
   if(!libraryPromise) libraryPromise=(async()=>{
     const {Searcher,loadCorpus}=require('./search/search.cjs');
     // AIDEAL_EMBED=<Transformers.js model> uses neural vectors (see general/BAKEOFF.md);
@@ -104,19 +107,20 @@ function createServer(endpoint,kind=api,options={}) {
           history.length%2===0 || history.some((m,i)=>m.role!==(i%2?'assistant':'user') ||
           typeof m.content!=='string'||!m.content.trim())) throw Error();
       let system=instruction+JSON.stringify(world);
+      var sources=[];
       try{
         const {ground,shouldGround}=require('./general/ground.cjs');
         const question=history.at(-1).content;
         const searcher=!shouldGround(question)?null
           :options.searcher!==undefined?options.searcher:await librarySearcher();
         const grounded=await ground(searcher,question,options.ground||groundOptions());
-        if(grounded) system+='\n\n'+grounded.prompt;
+        if(grounded){system+='\n\n'+grounded.prompt; sources=grounded.sources;}
       }catch{/* library is an aid, never a single point of failure */}
       messages=[{role:'system',content:system},
         ...history.map(({role,content})=>({role,content}))];
     } catch {return send(400,'Invalid conversation');}
     try {
-      send(200,await chat(messages,{endpoint,kind}));
+      send(200,JSON.stringify({answer:await chat(messages,{endpoint,kind}),sources}),'application/json');
     } catch(error) {send(503,error.message);}
   });
 }

@@ -14,7 +14,7 @@ const { tokenize } = require('../search/search.cjs');
 const GREETING = /^(hi|hello|hey|thanks|thank you|bye|good (morning|afternoon|evening|night)|שלום|תודה|היי)[\s!.]*$/i;
 // The fictional world JSON is authoritative for simulation numbers; library passages about
 // real villages/meals would only confuse grounding there.
-const SIMULATION = /\b(village|valley|hill|missed meals|simulation|simulated|drought|sharing rule|seed \d+)\b/i;
+const SIMULATION = /\b(simulation|simulated|missed meals|sharing rule|seed \d+)\b|\b(village|valley|hill)\b[^?]*\b(meals|seed|sharing|drought year)\b/i;
 
 function shouldGround(question) {
   const q = String(question || '').trim();
@@ -74,7 +74,11 @@ async function ground(searcher, question, { limit = 3, maxChars = 2400, mode = '
   const passages = relevant.map((h) => ({
     title: h.title, section: h.section, lesson: h.lesson, passage: h.passage,
   }));
-  return { passages, prompt: formatGrounding(passages, { maxChars }) };
+  const sources = passages.map((p, i) => ({
+    n: i + 1, lesson: p.lesson, title: p.title, section: p.section,
+    excerpt: truncate(p.passage, 240),
+  }));
+  return { passages, sources, prompt: formatGrounding(passages, { maxChars }) };
 }
 
 module.exports = { shouldGround, ground, formatGrounding };

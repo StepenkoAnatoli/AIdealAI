@@ -46,3 +46,17 @@ test('abstains below a score threshold and grounds Hebrew questions', async () =
   const g = await ground(searcher, 'How does a wing make lift?', { minScore: 0.99 });
   assert.equal(g, null);
 });
+
+test('ordinary drought/village questions ground; simulation intent does not', () => {
+  assert.equal(shouldGround('What causes drought?'), true);
+  assert.equal(shouldGround('How do villages store grain?'), true);
+  assert.equal(shouldGround('In the simulation, how many missed meals in Valley seed 3?'), false);
+});
+
+test('grounding returns a resolvable source mapping for citations', async () => {
+  const searcher = await Searcher.create(rows);
+  const g = await ground(searcher, 'How does a wing make lift?');
+  assert.equal(g.sources[0].n, 1);
+  assert.equal(g.sources[0].title, 'Fluids');
+  assert.ok(g.sources[0].section && g.sources[0].excerpt);
+});
