@@ -272,3 +272,14 @@ FineWeb. Validation loss still not comparable with v6 (corpus changed).
 - Conclusion: do not teach arithmetic by memorisation at 12.58M. Next is
   tool-call training (one-line JSON) + deterministic calculator execution,
   per research/external-research-v8.md.
+
+## v8-B tool-call fine-tune (Modal, 2026-12-22)
+
+- From v7-C SFT, 1,500 steps, data: 6,000 calculate + 3,000 quote_total
+  JSON tool calls + simulator + core. Modal L4 137 s, ~$0.07 credits,
+  billed $0, ~$28.60 credits remain. Volume `aidal-v8-b`.
+- Greedy eval: all 5 numeric probes emitted valid JSON tool calls with
+  exactly the given numbers; deterministic execution returned correct
+  results (17+25=42, 38+46=84, 93-28=65, 593+878=1471, quote total
+  654.90 ILS). Identity/principles stayed plain text exact.
+- Calculator pattern works at 12.58M: model copies numbers, code computes.
