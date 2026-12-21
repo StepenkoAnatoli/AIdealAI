@@ -129,6 +129,10 @@ def main():
     ap.add_argument("--muon", action="store_true", help="Muon for 2D weights, AdamW for the rest")
     ap.add_argument("--corpus", help="structured JSONL corpus (preferred), or legacy corpus.txt")
     ap.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+    ap.add_argument("--patience", type=int, default=10,
+                    help="scheduled evaluations without val improvement before early stopping; 0 disables")
+    ap.add_argument("--min-delta", type=float, default=0.0,
+                    help="minimum val improvement that resets early-stopping patience")
     args = ap.parse_args()
     device = args.device
     if device == "cuda" and not torch.cuda.is_available():
@@ -136,6 +140,8 @@ def main():
     print("Training on", torch.cuda.get_device_name() if device == "cuda" else device, flush=True)
     if args.steps < 1:
         ap.error("--steps must be positive")
+    if args.patience < 0 or args.min_delta < 0:
+        ap.error("--patience and --min-delta must be non-negative")
     torch.set_num_threads(max(1, os.cpu_count() or 1))
     random.seed(7); torch.manual_seed(7)
 
@@ -184,6 +190,10 @@ def main():
             raise ValueError("checkpoint model configuration mismatch")
         model.load_state_dict(ckpt["state"])
         print(f"resumed from step {ckpt['step']} val {ckpt['val_loss']:.3f}", flush=True)
+        if ckpt.get("early_stopped"):
+            print(f"early stopping already triggered at step {ckpt['step']} "
+                  f"(best val {ckpt.get('best_val_loss')} at step {ckpt.get('best_step')}); nothing to do", flush=True)
+            return
     else:
         ckpt = None
     matrix = [p for n, p in model.named_parameters() if p.ndim == 2 and "emb" not in n and "head" not in n]
@@ -259,6 +269,13 @@ def main():
         model.train()
         return sum(losses) / len(losses)
 
+    # Best-checkpoint / early-stopping state persists in every checkpoint so a
+    # resumed run continues the same patience count. Only scheduled evaluations
+    # (every 100 steps, plus the schedule horizon) update it, so segment-end
+    # evaluations after an interruption cannot change the count.
+    best_val = ckpt.get("best_val_loss", float("inf")) if ckpt else float("inf")
+    best_step = ckpt.get("best_step") if ckpt else None
+    evals_since_best = ckpt.get("evals_since_best", 0) if ckpt else 0
     t0 = time.time()
     for step in range(start_step + 1, start_step + args.steps + 1):
         x, y = get_batch(train)
@@ -282,8 +299,16 @@ def main():
                         ids_s.append(torch.multinomial(F.softmax(logits.cpu(), -1), 1, generator=sample_rng).item())
                 print("SAMPLE:", sp.decode(ids_s).replace("\n", " | ")[:300], flush=True)
                 model.train()
-            checkpoint_path = os.path.join(args.out, args.name + ".pt")
-            torch.save({"state": model.state_dict(), "vocab": vocab, "ctx": ctx,
+            scheduled_eval = step % 100 == 0 or step == horizon
+            improved = scheduled_eval and vl < best_val - args.min_delta
+            if scheduled_eval:
+                if improved:
+                    best_val, best_step, evals_since_best = vl, step, 0
+                else:
+                    evals_since_best += 1
+            early_stopped = bool(args.patience and scheduled_eval
+                                 and evals_since_best >= args.patience)
+            payload = {"state": model.state_dict(), "vocab": vocab, "ctx": ctx,
                         "step": step, "val_loss": vl, "dim": args.dim, "layers": args.layers,
                         "tokenizer_sha256": token_meta["model_sha256"], "train_sha256": train_hash,
                         "validation_sha256": split_manifest["validation_sha256"],
@@ -291,10 +316,23 @@ def main():
                         "optimizers": [o.state_dict() for o in opts],
                         "schedulers": [sc.state_dict() for sc in scheds],
                         "device": device,
+                        "best_val_loss": best_val, "best_step": best_step,
+                        "evals_since_best": evals_since_best,
+                        "early_stopped": early_stopped,
                         "cuda_rng": torch.cuda.get_rng_state() if device == "cuda" else None,
-                        "rng": torch.get_rng_state(), "py_rng": random.getstate()},
-                       checkpoint_path + ".tmp")
+                        "rng": torch.get_rng_state(), "py_rng": random.getstate()}
+            checkpoint_path = os.path.join(args.out, args.name + ".pt")
+            torch.save(payload, checkpoint_path + ".tmp")
             os.replace(checkpoint_path + ".tmp", checkpoint_path)
+            if improved:
+                best_path = os.path.join(args.out, args.name + "-best.pt")
+                torch.save(payload, best_path + ".tmp")
+                os.replace(best_path + ".tmp", best_path)
+                print(f"  new best val {vl:.3f} at step {step} -> {args.name}-best.pt", flush=True)
+            if early_stopped:
+                print(f"early stopping at step {step}: {evals_since_best} scheduled evaluations "
+                      f"without improvement; best val {best_val:.3f} at step {best_step}", flush=True)
+                break
     print("done", flush=True)
 
 if __name__ == "__main__":

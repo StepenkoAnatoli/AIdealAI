@@ -59,5 +59,35 @@ class ResumeTest(unittest.TestCase):
                         self.assertEqual(sc["_last_lr"], [lr * 0.1 for lr in sc["base_lrs"]])
 
 
+    def test_best_checkpoint_and_early_stopping(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "text.txt"
+            corpus.write_text("\n\n".join(
+                f"Example {i} explains how to count apples and oranges in a basket of fruit."
+                for i in range(100)), encoding="utf-8")
+            argv = ["train.py", "--out", tmp, "--name", "early", "--corpus", str(corpus),
+                    "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320",
+                    "--steps", "300", "--schedule-steps", "300",
+                    "--patience", "1", "--min-delta", "10"]
+            with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):
+                train.main()
+            latest = torch.load(Path(tmp) / "early.pt", map_location="cpu", weights_only=True)
+            best = torch.load(Path(tmp) / "early-best.pt", map_location="cpu", weights_only=True)
+            # Scheduled evals at steps 100 and 200; the second cannot improve by
+            # min-delta 10, so patience 1 stops there instead of running to 300.
+            self.assertEqual(latest["step"], 200)
+            self.assertTrue(latest["early_stopped"])
+            self.assertEqual(best["step"], latest["best_step"])
+            self.assertEqual(best["val_loss"], latest["best_val_loss"])
+            # Resuming an early-stopped run is a no-op, not more training.
+            argv = ["train.py", "--out", tmp, "--name", "early", "--corpus", str(corpus),
+                    "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320",
+                    "--steps", "100", "--resume"]
+            with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):
+                train.main()
+            again = torch.load(Path(tmp) / "early.pt", map_location="cpu", weights_only=True)
+            self.assertEqual(again["step"], 200)
+
+
 if __name__ == "__main__":
     unittest.main()
