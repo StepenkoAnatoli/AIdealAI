@@ -14,13 +14,21 @@ const spec = require('./model-ab.json');
 function score(q, text) {
   const t = text.toLowerCase();
   if (q.json) {
-    const m = text.match(/\{[\s\S]*\}/);
-    if (!m) return 0;
+    // Strict: the whole response must be one JSON object (prose around it fails),
+    // matching every expected field exactly.
     try {
-      const obj = JSON.parse(m[0]);
+      const obj = JSON.parse(text.trim());
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return 0;
       return Object.entries(q.json).every(([k, v]) => obj[k] === v) ? 1 : 0;
     } catch { return 0; }
   }
+  if (q.exact !== undefined) {
+    // Maths: the final number stated must equal the expected answer, so an
+    // incorrect answer that merely mentions the right digits fails.
+    const nums = text.replace(/,/g, '').match(/-?\d+(?:\.\d+)?/g);
+    return nums && Number(nums[nums.length - 1]) === q.exact ? 1 : 0;
+  }
+  if (q.forbid && q.forbid.some((w) => t.includes(w.toLowerCase()))) return 0;
   let ok = true;
   if (q.any && q.any.length) ok = ok && q.any.some((w) => t.includes(w.toLowerCase()));
   if (q.all && q.all.length) ok = ok && q.all.every((w) => t.includes(w.toLowerCase()));

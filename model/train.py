@@ -117,7 +117,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--steps", type=int, default=1500)
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "build"))
-    ap.add_argument("--resume", action="store_true", help="weights-only continuation; optimizer and step state are not restored")
+    ap.add_argument("--resume", action="store_true", help="restore full training state (weights, optimizers, schedulers, RNG, global step)")
     ap.add_argument("--ctx", type=int, default=256)
     ap.add_argument("--dim", type=int, default=320)
     ap.add_argument("--layers", type=int, default=8)
@@ -176,6 +176,8 @@ def main():
             raise ValueError("checkpoint model configuration mismatch")
         model.load_state_dict(ckpt["state"])
         print(f"resumed from step {ckpt['step']} val {ckpt['val_loss']:.3f}", flush=True)
+    else:
+        ckpt = None
     matrix = [p for n, p in model.named_parameters() if p.ndim == 2 and "emb" not in n and "head" not in n]
     other = [p for n, p in model.named_parameters() if not (p.ndim == 2 and "emb" not in n and "head" not in n)]
     if args.muon:
@@ -185,9 +187,16 @@ def main():
         opts = [torch.optim.AdamW(
             [{"params": matrix, "weight_decay": 0.01}, {"params": other, "weight_decay": 0.0}],
             lr=1.5e-3, betas=(0.9, 0.95))]
+    if ckpt and ckpt.get("optimizers"):
+        for o, state in zip(opts, ckpt["optimizers"]): o.load_state_dict(state)
     warmup = 100
     scheds = [torch.optim.lr_scheduler.LambdaLR(o, lambda st: (st + 1) / warmup if st < warmup
         else 0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * (st - warmup) / max(1, args.steps - warmup)))) for o in opts]
+    start_step = ckpt["step"] if ckpt else 0
+    if ckpt and ckpt.get("schedulers"):
+        for sc, state in zip(scheds, ckpt["schedulers"]): sc.load_state_dict(state)
+    if ckpt and ckpt.get("rng") is not None:
+        torch.set_rng_state(ckpt["rng"]); random.setstate(ckpt["py_rng"])
 
     def get_batch(data):
         ix = torch.randint(0, len(data) - ctx, (batch,))
@@ -206,16 +215,16 @@ def main():
         return sum(losses) / len(losses)
 
     t0 = time.time()
-    for step in range(1, args.steps + 1):
+    for step in range(start_step + 1, start_step + args.steps + 1):
         x, y = get_batch(train)
         with torch.autocast("cpu", dtype=torch.bfloat16):
             loss = F.cross_entropy(model(x).reshape(-1, len(vocab)), y.reshape(-1))
         [o.zero_grad() for o in opts]; loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         [o.step() for o in opts]; [sc.step() for sc in scheds]
-        if step % 100 == 0 or step == 1 or step == args.steps:
+        if step % 100 == 0 or step == start_step + 1 or step == start_step + args.steps:
             vl = val_loss()
-            print(f"step {step}/{args.steps} train {loss.item():.3f} val {vl:.3f} "
+            print(f"step {step}/{start_step + args.steps} train {loss.item():.3f} val {vl:.3f} "
                   f"ppl {math.exp(vl):.1f} bpc {vl / math.log(2) / val_bytes_per_token:.3f} elapsed {time.time()-t0:.0f}s", flush=True)
             os.makedirs(args.out, exist_ok=True)
             if step % 500 == 0:
@@ -231,7 +240,10 @@ def main():
             torch.save({"state": model.state_dict(), "vocab": vocab, "ctx": ctx,
                         "step": step, "val_loss": vl, "dim": args.dim, "layers": args.layers,
                         "tokenizer_sha256": token_meta["model_sha256"], "train_sha256": train_hash,
-                        "validation_sha256": split_manifest["validation_sha256"]},
+                        "validation_sha256": split_manifest["validation_sha256"],
+                        "optimizers": [o.state_dict() for o in opts],
+                        "schedulers": [sc.state_dict() for sc in scheds],
+                        "rng": torch.get_rng_state(), "py_rng": random.getstate()},
                        checkpoint_path + ".tmp")
             os.replace(checkpoint_path + ".tmp", checkpoint_path)
     print("done", flush=True)
