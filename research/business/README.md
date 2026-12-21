@@ -2,7 +2,8 @@
 
 Question: what would make Aidal a useful assistant for a very small business in Israel,
 and which open projects and models can help? The ranked answer is in [`PLAN.md`](PLAN.md).
-This page records what was screened, what was read closely, and what to avoid.
+This page records what was screened, what was read closely, and what to avoid. A second,
+wider search for anything else Aidal could use is in [`FINDS.md`](FINDS.md).
 
 ## What was screened
 
@@ -41,8 +42,9 @@ Limits:
 - The Hugging Face part is small, because it came from Hub searches written down by hand in
   [`huggingface.txt`](huggingface.txt).
 
-To repeat it: `screen_business.py` needs the signed-in `gh` command and takes a few minutes.
-Then `build_csv.py` writes the CSV and prints the counts above. A new run gives new numbers.
+To repeat it: `screen_business.py`, and `screen_business.py wide` for the second search, need
+the signed-in `gh` command and take a few minutes. Then `build_csv.py` writes both CSV files and
+prints the counts above. A new run gives new numbers.
 
 ## Shortlist
 

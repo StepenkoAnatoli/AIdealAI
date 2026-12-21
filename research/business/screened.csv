@@ -1,4 +1,4 @@
-source,name,url,license,license_class,stars,downloads,language,updated,archived,jobs,in_first_screen,description
+source,name,url,license,license_class,stars,downloads,language,updated,archived,jobs,seen_before,description
 github,n8n-io/n8n,https://github.com/n8n-io/n8n,NOASSERTION,restricted-or-unknown,214867,,TypeScript,2026-12-21,,automation,yes,"Fair-code workflow automation platform with native AI capabilities. Combine visual building with custom code, self-host or cloud, 400+ integrations."
 github,Significant-Gravitas/AutoGPT,https://github.com/Significant-Gravitas/AutoGPT,NOASSERTION,restricted-or-unknown,188668,,Python,2026-12-21,,automation,yes,"AutoGPT gives you a team of AI experts for research, content, sales, and operations. Use the managed platform or self-host with your own infrastructure and model access."
 github,harry0703/MoneyPrinterTurbo,https://github.com/harry0703/MoneyPrinterTurbo,MIT,permissive,150150,,Python,2026-12-21,,automation,yes,利用 AI 大模型和自动化工作流，根据主题或关键词一键生成高清短视频。Generate HD short videos from a topic or keyword with an automated AI workflow.

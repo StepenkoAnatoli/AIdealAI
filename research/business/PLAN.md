@@ -29,28 +29,29 @@ And for Aidal in general, now:
 | 7 | Run BGE-M3 on the 300 new Hebrew questions from PR #21 | The Hebrew search gate is still open |
 | 8 | Send crisis messages to a fixed safe reply before the library search | A lesson quote is the wrong answer to someone in danger |
 | 9 | An "AI wrote this" notice and a report button in the app | Both come up in the release rules in PR #21 |
+| 10 | Test a small reranker after today's word search: a second model that re-sorts the results | It is a 268 MB file, lists Hebrew and may help without the large search model. See [FINDS.md](FINDS.md) |
 
 ## Next: after there is an approval screen
 
 | # | Add | Condition |
 | --- | --- | --- |
-| 10 | **Tool list, approval screen and action log** | Comes before every other item in this table |
-| 11 | **Who owes me, and a 30-day cash view** from a bank or invoice file you export | Plain sums first. A forecasting model only if it beats a simple average on your own past months |
-| 12 | **Read mail and calendar** on the computer, and prepare drafts there | Read-only first. [thunderbird-mcp](https://github.com/TKasperczyk/thunderbird-mcp) is the candidate to test |
-| 13 | **Customer list.** Last contact, next step, and where each fact came from | Local, exportable, and each person can be deleted |
-| 14 | **Morning page.** What is due, who has not paid, which tax date is near | Built from items 2, 11 and 13, with no guesses added |
-| 15 | **Connect an invoicing service**, in its test mode first | You approve each document. Green Invoice (morning) says its API needs the [Best plan or above](https://www.greeninvoice.co.il/help-center/api/) |
-| 16 | **Meeting and call notes** in Hebrew | Needs the Hebrew speech tests proposed in PR #21, and the consent of the people recorded |
+| 11 | **Tool list, approval screen and action log** | Comes before every other item in this table |
+| 12 | **Who owes me, and a 30-day cash view** from a bank or invoice file you export | Plain sums first. A forecasting model only if it beats a simple average on your own past months |
+| 13 | **Read mail and calendar** on the computer, and prepare drafts there | Read-only first. [thunderbird-mcp](https://github.com/TKasperczyk/thunderbird-mcp) is the candidate to test |
+| 14 | **Customer list.** Last contact, next step, and where each fact came from | Local, exportable, and each person can be deleted |
+| 15 | **Morning page.** What is due, who has not paid, which tax date is near | Built from items 2, 12 and 14, with no guesses added |
+| 16 | **Connect an invoicing service**, in its test mode first | You approve each document. Green Invoice (morning) says its API needs the [Best plan or above](https://www.greeninvoice.co.il/help-center/api/) |
+| 17 | **Meeting and call notes** in Hebrew | Needs the Hebrew speech tests proposed in PR #21, and the consent of the people recorded |
 
 ## Later: only with evidence and a clear rule
 
 | # | Add | What must be true first |
 | --- | --- | --- |
-| 17 | **WhatsApp**, through the official Business Platform | A written answer on Meta's AI provider clause below |
-| 18 | **An assistant that answers customers** | High scores on refusals and confidentiality, an "I am an AI" line and a handover to a person |
-| 19 | **Sending without asking**, for one narrow kind of message | Months of approved drafts of that kind with almost no edits, a daily limit and an undo |
-| 20 | **Marketing planner** | A consent record for each contact, because of the advertising law below |
-| 21 | **Phone companion.** Snap a receipt, approve a draft | The computer version works and syncs over your own network |
+| 18 | **WhatsApp**, through the official Business Platform | A written answer on Meta's AI provider clause below |
+| 19 | **An assistant that answers customers** | High scores on refusals and confidentiality, an "I am an AI" line and a handover to a person |
+| 20 | **Sending without asking**, for one narrow kind of message | Months of approved drafts of that kind with almost no edits, a daily limit and an undo |
+| 21 | **Marketing planner** | A consent record for each contact, because of the advertising law below |
+| 22 | **Phone companion.** Snap a receipt, approve a draft | The computer version works and syncs over your own network |
 
 ## Do not build
 
@@ -135,7 +136,8 @@ English invoices. The Hebrew ones must be our own.
 
 1. Agree the approval levels and the test gates above.
 2. Build items 1, 2 and 6 together. They need no download and no new model.
-3. Compare the invoice reader candidates on 30 made-up Hebrew invoices, then decide on item 5.
+3. Compare the invoice reader candidates, heocr and paddleocr-hebrew among them, on 30 made-up
+   Hebrew invoices. Then decide on item 5.
 
 ## Not checked
 
