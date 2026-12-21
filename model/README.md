@@ -1,5 +1,3 @@
-[Modal and Vast.ai launch and recovery](CLOUD.md) · [Colab T4](Aidal.ipynb)
-
 # Aidal — AIdealAI's own model
 
 **Aidal** (AI + aid, from AIdealAI), named by the owner 2026-12-21.
@@ -261,3 +259,16 @@ FineWeb-Edu 20,000 docs (ODC-BY) and OASST2 (Apache-2.0) alongside all
 six Smol-Magpie-Ultra shards and core dialogues; knowledge library stays
 excluded pending Claude-authorship decision. Dialogue phase excludes
 FineWeb. Validation loss still not comparable with v6 (corpus changed).
+
+## v8-A business fine-tune (Modal, 2026-12-22)
+
+- From v7-C SFT best, 1,500 steps lr 2e-4, data: 4,000 business-simulator
+  tasks + 4,000 verified arithmetic + core dialogues. Modal L4, 134 s,
+  ~$0.05 free credits, billed $0. Volume `aidal-v8-a`, app `aidal-v8-a`.
+- Val 0.327 (templated data; not comparable with v7 2.201).
+- Greedy eval: identity/principles exact; arithmetic format learned but
+  answers still wrong (17+25=31, 38+46=272, 93-28=728, 593+878=1469);
+  unseen quote emitted memorised ILS template; gravity answered vaccines.
+- Conclusion: do not teach arithmetic by memorisation at 12.58M. Next is
+  tool-call training (one-line JSON) + deterministic calculator execution,
+  per research/external-research-v8.md.
