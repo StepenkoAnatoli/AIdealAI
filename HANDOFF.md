@@ -1,0 +1,32 @@
+# Aidal training handoff for Muse AI
+
+**21 December 2026 · Ready for GPU verification. No training step confirmed for this new run.**
+
+Work on [PR #19](https://github.com/StepenkoAnatoli/Aidal/pull/19), branch `research/model-ab`. Keep [PR #17](https://github.com/StepenkoAnatoli/Aidal/pull/17) for research. This handoff describes revision `78049fc496f0112bdc0e3c116ada228d5e18c4d4`. Check the live branch before editing. Leave merging to the owner.
+
+## Goal and constraints
+
+Train Aidal from scratch with its own weights and tokenizer. English first, Hebrew later. Do not substitute a pretrained base model or adapter. Use only free compute, commercially permitted data and appropriately licensed code. Record provenance and attribution in [the data manifest](model/DATA_MANIFEST.md). Keep credentials, private data, downloaded corpora and weights out of Git. Never request passwords or verification codes in chat.
+
+## Start here
+
+1. Check for an existing active run and saved checkpoints before launching anything. Use one writer per run directory. [Open the prepared Colab notebook](https://colab.research.google.com/github/StepenkoAnatoli/Aidal/blob/78049fc496f0112bdc0e3c116ada228d5e18c4d4/model/Aidal.ipynb) or inspect [its source](model/Aidal.ipynb). The previous browser signed in and obtained a free Tesla T4 with 15 GB GPU memory. Do not assume that session, account access or GPU allocation transfers to Muse. Confirm a free runtime and verify CUDA availability and device name.
+2. Resolve persistent storage first. Google Drive file access was approved, but the mount failed with `MessageError: Error: credential propagation was unsuccessful`. The cause is unconfirmed. Retry in an authenticated Colab session with the intended account. Avoid unrelated permissions. Verify a small write, read and cleanup in the run folder before committing GPU time. If mounting fails, arrange approved persistent storage before a long run.
+3. The notebook uses `/content/drive/MyDrive/Aidal/v2-403935a1`, latest checkpoint `aidal.pt` and frozen corpus `corpus.records.jsonl`. Preserve the whole directory including tokenizer, metadata and split manifest. Check matching hashes before resuming. Use a new directory for changed data or incompatible experiments.
+4. **The notebook checks out trainer commit `403935a1f410629eafed1dc1785a0418ed4aab34`.** If you change the trainer, update the notebook pin to the tested commit and launch the updated notebook. The historical Colab link above will continue running the old code.
+5. Add a separate atomic best checkpoint and validation-based early stopping. Persist best loss, best step and patience state across restarts. Count scheduled evaluations consistently across interruptions. Keep latest for recovery and best for evaluation.
+6. Run `python model/test_resume.py` with PyTorch and SentencePiece. Then smoke-test CUDA in a separate directory, including save, reload and an optimizer update. Confirm loss is finite, the step advances and checkpoint files persist. CPU equality does not establish GPU reproducibility.
+7. Launch the full v2 run with a 5,000-step target. Verify actual data counts and sources before training. The notebook prepares OASST2, the SmolTalk smol-magpie-ultra subset, FineWeb-Edu and repository material. Confirm the first optimizer step and a durable checkpoint before reporting success. Monitor validation loss, throughput, GPU memory and remaining free runtime. On interruption rerun the notebook to continue from latest. The CLI `--steps` means additional steps, so use only the remaining budget and keep `--schedule-steps 5000` fixed.
+8. Evaluate best and latest using [the evaluation guide](model/EVALUATION.md). Report commit, device, data hashes, steps, best and final validation losses, checkpoint locations, sample outputs and limitations. Improve dialogue balance, reasoning and end-of-answer behavior before scaling parameters. Expand licensed data and rerun comparable evaluations.
+
+## Model and historical results
+
+Aidal v2 uses about 12.58 million parameters, 8 transformer layers, width 320, context 256 and a 6,000-token SentencePiece vocabulary. The historical split contained 5,786,097 train and 319,590 validation tokens. These counts are reference values, not a guarantee for newly downloaded data.
+
+The [historical run](general/MODEL-AB.md) reached validation loss 3.864 around step 4,400 and ended at 4.171 at step 5,000. Only the latest weights were retained. Investigate overfitting and schedule effects. Compare scores only with equivalent data, tokenizer and evaluation settings.
+
+## Changes already on PR #19
+
+- [Resume fix](https://github.com/StepenkoAnatoli/Aidal/commit/3762a1f516f0b539a1b42c1cf2de423181f36240) preserves the schedule horizon, restores optimizer and scheduler state in order, isolates validation and sampling randomness, and checks optimizer compatibility. Older checkpoints without schedule metadata require explicit migration. Historical equivalence cannot be guaranteed.
+- [CPU regression test](model/test_resume.py) passed for AdamW and Muon with AdamW. On a small model, 112 continuous steps matched 37 + 68 + 7 steps exactly, including weights and optimizer state.
+- [CUDA trainer](model/train.py) adds explicit `--device cuda`, GPU random-state recovery and rejection when CUDA is unavailable. CPU regression passed. End-to-end CUDA training, Drive persistence and model quality for this run remain unverified.
