@@ -128,7 +128,12 @@ def main():
     ap.add_argument("--name", default="aidal")
     ap.add_argument("--muon", action="store_true", help="Muon for 2D weights, AdamW for the rest")
     ap.add_argument("--corpus", help="structured JSONL corpus (preferred), or legacy corpus.txt")
+    ap.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     args = ap.parse_args()
+    device = args.device
+    if device == "cuda" and not torch.cuda.is_available():
+        ap.error("CUDA requested but no GPU available")
+    print("Training on", torch.cuda.get_device_name() if device == "cuda" else device, flush=True)
     if args.steps < 1:
         ap.error("--steps must be positive")
     torch.set_num_threads(max(1, os.cpu_count() or 1))
@@ -169,10 +174,10 @@ def main():
     ctx, batch = args.ctx, 16
     if ctx < 1 or min(len(train), len(val)) < ctx + 1:
         raise ValueError("train and validation must each contain at least ctx + 1 tokens; use more data or a shorter context")
-    model = TinyLM(len(vocab), d=args.dim, layers=args.layers, ctx=ctx)
+    model = TinyLM(len(vocab), d=args.dim, layers=args.layers, ctx=ctx).to(device)
     print(f"parameters={sum(p.numel() for p in model.parameters())/1e6:.2f}M", flush=True)
     if args.resume:
-        ckpt = torch.load(os.path.join(args.out, args.name + ".pt"), map_location="cpu", weights_only=False)
+        ckpt = torch.load(os.path.join(args.out, args.name + ".pt"), map_location="cpu", weights_only=True)
         if ckpt.get("tokenizer_sha256") != token_meta["model_sha256"] or ckpt.get("train_sha256") != train_hash or ckpt.get("validation_sha256") != split_manifest["validation_sha256"]:
             raise ValueError("checkpoint corpus/tokenizer identity mismatch; start a fresh run")
         if (ckpt["ctx"], ckpt.get("dim"), ckpt.get("layers")) != (ctx, args.dim, args.layers):
@@ -232,12 +237,16 @@ def main():
                 raise ValueError("checkpoint optimizer and scheduler are out of sync")
         torch.set_rng_state(ckpt["rng"])
         random.setstate(ckpt["py_rng"])
+        if device == "cuda" and ckpt.get("cuda_rng") is not None:
+            torch.cuda.set_rng_state(ckpt["cuda_rng"])
+        if device != ckpt.get("device", "cpu"):
+            print("Device changed. Continuation may differ numerically.", flush=True)
 
     def get_batch(data, generator=None):
         ix = torch.randint(0, len(data) - ctx, (batch,), generator=generator)
         x = torch.stack([data[i:i + ctx] for i in ix])
         y = torch.stack([data[i + 1:i + ctx + 1] for i in ix])
-        return x, y
+        return x.to(device), y.to(device)
 
     @torch.no_grad()
     def val_loss():
@@ -245,7 +254,7 @@ def main():
         eval_rng = torch.Generator().manual_seed(12345)
         for _ in range(20):
             x, y = get_batch(val, eval_rng)
-            with torch.autocast("cpu", dtype=torch.bfloat16):
+            with torch.autocast(device, dtype=torch.bfloat16, enabled=device == "cpu"):
                 losses.append(F.cross_entropy(model(x).reshape(-1, len(vocab)), y.reshape(-1)).item())
         model.train()
         return sum(losses) / len(losses)
@@ -253,10 +262,10 @@ def main():
     t0 = time.time()
     for step in range(start_step + 1, start_step + args.steps + 1):
         x, y = get_batch(train)
-        with torch.autocast("cpu", dtype=torch.bfloat16):
+        with torch.autocast(device, dtype=torch.bfloat16, enabled=device == "cpu"):
             loss = F.cross_entropy(model(x).reshape(-1, len(vocab)), y.reshape(-1))
         [o.zero_grad() for o in opts]; loss.backward()
-        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, error_if_nonfinite=True)
         [o.step() for o in opts]; [sc.step() for sc in scheds]
         if step % 100 == 0 or step == 1 or step == start_step + args.steps:
             vl = val_loss()
@@ -269,8 +278,8 @@ def main():
                 sample_rng = torch.Generator().manual_seed(54321 + step)
                 with torch.no_grad():
                     for _ in range(60):
-                        logits = model(torch.tensor([ids_s[-ctx:]]))[0, -1] / 0.8
-                        ids_s.append(torch.multinomial(F.softmax(logits, -1), 1, generator=sample_rng).item())
+                        logits = model(torch.tensor([ids_s[-ctx:]], device=device))[0, -1] / 0.8
+                        ids_s.append(torch.multinomial(F.softmax(logits.cpu(), -1), 1, generator=sample_rng).item())
                 print("SAMPLE:", sp.decode(ids_s).replace("\n", " | ")[:300], flush=True)
                 model.train()
             checkpoint_path = os.path.join(args.out, args.name + ".pt")
@@ -281,6 +290,8 @@ def main():
                         "schedule_steps": horizon, "optimizer_names": names,
                         "optimizers": [o.state_dict() for o in opts],
                         "schedulers": [sc.state_dict() for sc in scheds],
+                        "device": device,
+                        "cuda_rng": torch.cuda.get_rng_state() if device == "cuda" else None,
                         "rng": torch.get_rng_state(), "py_rng": random.getstate()},
                        checkpoint_path + ".tmp")
             os.replace(checkpoint_path + ".tmp", checkpoint_path)
