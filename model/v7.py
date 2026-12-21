@@ -1,4 +1,4 @@
-"""Free T4 v7 entry point. Core dialogues + Smol-Magpie-Ultra (6 shards)
+"""Single CUDA GPU v7 entry point. Core dialogues + Smol-Magpie-Ultra (6 shards)
 + OASST2 + FineWeb-Edu 20k docs. Knowledge library excluded (Claude-credited
 lessons, authorship unclear). Owner decision 2026-12-21."""
 import hashlib
@@ -221,7 +221,8 @@ def phase(folder, data, target, lr, parent=None):
     elif best.exists():
         raise ValueError("missing latest checkpoint")
     if step < target and not stopped:
-        flags = ["--finetune-from", parent / "aidal-best.pt", "--tokenizer-from", parent] if parent else []
+        flags = ["--finetune-from", parent / "aidal-best.pt", "--tokenizer-from", parent,
+                 "--parent-split", parent / "split-manifest.json"] if parent else []
         subprocess.run([sys.executable, HERE / "train.py", "--device", "cuda", "--out", folder,
                         "--corpus", data, "--dim", "320", "--layers", "8", "--ctx", "256",
                         "--vocab-size", "6000", "--lr", str(lr), "--schedule-steps", str(target),
@@ -251,17 +252,22 @@ def evaluate(folder, destination):
     save(destination, dict(checkpoint=file_sha256(best), results=results))
 
 
-if __name__ == "__main__":
-    root = Path(sys.argv[1])
+def run(root):
     out, sft = root / "v7-c", root / "v7-c-sft"
     out.mkdir(parents=True, exist_ok=True)
     corpus, dialogue = prepare(out)
     phase(out, corpus, 24000, 0.0015)
     phase(sft, dialogue, 1500, 0.0003, out)
-    splits = [json.loads((p / "split-manifest.json").read_text())["validation_sha256"] for p in (out, sft)]
-    if splits[0] != splits[1]:
-        raise ValueError("validation partition changed across phases")
+    base = json.loads((out / "split-manifest.json").read_text())["validation_sha256"]
+    if json.loads((sft / "split-manifest.json").read_text()).get("parent_validation_sha256") != base:
+        raise ValueError("dialogue split does not inherit base validation")
     evaluate(sft, sft / "greedy.json")
     old = root / "v6-data-sft"
     if (old / "aidal-best.pt").exists():
         evaluate(old, sft / "v6-greedy.json")
+
+
+if __name__ == "__main__":
+    if not torch.cuda.is_available():
+        raise SystemExit("CUDA required for v7")
+    run(Path(sys.argv[1]))

@@ -85,7 +85,7 @@ def keys(row):
     return result
 
 
-def split_records(rows, *, val_fraction=0.05):
+def split_records(rows, *, val_fraction=0.05, parent_split=None):
     """Group by source/lesson, normalized text and dialogue prompt, then split.
 
     Only the training partition is upsampled. Validation is exact-content deduplicated.
@@ -125,9 +125,30 @@ def split_records(rows, *, val_fraction=0.05):
     # Records explicitly marked split=train (handwritten core dialogues) never
     # land in validation; they are the behaviour being taught, not held out.
     forced = [g for g in ordered if any(r.get("split") == "train" for r in g)]
-    rest = [g for g in ordered if g not in forced]
+    forced_ids = {id(g) for g in forced}
+    rest = [g for g in ordered if id(g) not in forced_ids]
     n_val = min(len(rest) - 1, max(1, int(len(ordered) * val_fraction)))
     ordered = rest[:n_val] + rest[n_val:] + forced
+    if parent_split is not None:
+        # Filtering FineWeb changes the 5% cutoff. Inherit the original
+        # assignment for every remaining dialogue before training begins.
+        mapping = {a["id"]: a for a in parent_split["assignments"]}
+        partitions = {"validation": [], "train": []}
+        for group in ordered:
+            sides = set()
+            for row in group:
+                old = mapping.get(row["id"])
+                if (old is None or old["source"] != row["source"] or
+                        old["content_sha256"] != sha256(normal(row["text"]).encode())):
+                    raise ValueError("dialogue differs from parent split")
+                sides.add(old["split"])
+            if len(sides) != 1 or not sides <= partitions.keys():
+                raise ValueError("inconsistent parent split")
+            partitions[sides.pop()].append(group)
+        n_val = len(partitions["validation"])
+        if not 0 < n_val < len(ordered):
+            raise ValueError("empty inherited partition")
+        ordered = partitions["validation"] + partitions["train"]
     # validation groups are the first n_val of `ordered` below
     train, val, assignments = [], [], []
     val_seen = set()
@@ -174,9 +195,12 @@ def split_records(rows, *, val_fraction=0.05):
     return train_text, val_text, manifest
 
 
-def prepare(corpus, out_dir):
+def prepare(corpus, out_dir, parent_path=None):
     rows, source = read_records(corpus)
-    train, val, manifest = split_records(rows)
+    parent = json.loads(Path(parent_path).read_text()) if parent_path else None
+    train, val, manifest = split_records(rows, parent_split=parent)
+    if parent:
+        manifest["parent_validation_sha256"] = parent["validation_sha256"]
     manifest["input"] = source
     out = Path(out_dir)
     manifest_file = out / "split-manifest.json"

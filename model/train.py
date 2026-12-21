@@ -134,6 +134,7 @@ def main():
     ap.add_argument("--lr", type=float, default=1.5e-3)
     ap.add_argument("--finetune-from", default="",
                     help="checkpoint to initialise weights from with a fresh optimizer/schedule (dialogue fine-tune phase)")
+    ap.add_argument("--parent-split", help="inherit partitions for a dialogue subset")
     ap.add_argument("--tokenizer-from", default="",
                     help="directory whose tokenizer.model to reuse (must match --finetune-from checkpoint)")
     ap.add_argument("--min-delta", type=float, default=0.0,
@@ -156,7 +157,7 @@ def main():
         build = os.path.join(os.path.dirname(__file__), "build")
         structured = os.path.join(build, "corpus.records.jsonl")
         args.corpus = structured if os.path.exists(structured) else os.path.join(build, "corpus.txt")
-    train_text, val_text, split_manifest = prepare(args.corpus, args.out)
+    train_text, val_text, split_manifest = prepare(args.corpus, args.out, args.parent_split)
     train_file = os.path.join(args.out, "train-split.txt")
     sp_prefix = os.path.join(args.out, "tokenizer")
     sp_model = sp_prefix + ".model"

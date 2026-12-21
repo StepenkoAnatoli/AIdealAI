@@ -56,7 +56,8 @@ class V7Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "test.jsonl"
             rows = [(v7.SHARDS[0], i, accept(f"How does test number {i} work?", answer)) for i in range(60)]
-            self.assertEqual(v7.write_records(path, rows + rows, "test"), 60)
+            with patch.object(v7, "oasst_pairs", return_value=[]), patch.object(v7, "fineweb_docs", return_value=[]):
+                self.assertEqual(v7.write_records(path, rows + rows, "test"), 60)
             records = [json.loads(line) for line in path.read_text().splitlines()]
             self.assertEqual(len(records), 91)
             self.assertTrue(set(v7.CORE) <= {r["text"].splitlines()[0][6:] for r in v7.core()})

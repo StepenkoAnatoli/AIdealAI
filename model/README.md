@@ -1,3 +1,5 @@
+[Modal and Vast.ai launch and recovery](CLOUD.md) · [Colab T4](Aidal.ipynb)
+
 # Aidal — AIdealAI's own model
 
 **Aidal** (AI + aid, from AIdealAI), named by the owner 2026-12-21.
