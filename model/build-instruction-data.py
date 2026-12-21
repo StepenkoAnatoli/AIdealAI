@@ -3,7 +3,8 @@
 
 Sources (see DATA_MANIFEST.md):
 - OpenAssistant/oasst2 (Apache-2.0): human-written, English subset, ranked replies.
-- HuggingFaceTB/smoltalk config smol-magpie-ultra (Apache-2.0 for this subset).
+- HuggingFaceTB/smoltalk subsets smol-magpie-ultra, smol-rewrite and
+  smol-summarize (Apache-2.0 for these subsets).
 
 Filters keep short exchanges a small-context model can learn from: question
 10-300 chars, answer 20-800 chars, English only for OASST2.
@@ -72,12 +73,13 @@ def from_magpie(path, cap=30000):
     return pairs
 
 def main():
-    oasst, magpie = sys.argv[1], sys.argv[2]
+    oasst, parquet_files = sys.argv[1], sys.argv[2:]
     pairs = from_oasst2(oasst)
     print(f"oasst2 pairs: {len(pairs)}")
-    mp = from_magpie(magpie)
-    print(f"smol-magpie-ultra pairs: {len(mp)}")
-    pairs += mp
+    for path in parquet_files:
+        mp = from_magpie(path)
+        print(f"{path}: {len(mp)} pairs")
+        pairs += mp
     out = os.path.join(os.path.dirname(__file__), "build", "instruction.txt")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:

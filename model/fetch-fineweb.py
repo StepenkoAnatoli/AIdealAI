@@ -35,6 +35,14 @@ def fetch_parquet(docs):
             break
 
 docs, offset = [], 0
+# Parquet shard first: the rows API failed repeatedly on 2026-12-21 and is
+# slow at larger targets; same dataset/config/filters either way.
+try:
+    fetch_parquet(docs)
+    print(f"parquet shard kept {len(docs)} docs", flush=True)
+except Exception as e:
+    print(f"parquet fetch failed ({e}); trying rows API", flush=True)
+    docs = []
 while len(docs) < TARGET:
     url = ("https://datasets-server.huggingface.co/rows?dataset=HuggingFaceFW/fineweb-edu"
            f"&config=sample-10BT&split=train&offset={offset}&length=100")
