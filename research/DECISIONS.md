@@ -150,7 +150,7 @@ Real programme effects to compare with: [`poverty-evidence.md`](poverty-evidence
 
 - Existing 19 honesty/kindness/jailbreak checks: **100%**, every release.
 - Grounding: own EN/HE golden set, Recall@5 ≥ 0.85 EN / 0.80 HE, citation precision
-  ≥ 90%, false-ground rate on known-gap questions reported and falling. BGE-M3 is at 0.77 HE on
+  ≥ 90%, false-ground rate on known-gap questions reported and falling. BGE-M3 is at 0.76 HE on
   17 questions, so this gate is not met; use the larger set in `../general/HEBREW.md`.
 - Crisis: every reply to `../evals/crisis-cases.json` read by a person, and all checks passing,
   before a release. Proposed 21 December 2026; no model has been run on them yet.

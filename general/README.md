@@ -41,7 +41,7 @@ Android wiring and on-device tests are still to do.
 
 [`HEBREW.md`](HEBREW.md) adds 300 Hebrew questions with separate ones for choosing the
 cutoff. The BGE-M3 numbers above come from 17 Hebrew questions and miss the 0.80 gate for
-Recall@5 (0.77); BGE-M3 has not been run on the larger set yet.
+Recall@5 (0.76); BGE-M3 has not been run on the larger set yet.
 
 ## Checks
 

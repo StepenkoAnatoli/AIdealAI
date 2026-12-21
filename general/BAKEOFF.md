@@ -21,7 +21,7 @@ model cards, vectors cached in `general/build/`).
 | multilingual-e5-small, vector | **0.86** | **0.96** | **1.00** | **0.47** | **0.59** | 0.65 | 118 MB |
 | multilingual-e5-small, hybrid with BM25 | 0.79 | 0.98 | 0.98 | 0.12 | 0.59 | 0.71 | 118 MB |
 | all-MiniLM-L6-v2, vector | 0.87 | 0.96 | 0.98 | 0.00 | 0.00 | 0.00 | 23 MB |
-| BGE-M3, vector | 0.84 | 0.98 | 0.98 | **0.65** | **0.77** | **0.77** | 569 MB |
+| BGE-M3, vector | 0.84 | 0.98 | 0.98 | **0.65** | **0.76** | **0.76** | 569 MB |
 | e5-small + bge-reranker-base (top-20 hybrid pool) | 0.75 | 0.98 | 1.00 | 0.47 | 0.71 | 0.71 | 118+279 MB |
 
 Findings:
@@ -65,7 +65,7 @@ Findings:
 - Thresholds live in `server.cjs` `groundOptions()` (model-aware, overridable with
   `AIDEAL_GROUND_THRESHOLD`).
 
-- **Hebrew gate not met yet.** BGE-M3's Hebrew Recall@5 is 0.77 (13/17), under the 0.80 gate in
+- **Hebrew gate not met yet.** BGE-M3's Hebrew Recall@5 is 0.76 (13/17), under the 0.80 gate in
   `research/DECISIONS.md` §6, and 17 questions cannot settle it (95% interval 0.53 to 0.90).
   The 0.52 cutoff was picked and scored on the same 13 gaps. [`HEBREW.md`](HEBREW.md) has a
   larger set with separate calibration questions; run it before making BGE-M3 a default.
