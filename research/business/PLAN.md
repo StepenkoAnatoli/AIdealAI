@@ -4,6 +4,8 @@ Date: 21 December 2026. Sources were read that day. The ranking is our judgment 
 evidence below, not a measured result. This is not legal or tax advice. An accountant and a
 lawyer should check the rules before anyone relies on them.
 
+**Product direction.** [Business operations and bilingual customer service](OPERATIONS.md) now come first. Pilot the shared inbox workflow with one service trade before expanding the backlog below. Consult [source and rule checks](CHECKS.md) before implementation.
+
 ## The short answer
 
 Build a **careful office helper on the computer first**: it reads your papers, does the sums
@@ -66,11 +68,11 @@ And for Aidal in general, now:
 | Rule | What was read | What Aidal does |
 | --- | --- | --- |
 | **Allocation number** | Needed for the buyer to deduct input VAT on a tax invoice above ₪10,000 before VAT from 1 January 2026, and above **₪5,000 from 1 June 2026**. Not for pro-forma invoices ([Tax Authority](https://www.gov.il/he/pages/faq_israel_invoice), updated 27.05.2026) | Warns when one is missing. The invoicing service requests it, not Aidal |
-| **Advertising messages** | Email, SMS, fax and automatic calls need prior explicit written consent, with narrow exceptions. The message needs "פרסומת", the sender's details and a way out. A court can award up to ₪1,000 a message without proof of damage ([Ministry of Communications](https://www.gov.il/he/pages/17052018_7), updated 12.03.2019) | Drafts no advert without a consent record. The page does not mention WhatsApp, so treat it the same (our choice) |
-| **Direct mail and privacy** | The message must say it is direct mail, who sent it, where the details came from and how to be removed. Act within 30 days ([Privacy Protection Authority](https://www.gov.il/BlobFolder/legalinfo/direct_mail_2/he/DirectMail_Tikon13.pdf)) | Keeps the source of each contact and can delete a person |
+| **Advertising messages** | Email, SMS, fax and automatic calls need prior explicit written consent, with narrow exceptions. Check channel-specific disclosures. SMS has a shorter sender and opt-out rule. A court can award up to ₪1,000 a message without proof of damage ([Ministry of Communications](https://www.gov.il/he/pages/17052018_7), updated 12.03.2019) | Drafts no advert without a consent record. The page does not mention WhatsApp, so treat it the same (our choice) |
+| **Direct mail and privacy** | The message must say it is direct mail, who sent it, where the details came from and how to be removed. Suppress opt-outs immediately and verify statutory deadlines by request type ([Privacy Protection Authority](https://www.gov.il/BlobFolder/legalinfo/direct_mail_2/he/DirectMail_Tikon13.pdf)) | Keeps the source of each contact and can delete a person |
 | **Payment time** | A private business pays within 45 days from the end of the month in which it got the invoice, unless fairly agreed otherwise. Government bodies have other terms ([Kol-Zchut](https://www.kolzchut.org.il/he/%D7%94%D7%9E%D7%95%D7%A2%D7%93_%D7%94%D7%90%D7%97%D7%A8%D7%95%D7%9F_%D7%9C%D7%AA%D7%A9%D7%9C%D7%95%D7%9D_%D7%AA%D7%9E%D7%95%D7%A8%D7%94_%D7%9C%D7%A1%D7%A4%D7%A7%D7%99%D7%9D_%D7%A2%D7%91%D7%95%D7%A8_%D7%A1%D7%97%D7%95%D7%A8%D7%94_%D7%90%D7%95_%D7%A9%D7%99%D7%A8%D7%95%D7%AA)) | Counts lateness from the due date, not from the invoice date |
 | **Exempt-dealer ceiling** | ₪122,833 turnover for 2026 ([Kol-Zchut](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8), updated 17.08.2026) | Shows how close you are, and says to ask the accountant |
-| **WhatsApp and AI** | Meta bars AI providers when AI is the main function and not an incidental one, as Meta decides, except in certain countries ([terms](https://www.facebook.com/legal/Meta-Terms-for-WhatsApp-Business-Platform) §4.7, changed 23.09.2026) | No WhatsApp link until this is cleared |
+| **WhatsApp and AI** | Meta bars AI providers when AI is the main function and not an incidental one, as Meta decides, except in certain countries ([terms](https://www.facebook.com/legal/Meta-Terms-for-WhatsApp-Business-Platform) revision date and Israeli coverage require confirmation) | No WhatsApp link until this is cleared |
 
 ## Evidence, and what it does not show
 
@@ -81,15 +83,15 @@ And for Aidal in general, now:
   one country and one design, but it is why the profile and your own files come first.
 - **Assistants still fail at longer office work.** In
   [CRMArena-Pro](https://arxiv.org/abs/2505.18878), leading models finished about 58% of
-  one-step tasks and 35% of several-step ones, with almost no sense of what is confidential.
+  single-turn tasks and 35% of multi-turn ones, with almost no sense of what is confidential.
   Newer models may do better. We should assume ours, which are smaller, do worse.
 - **An approval button does not guarantee real checking.** A
   [2026 review](https://arxiv.org/html/2612.27320) makes this point. So the approval screen
   must show the exact text, the person who gets it and the sum, not only "Allow?".
-- **There is demand.** Statistics bureau figures count 486,663 active self-employed businesses
+- **Potential audience.** Statistics bureau figures count 486,663 active self-employed businesses
   in 2024, about 71% with no employees
   ([CBS](https://www.cbs.gov.il/he/mediarelease/DocLib/2026/143/29_26_143t2.pdf), our reading of
-  the table). In June 2025, 28% of businesses used AI, and the main barrier was not knowing how
+  the table). In June 2025, 28% of businesses used AI, and 71% of the relevant nonusers or unsure respondents said it was irrelevant. Unfamiliarity led among the rest
   ([IDI](https://en.idi.org.il/articles/60189)).
 - **Others chose the same jobs.** [Claude for Small Business](https://www.anthropic.com/news/claude-for-small-business)
   offers cash forecasts, invoice reminders, month-end and a weekly summary, and asks before it

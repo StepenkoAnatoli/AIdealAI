@@ -6,7 +6,7 @@ privacy, support, app stores and links to office tools. Sources were read that d
 advice are our judgment. This is not legal or tax advice.
 
 [`screened-product.csv`](screened-product.csv) holds **8,501 entries**: 8,494 GitHub repositories
-and 7 Hugging Face models. 5,149 have permissive licence tags and 8,014 are new to this
+and 7 Hugging Face models. 5,118 have permissive licence tags and 8,014 are new to this
 repository. With the earlier lists, **23,092 different entries** have been screened. 50 more
 repositories were cloned for their licence and README. Nothing was run and no code was copied.
 
@@ -22,7 +22,7 @@ Building or training Aidal's own model is not covered here.
 | 4 | **Write the one-page promise:** what stays on the computer, what never happens without approval | Owners in a [US survey of 1,047](https://www.simplybusiness.com/small-businesses-are-using-ai-but-theyre-not-letting-it-run-the-show-2026-outlook/) named accuracy (36%) and data security (34%) as the main barriers |
 | 5 | **Ask the Innovation Authority about Tnufa** with the questions below | The next date on its page is 11 January 2027 |
 
-One store rule already looks fine: Google Play refuses updates without
+Still to verify on the current release artifact and every bundled native library (ELF, ZIP alignment and runtime on 64-bit devices targeting API 35+). Google Play refuses updates without
 [16 KB memory page support](https://developer.android.com/guide/practices/page-sizes) from
 1 February 2027. The build sets the needed linker flag, and the native library in the 0.002 APK
 is aligned to 16,384 bytes. We checked only that alignment, not a device.
@@ -53,10 +53,7 @@ What the numbers warn about:
 - **AI apps lose subscribers faster.** After a year, 21.1% of yearly subscribers to AI apps
   stayed, against 30.7% for other apps, in
   [RevenueCat's 2026 data](https://techcrunch.com/2026/03/10/ai-powered-apps-struggle-with-long-term-retention-new-report-shows/).
-- **Few business apps earn much.** 1.6% of new ones reached $10,000 a month within two years, and
-  the middle app turned 2.6% of downloads into payers within 35 days
-  ([RevenueCat](https://www.revenuecat.com/state-of-subscription-apps-2026-business)). These are
-  mobile subscription apps worldwide, not Israeli desktop tools.
+- The RevenueCat business-specific conversion and revenue figures could not be verified. Measure paid conversion and retention in the pilot.
 - **Open source companies mix income.** In a
   [Linux Foundation survey of 225](https://www.linuxfoundation.org/hubfs/Research%20Reports/LFResearch_COSSReport_102926.pdf),
   support and services were the most common main income (38%). The middle company used two models.
@@ -70,6 +67,8 @@ Israel for payouts. [Lemon Squeezy](https://docs.lemonsqueezy.com/help/getting-s
 takes no new sellers and closes on 31 March 2027, so do not start there. App store billing rules
 and Israeli invoices for such sales were not checked.
 
+See [launch checks](CHECKS.md) for grant conditions, API level and testing, billing, privacy, accessibility and consumer rights. Treat blog price ranges as unverified.
+
 ## Finding the first customers
 
 We found no solid study of what works in Israel, only sellers' own stories. So this is judgment:
@@ -80,10 +79,7 @@ We found no solid study of what works in Israel, only sellers' own stories. So t
 4. Show a two-minute Hebrew video with made-up invoices.
 5. Write down every reason someone stops using it. Read that list before planning the next version.
 
-There is room to grow. According to the statistics bureau, nearly 40% of businesses expected to
-use AI within six months, up from about 25% a year earlier. Yet about 76% of those not using it
-said it is not relevant to them ([JNS](https://www.jns.org/news/israel-news/israel-sees-sharp-rise-in-workplace-ai-use-across-sectors)).
-Show a finished job, not "AI".
+The [survey](CHECKS.md) measures reported attitudes and forecasts. Test actual willingness to pay by showing a finished job.
 
 Do not collect contact details from websites or send cold adverts. The advertising law in
 [PLAN.md](PLAN.md) applies to us too.
@@ -92,9 +88,9 @@ Do not collect contact details from websites or send cold adverts. The advertisi
 
 | Rule | What was read | What to do |
 | --- | --- | --- |
-| **Access for people with disabilities** | Public sites and apps must meet Israeli Standard 5568. Exempt dealers, and businesses under ₪120,000 average turnover, are exempt automatically. An app is also exempt if it links to an accessible mobile website with the same service. [Awards of up to ₪50,000](https://www.kolzchut.org.il/ru/Доступность_веб-сайтов_и_приложений_для_людей_с_ограниченными_возможностями) without proof of damage are possible ([exemptions](https://www.kolzchut.org.il/he/%D7%A4%D7%98%D7%95%D7%A8_%D7%9E%D7%97%D7%95%D7%91%D7%AA_%D7%94%D7%A0%D7%92%D7%A9%D7%94_%D7%9C%D7%90%D7%AA%D7%A8%D7%99_%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A0%D7%98_%D7%95%D7%90%D7%A4%D7%9C%D7%99%D7%A7%D7%A6%D7%99%D7%95%D7%AA), updated 26.08.2026) | Do it anyway. Fixing it early is cheaper, and it helps older owners |
-| **Cancelling** | 14 days to cancel an online purchase, for a fee of 5% or ₪100, whichever is lower ([Kol-Zchut](https://www.kolzchut.org.il/he/%D7%91%D7%99%D7%98%D7%95%D7%9C_%D7%A8%D7%9B%D7%99%D7%A9%D7%94_%D7%A9%D7%A0%D7%A2%D7%A9%D7%AA%D7%94_%D7%91%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A0%D7%98_%D7%90%D7%95_%D7%91%D7%98%D7%9C%D7%A4%D7%95%D7%9F_%D7%95%D7%94%D7%97%D7%96%D7%A8%D7%AA_%D7%94%D7%9E%D7%95%D7%A6%D7%A8)). Stored digital information is an exception. Whether an app counts needs a lawyer | Offer a simple refund |
-| **Subscriptions** | A customer who joined online must be able to cancel online, through a clear link on the home page. Charges stop within 3 business days ([Kol-Zchut](https://www.kolzchut.org.il/he/%D7%91%D7%99%D7%98%D7%95%D7%9C_%D7%A2%D7%A1%D7%A7%D7%94_%D7%9E%D7%AA%D7%9E%D7%A9%D7%9B%D7%AA), page from March 2025) | Build the cancel link before the pay button |
+| **Access for people with disabilities** | Verify the indexed threshold, entity, service and exemption criteria with the [authority](https://www.gov.il/he/pages/website_accessibility?chapterIndex=8). A link alone cannot establish equivalence. | Test accessible Hebrew and English journeys |
+| **Cancelling** | Separate consumers from business buyers. See [conditions and exceptions](CHECKS.md) before quoting a fee or deadline. | Offer a clear refund flow |
+| **Subscriptions** | Check online cancellation and deadlines by channel, including registered mail. See [checks](CHECKS.md). | Test cancellation before billing |
 | **AI agents** | In July 2026 the Privacy Protection Authority [advised people](https://haifachamber.org.il/wp-content/uploads/2026/07/%D7%94%D7%9E%D7%9C%D7%A6%D7%95%D7%AA-%D7%9C%D7%94%D7%AA%D7%A0%D7%94%D7%9C%D7%95%D7%AA-%D7%94%D7%A6%D7%99%D7%91%D7%95%D7%A8-%D7%91%D7%A9%D7%99%D7%9E%D7%95%D7%A9-%D7%90%D7%99%D7%A9%D7%99-%D7%91%D7%A1%D7%95%D7%9B%D7%A0%D7%99-%D7%91%D7%99%D7%A0%D7%94-%D7%9E%D7%9C%D7%90%D7%9B%D7%95%D7%AA%D7%99%D7%AA.pdf) to give agents little data and few permissions, approve actions, keep a log and back up first | This matches the approval levels in PLAN.md. Say so on the product page. Add the back-up step |
 | **The name** | One web search found Aida AI, AideAI, Aidly and Aido, and no product called Aidal. A law firm gives the 2026 trademark fee as [₪1,904 for the first class](https://dwo.co.il/how-much-does-it-cost-to-register-a-trademark-in-israel/) | Search the trademark register before paying for a logo. We did not |
 
@@ -142,8 +138,8 @@ Models, read on their pages only:
 - **Names hiders for other languages.** [rizzo-pii](https://github.com/Rizzo-AI-Academy/rizzo-pii)
   is made for Italian, and [pii-guard](https://github.com/watt-mind/pii-guard) reports results for
   German, English and Hungarian. Neither shows a Hebrew test.
-- **`license: other`.** The language detector [glotlid](https://huggingface.co/cis-lmu/glotlid)
-  carries this tag. Read its terms first, or simply count Hebrew letters.
+- **Additional notices.** The language detector [glotlid](https://huggingface.co/cis-lmu/glotlid)
+  now lists Apache 2.0 plus notices. Read its terms first, or simply count Hebrew letters.
 - **Automatic checks find only part of the problems.** A person with a keyboard and a screen
   reader still has to try the app.
 
@@ -153,18 +149,18 @@ One entry can count for several topics.
 
 | Topic | All | Permissive | | Topic | All | Permissive |
 | --- | ---: | ---: | --- | --- | ---: | ---: |
-| Office tools | 1,329 | 915 | | Feedback | 421 | 231 |
-| Trades (shops, clinics, builders) | 986 | 415 | | Languages | 416 | 267 |
-| Planning | 691 | 377 | | Support | 415 | 241 |
-| Access | 690 | 438 | | Customers | 414 | 259 |
-| Design | 619 | 437 | | Release | 386 | 249 |
-| Privacy | 560 | 321 | | Quality | 368 | 264 |
-| Legal | 522 | 325 | | Measuring | 347 | 242 |
-| Pricing | 469 | 250 | | Safety | 1 | 1 |
+| Office tools | 1,329 | 910 | | Feedback | 421 | 230 |
+| Trades (shops, clinics, builders) | 986 | 413 | | Languages | 416 | 267 |
+| Planning | 691 | 375 | | Support | 415 | 239 |
+| Access | 690 | 435 | | Customers | 414 | 259 |
+| Design | 619 | 437 | | Release | 386 | 246 |
+| Privacy | 560 | 318 | | Quality | 368 | 259 |
+| Legal | 522 | 323 | | Measuring | 347 | 242 |
+| Pricing | 469 | 247 | | Safety | 1 | 1 |
 
 ## Limits
 
-- Searches return at most 100 results each and bring noise. "Subscription" also finds VPN lists.
+- Our searches requested at most 100 results each and bring noise. "Subscription" also finds VPN lists.
 - The CSV shows the licence tag on each page, which is a lead and not proof.
 - Law and grant pages are summaries by public bodies, a rights site or law firms. We did not read
   the laws themselves. Rates and dates change.

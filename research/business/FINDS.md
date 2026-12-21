@@ -83,7 +83,7 @@ saw no invoice test on either page. So we need our own 30 invoices, as planned.
 ## Traps found
 
 - **heb_rivok** (Tesseract model): the code is Apache-2.0 but the model files are CC-BY-SA-4.0, and
-  versions 2.0 and 2.1 do not allow commercial use. The heocr models are Apache-2.0, though part
+  versions 2.0 and 2.1 are NC. Check [2.2](https://huggingface.co/Rivok/tesseract-heb-rivok) for commercial use under share-alike terms. The heocr models are Apache-2.0, though part
   of their training lines are CC-BY-SA-4.0. Ask a lawyer before selling with either.
 - **Non-commercial:** the [crisis benchmark](https://huggingface.co/datasets/arnaiztech/llms-mental-health-crisis-benchmark)
   (CC-BY-NC-4.0) and [Dicta's word list](https://huggingface.co/datasets/dicta-il/wordlist)
@@ -97,7 +97,7 @@ saw no invoice test on either page. So we need our own 30 invoices, as planned.
 
 ## Limits
 
-- Stars and downloads show popularity, not quality. GitHub searches return 100 results at most.
+- Stars and downloads show popularity, not quality. This script requested just the first 100 results per GitHub query.
 - Some searches bring noise. "RTL" also means a kind of chip design, so many entries under
   `hebrew` have nothing to do with Hebrew.
 - Licences in the list are the tags on each page. The licence files of the 49 repositories were
