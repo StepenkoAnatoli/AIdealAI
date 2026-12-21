@@ -250,3 +250,12 @@ from v6 weights. Use a new directory for changed inputs.
   bytes in the log. Exposure includes repeats. This run cannot establish
   adequate training from the ratio alone. Review greedy.json and, if v6 is
   available, v6-greedy.json in v7-c-sft before considering a larger model.
+
+## v7-C owner amendment (2026-12-21)
+
+GPT recommended Option C (keep 12.58M, more data, 24,000 + 1,500 steps)
+and implemented it with a Magpie-only corpus. Owner decision: restore
+FineWeb-Edu 20,000 docs (ODC-BY) and OASST2 (Apache-2.0) alongside all
+six Smol-Magpie-Ultra shards and core dialogues; knowledge library stays
+excluded pending Claude-authorship decision. Dialogue phase excludes
+FineWeb. Validation loss still not comparable with v6 (corpus changed).

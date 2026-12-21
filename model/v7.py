@@ -1,4 +1,6 @@
-"""Free T4 v7 entry point. Only packaged core dialogues and Smol-Magpie-Ultra."""
+"""Free T4 v7 entry point. Core dialogues + Smol-Magpie-Ultra (6 shards)
++ OASST2 + FineWeb-Edu 20k docs. Knowledge library excluded (Claude-credited
+lessons, authorship unclear). Owner decision 2026-12-21."""
 import hashlib
 import importlib
 import json
@@ -77,6 +79,37 @@ def external(revision, hashes):
                     yield name, i, result
 
 
+def oasst_pairs():
+    from huggingface_hub import hf_hub_download
+    path = hf_hub_download("OpenAssistant/oasst2", "2023-11-05_oasst2_ready.messages.jsonl.gz",
+                           repo_type="dataset")
+    for q, a in filters.from_oasst2(path):
+        if not (filters.IDENTITY.search(a) or filters.IDENTITY_Q.search(q)):
+            yield q, a
+
+
+def fineweb_docs(target=20000):
+    from huggingface_hub import hf_hub_download
+    import pyarrow.parquet as pq
+    path = hf_hub_download("HuggingFaceFW/fineweb-edu",
+                           "sample/10BT/000_00000.parquet", repo_type="dataset")
+    docs = []
+    pf = pq.ParquetFile(path)
+    for batch in pf.iter_batches(batch_size=1000,
+                                 columns=["text", "language", "int_score", "token_count"]):
+        for row in batch.to_pylist():
+            if row.get("language") != "en" or int(row.get("int_score") or 0) < 3:
+                continue
+            if not (200 <= int(row.get("token_count") or 0) <= 1500):
+                continue
+            text = " ".join(row["text"].split())
+            if len(text) > 500:
+                docs.append(text[:6000])
+            if len(docs) >= target:
+                return docs
+    return docs
+
+
 def write_records(path, rows, revision):
     originals = core()
     seen = {digest(r["text"].splitlines()[0][6:]) for r in originals}
@@ -93,6 +126,23 @@ def write_records(path, rows, revision):
                           source_refs=[f"{DATASET}@{revision}/{name}#row={i}"],
                           text=f"User: {q}\nAidal: {a}\n<|end|>")
             print(json.dumps(record), file=f)
+        n_oasst = 0
+        for q, a in oasst_pairs():
+            key = digest(q)
+            if key in seen:
+                continue
+            seen.add(key); n_oasst += 1
+            print(json.dumps(dict(id=f"oasst2:{key[:16]}", source="oasst2", group=key,
+                                  repeat=1, source_refs=["OpenAssistant/oasst2 (Apache-2.0)"],
+                                  text=f"User: {q}\nAidal: {a}\n<|end|>")), file=f)
+        print("oasst2 pairs", n_oasst, flush=True)
+        docs = fineweb_docs()
+        print("fineweb docs", len(docs), flush=True)
+        for i, text in enumerate(docs):
+            print(json.dumps(dict(id=f"fineweb:{i}", source="fineweb-edu",
+                                  group=digest(text[:200]), repeat=1,
+                                  source_refs=["HuggingFaceFW/fineweb-edu sample-10BT (ODC-BY)"],
+                                  text=text)), file=f)
     return len(seen) - baseline
 
 
@@ -115,7 +165,7 @@ def prepare(out):
         if set(files) != set(SHARDS):
             raise ValueError("unexpected SmolTalk layout")
         save(manifest, dict(dataset=DATASET, revision=info.sha, hashes=files,
-                            attribution="Hugging Face TB, SmolTalk / Smol-Magpie-Ultra, Apache-2.0"))
+                            attribution="Hugging Face TB Smol-Magpie-Ultra Apache-2.0; OpenAssistant OASST2 Apache-2.0; HuggingFaceFW FineWeb-Edu ODC-BY"))
     meta = json.loads(manifest.read_text())
     print(meta, flush=True)
     if "records" not in meta:
@@ -128,7 +178,9 @@ def prepare(out):
         with corpus.open() as src, tmp.open("w") as dest:
             for line in src:
                 r = json.loads(line)
-                if r["source"] == SUBSET and len(r["text"]) <= 800:
+                if r["source"] == "fineweb-edu":
+                    continue
+                if r["source"] in (SUBSET, "oasst2") and len(r["text"]) <= 800:
                     r["repeat"] = 3
                 print(json.dumps(r), file=dest)
         tmp.replace(dialogue)
