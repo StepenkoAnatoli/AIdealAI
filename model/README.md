@@ -153,3 +153,25 @@ node --test model/test_build_corpus.cjs
   honest-unknown exact, Paris exact, vaccines correct then degenerates,
   name and inflation garbled. Next: more/better licensed English data and
   identity/knowledge consistency before scaling parameters.
+
+## v5 consistency GPU run (complete, 2026-12-21)
+
+- Fixes: paraphrase variants of core dialogues (repeat 100, forced into
+  train split), identity-contradicting instruction data filtered out,
+  two-phase training (5,000 pretrain + 1,000 dialogue-only fine-tune at
+  lr 3e-4 from best checkpoint), greedy/repetition-penalty decoding.
+  Code `86ef062`, notebook `09c7449`, Drive `v5-consistency` +
+  `v5-consistency-sft`, free Colab T4.
+- Phase 1 best val **3.866** at step 4,900; phase 2 best dialogue val
+  **3.137** at step 100 (dialogue-only validation, not comparable to
+  phase 1). Early stopping not triggered either phase.
+- Greedy samples: **all 11 prompts exact and consistent**, including
+  paraphrases (name/who-are-you/tell-me-your-name identical; principles/
+  what-do-you-stand-for; inflation/why-do-prices-rise; bread-2031/
+  can-you-predict-the-future), all stopping cleanly. Memorised core
+  behaviour is now consistent; generalisation beyond taught dialogues
+  remains the open question for bigger data/model.
+- Run friction: Drive mount failed twice before succeeding after runtime
+  reset; HF datasets-server rows API failed repeatedly, worked around
+  in-session via the FineWeb-Edu parquet shard with identical filters.
+  `fetch-fineweb.py` now retries and falls back to that parquet path.
