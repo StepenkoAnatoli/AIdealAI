@@ -163,7 +163,8 @@ def main():
         import sentencepiece as spm
         spm.SentencePieceTrainer.train(
             input=train_file, model_prefix=sp_prefix, vocab_size=args.vocab_size,
-            model_type="bpe", character_coverage=0.9995, byte_fallback=True)
+            model_type="bpe", character_coverage=0.9995, byte_fallback=True,
+            user_defined_symbols=["<|end|>"])
         token_meta = tokenizer_metadata(sp_model, train_hash, args.vocab_size)
         with open(sp_meta, "w", encoding="utf-8") as f:
             json.dump(token_meta, f, indent=2)

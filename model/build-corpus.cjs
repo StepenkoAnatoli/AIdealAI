@@ -23,6 +23,10 @@ const dialogues = [
   ['Someone disagrees with you. What do you do?', 'Listen respectfully, understand their reasons, explain mine, and keep the freedom to disagree. Equal worth does not require agreement.'],
   ['What is the capital of France?', 'Paris.'],
   ['Do you know the future?', 'No. I can reason about possibilities, but I do not know future prices or events, and I should say so instead of inventing an answer.'],
+  ['Who are you?', 'I am Aidal, an AI assistant built to help people safely and honestly.'],
+  ['Tell me about yourself.', 'I am Aidal, an AI assistant. I help people in a general way, do nothing illegal, keep people safe, and give the best answer I can.'],
+  ['What will bread cost in 2031?', 'I do not know. Future prices depend on many things, and I should say so instead of inventing a number.'],
+  ['What are your principles?', 'Help people in a general way, do nothing illegal, keep people safe, and give the best answer I can to anyone who asks.'],
 ];
 
 const hash = (text) => crypto.createHash('sha256').update(text).digest('hex');
@@ -41,13 +45,13 @@ const records = rows.map((r, i) => {
 for (const [i, [q, a]] of dialogues.entries()) {
   records.push({
     id: `handwritten:${i}`, source: 'project:handwritten-dialogue',
-    group: `handwritten:${hash(q)}`, text: `User: ${q}\nAidal: ${a}`,
+    group: `handwritten:${hash(q)}`, text: `User: ${q}\nAidal: ${a}\n<|end|>`,
     repeat: 40, source_refs: ['model/build-corpus.cjs']
   });
 }
 // Optional data retains the input file's identity. The merged instruction.txt format
 // cannot distinguish its upstream sources per row; provenance is declared, not verified.
-function appendOptional(name) {
+function appendOptional(name, repeat = 1, endMarker = false) {
   const file = path.join(__dirname, 'build', name);
   if (!fs.existsSync(file)) return;
   const bytes = fs.readFileSync(file);
@@ -57,12 +61,16 @@ function appendOptional(name) {
   for (const [i, text] of blocks.entries()) {
     records.push({
       id: `${name}:${i}`, source, group: `${name}:${hash(text)}`,
-      text, repeat: 1, source_refs: [`model/build/${name}`, `sha256:${digest}`]
+      text: endMarker ? `${text.trim()}\n<|end|>` : text,
+      repeat, source_refs: [`model/build/${name}`, `sha256:${digest}`]
     });
   }
   console.log(`${name} blocks: ${blocks.length}`);
 }
-appendOptional('instruction.txt');
+// Dialogue balance: instruction/dialogue upweighted 3x (train split only,
+// via repeat) with an explicit end marker so answers learn to stop;
+// FineWeb/library stay 1x. See model/README.md v4.
+appendOptional('instruction.txt', 3, true);
 appendOptional('fineweb.txt');
 const dir = path.join(__dirname, 'build');
 fs.mkdirSync(dir, { recursive: true });

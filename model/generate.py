@@ -28,6 +28,6 @@ with torch.no_grad():
         nxt = torch.multinomial(F.softmax(logits, -1), 1).item()
         ids.append(nxt); out.append(nxt)
 text = sp.decode(out)
-for stop in ["\nUser:", "\n\n"]:
+for stop in ["<|end|>", "\nUser:", "\n\n"]:
     if stop in text: text = text.split(stop)[0]
 print(prompt + text.strip())
