@@ -5,10 +5,46 @@ business benchmarks, side by side. None of it is used for training. It stays
 out of training until a person approves it here; `template_review.py`'s
 `approved_for_training()` is the gate.
 
-## How to review
+## How to review: one language at a time
 
-Open `templates.csv` in a spreadsheet (it is UTF-8 with a byte-order mark, so
-Excel and Google Sheets show the Hebrew). For each row, fill in:
+The texts are split by language, so an English reviewer and a Hebrew reviewer
+can work separately:
+
+| File | Rows | Shows |
+| --- | ---: | --- |
+| `en.csv` | 344 | every English text, including the answer rules and grader guidance |
+| `he.csv` | 278 | every Hebrew text, with the English beside it for reference |
+
+Each row says what kind of text it is and where it is used. It also explains
+every `{placeholder}` and shows a real `example`: the text as it appears,
+filled in, in a frozen benchmark item.
+
+Spreadsheet copies with a status drop-down, editable columns in yellow and a
+right-to-left Hebrew sheet:
+
+```sh
+python model/template_review.py xlsx model/build/review   # writes review-en.xlsx and review-he.xlsx
+```
+
+In each row, fill in `status` (`approved` or `needs_change`; `pending` means
+not reviewed), `reviewer`, `date` (YYYY-MM-DD), and `corrected` or `notes`
+for a change. Keep every `{placeholder}` in a correction. Then bring the
+returned file back and fold it into `templates.csv`:
+
+```sh
+python model/template_review.py import review-he.xlsx --lang he   # or a .csv; then merges
+python model/template_review.py check
+```
+
+A row of `templates.csv` is approved only when every language it has is
+approved, and needs a change when either language does. A returned row whose
+text has changed since it was sent out is skipped and listed.
+
+## Reviewing in templates.csv directly
+
+You can also open `templates.csv` in a spreadsheet (it is UTF-8 with a
+byte-order mark, so Excel and Google Sheets show the Hebrew). For each row,
+fill in:
 
 | Column | What to write |
 | --- | --- |

@@ -37,7 +37,7 @@ jobs:
         run: |
           python3 -m unittest test_business_tasks test_business_eval test_tools test_benchmark test_datasets \
             test_benchmark_v1_frozen test_bench_v2 test_bench_v2_freetext test_bench_v2_review \
-            test_benchmark_v2_frozen test_bench_v3
+            test_benchmark_v2_frozen test_bench_v3 test_review_sheets
           python3 benchmark.py --null-check > /dev/null
           python3 benchmark_v2.py null-check > /dev/null
           python3 benchmark_v3.py null-check > /dev/null

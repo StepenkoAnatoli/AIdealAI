@@ -11,6 +11,18 @@ it was reviewed against; when the text changes, the review no longer counts.
   python template_review.py export   write or refresh the sheet, keeping reviews of unchanged text
   python template_review.py check    validate the sheet and count statuses
 
+Reviewers work one language at a time, in review/en.csv (all 344 rows) and
+review/he.csv (the 278 rows with Hebrew text), or in .xlsx copies of them.
+Each row shows where the text is used, what its placeholders mean and a real
+filled-in example from the frozen benchmarks; the Hebrew sheet also shows the
+English. A row of templates.csv is approved only when every language it has is
+approved.
+
+  python template_review.py split              refresh review/en.csv and review/he.csv, keeping their reviews
+  python template_review.py xlsx DIR           write DIR/review-en.xlsx and DIR/review-he.xlsx (needs openpyxl)
+  python template_review.py import FILE --lang he   copy a returned .csv or .xlsx into review/he.csv
+  python template_review.py merge              fold review/en.csv and review/he.csv into templates.csv
+
 approved_for_training(keys) is the gate a future training builder must call,
 with the keys of every string it uses. Nothing in this repository trains on
 these strings today, and a test checks that no other script imports them.
@@ -19,7 +31,10 @@ switch; v1 is frozen, so it cannot read this sheet, and it must not be used. App
 benchmark v1 or v2: corrected text goes into a new benchmark version.
 """
 import csv
+import datetime
 import hashlib
+import json
+import re
 import sys
 from pathlib import Path
 
@@ -218,6 +233,362 @@ def check(path=SHEET):
     return problems, counts
 
 
+# ---------------------------------------------------------------- per-language review sheets
+
+REVIEW_DIR = HERE / "review"
+LANGS = ("en", "he")
+LANG_REVIEW = ["status", "reviewer", "date", "corrected", "notes"]
+LANG_COLUMNS = {
+    "en": ["key", "kind", "used_in", "text", "placeholders", "example", "text_sha256"] + LANG_REVIEW,
+    "he": ["key", "kind", "used_in", "text", "english_for_reference", "placeholders", "example", "text_sha256"]
+          + LANG_REVIEW,
+}
+PLACEHOLDERS = {
+    "shop": "a shop's name", "customer": "a customer's name", "part": "a spare part", "items": "a list of parts",
+    "amount": "an amount in ILS", "total": "a total in ILS", "invoice": "an invoice amount in ILS",
+    "inv1": "an invoice amount in ILS", "inv2": "an invoice amount in ILS", "price": "a price in ILS",
+    "cost": "a cost in ILS", "cost2": "a second cost in ILS", "paid": "an amount paid in ILS",
+    "paid2": "a second payment in ILS", "credit": "a credit note in ILS", "refund": "a refund in ILS",
+    "fee": "a fee in ILS", "deposit": "a deposit in ILS", "parts": "a parts cost in ILS",
+    "parts_sum": "the parts total in ILS", "labour": "a labour cost in ILS", "subtotal": "a subtotal in ILS",
+    "profit": "a profit in ILS", "gross": "a gross profit in ILS", "net": "an amount before VAT in ILS",
+    "owed": "an amount still owed in ILS", "due": "an amount due in ILS", "rate": "an hourly rate in ILS",
+    "discount": "a discount in percent", "have": "units in stock", "need": "units needed",
+    "per": "units needed per repair", "order": "units to order", "reserved": "units set aside",
+    "incoming": "units arriving", "avail": "units available", "workers": "a number of technicians",
+    "hours": "a number of hours", "hours_each": "hours each technician works", "shift": "a shift length in hours",
+    "job": "the length of one job in hours", "jobs": "a number of jobs", "booked": "jobs already booked",
+    "minutes": "a break in minutes", "brk": "a break in minutes", "days": "a number of days",
+    "day1": "a day of the week", "day2": "a day of the week", "months": "a number of monthly payments",
+    "made": "payments already made", "a": "a number", "b": "a number", "op": "an arithmetic operation",
+    "opword": "an arithmetic operation in words", "result": "a calculated result", "answer": "the answer",
+    "ask": "the customer's question", "question": "a question", "symptom": "a fault the customer describes",
+    "context": "background to the question", "year": "a year (does not matter)",
+    "card": "a job card number (does not matter)", "km": "a distance in km (does not matter)",
+    "warranty": "a warranty length in months (does not matter)", "ext": "a phone extension (does not matter)",
+}
+_POOLS = ("eval/aidal-business-eval-v1.jsonl", "eval/v2/strict-{lang}.jsonl", "eval/v2/freetext-{lang}.jsonl",
+          "eval/v3/numeric-{lang}.jsonl")
+
+
+def _lang_hash(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def _kind(key):
+    if key.startswith(("v2.gold.", "v3.gold.")):
+        return "answer rule: check that it is right"
+    if key.endswith(".grading"):
+        return "guidance for graders"
+    if key.startswith("v1.names."):
+        return "a name"
+    if key.startswith(("v1.days.", "v1.opwords.")):
+        return "a word"
+    if key.startswith("v3.distractor."):
+        return "a sentence with a number that does not matter"
+    if key.startswith(("v2.format.", "v3.format.")):
+        return "reply instructions shown to the model"
+    if key.endswith(".answer"):
+        return "a model answer"
+    return "a question or message"
+
+
+def _texts(lang):
+    """Every frozen benchmark text in one language, to find real examples of each template."""
+    out = []
+    for pattern in _POOLS:
+        path = HERE / pattern.format(lang=lang)
+        if not path.exists():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            x = json.loads(line)
+            if x.get("lang", lang) != lang:
+                continue
+            for k in ("q", "prompt", "question", "answer", "reference"):
+                if isinstance(x.get(k), str):
+                    out.append(x[k])
+            out += [r for r in x.get("references", []) if isinstance(r, str)]
+    return out
+
+
+def _example(text, pool):
+    """The first frozen benchmark text this template produced, or the part of it that the template wrote."""
+    parts = re.split(r"(\{\w+\})", text)
+    if len(parts) == 1:
+        return ""
+    regex = []
+    for i, part in enumerate(parts):
+        if not re.fullmatch(r"\{\w+\}", part):
+            regex.append(re.escape(part))
+        elif i == len(parts) - 1 or (i == len(parts) - 2 and not parts[-1]):
+            regex.append(r"[^\n]+?(?=[.?!:]?(?:\s|$))")  # a placeholder at the end runs to the end of its sentence
+        elif i <= 1 and not parts[0]:
+            regex.append(r'(?:^|(?<=[\s"(]))[^\s.?!:"\n][^.?!:"\n]*?')  # one at the start begins a sentence or word
+        else:
+            regex.append(r"[^\n]+?")
+    pattern = re.compile("".join(regex), re.S)
+    longest = max((p for p in parts if not re.fullmatch(r"\{\w+\}", p)), key=len)
+    for s in (s for s in pool if longest in s):
+        m = pattern.search(s)
+        if m:
+            return m.group(0)
+    return ""
+
+
+_LANG_ROWS = {}
+
+
+def _lang_rows(lang):
+    """The language sheet's context columns for the current text (cached: finding examples takes seconds)."""
+    current = tuple((r["key"], r["en"], r["he"], r["used_in"]) for r in _rows())
+    if _LANG_ROWS.get(lang, (None,))[0] != current:
+        _LANG_ROWS[lang] = (current, _build_lang_rows(lang))
+    return [dict(r) for r in _LANG_ROWS[lang][1]]
+
+
+def _build_lang_rows(lang):
+    rows, pool, en = [], _texts(lang), {}
+    for r in _rows():
+        en[r["key"]] = r["en"]
+        text = r[lang]
+        if not text.strip():
+            continue
+        names = re.findall(r"\{(\w+)\}", text)
+        legend = "; ".join(f"{{{n}}} = {PLACEHOLDERS.get(n, 'a value the generator fills in')}"
+                           for n in dict.fromkeys(names))
+        row = {"key": r["key"], "kind": _kind(r["key"]), "used_in": r["used_in"], "text": text,
+               "placeholders": legend, "example": _example(text, pool), "text_sha256": _lang_hash(text)}
+        if lang == "he":
+            row["english_for_reference"] = r["en"]
+        rows.append(row)
+    return rows
+
+
+def split(folder=REVIEW_DIR):
+    """Write folder/en.csv and folder/he.csv for the current text, keeping the reviews of unchanged text.
+    A text cell edited in a language sheet becomes a correction to review again, never an approval."""
+    written = {}
+    for lang in LANGS:
+        path = folder / f"{lang}.csv"
+        old = {r["key"]: r for r in read_sheet(path)}
+        rows = []
+        for r in _lang_rows(lang):
+            review = {c: "" for c in LANG_REVIEW}
+            review["status"] = "pending"
+            prev = old.get(r["key"])
+            if prev and prev.get("text_sha256") == r["text_sha256"]:
+                review = {c: prev.get(c, "") for c in LANG_REVIEW}
+                if prev.get("text", r["text"]) != r["text"]:
+                    review.update(status="needs_change", corrected=prev["text"],
+                                  notes=((review.get("notes") or "") + " [text edited in the sheet; moved to "
+                                         "corrected; apply it to the source and review again]").strip())
+            elif prev and prev.get("status") not in ("", "pending", None):
+                review["notes"] = f"text changed after review ({prev.get('status')} by {prev.get('reviewer')})"
+            rows.append({**r, **review})
+        folder.mkdir(parents=True, exist_ok=True)
+        with open(path, "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.DictWriter(f, fieldnames=LANG_COLUMNS[lang])
+            w.writeheader()
+            w.writerows(rows)
+        written[lang] = rows
+    return written
+
+
+def _language_problems(folder):
+    """Problems in folder/en.csv and folder/he.csv, against the current text."""
+    problems = []
+    for lang in LANGS:
+        current = {r["key"]: r for r in _lang_rows(lang)}
+        sheet = read_sheet(folder / f"{lang}.csv")
+        keys = [r["key"] for r in sheet]
+        if keys != list(current):
+            problems.append(f"{lang}.csv rows do not match the current text; run: python template_review.py split")
+        for r in sheet:
+            cur, where = current.get(r["key"]), f"{lang}.csv {r['key']}"
+            status = (r.get("status") or "").strip()
+            if status not in STATUSES:
+                problems.append(f"{where}: status must be one of {', '.join(STATUSES)}")
+                continue
+            if cur and (r.get("text_sha256") != cur["text_sha256"] or r.get("text") != cur["text"]):
+                problems.append(f"{where}: the text changed or was edited; put changes in 'corrected'")
+            if status != "pending" and not ((r.get("reviewer") or "").strip() and (r.get("date") or "").strip()):
+                problems.append(f"{where}: a {status} row needs reviewer and date")
+            if status == "needs_change" and not ((r.get("corrected") or "").strip() or (r.get("notes") or "").strip()):
+                problems.append(f"{where}: needs_change without a correction or note")
+            if status == "approved" and (r.get("corrected") or "").strip():
+                problems.append(f"{where}: approved with a correction; apply it to the source and review again")
+    return problems
+
+
+def check_language_sheets(folder=REVIEW_DIR):
+    """Problems with the committed language sheets: they must be current and valid."""
+    problems = _language_problems(folder)
+    for lang in LANGS:
+        expected = [{k: v for k, v in r.items()} for r in _lang_rows(lang)]
+        sheet = read_sheet(folder / f"{lang}.csv")
+        for want, got in zip(expected, sheet):
+            if any(got.get(c) != want[c] for c in want if c not in ("text",)):
+                problems.append(f"{lang}.csv {want['key']}: context columns are out of date; run: "
+                                "python template_review.py split")
+                break
+    return problems
+
+
+def merge(folder=REVIEW_DIR, path=SHEET):
+    """Fold the language reviews into templates.csv. A row is approved only when every language it has is
+    approved, and needs a change when any language does. Returns problems; changes nothing if there are any."""
+    problems = _language_problems(folder) + [p for p in check(path)[0] if "status must be" not in p]
+    if problems:
+        return problems
+    by_lang = {lang: {r["key"]: r for r in read_sheet(folder / f"{lang}.csv")} for lang in LANGS}
+    rows = read_sheet(path)
+    for row in rows:
+        reviews = {lang: by_lang[lang][row["key"]] for lang in LANGS if row["key"] in by_lang[lang]}
+        if all(r["status"] == "pending" for r in reviews.values()):
+            continue  # nothing reviewed per language: leave the row as it is
+        statuses = {r["status"] for r in reviews.values()}
+        status = ("needs_change" if "needs_change" in statuses else
+                  "approved" if statuses == {"approved"} else "pending")
+        done = {lang: r for lang, r in reviews.items() if r["status"] != "pending"}
+        row.update(status=status,
+                   reviewer="; ".join(f"{lang}: {r['reviewer']}" for lang, r in done.items()),
+                   date=max(r["date"] for r in done.values()),
+                   corrected_en=reviews["en"]["corrected"] if "en" in reviews else "",
+                   corrected_he=reviews["he"]["corrected"] if "he" in reviews else "",
+                   notes="; ".join(f"{lang}: {r['status']} by {r['reviewer']} on {r['date']}"
+                                   + (f" ({r['notes']})" if r["notes"] else "") for lang, r in done.items())
+                   + "".join(f"; {lang}: pending" for lang, r in reviews.items() if r["status"] == "pending"))
+    with open(path, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=COLUMNS)
+        w.writeheader()
+        w.writerows(rows)
+    return []
+
+
+def has_openpyxl():
+    try:
+        import openpyxl  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def _cell_text(v):
+    if v is None:
+        return ""
+    if isinstance(v, (datetime.datetime, datetime.date)):
+        return v.strftime("%Y-%m-%d")
+    return str(v)
+
+
+def _read_any(path):
+    path = Path(path)
+    if path.suffix.lower() == ".xlsx":
+        import openpyxl
+        ws = openpyxl.load_workbook(path, read_only=True, data_only=True)["Review"]
+        values = list(ws.iter_rows(values_only=True))
+        header = [_cell_text(h) for h in values[0]]
+        return [dict(zip(header, map(_cell_text, row))) for row in values[1:] if any(row)]
+    return read_sheet(path)
+
+
+def import_reviews(source, lang, folder=REVIEW_DIR):
+    """Copy the review columns of a returned sheet into folder/{lang}.csv, for rows whose text is unchanged."""
+    target = folder / f"{lang}.csv"
+    rows = read_sheet(target)
+    returned = {r.get("key"): r for r in _read_any(source)}
+    copied, stale = 0, []
+    for r in rows:
+        back = returned.get(r["key"])
+        if not back:
+            continue
+        if back.get("text_sha256") != r["text_sha256"] or back.get("text", r["text"]) != r["text"]:
+            if (back.get("status") or "pending") != "pending":
+                stale.append(r["key"])
+            continue
+        new = {c: (back.get(c) or "").strip() for c in LANG_REVIEW}
+        new["status"] = new["status"] or "pending"
+        if any(new[c] != (r.get(c) or "") for c in LANG_REVIEW):
+            r.update(new)
+            copied += 1
+    with open(target, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=LANG_COLUMNS[lang])
+        w.writeheader()
+        w.writerows(rows)
+    return {"copied": copied, "skipped_changed_text": stale}
+
+
+README_ROWS = {
+    "en": ["How to review the English texts of Aidal's benchmarks",
+           "Each row is one text the benchmarks use. Read 'text' and the filled-in 'example'.",
+           "In 'status' pick approved, needs_change or leave pending. Add your name in 'reviewer' and the date "
+           "(YYYY-MM-DD) in 'date'.",
+           "For needs_change, write the better text in 'corrected' (keep every {placeholder}) or explain in 'notes'.",
+           "Do not edit the grey columns. Rows marked 'answer rule' are formulas: check the maths, not the wording.",
+           "Return the file; it is imported with: python model/template_review.py import review-en.xlsx --lang en"],
+    "he": ["איך לבדוק את הטקסטים בעברית של מבחני Aidal",
+           "כל שורה היא טקסט אחד שהמבחנים משתמשים בו. יש לקרוא את 'text' ואת הדוגמה הממולאת ב־'example'. "
+           "הטקסט האנגלי מופיע לעיון בלבד.",
+           "בעמודה 'status' יש לבחור approved, needs_change או להשאיר pending. יש לכתוב שם בעמודה 'reviewer' "
+           "ותאריך (YYYY-MM-DD) בעמודה 'date'.",
+           "עבור needs_change יש לכתוב את הנוסח הנכון בעמודה 'corrected' (לשמור כל {placeholder}) או להסביר "
+           "בעמודה 'notes'.",
+           "אין לערוך את העמודות האפורות. יש לבדוק שהעברית טבעית ושהיא אומרת בדיוק מה שהאנגלית אומרת.",
+           "ייבוא הקובץ: python model/template_review.py import review-he.xlsx --lang he"],
+}
+WIDTHS = {"key": 28, "kind": 18, "used_in": 22, "text": 60, "english_for_reference": 50, "placeholders": 34,
+          "example": 60, "text_sha256": 12, "status": 14, "reviewer": 16, "date": 12, "corrected": 50, "notes": 30}
+
+
+def write_xlsx(folder=REVIEW_DIR, out=None):
+    """folder/en.csv and folder/he.csv as spreadsheets: a status drop-down, wrapped text, editable columns
+    marked, and right-to-left for Hebrew."""
+    import openpyxl
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.worksheet.datavalidation import DataValidation
+    out = Path(out or folder)
+    out.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for lang in LANGS:
+        wb = openpyxl.Workbook()
+        info = wb.active
+        info.title = "Read me"
+        for i, line in enumerate(README_ROWS[lang], 1):
+            info.cell(row=i, column=1, value=line).alignment = Alignment(wrap_text=True)
+        info.column_dimensions["A"].width = 110
+        info["A1"].font = Font(bold=True)
+        ws = wb.create_sheet("Review")
+        columns = LANG_COLUMNS[lang]
+        ws.append(columns)
+        for r in read_sheet(folder / f"{lang}.csv"):
+            ws.append([r.get(c, "") for c in columns])
+        grey, yellow = PatternFill("solid", fgColor="EEEEEE"), PatternFill("solid", fgColor="FFF8D6")
+        for j, c in enumerate(columns, 1):
+            letter = ws.cell(row=1, column=j).column_letter
+            ws.column_dimensions[letter].width = WIDTHS.get(c, 15)
+            ws.cell(row=1, column=j).font = Font(bold=True)
+            for i in range(2, ws.max_row + 1):
+                cell = ws.cell(row=i, column=j)
+                cell.alignment = Alignment(wrap_text=True, vertical="top",
+                                           horizontal="right" if lang == "he" and c in ("text", "example",
+                                                                                         "corrected") else None)
+                cell.fill = yellow if c in LANG_REVIEW else grey
+        status = columns.index("status") + 1
+        letter = ws.cell(row=1, column=status).column_letter
+        dv = DataValidation(type="list", formula1='"pending,approved,needs_change"', allow_blank=False)
+        ws.add_data_validation(dv)
+        dv.add(f"{letter}2:{letter}{ws.max_row}")
+        ws.freeze_panes = "B2"
+        ws.auto_filter.ref = ws.dimensions
+        if lang == "he":
+            ws.sheet_view.rightToLeft = True
+            info.sheet_view.rightToLeft = True
+        path = out / f"review-{lang}.xlsx"
+        wb.save(path)
+        paths.append(path)
+    return paths
+
+
 def approved_for_training(keys, path=SHEET):
     """True only if every key is approved, by a named reviewer, for its current
     text, with no correction pending. An empty list approves nothing."""
@@ -236,9 +607,27 @@ if __name__ == "__main__":
         print("wrote", len(export()), "rows to", SHEET)
     elif sys.argv[1:] == ["check"]:
         problems, counts = check()
+        problems += check_language_sheets()
         print(counts)
         for p in problems:
             print(p)
+        sys.exit(1 if problems else 0)
+    elif sys.argv[1:] == ["split"]:
+        rows = split()
+        print("wrote", ", ".join(f"{len(v)} rows to review/{k}.csv" for k, v in rows.items()))
+    elif sys.argv[1:2] == ["xlsx"] and len(sys.argv) == 3:
+        print("wrote", ", ".join(str(p) for p in write_xlsx(out=sys.argv[2])))
+    elif sys.argv[1:2] == ["import"] and len(sys.argv) == 5 and sys.argv[3] == "--lang" and sys.argv[4] in LANGS:
+        print(import_reviews(sys.argv[2], sys.argv[4]))
+        problems = merge()
+        for p in problems:
+            print(p)
+        sys.exit(1 if problems else 0)
+    elif sys.argv[1:] == ["merge"]:
+        problems = merge()
+        for p in problems:
+            print(p)
+        print("merged" if not problems else "nothing changed")
         sys.exit(1 if problems else 0)
     else:
         sys.exit(__doc__)
