@@ -124,6 +124,20 @@ at the commit in `commit.txt`. It checks:
 - `code.sha256` matches this checkout;
 - every reply line has its score fields (`passed`, `reason`, and `category`
   where the benchmark writes one; `category` and `flags` for free text);
+- every saved score is re-computed: each reply is scored again by this
+  checkout's frozen scorer and must have the same `passed`, `category` and
+  `reason`; each free-text reply must have the flags the flag rules give it;
+  each `truncated` flag must match its `prompt_tokens`; and every report's
+  score sections (v1 `eval`, `seen` and `prompts_over_context`, v2 `strict`
+  and `freetext`, v3 `numeric`) are rebuilt from the replies and must be
+  identical. `v1.json` must equal `v1/report.json`;
+- `v1/taught.json` holds the 2 taught prompts with their replies and pass
+  marks, and the report's `taught` line agrees with it;
+- `tokenizer.json` names the run's `tokenizer.model`, has vocabulary 6,000,
+  context 256 and reply budget 80, and for each language the item count, mean
+  and maximum prompt tokens, tokens per character and prompts over context
+  that the v1 replies' `prompt_tokens` give. The byte-fallback and unknown
+  shares need the tokenizer itself, so only their range (0 to 1) is checked;
 - each blind grading sheet has the columns `bench_v2_freetext.py` writes, is
   ungraded (no score, evidence, critical or failed checks), matches its
   private key row for row (case, run, reply hash), shows each case's frozen
@@ -134,8 +148,9 @@ at the commit in `commit.txt`. It checks:
 - each null-check file is exactly what this checkout's null check writes
   (every null, heuristic and reference entry), and the reference counts are
   the ones below.
-It does not check the scores. Otherwise, it lists each problem; send them with
-the results.
+Any score is a valid result: it checks that each score is the one the frozen
+scorer gives the saved reply, not that it is high. Otherwise, it lists each
+problem; send them with the results.
 
 ```text
 model/build/rescore-YYYYMMDD/

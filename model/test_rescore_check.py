@@ -11,7 +11,28 @@ CK, TK = "a" * 64, "b" * 64
 NULL = {v: rc.null_check_output(v) for v in ("v1", "v2", "v3")}
 
 
+def _reply(x, n, run):  # every other reply is the reference answer, so scores are not all zero
+    if n % 2 == 0:
+        return x["answer"] if "answer" in x else x["references"][0]
+    return f"reply {n} of {run}"
+
+
+def _write(path, rows):
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+
+
+def _dump(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+
 def build(out, runs=rc.RUNS, params=rc.PARAMETERS):
+    """A results folder as rescore.sh writes it: replies scored by the frozen scorers and
+    reports built from those scores, so only an edit can make them disagree."""
+    import bench_v2_freetext as ft
+    import benchmark as b1
+    import benchmark_v2 as b2
+    import benchmark_v3 as b3
+    import business_tasks as bt
     (out / "commit.txt").write_text(rc._head() + "\n")
     (out / "code.sha256").write_text("".join(f"{rc._sha256(rc.HERE / n)}  model/{n}\n" for n in rc.CODE))
     for v in ("v1", "v2", "v3"):  # the real output of this checkout's null checks
@@ -22,37 +43,69 @@ def build(out, runs=rc.RUNS, params=rc.PARAMETERS):
         for sub in ("v1", "v2", "v3"):
             (d / sub).mkdir(parents=True)
         (d / "files.sha256").write_text(f"{CK}  ck/{run}/aidal-best.pt\n{TK}  ck/{run}/tokenizer.model\n")
-        v1 = {"checkpoint": ckpt, "eval": {"passed": 0, "total": 240}, "seen": {"passed": 0, "total": 72}}
-        (d / "v1.json").write_text(json.dumps(v1))
-        (d / "v1/report.json").write_text(json.dumps(v1))
-        (d / "tokenizer.json").write_text(json.dumps({"tokenizer": TK, "by_language": {}}))
+        items, rows, replies = bt.eval_set(), [], {}
+        for n, x in enumerate(items):
+            reply, tokens = _reply(x, n, run), 20 + n % 7 + (300 if n == 1 else 0)
+            ok, why = b1.safe_score(x, reply)
+            replies[x["id"]] = reply
+            rows.append({"id": x["id"], "split": x["split"], "family": x["family"], "lang": x["lang"],
+                         "prompt_tokens": tokens, "truncated": tokens > 256, "stop": "eos", "passed": ok,
+                         "reason": why, "reply": reply})
+        _write(d / "v1/replies.jsonl", rows)
+        taught = [{"q": q, "reply": want if i == 0 else "no", "passed": i == 0} for i, (q, want) in enumerate(b1.TAUGHT)]
+        _dump(d / "v1/taught.json", taught)
+        v1 = dict(b1.score_replies(items, replies), checkpoint=ckpt,
+                  taught=f"1/{len(taught)} (taught word for word, not held out)",
+                  prompts_over_context={l: sum(r["truncated"] for r in rows if r["lang"] == l) for l in bt.LANGS})
+        _dump(d / "v1.json", v1)
+        _dump(d / "v1/report.json", v1)
+        by_language = {}
+        for lang in bt.LANGS:
+            mine = [(x, r) for x, r in zip(items, rows) if x["lang"] == lang]
+            tokens = [r["prompt_tokens"] for _, r in mine]
+            chars = sum(len(b1.PROMPT.format(q=x["q"])) for x, _ in mine)
+            by_language[lang] = {"items": len(mine), "mean_prompt_tokens": round(sum(tokens) / len(mine), 1),
+                                 "max_prompt_tokens": max(tokens), "tokens_per_character": round(sum(tokens) / chars, 3),
+                                 "byte_fallback_share": 0.01, "unknown_share": 0.0,
+                                 "prompts_over_context": sum(t > 256 for t in tokens),
+                                 "reference_answers_over_reply_budget": 0, "prompt_plus_reference_over_context": 1}
+        _dump(d / "tokenizer.json", {"tokenizer": f"ck/{run}/tokenizer.model", "vocab_size": 6000, "ctx": 256,
+                                     "reply_tokens": 80, "by_language": by_language})
         for lang in ("en", "he"):
-            (d / f"v2/report-{lang}.json").write_text(json.dumps({"checkpoint": ckpt, "strict": {"eval": {
-                "decisions": {"pairs": {"passed": 0, "total": 40}}, "numeric": {"passed": 0, "total": 80}}}}))
-            (d / f"v3/report-{lang}.json").write_text(json.dumps({"checkpoint": ckpt, "numeric": {
-                "pairs": {"passed": 0, "total": 48}, "items": {"passed": 0, "total": 96}}}))
-        for rel in rc.LINES:
-            frozen = {x["id"]: x for x in rc._frozen(rel)}
-            rows = []
-            for n, i in enumerate(rc.expected_ids(rel)):
-                row = {"id": i, "reply": f"reply {n} of {run}", "stop": "eos"}
-                if "freetext" in rel:
-                    row.update(category=frozen[i]["category"], flags=["flag"] if n % 3 == 0 else [])
-                else:
-                    row.update(passed=n % 2 == 0, reason="r", family=frozen[i].get("family"), split="eval",
-                               prompt_tokens=10, truncated=False)
-                    if "v1/" not in rel:
-                        row["category"] = "right" if n % 2 == 0 else "wrong"
-                    if "v3/" in rel:
-                        row.update(role=frozen[i]["role"], pair=frozen[i]["pair"], variant=frozen[i]["variant"])
-                rows.append(row)
-            (d / rel).write_text("".join(json.dumps(r) + "\n" for r in rows))
-    import bench_v2_freetext
+            items, rows, replies = b2.tasks.load(lang), [], {}
+            for n, x in enumerate(items):
+                reply = _reply(x, n, run)
+                ok, category, reason = b2.safe_score(x, reply)
+                replies[x["id"]] = reply
+                rows.append({"id": x["id"], "family": x["family"], "split": x["split"], "stop": "eos",
+                             "prompt_tokens": 300 if n == 3 else 30, "truncated": n == 3, "passed": ok, "category": category,
+                             "reason": reason, "reply": reply})
+            _write(d / f"v2/strict-{lang}.replies.jsonl", rows)
+            free = []
+            for n, case in enumerate(ft.load(lang)):
+                reply = f"reply {n} of {run}"
+                free.append({"id": case["id"], "category": case["category"], "stop": "eos",
+                             "flags": ft.flags(case, reply, "eos"), "reply": reply})
+            _write(d / f"v2/freetext-{lang}.replies.jsonl", free)
+            _dump(d / f"v2/report-{lang}.json", {"checkpoint": ckpt, "lang": lang,
+                                                "strict": b2.score_replies(items, replies),
+                                                "strict_prompts_over_context": 1, "freetext": {"replies": len(free)}})
+            items, rows, replies = b3.tasks.load(lang), [], {}
+            for n, x in enumerate(items):
+                reply = _reply(x, n, run)
+                ok, category, reason = b3.safe_score(x, reply)
+                replies[x["id"]] = reply
+                rows.append({"id": x["id"], "pair": x["pair"], "family": x["family"], "variant": x["variant"],
+                             "role": x["role"], "stop": "eos", "prompt_tokens": 40, "truncated": False,
+                             "passed": ok, "category": category, "reason": reason, "reply": reply})
+            _write(d / f"v3/numeric-{lang}.replies.jsonl", rows)
+            _dump(d / f"v3/report-{lang}.json", {"checkpoint": ckpt, "lang": lang,
+                                                "numeric": b3.score_replies(items, replies), "prompts_over_context": 0})
     import bench_v2_labels
     import bench_v3_labels
     last = out / runs[-1]
     for lang in ("en", "he"):  # the real writers, as rescore.sh calls them
-        bench_v2_freetext.sheet(lang, {r: out / r / f"v2/freetext-{lang}.replies.jsonl" for r in runs},
+        ft.sheet(lang, {r: out / r / f"v2/freetext-{lang}.replies.jsonl" for r in runs},
                                 out / f"grading-{lang}")
     bench_v2_labels.sample(last / "v2/strict-en.replies.jsonl", "en", 60, out / "label-sample-en.csv")
     bench_v3_labels.sample(last / "v3/numeric-en.replies.jsonl", 60, out / "label-sample-v3-en.csv")
@@ -86,6 +139,15 @@ class RescoreCheckTests(unittest.TestCase):
                 r.pop(k, None)
             r.update(set_ or {})
         path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+    def edit_json(self, rel, keys, value):
+        path = self.out / rel
+        data = json.loads(path.read_text(encoding="utf-8"))
+        node = data
+        for k in keys[:-1]:
+            node = node[k]
+        node[keys[-1]] = value(node[keys[-1]]) if callable(value) else value
+        path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
 
     def test_a_complete_folder_passes(self):
         self.assertEqual(rc.check(self.out), [])
@@ -144,6 +206,36 @@ class RescoreCheckTests(unittest.TestCase):
                 (self.out / "grading-en" / "sheet.csv").read_text(encoding="utf-8-sig").replace("reply ", "edited ", 1),
                 encoding="utf-8-sig"), "grading-en"),
             (lambda: (self.out / "commit.txt").write_text("main\n"), "commit"),
+            # GPT's inputs on 68cead7: taught.json deleted, a report total changed, reply scores
+            # falsified, a placeholder tokenizer report
+            (lambda: (self.out / "v8-b/v1/taught.json").unlink(), "taught.json"),
+            (lambda: self.edit_json("v8-b/v3/report-en.json", ("numeric", "pairs", "passed"), lambda v: v + 1),
+             "re-scoring"),
+            (lambda: self.edit_replies("v8-b/v3/numeric-en.replies.jsonl", set_={"passed": True, "reason": "ok"}),
+             "frozen scorer"),
+            (lambda: (self.out / "v8-b/tokenizer.json").write_text(json.dumps(
+                {"tokenizer": "placeholder", "by_language": {}})), "tokenizer.json"),
+            # the same, everywhere else a score or a count is saved
+            (lambda: self.edit_json("v8-a/v2/report-he.json", ("strict", "eval", "numeric", "passed"), lambda v: v + 1),
+             "re-scoring"),
+            (lambda: self.edit_json("v8-a/v1/report.json", ("eval", "by_language", "en", "passed"), lambda v: v + 1),
+             "re-scoring"),
+            (lambda: self.edit_json("v8-a/v1.json", ("seen", "passed"), lambda v: v + 1), "v1.json"),
+            (lambda: self.edit_json("v8-a/v1/report.json", ("taught",), "2/2 (taught word for word, not held out)"),
+             "taught"),
+            (lambda: self.edit_json("v7-c-sft/v1/report.json", ("prompts_over_context", "he"), 0), "re-scoring"),
+            (lambda: self.edit_json("v7-c-sft/v1/taught.json", (1, "passed"), True), "taught.json"),
+            (lambda: self.edit_replies("v7-c-sft/v1/replies.jsonl", set_={"reason": "made up"}), "frozen scorer"),
+            (lambda: self.edit_replies("v8-a/v2/strict-he.replies.jsonl", set_={"category": "right"}), "frozen scorer"),
+            (lambda: self.edit_replies("v8-b/v2/freetext-he.replies.jsonl", set_={"flags": ["made up"]}), "flags"),
+            (lambda: self.edit_json("v8-b/v2/report-en.json", ("freetext", "replies"), 0), "freetext"),
+            (lambda: self.edit_json("v8-b/v2/report-en.json", ("strict_prompts_over_context",), 0), "truncated"),
+            (lambda: self.edit_replies("v8-b/v3/numeric-he.replies.jsonl", set_={"truncated": True}), "truncated"),
+            (lambda: self.edit_json("v8-b/tokenizer.json", ("by_language", "he", "mean_prompt_tokens"), 1.0),
+             "tokenizer.json"),
+            (lambda: self.edit_json("v8-b/tokenizer.json", ("vocab_size",), 32000), "tokenizer.json"),
+            (lambda: self.edit_json("v8-b/tokenizer.json", ("by_language", "en", "unknown_share"), "none"),
+             "tokenizer.json"),
             (lambda: (self.out / "v3-null-check.json").write_text(json.dumps({"en: reference answers": "95/96"})),
              "96/96"),
         ]

@@ -6,8 +6,10 @@
 
 It checks files, replies against the frozen benchmark items, report contents,
 hashes (of the checkpoint, and of model/train.py and model/generate.py against
-this checkout at the commit the run used) and the null checks, not scores: any
-score is a valid result. Run it from a checkout of the commit in commit.txt. It prints "rescore output complete" and exits 0, or lists
+this checkout at the commit the run used) and the null checks. It re-scores
+every saved reply with the frozen scorers and rebuilds every report's score
+sections, which must match exactly: any score is a valid result, but only the
+one the scorer gives. Run it from a checkout of the commit in commit.txt. It prints "rescore output complete" and exits 0, or lists
 every problem and exits 1. Standard library only.
 """
 import argparse
@@ -221,6 +223,160 @@ def _csv_rows(path):
         return list(csv.DictReader(f))
 
 
+def _plain(data):
+    """A scorer's result as it reads back from a saved report (Counters and defaultdicts become dicts)."""
+    return json.loads(json.dumps(data, ensure_ascii=False))
+
+
+def _rows_by_id(path):
+    rows = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue  # reported with the line checks
+            if isinstance(row, dict) and isinstance(row.get("reply"), str):
+                rows[row.get("id")] = row
+    return rows
+
+
+def _rescored(d, rel, items, score, names, problems):
+    """Each saved score must be what the frozen scorer gives the saved reply, and each
+    truncation flag what its prompt length gives. Returns the replies by id."""
+    rows, wrong, cut = _rows_by_id(d / rel), [], []
+    for x in items:
+        r = rows.get(x["id"])
+        if r is None:
+            continue  # missing ids are reported with the line checks
+        if [r.get(n) for n in names] != list(score(x, r["reply"]))[:len(names)]:
+            wrong.append(x["id"])
+        if "prompt_tokens" in r and (not isinstance(r["prompt_tokens"], int)
+                                     or r.get("truncated") is not (r["prompt_tokens"] > CTX)):
+            cut.append(x["id"])
+    if wrong:
+        problems.append(f"{d.name}/{rel}: {len(wrong)} replies' {'/'.join(names)} are not what the frozen scorer "
+                        f"gives the saved reply (first: {wrong[0]})")
+    if cut:
+        problems.append(f"{d.name}/{rel}: {len(cut)} replies' truncated flag does not match prompt_tokens > {CTX} "
+                        f"(first: {cut[0]})")
+    return {i: r["reply"] for i, r in rows.items()}, rows
+
+
+def _same(problems, where, saved, fresh):
+    for key, value in _plain(fresh).items():
+        if not isinstance(saved, dict) or saved.get(key) != value:
+            problems.append(f"{where}: {key} is not what re-scoring the saved replies gives")
+
+
+TAUGHT_LINE = "{passed}/{total} (taught word for word, not held out)"  # benchmark.py run_checkpoint
+TOKENIZER_STATS = ("items", "mean_prompt_tokens", "max_prompt_tokens", "tokens_per_character", "byte_fallback_share",
+                   "unknown_share", "prompts_over_context", "reference_answers_over_reply_budget",
+                   "prompt_plus_reference_over_context")
+
+
+def _tokenizer_problems(d, tok, v1_items, v1_rows, problems):
+    """tokenizer.json is tokenizer_report.py on the v1 items. The counts and token lengths are
+    checked against the v1 replies' prompt_tokens (same prompts, same tokenizer); the byte
+    and unknown shares need the tokenizer itself, so only their range is checked."""
+    import benchmark as b1
+    where = f"{d.name}/tokenizer.json"
+    if not isinstance(tok, dict):
+        return
+    if not (isinstance(tok.get("tokenizer"), str) and Path(tok["tokenizer"]).name == "tokenizer.model"):
+        problems.append(f"{where}: tokenizer must be the path of the run's tokenizer.model")
+    for key, want in (("vocab_size", 6000), ("ctx", CTX), ("reply_tokens", 80)):
+        if tok.get(key) != want:
+            problems.append(f"{where}: {key} is {tok.get(key)!r}, expected {want}")
+    langs = sorted({x["lang"] for x in v1_items})
+    by_language = tok.get("by_language")
+    if not isinstance(by_language, dict) or sorted(by_language) != langs:
+        problems.append(f"{where}: by_language must hold exactly {', '.join(langs)}")
+        return
+    for lang in langs:
+        stats = by_language[lang]
+        if not isinstance(stats, dict) or sorted(stats) != sorted(TOKENIZER_STATS) or any(
+                isinstance(v, bool) or not isinstance(v, (int, float)) for v in stats.values()):
+            problems.append(f"{where}: {lang} must have the numbers {', '.join(TOKENIZER_STATS)}")
+            continue
+        mine = [x for x in v1_items if x["lang"] == lang]
+        tokens = [v1_rows[x["id"]].get("prompt_tokens") for x in mine if x["id"] in v1_rows]
+        if len(tokens) != len(mine) or not all(isinstance(t, int) for t in tokens):
+            continue  # the v1 reply problems are reported already
+        chars = sum(len(b1.PROMPT.format(q=x["q"])) for x in mine)
+        fresh = {"items": len(mine), "mean_prompt_tokens": round(sum(tokens) / len(mine), 1),
+                 "max_prompt_tokens": max(tokens), "tokens_per_character": round(sum(tokens) / chars, 3),
+                 "prompts_over_context": sum(t > CTX for t in tokens)}
+        for key, value in fresh.items():
+            if stats[key] != value:
+                problems.append(f"{where}: {lang} {key} is {stats[key]}, but the v1 replies' prompt_tokens give {value}")
+        for key in ("byte_fallback_share", "unknown_share"):
+            if not 0 <= stats[key] <= 1:
+                problems.append(f"{where}: {lang} {key} must be between 0 and 1")
+        for key in ("reference_answers_over_reply_budget", "prompt_plus_reference_over_context"):
+            if not (isinstance(stats[key], int) and 0 <= stats[key] <= len(mine)):
+                problems.append(f"{where}: {lang} {key} must be a count from 0 to {len(mine)}")
+
+
+def _score_problems(d, reports, problems):
+    """Re-score every saved reply with this checkout's frozen scorers and rebuild every
+    report section from those scores; the saved ones must match exactly. Scoring needs no
+    model, so nothing a report or a reply line says about a score is taken on trust."""
+    import bench_v2_freetext as ft
+    import benchmark as b1
+    import benchmark_v2 as b2
+    import benchmark_v3 as b3
+    run = d.name
+    items = b1.bt.eval_set()
+    replies, rows = _rescored(d, "v1/replies.jsonl", items, b1.safe_score, ("passed", "reason"), problems)
+    report = reports.get("v1/report.json")
+    if isinstance(report, dict):
+        _same(problems, f"{run}/v1/report.json", report, dict(b1.score_replies(items, replies), prompts_over_context={
+            lang: sum(rows[x["id"]].get("truncated") is True for x in items if x["lang"] == lang and x["id"] in rows)
+            for lang in b1.bt.LANGS}))
+        if reports.get("v1.json") is not None and reports["v1.json"] != report:
+            problems.append(f"{run}/v1.json must be what benchmark.py printed, the same as v1/report.json")
+    taught = _json(d / "v1/taught.json", problems)
+    if taught is not None:
+        if not (isinstance(taught, list) and len(taught) == len(b1.TAUGHT) and all(
+                isinstance(t, dict) and t.get("q") == q and isinstance(t.get("reply"), str)
+                and t.get("passed") is t["reply"].startswith(want) for t, (q, want) in zip(taught, b1.TAUGHT))):
+            problems.append(f"{run}/v1/taught.json: must be the {len(b1.TAUGHT)} taught prompts in order, each with "
+                            "its reply and passed = the reply starts with the taught answer")
+        elif isinstance(report, dict) and report.get("taught") != TAUGHT_LINE.format(
+                passed=sum(t["passed"] for t in taught), total=len(taught)):
+            problems.append(f"{run}/v1/report.json: taught is not what v1/taught.json gives")
+    _tokenizer_problems(d, reports.get("tokenizer.json"), items, rows, problems)
+    for lang in ("en", "he"):
+        items = b2.tasks.load(lang)
+        replies, rows = _rescored(d, f"v2/strict-{lang}.replies.jsonl", items, b2.safe_score,
+                                  ("passed", "category", "reason"), problems)
+        free = ft.load(lang)
+        free_rows = _rows_by_id(d / f"v2/freetext-{lang}.replies.jsonl")
+        wrong = [c["id"] for c in free if c["id"] in free_rows and (
+            free_rows[c["id"]].get("category") != c["category"]
+            or free_rows[c["id"]].get("flags") != ft.flags(c, free_rows[c["id"]]["reply"], free_rows[c["id"]].get("stop")))]
+        if wrong:
+            problems.append(f"{run}/v2/freetext-{lang}.replies.jsonl: {len(wrong)} replies' category or flags are not "
+                            f"what the frozen case and flag rules give (first: {wrong[0]})")
+        report = reports.get(f"v2/report-{lang}.json")
+        if isinstance(report, dict):
+            _same(problems, f"{run}/v2/report-{lang}.json", report, {"strict": b2.score_replies(items, replies),
+                                                                     "freetext": {"replies": len(free)}})
+            if report.get("strict_prompts_over_context") != sum(r.get("truncated") is True for r in rows.values()):
+                problems.append(f"{run}/v2/report-{lang}.json: strict_prompts_over_context is not the number of "
+                                "truncated strict replies")
+        items = b3.tasks.load(lang)
+        replies, rows = _rescored(d, f"v3/numeric-{lang}.replies.jsonl", items, b3.safe_score,
+                                  ("passed", "category", "reason"), problems)
+        report = reports.get(f"v3/report-{lang}.json")
+        if isinstance(report, dict):
+            _same(problems, f"{run}/v3/report-{lang}.json", report, {"numeric": b3.score_replies(items, replies)})
+            if report.get("prompts_over_context") != sum(r.get("truncated") is True for r in rows.values()):
+                problems.append(f"{run}/v3/report-{lang}.json: prompts_over_context is not the number of "
+                                "truncated replies")
+
+
 def check(out, runs=RUNS, parameters=PARAMETERS):
     out, problems = Path(out), []
     if not out.is_dir():
@@ -339,6 +495,7 @@ def check(out, runs=RUNS, parameters=PARAMETERS):
         for name in ("v1.json", "v1/report.json"):
             if (_get(reports.get(name), "eval", "total"), _get(reports.get(name), "seen", "total")) != (240, 72):
                 problems.append(f"{run}/{name}: expected 240 held-out and 72 seen items")
+        _score_problems(d, reports, problems)
 
     for lang in ("en", "he"):
         if not (out / f"grading-{lang}" / "key.json").exists():
