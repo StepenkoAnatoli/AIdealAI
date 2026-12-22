@@ -1,6 +1,6 @@
-# Blind adversarial review of benchmark v3 (round 3, 2026-12-22)
+# Blind adversarial review of benchmark v3 (rounds 3 and 4, 2026-12-22)
 
-A separate Claude agent wrote these files. It worked only from a written SPEC
+Separate Claude agents wrote these files, one per round. Each worked only from a written SPEC
 (the reply protocol, the allowed tools, the list of natural intermediate steps
 per question type), the questions with their answers, and `tools.py`. It never
 saw the scorer or the generator.
@@ -11,11 +11,18 @@ saw the scorer or the generator.
   means the reviewer judged that the label depends on how the SPEC is read.
 - `shortcuts.py`: the reviewer's shallow rules, each a guess from the question
   text alone.
+- `round4-cases.jsonl` and `round4-shortcuts.py`: round 4, by a new reviewer,
+  on the 48 items regenerated after round 3. Its SPEC wrote every rule out
+  and asked it to find correct routes missing from the step list
+  (`[missing_step]` in the reason).
+- `round4-SPEC.md`: exactly what the round 4 reviewer was given, besides the 48
+  items and `tools.py`.
 
 Score them with:
 
 ```sh
-python model/bench_v3_labels.py adversarial
+python model/bench_v3_labels.py adversarial          # round 3
+python model/bench_v3_labels.py adversarial round4
 ```
 
 That command scores only cases whose item's question is unchanged since the

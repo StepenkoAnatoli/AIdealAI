@@ -47,11 +47,16 @@ subtraction, is wrong. The headline is pairs with both items right.
   distractor.
 
 **Tool calls are judged by what they compute** ([bench_v3_math.py](bench_v3_math.py),
-[bench_v3_score.py](bench_v3_score.py)). The reply protocol is v2's, with three
+[bench_v3_score.py](bench_v3_score.py)). The reply protocol is v2's, with four
 additions:
 - Only spaces, tabs and line breaks may surround the object, so a no-break
   space, a byte-order mark or a direction mark is refused.
 - An exponent beyond 15 is refused even when the value is 0.
+- A tool call must also run as written in the runtime
+  (`tools.parse_and_execute`). There, a count written `9.0` or `9e0` is not a
+  whole number, so it fails; money may be written `290.0`. Answers are not
+  affected: `{"answer": {"value": 22.0, ...}}` equals 22. v2, which is frozen,
+  still converts `9.0` to 9.
 - A tool call may use only `calculate` or the question's own tool:
   `order_needed` for inventory, `gross_profit` for profit, `jobs_capacity` for
   capacity and `quote_total` for quotes.
@@ -74,7 +79,9 @@ eight random points near them. Three rules keep it strict:
     `math.quantities` and in the review sheet. Examples: the shortfall before
     stock set aside, the need plus the stock set aside, the payment plus the
     credit note, the part and the call-out fee together, the payment before
-    VAT, the subtotal before a call-out fee, all technician-hours used;
+    VAT, the subtotal before a call-out fee, all technician-hours used, the
+    hours of the teams or of the technicians present, the hours left after
+    booked jobs, the hours charged after a labour discount;
   - a constant (18, 0.18, 1.18, 100, 118, 60);
   - one of those multiplied or divided by a constant that fits what it is:
     money by the VAT factors, 100 or 118; minutes by 60; hours by 60; a
@@ -82,8 +89,9 @@ eight random points near them. Three rules keep it strict:
 
   The answer itself is never a reading, so 10 × 118 with 10 as "each payment
   ÷ 118" fails. Tool arguments take readings of their kind: hours for
-  `labour_hours`, counts for `need` and `workers`, both times in hours or both
-  in minutes for `jobs_capacity`. So subtotal × 118 ÷ 100, parts × 1.18 +
+  `labour_hours`, units for `need`, technicians or teams for `workers` (never a
+  number of jobs), both times in hours or both in minutes for
+  `jobs_capacity`. So subtotal × 118 ÷ 100, parts × 1.18 +
   labour × 1.18, shortfall + stock set aside, `order_needed(need + set aside,
   in stock)`, invoice − (payment + credit), the part and call-out fee as one
   line of `quote_total`, full capacity minus the absent technician's jobs, and
@@ -113,16 +121,19 @@ eight random points near them. Three rules keep it strict:
 
 | Labelled set | Rows | False acceptance | False rejection |
 | --- | ---: | --- | --- |
-| Constructed: answers by rule, tool calls by a metamorphic test | 4,576 (1,320 tool calls) | 0/2,560 (95% Wilson CI 0–0.15%), of which 264 tool calls | 0/2,016 (95% Wilson CI 0–0.19%), of which 1,056 tool calls |
-| Blind adversarial cases (round 3), clear-cut, on the 144 items whose question is unchanged since | 1,337 | 24/981, all right arithmetic (see below) | 0/356 |
-| The same, borderline (the reviewer marked them as depending on how the SPEC is read) | 41 | 7/7 | 20/34 |
+| Constructed: answers by rule, tool calls by a metamorphic test | 4,548 (1,292 tool calls) | 0/2,548 (95% Wilson CI 0–0.15%), of which 252 tool calls | 0/2,000 (95% Wilson CI 0–0.19%), of which 1,040 tool calls |
+| Blind review round 3, clear-cut, on the 144 items whose question is unchanged since | 1,337 | 24/981, all right arithmetic (see below) | 20/356, all counts written `9.0` (see below) |
+| Round 3, borderline (the reviewer marked them as depending on how the SPEC is read) | 41 | 7/7 | 20/34 |
+| Blind review round 4 (a new reviewer), clear-cut, on the 48 items regenerated after round 3 | 2,045 | 0/1,408 | 0/637 |
+| Round 4, borderline | 79 | 10/32, all the answer written with 16 or more digits | 0/47 |
 
 Both sets measure the scorer against a rule for which routes are correct.
 Neither can find a correct route that the rule and the reviewer both missed:
 an independent verification pass found four such routes (adding two stated
 amounts first).
 The constructed set never built them, and the reviewer labelled them wrong.
-They are now named steps.
+They are now named steps. Round 4's reviewer was asked to look for such
+routes. It found 24 cases of four kinds (below), now named steps too.
 
 **How the constructed rows are labelled.** The labels do not come from the
 scorer. Answer rows are labelled by rule. For tool calls, the labeler searches
@@ -141,8 +152,12 @@ generator code. A clarification to the SPEC listed the natural intermediate
 steps, so its labels follow that list. It wrote cases (2,038 in round 3, kept in
 [eval/v3/adversarial/](eval/v3/adversarial/) with its shallow rules), labelled
 them by exact arithmetic, and searched each item for tool calls that reach the
-answer by a wrong route. Three rounds found real problems, all fixed with a failing test
-first:
+answer by a wrong route. Round 4 used a new agent and a fuller SPEC
+(every rule written out, and the step list marked as possibly incomplete) on
+the 48 items regenerated after round 3: 2,124 cases, in
+`round4-cases.jsonl` with its rules in `round4-shortcuts.py`
+(`python model/bench_v3_labels.py adversarial round4`). The rounds found real
+problems, all fixed with a failing test first:
 
 - Readings that let contrived pieces cancel, which led to named intermediates
   instead of free combinations.
@@ -153,6 +168,12 @@ first:
 - Ambiguous wording: reserved stock, the break, VAT on costs, the refund.
 - Leaks: an answer equal to a stated number or a constant.
 - Grammar.
+- Round 4: correct routes missing from the step list. These are team-hours
+  or present technicians' hours ÷ job length, the hours left after booked jobs
+  ÷ job length, and the labour discount applied to the hours. A number of
+  jobs accepted as a number of technicians (`jobs_capacity(per, all hours,
+  hours used)`, which divides by zero when no job fits). Counts written
+  `31.0`, which the runtime refuses.
 
 What remains:
 - **Clear-cut acceptances.** The reviewer labelled all 24 "the arithmetic is
@@ -167,8 +188,19 @@ What remains:
   - six subtract the other payment or cost first, which became named steps at
     the same time;
   - one writes 22 with 16 digits, which is still exactly 22.
-- **Not reviewed again.** The reviewer did not re-run its cases for the 48
-  items regenerated after round 3. The constructed set covers them.
+- **Round 3's 20 clear-cut rejections** are all counts written `9.0` or
+  `3.6e1`. Round 3's SPEC said these convert to whole numbers. The runtime
+  refuses them, and v3 now follows the runtime, as round 4's SPEC says.
+- **Round 4's borderline acceptances** all write the exact answer with 16 or
+  more digits, such as `705.0000000000000`. My round 4 SPEC said more than 15
+  significant digits is refused, but the protocol never limited the digits of
+  a decimal, only its size. An extra digit can only make a value differ, so
+  this cannot accept a wrong answer.
+- **Round 4's item notes:**
+  - In the stock-above-need pair (`inventory:04`), any clamping rule gets both
+    items, as the clamped-answers limit below says.
+  - The work-in-pairs questions assume fixed teams for the day.
+  - The crew size ("one technician") is written in words, not as a number.
 
 **Run it** (CPU; [RESCORE.md](RESCORE.md) does all three existing checkpoints):
 
@@ -186,8 +218,9 @@ python model/bench_v3_labels.py sample REPLIES.jsonl --n 60 --out sheet.csv   # 
   fixed phrasing, numbers come in a fixed order, and the five distractor
   sentences are fixed. So a parser written from these templates scores every
   pair: the blind reviewer's `rule_template_keywords` scored 48 of 48 in both
-  languages in round 3 (the committed cases), and a rule that uses family keywords and the
-  number of numbers scores 30 of 48 on the frozen items. v3 measures reasoning only for a model that has not seen these
+  languages in round 3 (the committed cases), and round 4's reviewer's own
+  keyword rule scored 12 of 12 on its pairs. A rule that uses family keywords
+  and the number of numbers scores 30 of 48 on the frozen items. v3 measures reasoning only for a model that has not seen these
   templates. They are kept out of training by the review gate
   (`template_review.approved_for_training`, enforced by `test_datasets.py`).
   More phrasings, or human-written paraphrases of each question, would make

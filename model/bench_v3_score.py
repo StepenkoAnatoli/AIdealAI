@@ -27,7 +27,7 @@ from decimal import Decimal
 
 import bench_v3_math as M
 from bench_v2_protocol import ReplyError, is_number, parse
-from tools import SCHEMAS, execute, result_value
+from tools import SCHEMAS, execute, parse_and_execute, result_value
 
 _TASKS = {}
 # The tool each family's questions are about; calculate is allowed everywhere.
@@ -130,7 +130,13 @@ def score(item, reply):
         return False, e.kind, e.reason
     if kind == "decision":
         return False, "wrong_kind", "a decision where a number is needed"
-    return _tool(item, payload) if kind == "tool" else _answer(item, payload)
+    if kind == "tool":
+        try:  # the call must also run as the runtime reads it: 31.0 is not a whole number of units there
+            parse_and_execute(reply)
+        except (ValueError, KeyError, TypeError, ArithmeticError) as e:
+            return False, "schema", f"tools.py would reject the call as written: {e}"
+        return _tool(item, payload)
+    return _answer(item, payload)
 
 
 def safe_score(item, reply):

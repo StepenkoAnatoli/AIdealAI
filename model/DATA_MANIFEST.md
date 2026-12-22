@@ -133,8 +133,8 @@ string and each variant type's formula is listed in `review/templates.csv`, and
 `test_datasets.py` checks that no training script reaches this text, directly or
 through another module, unless it calls the approval gate. The labelled replies in
 `eval/v3/scorer-labels.jsonl` are generated and used only to measure the scorer.
-`eval/v3/adversarial/` holds the blind reviewer's round-3 cases and shallow rules,
-written by a separate Claude agent that did not see the scorer. They fall under
+`eval/v3/adversarial/` holds the blind reviewers' round-3 and round-4 cases and
+shallow rules, written by separate Claude agents that did not see the scorer. They fall under
 the same exception and are used only to measure the scorer.
 
 ## Benchmark v2 text (2026-12-22)

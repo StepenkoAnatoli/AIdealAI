@@ -36,7 +36,8 @@ A number in the call may stand for (its "readings"):
 The answer itself, or a quantity that is the same function as the answer, is
 never a reading: a call must compute the answer, not carry it (10 * 118 where
 10 is "each payment / 118"). Tool arguments take only readings of their kind
-(TOOL_KINDS): labour_hours takes hours, need and have take counts.
+(TOOL_KINDS): labour_hours takes hours, need and have take counts, workers
+takes people (technicians or teams), never a number of jobs.
 Nothing else. Free combinations of two quantities are not readings: they let
 contrived pieces cancel (need - reserved with available - reserved), as the
 blind adversarial review showed. A number that equals a quantity or a constant
@@ -59,11 +60,12 @@ SCALINGS = {("money", "*"): ("1.18", "0.18", "118", "100", "18"), ("money", "/")
 SCALED_KIND = {("money", "*"): "money", ("money", "/"): "money", ("rate", "*"): "rate", ("rate", "/"): "rate",
                ("minutes", "/"): "hours", ("hours", "*"): "minutes", ("percent", "/"): "factor"}
 CONSTANT_KIND = {"0.18": "factor", "1.18": "factor"}  # the others are plain numbers
+COUNT_KINDS = {"count", "people", "jobs"}  # whole numbers: units of stock, technicians or teams, jobs
 TOOL_KINDS = {"quote_total": {"parts": {"money"}, "labour_hours": {"hours"}, "labour_rate": {"rate"},
                               "vat_rate": {"factor"}},
               "gross_profit": {"price": {"money"}, "cost": {"money"}},
               "order_needed": {"need": {"count"}, "have": {"count"}},
-              "jobs_capacity": {"workers": {"count"}, "hours_each": {"hours", "minutes"},
+              "jobs_capacity": {"workers": {"people"}, "hours_each": {"hours", "minutes"},
                                 "job_hours": {"hours", "minutes"}}}  # both in hours or both in minutes
 _OPS = ("+", "-", "*", "/")
 
@@ -142,7 +144,7 @@ def _points(item):
             raise RuntimeError(f"{item['id']}: cannot sample its region")
         den = rng.choice((7, 11, 13, 17, 19, 23))
         kinds = item["math"].get("kinds", {})
-        env = {k: (Fraction(rng.randint(max(1, int(v / 2)), int(v * 3 / 2) + 1)) if kinds.get(k) == "count"
+        env = {k: (Fraction(rng.randint(max(1, int(v / 2)), int(v * 3 / 2) + 1)) if kinds.get(k) in COUNT_KINDS
                    else Fraction(rng.randint(int(v * den / 2), int(v * den * 3 / 2) + 1), den)) if v > 0 else v
                for k, v in base.items()}  # counts stay whole numbers, so floor(count) = count
         seed = f"{item['id']}#{len(points)}"

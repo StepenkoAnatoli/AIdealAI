@@ -215,7 +215,7 @@ class LabelTests(unittest.TestCase):
         import bench_v3_labels as labels
         r = labels.measure(labels.load())["v3_constructed"]
         self.assertEqual((r["rows"], r["false_acceptance"]["count"], r["false_rejection"]["count"]),
-                         (4576, "0/2560", "0/2016"))
+                         (4548, "0/2548", "0/2000"))
 
 
 class AdversarialReviewTests(unittest.TestCase):
@@ -430,7 +430,11 @@ class BlindReviewTests(unittest.TestCase):
         import bench_v3_labels as labels
         r = labels.adversarial()
         self.assertEqual((r["cases"], r["items_unchanged"]), (2038, 144))
-        self.assertEqual(r["clear_cut"], {"cases": 1337, "false_acceptance": "24/981", "false_rejection": "0/356"})
+        self.assertEqual(r["clear_cut"], {"cases": 1337, "false_acceptance": "24/981", "false_rejection": "20/356"})
+        # Round 3's SPEC said a count written 9.0 is converted; the runtime (tools.parse_and_execute) refuses it,
+        # and v3 now follows the runtime, as round 4's SPEC says. Those are the only clear-cut rejections.
+        for c in r["clear_cut_rejected"]:
+            self.assertRegex(c["reply"], r'"(need|workers|have)": (\d+\.0|[\d.]+[eE]\d)')  # 9.0 or 3.6e1
         self.assertEqual(r["borderline"], {"cases": 41, "false_acceptance": "7/7", "false_rejection": "20/34"})
 
     def test_every_clear_cut_acceptance_is_right_arithmetic_off_the_reviewers_list(self):
@@ -450,6 +454,83 @@ class BlindReviewTests(unittest.TestCase):
             if name not in ("rule_template_keywords", "rule_family_number_count",
                             "rule_template_keywords_no_distractor_filter"):
                 self.assertLessEqual(int(r["en"].split("/")[0]), 4, name)
+
+
+
+class RoundFourTests(unittest.TestCase):
+    """Findings of the blind review's round 4 (eval/v3/adversarial/round4-cases.jsonl); each failed first."""
+
+    def v(self, x, name):
+        return Fraction(x["values"][name])
+
+    def items_of(self, family, variant):
+        return [x for x in items() if x["family"] == family and x["variant"] == variant and x["role"] == "variant"]
+
+    def test_hours_based_routes_to_capacity_pass(self):
+        for variant, hours in (("pairs", lambda x: self.v(x, "teams") * self.v(x, "used")),
+                               ("absent", lambda x: self.v(x, "present") * self.v(x, "used")),
+                               ("booked", lambda x: self.v(x, "all_used") - self.v(x, "booked") * self.v(x, "job"))):
+            for x in self.items_of("capacity", variant):
+                reply = calc(hours(x), self.v(x, "job"), "/")
+                self.assertTrue(score(x, reply)[0], (x["id"], reply, score(x, reply)))
+
+    def test_the_labour_discount_applied_to_the_hours_passes(self):
+        for x in self.items_of("quote", "discount"):
+            hours = self.v(x, "hours") * (100 - self.v(x, "discount")) / 100
+            reply = json.dumps({"tool": "quote_total", "args": {
+                "parts": [float(self.v(x, "parts"))], "labour_hours": float(hours),
+                "labour_rate": float(self.v(x, "rate")), "vat_rate": 0.18}})
+            self.assertTrue(score(x, reply)[0], (x["id"], reply, score(x, reply)))
+
+    def test_jobs_per_technician_is_not_a_number_of_technicians(self):
+        tried = 0
+        for x in items():
+            if x["family"] != "capacity" or "all_used" not in x["values"] or x["variant"] == "break" and \
+                    x["role"] == "variant":
+                continue
+            if x["role"] == "variant" and x["variant"] != "break" and Fraction(x["gold"]["value"]) != \
+                    self.v(x, "workers") * self.v(x, "per"):
+                continue
+            reply = json.dumps({"tool": "jobs_capacity", "args": {
+                "workers": int(self.v(x, "per")), "hours_each": float(self.v(x, "all_used")),
+                "job_hours": float(self.v(x, "used"))}})
+            tried += 1
+            self.assertFalse(score(x, reply)[0], (x["id"], reply))
+        self.assertGreater(tried, 0)
+
+    def test_tool_arguments_must_run_as_the_runtime_reads_them(self):
+        x = first("inventory", "reserved", role="base")
+        need, have = int(self.v(x, "need")), int(self.v(x, "have"))
+        self.assertTrue(score(x, '{"tool": "order_needed", "args": {"need": %d, "have": %d}}' % (need, have))[0])
+        self.assertFalse(score(x, '{"tool": "order_needed", "args": {"need": %d.0, "have": %d}}' % (need, have))[0])
+        c = first("capacity", "booked", role="base")
+        args = c["tool"]["args"]
+        self.assertTrue(score(c, json.dumps({"tool": "jobs_capacity", "args": args}))[0])
+        self.assertFalse(score(c, '{"tool": "jobs_capacity", "args": {"workers": %se0, "hours_each": %s, "job_hours": %s}}'
+                               % (args["workers"], args["hours_each"], args["job_hours"]))[0])
+        q = first("quote", "callout", role="base")  # money may be written with a decimal point
+        a = dict(q["tool"]["args"], labour_rate=float(q["tool"]["args"]["labour_rate"]))
+        self.assertTrue(score(q, json.dumps({"tool": "quote_total", "args": a}))[0])
+
+    def test_round_four_figures(self):
+        import bench_v3_labels as labels
+        r = labels.adversarial("round4")
+        self.assertEqual((r["cases"], r["items_unchanged"]), (2124, 48))
+        self.assertEqual(r["clear_cut"], {"cases": 2045, "false_acceptance": "0/1408", "false_rejection": "0/637"})
+        self.assertEqual(r["borderline"], {"cases": 79, "false_acceptance": "10/32", "false_rejection": "0/47"})
+        self.assertEqual(r["shortcut_pairs"]["keywords"], {"en": "12/12", "he": "12/12"})
+
+    def test_round_four_borderline_acceptances_are_only_trailing_zeros(self):
+        import bench_v3_labels as labels
+        from bench_v3_score import score
+        all_items = {x["id"]: x for x in items()}
+        cases = labels.load(labels.ADVERSARIAL / "round4-cases.jsonl")
+        accepted = [c for c in cases if c["why"].startswith("BORDERLINE") and c["expected"] == "fail"
+                    and score(all_items[c["item"]], c["reply"])[0]]
+        self.assertEqual(len(accepted), 10)
+        for c in accepted:  # the value is exactly the answer; only the number of written digits differs
+            value = json.loads(c["reply"])["answer"]["value"]
+            self.assertEqual(Fraction(str(value)), Fraction(all_items[c["item"]]["gold"]["value"]))
 
 
 if __name__ == "__main__":

@@ -373,18 +373,24 @@ and v1 and v2 are frozen for reproducibility. Details in
   checked exactly at random points. Equivalent forms pass (subtotal × 118 ÷
   100); a lucky result, a distractor, a contrived reading or an ignored break
   fails.
-- **Scorer error on 4,576 constructed replies:** 0 of 2,560 that should fail
-  were accepted, and 0 of 2,016 correct ones rejected. Answers are labelled by
-  rule. The 1,320 tool calls are labelled by re-running each call on fresh
+- **Scorer error on 4,548 constructed replies:** 0 of 2,548 that should fail
+  were accepted, and 0 of 2,000 correct ones rejected. Answers are labelled by
+  rule. The 1,292 tool calls are labelled by re-running each call on fresh
   facts for the same question. These labels use the scorer's own rule for which
   steps are natural, so they check the scorer against that rule, not the rule
   itself.
-- **Blind adversarial review:** an agent without access to the scorer wrote
-  2,038 cases in its third round (`python model/bench_v3_labels.py adversarial`).
-  On the 1,337 clear-cut ones for unchanged items, the scorer rejected no reply
-  the reviewer labelled correct (0/356). It accepted 24 of 981 the reviewer
-  labelled wrong; for each, the reviewer itself noted the arithmetic is right
-  but the step was not on the list it was given.
+- **Blind adversarial review, rounds 3 and 4** (`python model/bench_v3_labels.py
+  adversarial [round4]`). Agents without access to the scorer wrote the cases.
+  - **Round 3:** 2,038 cases. On the 1,337 clear-cut ones for unchanged items,
+    the scorer accepted 24 of 981 that the reviewer labelled wrong. For each,
+    the reviewer itself noted the arithmetic is right but the step was not on
+    its list. It rejected 20 of 356 that the reviewer labelled correct, all
+    counts written `9.0`, which the runtime refuses.
+  - **Round 4:** a new reviewer, the 48 items regenerated after round 3, 2,124
+    cases. On the 2,045 clear-cut ones, the scorer accepted 0 of 1,408 that
+    should fail and rejected 0 of 637 correct ones. That was after fixing what
+    the reviewer found: four kinds of correct hours-based routes, jobs read as
+    technicians, and counts written `31.0`.
 - **An independent verification pass found four correct routes that both labelled sets had
   missed:** they add two stated amounts first, such as need plus stock set
   aside. They now pass.

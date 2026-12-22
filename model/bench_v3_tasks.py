@@ -188,15 +188,20 @@ def _capacity(vtype):
                         gold="workers * per", region=["hours - minutes / 60"],
                         tool=("jobs_capacity", {"workers": "workers", "hours_each": "left", "job_hours": "job"}))
         if vtype == "pairs":
-            return dict(fill=base, facts=base, quantities=[("teams", "floor(workers / 2)")] + per, gold="teams * per",
+            return dict(fill=base, facts=base, quantities=[("teams", "floor(workers / 2)")] + per
+                        + [("team_hours", "teams * used")], gold="teams * per",
                         region=[], tool=("jobs_capacity", {"workers": "teams", "hours_each": "hours", "job_hours": "job"}))
         if vtype == "absent":
             return dict(fill=base, facts=base, quantities=[("present", "workers - 1")] + per
-                        + [("full_capacity", "workers * per")], gold="present * per",
+                        + [("full_capacity", "workers * per"), ("present_hours", "present * used")],
+                        gold="present * per",
                         region=["workers - 1"],
                         tool=("jobs_capacity", {"workers": "present", "hours_each": "hours", "job_hours": "job"}))
         facts = dict(base, booked=f["booked"])  # booked
-        return dict(fill=facts, facts=facts, quantities=per + [("total", "workers * per")], gold="total - booked",
+        return dict(fill=facts, facts=facts, quantities=per + [("total", "workers * per"),
+                                                               ("booked_hours", "booked * job"),
+                                                               ("free_hours", "all_used - booked_hours")],
+                    gold="total - booked",
                     region=[], tool=("calculate", {"a": "total", "b": "booked", "op": "-"}))
     return sample, build
 
@@ -219,6 +224,7 @@ def _quote(vtype):
             facts = dict(base, discount=f["discount"])
             return dict(fill=facts, facts=facts,
                         quantities=labour + [("rate_paid", "rate * (100 - discount) / 100"),
+                                             ("hours_paid", "hours * (100 - discount) / 100"),
                                              ("labour_paid", "hours * rate_paid"), ("subtotal", "parts + labour_paid"),
                                              ("labour_discount", "labour - labour_paid"),
                                              ("subtotal_before_discount", "parts + labour")],
@@ -290,12 +296,15 @@ _KINDS = {
                                 "profit_before_labour", "charged", "discount_amount", "profit_before_discount", "kept",
                                 "profit_before_refund", "profit_before_parts", "cost_with_refund"], "money"),
                "discount": "percent"},
-    "capacity": {**dict.fromkeys(["workers", "booked", "per", "teams", "present", "total", "full_capacity"], "count"),
-                 **dict.fromkeys(["hours", "job", "used", "all_used", "left"], "hours"), "minutes": "minutes"},
+    "capacity": {**dict.fromkeys(["workers", "teams", "present"], "people"),
+                 **dict.fromkeys(["booked", "per", "total", "full_capacity"], "jobs"),
+                 **dict.fromkeys(["hours", "job", "used", "all_used", "left", "team_hours", "present_hours",
+                                  "booked_hours", "free_hours"], "hours"), "minutes": "minutes"},
     "quote": {**dict.fromkeys(["parts", "fee", "deposit", "labour", "subtotal", "labour_paid", "labour_discount",
                                "subtotal_before_discount", "subtotal_before_fee", "labour_vat", "subtotal_all", "total",
                                "parts_and_fee"],
-                              "money"), "hours": "hours", "rate": "rate", "rate_paid": "rate", "discount": "percent"},
+                              "money"), "hours": "hours", "hours_paid": "hours", "rate": "rate", "rate_paid": "rate",
+              "discount": "percent"},
     "instalments": {**dict.fromkeys(["total", "deposit", "fee", "each", "paid", "rest", "with_vat", "each_net", "due",
                                      "fee_each"], "money"), **dict.fromkeys(["months", "made", "payments_left"], "count")},
 }

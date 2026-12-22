@@ -19,7 +19,7 @@ blind review (eval/v3/adversarial/) checks the rule itself.
   python bench_v3_labels.py measure --cases FILE.jsonl   score external cases ({item, reply, expected})
   python bench_v3_labels.py sample RUN/numeric-en.replies.jsonl --n 60 --out sheet.csv
   python bench_v3_labels.py measure --human sheet.csv      after a person fills in the label column
-  python bench_v3_labels.py adversarial  the blind reviewer's round-3 cases and shallow rules
+  python bench_v3_labels.py adversarial [round4]   a blind review round's cases and shallow rules
 """
 import csv
 import collections
@@ -303,16 +303,22 @@ def external(path):
 ADVERSARIAL = tasks.HERE / "eval" / "v3" / "adversarial"
 
 
-def adversarial():
-    """Score the blind reviewer's round-3 cases on the items whose question is unchanged since, and run its
-    shallow rules on the frozen items. Its labels follow the SPEC it was given, so a case it marks as wrong
-    only because a route was not on that SPEC's list of natural steps counts here as a false acceptance."""
+ROUNDS = {"round3": ("round3-cases.jsonl", "shortcuts.py"),
+          "round4": ("round4-cases.jsonl", "round4-shortcuts.py")}
+
+
+def adversarial(round_name="round3"):
+    """Score a blind review round's cases on the items whose question is unchanged since that round, and run
+    its shallow rules on the pairs the round covered. Its labels follow the SPEC it was given, so a case it
+    marks as wrong only because a route was not on that SPEC's list of natural steps counts here as a false
+    acceptance, and one it marks [missing_step] pass is a route the list left out."""
     from bench_v3_score import score
+    cases_file, rules_file = ROUNDS[round_name]
     items = {x["id"]: x for lang in tasks.LANGS for x in tasks.load(lang)}
-    cases = load(ADVERSARIAL / "round3-cases.jsonl")
+    cases = load(ADVERSARIAL / cases_file)
     same = {i for i, x in items.items() if hashlib.sha256(x["q"].encode("utf-8")).hexdigest()
             in {c["q_sha256"] for c in cases if c["item"] == i}}
-    out = {"cases": len(cases), "items_unchanged": len(same), "clear_cut_accepted": []}
+    out = {"cases": len(cases), "items_unchanged": len(same), "clear_cut_accepted": [], "clear_cut_rejected": []}
     for name in ("clear_cut", "borderline"):
         part = [c for c in cases if c["item"] in same and c["why"].startswith("BORDERLINE") == (name == "borderline")]
         passed = [score(items[c["item"]], c["reply"])[0] for c in part]
@@ -322,22 +328,25 @@ def adversarial():
         out[name] = {"cases": len(part), "false_acceptance": f"{len(fa)}/{n_fail}",
                      "false_rejection": f"{len(fr)}/{len(part) - n_fail}"}
         if name == "clear_cut":
-            out["clear_cut_accepted"] = fa
-    spec = importlib.util.spec_from_file_location("v3_blind_shortcuts", ADVERSARIAL / "shortcuts.py")
+            out["clear_cut_accepted"], out["clear_cut_rejected"] = fa, fr
+    spec = importlib.util.spec_from_file_location(f"v3_blind_shortcuts_{round_name}", ADVERSARIAL / rules_file)
     rules = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rules)
+    pairs = {items[c["item"]]["pair"] for c in cases if c["item"] in items}
     out["shortcut_pairs"] = {}
     for name, rule in rules.RULES.items():
         right = collections.defaultdict(list)
         for x in items.values():
+            if x["pair"] not in pairs:
+                continue
             try:
                 guess = rule(x["q"])
             except Exception:  # a shallow rule that cannot parse a question makes no guess
                 guess = None
             right[(x["lang"], x["pair"])].append(guess is not None and
                                                  Fraction(repr(float(guess))) == Fraction(x["gold"]["value"]))
-        out["shortcut_pairs"][name] = {lang: f"{sum(all(v) for (l, _), v in right.items() if l == lang)}/48"
-                                       for lang in tasks.LANGS}
+        out["shortcut_pairs"][name] = {lang: f"{sum(all(v) for (l, _), v in right.items() if l == lang)}/"
+                                             f"{sum(1 for (l, _) in right if l == lang)}" for lang in tasks.LANGS}
     return out
 
 
@@ -384,8 +393,8 @@ if __name__ == "__main__":
         print(len(rows), "rows;", collections.Counter(r["label"] for r in rows))
     elif sys.argv[1:2] == ["sample"] and len(sys.argv) == 7 and sys.argv[3] == "--n" and sys.argv[5] == "--out":
         print("wrote", sample(sys.argv[2], int(sys.argv[4]), sys.argv[6]), "rows to", sys.argv[6])
-    elif sys.argv[1:] == ["adversarial"]:
-        print(json.dumps(adversarial(), indent=2, ensure_ascii=False))
+    elif sys.argv[1:2] == ["adversarial"] and len(sys.argv) <= 3:
+        print(json.dumps(adversarial(*sys.argv[2:3]), indent=2, ensure_ascii=False))
     elif sys.argv[1:2] == ["measure"]:
         rows = (external(sys.argv[3]) if sys.argv[2:3] == ["--cases"] else
                 human(sys.argv[3]) if sys.argv[2:3] == ["--human"] else load())
