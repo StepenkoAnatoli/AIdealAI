@@ -283,3 +283,11 @@ FineWeb. Validation loss still not comparable with v6 (corpus changed).
   results (17+25=42, 38+46=84, 93-28=65, 593+878=1471, quote total
   654.90 ILS). Identity/principles stayed plain text exact.
 - Calculator pattern works at 12.58M: model copies numbers, code computes.
+
+## Held-out benchmark v8-B vs v7-C (2026-12-22)
+
+`model/benchmark.py`, unseen numbers/shops, greedy, tool execution:
+- v8-B: arithmetic_tool **30/30**, quote_tool **1/20**,
+  business_sim_eval **30/40**, identity_principles 2/2.
+- v7-C: arithmetic 0/30, quote 0/20, business 5/40, identity 2/2.
+Arithmetic tool calls generalise; quote list-copying does not yet.
