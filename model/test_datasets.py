@@ -37,14 +37,14 @@ def imports(path):
             names.add(node.module)
     return names
 
-BENCHMARK_SIDE = {"benchmark.py", "benchmark_v2.py", "template_review.py", "tokenizer_report.py",
+BENCHMARK_SIDE = {"benchmark.py", "benchmark_v2.py", "benchmark_v3.py", "template_review.py", "tokenizer_report.py",
                   "audit_v8_benchmark.py", "business_templates.py", "business_tasks.py", "business_eval.py"}
 
 
 def training_entry_points():
     """Every script that is not part of a benchmark, the review gate or a test."""
     return [p for p in sorted(HERE.glob("*.py")) + sorted(HERE.glob("*.cjs"))
-            if p.name not in BENCHMARK_SIDE and not p.name.startswith(("test_", "bench_v2_"))]
+            if p.name not in BENCHMARK_SIDE and not p.name.startswith(("test_", "bench_v2_", "bench_v3_"))]
 
 
 def calls_the_gate(path):
@@ -108,7 +108,8 @@ class DatasetTests(unittest.TestCase):
         possible training entry point, so a new v9.py is checked too. One may use
         the text only if it calls template_review.approved_for_training."""
         unreviewed = {"business_templates", "business_tasks", "bench_v2_templates", "bench_v2_tasks",
-                      "bench_v2_freetext_cases", "bench_v2_freetext", "bench_v2_labels"}
+                      "bench_v2_freetext_cases", "bench_v2_freetext", "bench_v2_labels", "bench_v3_templates",
+                      "bench_v3_tasks", "bench_v3_labels"}
         others = training_entry_points()
         self.assertIn("train.py", {p.name for p in others})
         self.assertIn("business_sim_v8_legacy.py", {p.name for p in others})  # v8 training text
@@ -118,7 +119,7 @@ class DatasetTests(unittest.TestCase):
                 continue
             if path.suffix == ".py":
                 self.assertFalse(unreviewed & imports(path), path.name)
-            for marker in ("allow_unreviewed", "training_records", "eval/v2", "review/templates"):
+            for marker in ("allow_unreviewed", "training_records", "eval/v2", "eval/v3", "review/templates"):
                 self.assertNotIn(marker, text, path.name)
 
     def test_only_a_real_call_to_the_gate_counts(self):

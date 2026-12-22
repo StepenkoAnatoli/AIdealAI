@@ -35,6 +35,18 @@ def _text_hash(r):
     return hashlib.sha256((r["en"] + "\0" + r["he"]).encode("utf-8")).hexdigest()[:16]
 
 
+def _sketch(build, role):
+    """A v3 family's computation, from placeholder facts (the formula, not the numbers)."""
+    return build(_SKETCH_FACTS, role)
+
+
+_SKETCH_FACTS = {"have": 10, "need": 30, "reserved": 3, "incoming": 4, "have2": 40, "jobs": 3, "per": 20,
+                 "invoice": 900, "paid": 300, "credit": 50, "paid2": 100, "over": 1000, "price": 1000, "cost": 400,
+                 "cost2": 100, "discount": 10, "refund": 50, "workers": 5, "hours": 8, "job": 2, "minutes": 30,
+                 "booked": 2, "parts": 300, "rate": 200, "fee": 60, "deposit": 120, "months": 4, "total": 1200,
+                 "made": 1}
+
+
 def _rows():
     import bench_v2_freetext_cases as F
     import bench_v2_templates as V2
@@ -121,6 +133,22 @@ def _rows():
         "policy says the first is friendly); fee=0", "")
     add("v2.gold.overdue_reminder.not_due", gold,
         "send=false; amount=invoice amount; days_overdue=0; tone any; fee=0", "")
+    import bench_v3_tasks as V3T
+    import bench_v3_templates as V3
+    v3 = "benchmark v3 numeric pairs"
+    add("v3.format.numeric", v3, V3.NUMERIC_FORMAT["en"], V3.NUMERIC_FORMAT["he"])
+    for kind, text in V3.DISTRACTORS.items():
+        add(f"v3.distractor.{kind}", v3 + ": a number that does not matter", text["en"], text["he"])
+    for family, variants in V3.TEMPLATES.items():
+        for vtype, roles in variants.items():
+            for role, text in roles.items():
+                add(f"v3.{family}.{vtype}.{role}", v3, text["en"], text["he"])
+            build = V3T.FAMILIES[family](vtype)[1]
+            add(f"v3.gold.{family}.{vtype}", v3 + ": the right answer",
+                "; ".join(f"{role}: {build_role['gold']} where " +
+                          (", ".join(f"{n} = {e}" for n, e in build_role["quantities"]) or "nothing else")
+                          for role, build_role in (("base", _sketch(build, "base")), ("variant", _sketch(build, "variant")))),
+                "")
     for r in rows:
         r["text_sha256"] = _text_hash(r)
     return rows

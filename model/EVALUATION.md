@@ -6,10 +6,92 @@ It is model-agnostic: no Qwen weights, adapter, agent preset, proprietary-teache
 training output or paid evaluation API is imported. Aidal remains a transformer
 trained from scratch; other models are references for comparison.
 
-## Business benchmark v2 (2026-12-22)
+## Business benchmark v3 (2026-12-22): numeric reasoning
 
-Use v2 for new results. v1 (next section) is frozen so its results can be
-reproduced; the two are not comparable.
+v3 replaces v2's numeric track, which a rule that ignores the question
+("larger number minus smaller") could pass 34 of 80 items of. Use v3 for numeric
+results and v2's decision and free-text tracks for the rest. v1 and v2 are
+frozen (`test_benchmark_v1_frozen.py`, `test_benchmark_v2_frozen.py`); the three
+are not comparable.
+
+**Contrast pairs.** 48 pairs per language
+([bench_v3_tasks.py](bench_v3_tasks.py), [bench_v3_templates.py](bench_v3_templates.py)):
+six families, four variant types each, two pairs per type. A pair is two
+questions about the same facts. In the base question the usual one-step method
+is right; the variant adds or changes one detail so that method, or plain
+subtraction, is wrong. The headline is pairs with both items right.
+
+| Family | Variant types (what changes) |
+| --- | --- |
+| inventory | stock set aside for another job; a delivery arriving first; more in stock than needed (answer 0); per-job instead of total need |
+| balance | a credit note; paid more than invoiced (answer 0); two payments; invoice before VAT |
+| profit | price including VAT; a second cost; a discount; a refund |
+| capacity | a break; two-person jobs; one technician absent; jobs already booked |
+| quote | a labour discount; a call-out fee; parts priced with VAT; a deposit paid |
+| instalments | payments already made; a deposit first; total before VAT; a fee added |
+
+- **Irrelevant numbers:** half the pairs (both items) carry two sentences with
+  numbers that do not matter: a year, a job card number, kilometres, warranty
+  months, a phone extension. The generator checks that none can be read as a
+  quantity of the task.
+- **Subtraction is never the answer to a variant:** no difference of two
+  numbers in a variant question equals its answer.
+- **Multi-step:** most variants need two or three steps (VAT then subtraction,
+  a break then whole jobs, a discount then VAT).
+- **Exact:** every amount is exact to the cent and every value in an item is
+  distinct, so each number reads as one quantity.
+- **No leaks:** no answer equals a number its question states, and no value of
+  a task equals a constant used in these tasks (18, 0.18, 1.18, 100, 118, 60).
+- **Every number listed:** every number a question states is either a fact its
+  answer depends on or a listed distractor.
+
+**Tool calls are judged by what they compute** ([bench_v3_math.py](bench_v3_math.py),
+[bench_v3_score.py](bench_v3_score.py)). The reply protocol is v2's, with three
+additions:
+- Only spaces, tabs and line breaks may surround the object, so a no-break
+  space, a byte-order mark or a direction mark is refused.
+- An exponent beyond 15 is refused even when the value is 0.
+- A tool call may use only `calculate` or the question's own tool:
+  `order_needed` for inventory, `gross_profit` for profit, `jobs_capacity` for
+  capacity and `quote_total` for quotes.
+A tool call passes if it executes to the exact answer and, reading each of its
+numbers as a quantity of the task, computes the same function of the
+question's facts as the answer. Each item states its computation (facts, named
+intermediate quantities, gold formula, the situation's constraints). The test
+is exact: both sides are evaluated with fractions at the true facts and at
+eight random points near them. Three rules keep it strict:
+
+- **Integer division:** at the random points, floor is replaced by a random
+  whole-number function of its argument. Ignoring a break fails even when it
+  gives the same number for this question.
+- **Answers clamped at 0** must be computed by clamping the same shortage.
+  `order_needed(need, have)` passes; `order_needed(need, 60)` and `have - have`
+  do not.
+- **Allowed readings:** a number may stand for a named quantity, a constant
+  (18, 0.18, 1.18, 100, 118, 60), an operation between two different
+  quantities, or a quantity scaled by a constant. So subtotal × 118 ÷ 100,
+  parts × 1.18 + labour × 1.18, total × 100 ÷ 118 and workers × hours used ÷
+  job length all pass, and a call that uses a distractor or a lucky constant
+  fails.
+- **Natural reading first:** a number that equals a quantity or a constant is
+  read as that quantity or constant. In a two-job question, (24 − 18) + 24 is
+  one job's need plus the base shortfall, and it fails, even though 24 also
+  equals "total need minus one job".
+
+**Null check** (`python model/benchmark_v3.py null-check`, required to exit 0):
+
+- **Nulls:** 12 no-skill replies, including the pair partner's answer (the
+  shortcut a v2-trained model would take), a constant `calculate` call and
+  arithmetic on the first two numbers. Each scores 0 of 48 pairs in both
+  languages. Single items can still pass by chance: at most 8 of 96.
+- **Heuristics:** eight text-blind rules, given the right unit, also score 0 of
+  48 pairs. The best single-item score is 11 of 96, for "larger minus smaller".
+- **References:** reference answers and reference tool calls score 96 of 96.
+
+## Business benchmark v2 (2026-12-22, frozen; numeric track replaced by v3)
+
+v2's decision and free-text tracks remain current; for numeric results use v3.
+v2 is frozen like v1 (next section) so its results can be reproduced.
 
 **Two tracks, two languages, never added together.**
 

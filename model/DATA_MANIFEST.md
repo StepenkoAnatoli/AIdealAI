@@ -121,6 +121,18 @@ v8-A and v8-B were fine-tuned from v7-C. Whether the clause binds a model traine
 Apache-licensed redistribution is a legal question this manifest does not
 answer; decide it before publishing any of these weights.
 
+## Benchmark v3 text (2026-12-22)
+
+`bench_v3_templates.py` (numeric contrast-pair questions, distractor sentences and
+the answer format) was written by Claude at the owner's request; the Hebrew is not
+reviewed by a native speaker. `bench_v3_tasks.py` fills it with numbers from a
+fixed seed and the held-out shop, customer and part names of benchmark v1
+(`business_tasks.CONFIGS["eval"]`). Evaluation only: every string and each
+variant type's formula is listed in `review/templates.csv`, and
+`test_datasets.py` checks that no training script imports this text unless it
+calls the approval gate. The labelled replies in `eval/v3/scorer-labels.jsonl` are
+generated and used only to measure the scorer.
+
 ## Benchmark v2 text (2026-12-22)
 
 `bench_v2_templates.py` (decision pairs and format instructions) and

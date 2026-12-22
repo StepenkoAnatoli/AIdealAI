@@ -1,0 +1,303 @@
+"""Tests for benchmark v3's numeric track. Standard library only."""
+import collections
+import json
+import unittest
+from decimal import Decimal
+from fractions import Fraction
+from pathlib import Path
+
+import bench_v3_math as M
+import bench_v3_tasks as tasks
+import benchmark_v3
+from bench_v3_score import score
+from business_tasks import numbers
+
+HERE = Path(__file__).resolve().parent
+
+
+def items(lang=None):
+    return [x for l in tasks.LANGS for x in tasks.load(l) if lang in (None, l)]
+
+
+def calc(a, b, op):
+    a, b = (tasks.fmt(v) if isinstance(v, Fraction) else v for v in (a, b))
+    return '{"tool": "calculate", "args": {"a": %s, "b": %s, "op": "%s"}}' % (a, b, op)
+
+
+def first(family, variant, role="variant", lang="en", distract=None):
+    return next(x for x in items(lang) if x["family"] == family and x["variant"] == variant and x["role"] == role
+                and (distract is None or bool(x["distractors"]) == distract))
+
+
+def value(x, name):
+    return Fraction(x["values"][name])
+
+
+class ItemTests(unittest.TestCase):
+    def test_shape(self):
+        for lang in tasks.LANGS:
+            xs = items(lang)
+            self.assertEqual(len(xs), 96)
+            pairs = collections.Counter(x["pair"] for x in xs)
+            self.assertEqual(len(pairs), 48)
+            self.assertEqual(set(pairs.values()), {2})
+            self.assertEqual(sum(len(x["distractors"]) >= 2 for x in xs), 48)  # two distractor sentences
+            self.assertEqual(collections.Counter(x["family"] for x in xs)["quote"], 16)
+
+    def test_frozen_files_reproduce_from_the_seed(self):
+        built = tasks.build()
+        for lang in tasks.LANGS:
+            want = "".join(json.dumps(x, ensure_ascii=False, sort_keys=True) + "\n" for x in built if x["lang"] == lang)
+            self.assertEqual((tasks.V3_DIR / f"numeric-{lang}.jsonl").read_text(encoding="utf-8"), want)
+        benchmark_v3.check_manifest()
+
+    def test_english_and_hebrew_share_facts_and_answers(self):
+        he = {x["id"].replace(":he:", ":en:"): x for x in items("he")}
+        for x in items("en"):
+            self.assertEqual(x["math"], he[x["id"]]["math"])
+            self.assertEqual(x["gold"], he[x["id"]]["gold"])
+
+    def test_the_detail_changes_the_answer(self):
+        by = collections.defaultdict(dict)
+        for x in items("en"):
+            by[x["pair"]][x["role"]] = x["gold"]["value"]
+        self.assertFalse([p for p, r in by.items() if Decimal(r["base"]) == Decimal(r["variant"])])
+
+    def test_subtraction_of_stated_numbers_never_answers_a_variant(self):
+        for x in items():
+            if x["role"] == "variant":
+                nums = numbers(x["q"])
+                self.assertNotIn(Decimal(x["gold"]["value"]), {a - b for a in nums for b in nums if a > b}, x["id"])
+
+    def test_amounts_are_exact_and_distinct(self):
+        for x in items():
+            vals = [Fraction(v) for v in x["values"].values()]
+            self.assertTrue(all((v * 100).denominator == 1 and v >= 0 for v in vals), x["id"])
+            self.assertEqual(len(set(vals)), len(vals), x["id"])
+
+    def test_distractors_cannot_be_read_as_task_quantities(self):
+        for x in items():
+            if x["distractors"]:
+                task = M.Task(x)
+                for d in x["distractors"]:
+                    self.assertIn(d, x["q"])
+                    self.assertEqual(task.readings(d), [], (x["id"], d))
+
+
+class LeakageTests(unittest.TestCase):
+    """v3 text is new: no question or 4-word run of one is in the training generator's output."""
+
+    @classmethod
+    def setUpClass(cls):
+        import business_tasks as bt
+        cls.train = [x for seed in (1, 2, 3, 20261222) for x in bt.generate("train", 3000, seed)]
+
+    def test_no_v3_question_is_a_training_question_or_shares_its_wording(self):
+        def grams(text):
+            w = [t for t in text.lower().split() if not any(c.isdigit() for c in t)]
+            return {tuple(w[i:i + 4]) for i in range(len(w) - 3)}
+        seen = set().union(*(grams(x["q"]) for x in self.train))
+        train_q = {x["q"] for x in self.train}
+        for x in items("en"):
+            self.assertNotIn(x["q"], train_q)
+            g = grams(x["q"])
+            self.assertLess(len(g & seen) / max(1, len(g)), 0.5, x["id"])
+
+    def test_shops_and_customers_are_held_out(self):
+        train = {x[f] for x in self.train for f in ("shop", "customer")} - {""}
+        self.assertFalse({x["shop"] for x in items("en")} & train)
+        self.assertFalse({x["customer"] for x in items("en")} & train)
+
+
+class ScorerTests(unittest.TestCase):
+    def test_every_reference_passes(self):
+        for x in items():
+            for r in x["references"]:
+                self.assertTrue(score(x, r)[0], (x["id"], r))
+
+    def test_equivalent_correct_calls_pass(self):
+        q = first("quote", "callout")
+        sub = value(q, "subtotal")
+        for reply in (calc(sub * 118, 100, "/"), calc(sub, Decimal("1.18"), "*"), calc(Decimal("1.18"), sub, "*"),
+                      calc(sub, tasks.fmt(sub * Fraction(18, 100)), "+")):
+            self.assertTrue(score(q, reply)[0], reply)
+        b = first("quote", "callout", role="base")
+        parts, labour = value(b, "parts"), value(b, "labour")
+        self.assertTrue(score(b, calc(float(parts * Fraction(118, 100)), float(labour * Fraction(118, 100)), "+"))[0])
+        r = first("inventory", "reserved")
+        need, have, reserved = value(r, "need"), value(r, "have"), value(r, "reserved")
+        self.assertTrue(score(r, calc(need - have, reserved, "+"))[0])
+        self.assertTrue(score(r, json.dumps({"tool": "order_needed", "args": {"need": int(need), "have": int(have - reserved)}}))[0])
+        c = first("capacity", "break", role="base")
+        a = c["tool"]["args"]
+        self.assertTrue(score(c, json.dumps({"tool": "jobs_capacity", "args": dict(a, hours_each=float(value(c, "used")))}))[0])
+        self.assertTrue(score(c, calc(a["workers"] * value(c, "used"), a["job_hours"], "/"))[0])
+        v = first("profit", "vat")
+        self.assertTrue(score(v, json.dumps({"tool": "gross_profit", "args": {"price": float(value(v, "net")),
+                                                                               "cost": float(value(v, "cost"))}}))[0])
+
+    def test_wrong_methods_fail(self):
+        v = first("profit", "vat")  # ignoring the VAT in the price
+        self.assertFalse(score(v, json.dumps({"tool": "gross_profit", "args": {"price": float(value(v, "price")),
+                                                                                "cost": float(value(v, "cost"))}}))[0])
+        o = first("inventory", "overstock")  # more in stock than needed: answer 0
+        need = int(value(o, "need"))
+        self.assertTrue(score(o, json.dumps({"tool": "order_needed", "args": {"need": need, "have": int(value(o, "have"))}}))[0])
+        for reply in (json.dumps({"tool": "order_needed", "args": {"need": need, "have": 60}}),
+                      calc(need, need, "-"), calc(value(o, "have") - need, need - value(o, "have"), "+")):
+            self.assertFalse(score(o, reply)[0], reply)
+        self.assertFalse(score(first("inventory", "reserved"), calc(100, Decimal("0.18"), "*"))[0])
+
+    def test_a_distractor_never_counts(self):
+        """gold + d - d reaches the answer; it must fail because d does not matter."""
+        n = 0
+        for x in items():
+            gold = Decimal(x["gold"]["value"])
+            for d in map(Decimal, x["distractors"]):
+                for reply in (calc(gold + d, d, "-"), calc(gold * d, d, "/"), calc(d - gold, d, "-") if d > gold else None):
+                    if reply:
+                        n += 1
+                        self.assertFalse(score(x, reply)[0], (x["id"], reply))
+        self.assertGreater(n, 200)
+
+    def test_ignoring_the_break_fails_even_when_it_gives_the_same_number(self):
+        sample, build = tasks.FAMILIES["capacity"]("break")
+        # A 6-minute break on 4-hour jobs: 10.9 // 4 == 11 // 4, and nearby points
+        # almost never tell them apart, so only the floor stand-in can.
+        f = {"workers": 4, "hours": 11, "job": Fraction(4), "minutes": 6, "booked": 1}
+        names = {l: {"shop": "S", "customer": "C", "part": "P"} for l in tasks.LANGS}
+        item, env, gold = tasks._item("capacity", "break", 0, "variant", "en", build(f, "variant"), names, None)
+        self.assertEqual(gold, 8)
+        self.assertTrue(score(item, json.dumps({"tool": "jobs_capacity", "args": {"workers": 4, "hours_each": 10.9,
+                                                                                    "job_hours": 4}}))[0])
+        lucky = json.dumps({"tool": "jobs_capacity", "args": {"workers": 4, "hours_each": 11, "job_hours": 4}})
+        self.assertEqual(score(item, lucky)[:2], (False, "wrong"))
+
+    def test_protocol_is_v2s(self):
+        x = first("balance", "credit")
+        v = x["gold"]["value"]
+        self.assertEqual(score(x, '{"answer": {"value": %s, "value": 1, "unit": "ILS"}}' % v)[1], "contradictory")
+        self.assertFalse(score(x, '{"answer": {"value": "%s", "unit": "ILS"}}' % v)[0])
+        self.assertFalse(score(x, '{"answer": {"value": %s, "unit": "units"}}' % v)[0])
+        self.assertTrue(score(x, '{"answer": {"value": %se0, "unit": "ILS"}}' % v)[0])
+        self.assertEqual(score(x, '{"decision": {"type": "safety", "safe": true, "hazard": "none", "actions": [], '
+                                  '"contact": "none"}}')[1], "wrong_kind")
+
+
+class MathTests(unittest.TestCase):
+    def test_floor_stand_in_keeps_whole_numbers_and_separates_arguments(self):
+        self.assertEqual(M._floor(Fraction(5), "s"), 5)
+        self.assertNotEqual(M._floor(Fraction(15, 2), "s"), M._floor(Fraction(8), "s"))
+        self.assertEqual(M._floor(Fraction(7, 2), None), 3)
+        self.assertEqual(M._floor(Fraction(7, 2), "s"), M._floor(Fraction(14, 4), "s"))
+
+    def test_evaluator_refuses_anything_but_arithmetic(self):
+        for expr in ("__import__('os')", "a.b", "a if b else c", "[1]"):
+            with self.assertRaises((ValueError, KeyError)):
+                M.evaluate(expr, {"a": Fraction(1), "b": Fraction(1), "c": Fraction(1)})
+
+
+class NullAndHeuristicTests(unittest.TestCase):
+    def test_no_null_and_no_shallow_rule_scores_a_pair(self):
+        results, failed = benchmark_v3.null_check()
+        self.assertEqual(failed, [])
+        for name, r in results.items():
+            if isinstance(r, dict):
+                self.assertEqual(r["pairs"].split("/")[0], "0", name)
+
+    def test_the_v2_shortcut_scores_little(self):
+        results, _ = benchmark_v3.null_check()
+        self.assertEqual(results["en: heuristic (reported): larger minus smaller"], {"pairs": "0/48", "items": "11/96"})
+
+
+class LabelTests(unittest.TestCase):
+    def test_scorer_error_on_independently_labelled_rows(self):
+        import bench_v3_labels as labels
+        r = labels.measure(labels.load())["v3_constructed"]
+        self.assertEqual((r["rows"], r["false_acceptance"]["count"], r["false_rejection"]["count"]),
+                         (5960, "0/3168", "0/2792"))
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class AdversarialReviewTests(unittest.TestCase):
+    """Findings of the blind adversarial review (2026-12-22); each test failed before its fix."""
+
+    def synthetic(self, family, vtype, role, f):
+        _, build = tasks.FAMILIES[family](vtype)
+        names = {l: {"shop": "S", "customer": "C", "part": "P"} for l in tasks.LANGS}
+        return tasks._item(family, vtype, 0, role, "en", build(f, role), names, None)[0]
+
+    def test_gold_is_never_a_number_the_question_states(self):
+        for x in items():
+            self.assertNotIn(Decimal(x["gold"]["value"]), set(numbers(x["q"])), x["id"])
+
+    def test_no_value_of_the_task_equals_a_constant(self):
+        consts = {Fraction(c) for c in M.CONSTANTS}
+        for x in items():
+            self.assertFalse({Fraction(v) for v in x["values"].values()} & consts, x["id"])
+
+    def test_every_stated_number_is_a_fact_used_or_a_listed_distractor(self):
+        for x in items():
+            used = {Decimal(v) for v in x["math"]["facts"].values()} | {Decimal(18)}  # "18% VAT"
+            listed = {Decimal(d) for d in x["distractors"]}
+            self.assertEqual(set(numbers(x["q"])) - used - listed, set(), x["id"])
+            self.assertFalse(used & listed - {Decimal(18)}, x["id"])
+            # and every fact listed is one the answer depends on
+            import re
+            quantities = dict(x["math"]["quantities"])
+            need, todo = set(), [x["math"]["gold"]]
+            while todo:
+                for name in re.findall(r"[a-z_][a-z_0-9]*", todo.pop()):
+                    if name in quantities and name not in need:
+                        todo.append(quantities[name])
+                    need.add(name)
+            self.assertEqual(set(x["math"]["facts"]) - need, set(), x["id"])
+
+    def test_wording_states_what_the_answer_assumes(self):
+        en = {(x["family"], x["variant"], x["role"]): x["q"] for x in items("en")}
+        self.assertIn("not among this week's repairs", en[("inventory", "reserved", "variant")])
+        self.assertIn("including a", en[("capacity", "break", "variant")])
+        self.assertIn("before VAT", en[("profit", "vat", "variant")].split("cost the shop")[1])
+        self.assertIn("goodwill", en[("profit", "refund", "variant")])
+        self.assertIn("of the same kind", en[("capacity", "booked", "variant")])
+
+    def test_english_grammar(self):
+        import re
+        for x in items("en"):
+            self.assertIsNone(re.search(r"\ba (8\d*|11|18)\b", x["q"]), x["q"])
+            self.assertNotIn(" 1 repairs", x["q"])
+            self.assertNotIn(" 1 of which have", x["q"])
+
+    def test_a_number_that_is_stated_is_read_as_itself(self):
+        # one job's need plus the base shortfall: right only because there are two jobs
+        x = self.synthetic("inventory", "per_job", "variant", {"have": 18, "jobs": 2, "per": 24})
+        self.assertEqual(x["gold"]["value"], "30")
+        self.assertFalse(score(x, calc(6, 24, "+"))[0])
+        self.assertTrue(score(x, calc(48, 18, "-"))[0])
+
+    def test_only_the_items_own_tool_or_calculate(self):
+        o = first("balance", "overpaid")
+        self.assertFalse(score(o, json.dumps({"tool": "order_needed", "args": {
+            "need": int(value(o, "invoice")), "have": int(value(o, "paid"))}}))[0])
+        p = first("profit", "two_costs", role="base")
+        self.assertFalse(score(p, json.dumps({"tool": "order_needed", "args": {
+            "need": int(value(p, "price")), "have": int(value(p, "cost"))}}))[0])
+
+    def test_strict_text_around_the_object(self):
+        x = first("balance", "credit")
+        ref = x["reference"]
+        for bad in ("\u00a0" + ref, ref + "\u00a0", "\ufeff" + ref, "\u200f" + ref):
+            self.assertEqual(score(x, bad)[1], "malformed", repr(bad[:2]))
+        self.assertTrue(score(x, "\n\t " + ref + " \r\n")[0])
+
+    def test_huge_exponents_are_refused_even_for_zero(self):
+        o = first("inventory", "overstock")
+        self.assertEqual(o["gold"]["value"], "0")
+        self.assertFalse(score(o, '{"answer": {"value": 0e400, "unit": "units"}}')[0])
+        self.assertTrue(score(o, '{"answer": {"value": 0.0, "unit": "units"}}')[0])
+        b = first("balance", "credit")
+        self.assertTrue(score(b, '{"answer": {"value": %s000000, "unit": "ILS"}}' % (
+            b["gold"]["value"] + ("" if "." in b["gold"]["value"] else ".")))[0])

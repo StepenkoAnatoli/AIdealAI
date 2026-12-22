@@ -352,10 +352,32 @@ in [EVALUATION.md](EVALUATION.md#business-benchmark-v1-2026-12-22).
   trained on text filtered to English. A different score from the old benchmark
   is a property of the benchmark, not evidence that a model improved or regressed.
 
-## Benchmark v2 (2026-12-22)
+## Benchmark v3 (2026-12-22): numeric reasoning
 
-Benchmark v1 is frozen for reproducibility; v2 is what new results should use.
-Details in [EVALUATION.md](EVALUATION.md#business-benchmark-v2-2026-12-22).
+v3 replaces v2's numeric track. v2's decision and free-text tracks stay current,
+and v1 and v2 are frozen for reproducibility. Details in
+[EVALUATION.md](EVALUATION.md#business-benchmark-v3-2026-12-22-numeric-reasoning).
+
+- **Contrast pairs:** 48 per language. In each, a base question has the usual
+  one-step answer, and a variant changes one detail so that method, or plain
+  subtraction, is wrong. Half carry numbers that do not matter. Most variants
+  need several steps. The headline is pairs with both items right.
+- **No shortcut scores a pair:** 12 no-skill replies and 8 text-blind rules
+  each score 0 of 48 pairs. "Larger minus smaller", which passed 34 of 80 v2
+  numeric items, passes 11 of 96 v3 items and no pair.
+- **Tool calls are judged by what they compute:** a call passes if, reading its
+  numbers as quantities of the task, it is the same function of the facts as the
+  answer, checked exactly at random points. Equivalent forms pass (subtotal ×
+  118 ÷ 100); a lucky result, a distractor or an ignored break fails.
+- **Scorer error, on 5,910 replies labelled independently** (by re-running each
+  call on fresh facts for the same question): 0 of 3,086 that should fail
+  accepted, 0 of 2,824 correct ones rejected.
+
+## Benchmark v2 (2026-12-22, frozen)
+
+Benchmark v1 and v2 are frozen for reproducibility; v2's decision and free-text
+tracks are what new results should use, and v3 replaces its numeric track.
+Details in [EVALUATION.md](EVALUATION.md#business-benchmark-v2-2026-12-22-frozen-numeric-track-replaced-by-v3).
 
 - **Strict track:** one JSON object per reply, scored exactly: numeric answers
   with units or tool calls, and decisions as minimal pairs (the headline is pairs

@@ -103,13 +103,17 @@ class SummaryTests(unittest.TestCase):
             (tmp / "run" / "v1.json").write_text(json.dumps({"eval": {"groups": groups,
                                                                        "by_language": {"en": {"passed": 12, "total": 20}}}}))
             (tmp / "run" / "v2").mkdir()
+            (tmp / "run" / "v3").mkdir()
             cell = {"passed": 0, "total": 1}
             for lang in ("en", "he"):
                 (tmp / "run" / "v2" / f"report-{lang}.json").write_text(json.dumps({"strict": {
                     "eval": {"numeric": cell, "decisions": {"pairs": cell}}, "seen": {"numeric": cell}}}))
+                (tmp / "run" / "v3" / f"report-{lang}.json").write_text(json.dumps({"numeric": {
+                    "pairs": {"passed": 2, "total": 48}, "items": {"passed": 7, "total": 96}}}))
             out = subprocess.run([sys.executable, "-", str(tmp), "run"], input=code, capture_output=True,
                                  text=True, check=True).stdout
             en = next(line for line in out.splitlines() if line.startswith("run") and " en " in line)
+            self.assertIn("2/48", en)
             self.assertIn("3/10", en)
             self.assertIn("9/10", en)
             self.assertNotIn("12/20", en)
