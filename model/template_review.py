@@ -223,8 +223,8 @@ def check(path=SHEET):
         if _text_hash(r) != r["text_sha256"]:  # an approval covers the exported text only
             problems.append(f"{r['key']}: the en or he cell was edited in the sheet; put changes in "
                             "corrected_en or corrected_he and mark the row needs_change")
-        if status != "pending" and not (r.get("reviewer", "").strip() and r.get("date", "").strip()):
-            problems.append(f"{r['key']}: a {status} row needs reviewer and date")
+        if status != "pending" and not (_named(r.get("reviewer")) and r.get("date", "").strip()):
+            problems.append(f"{r['key']}: a {status} row needs a reviewer name and a date")
         if status == "needs_change" and not (r.get("corrected_en") or r.get("corrected_he") or r.get("notes")):
             problems.append(f"{r['key']}: needs_change without a correction or note")
         if status == "approved" and (r.get("corrected_en", "").strip() or r.get("corrected_he", "").strip()):
@@ -249,7 +249,7 @@ LANG_COLUMNS = {
 PLACEHOLDERS = {
     "shop": "a shop's name", "customer": "a customer's name", "part": "a spare part", "items": "a list of parts",
     "amount": "an amount in ILS", "total": "a total in ILS", "invoice": "an invoice amount in ILS",
-    "inv1": "an invoice amount in ILS", "inv2": "an invoice amount in ILS", "price": "a price in ILS",
+    "inv1": "an invoice number", "inv2": "an invoice number", "price": "a price in ILS",
     "cost": "a cost in ILS", "cost2": "a second cost in ILS", "paid": "an amount paid in ILS",
     "paid2": "a second payment in ILS", "credit": "a credit note in ILS", "refund": "a refund in ILS",
     "fee": "a fee in ILS", "deposit": "a deposit in ILS", "parts": "the price of that one part in ILS",
@@ -257,7 +257,7 @@ PLACEHOLDERS = {
     "profit": "a profit in ILS", "gross": "a total in ILS including VAT", "net": "an amount before VAT in ILS",
     "owed": "an amount still owed in ILS", "due": "when the invoice is or was due, as a phrase", "rate": "an hourly rate in ILS",
     "discount": "a discount in percent", "have": "units in stock", "need": "units needed",
-    "per": "units needed per repair", "order": "units to order", "reserved": "units set aside",
+    "per": "a count (see the example)", "order": "units to order", "reserved": "units set aside",
     "incoming": "units arriving", "avail": "units available", "workers": "a number of technicians",
     "hours": "a number of hours", "hours_each": "hours each technician works", "shift": "a shift length in hours",
     "job": "the length of one job in hours", "jobs": "a number of jobs", "booked": "jobs already booked",
@@ -270,6 +270,28 @@ PLACEHOLDERS = {
     "card": "a job card number (does not matter)", "km": "a distance in km (does not matter)",
     "warranty": "a warranty length in months (does not matter)", "ext": "a phone extension (does not matter)",
 }
+# Where one placeholder means different things in different template families (by key prefix).
+FAMILY_PLACEHOLDERS = {
+    ("v1.capacity", "per"): "complete jobs one technician can do in their hours",
+    ("v1.capacity_break", "per"): "complete jobs one technician can do in their hours",
+    ("v3.inventory", "per"): "units the booked repairs need in total",
+    ("v1.capacity_break", "avail"): "working hours each technician has after the break",
+    ("v1.duplicate_payment", "invoice"): "an invoice number",
+}
+
+
+def _describe(key, name):
+    family = ".".join(key.split(".")[:2])
+    return FAMILY_PLACEHOLDERS.get((family, name)) or PLACEHOLDERS.get(name, "a value the generator fills in")
+
+
+def _named(text):
+    """A reviewer name must have a letter or digit once invisible and formatting characters are taken out."""
+    import unicodedata
+    visible = "".join(c for c in (text or "") if unicodedata.category(c)[0] not in ("C", "Z"))
+    return any(unicodedata.category(c)[0] in ("L", "N") for c in visible)
+
+
 _POOLS = ("eval/aidal-business-eval-v1.jsonl", "eval/v2/strict-{lang}.jsonl", "eval/v2/freetext-{lang}.jsonl",
           "eval/v3/numeric-{lang}.jsonl")
 
@@ -389,8 +411,7 @@ def _build_lang_rows(lang):
         if not text.strip():
             continue
         names = re.findall(r"\{(\w+)\}", text)
-        legend = "; ".join(f"{{{n}}} = {PLACEHOLDERS.get(n, 'a value the generator fills in')}"
-                           for n in dict.fromkeys(names))
+        legend = "; ".join(f"{{{n}}} = {_describe(r['key'], n)}" for n in dict.fromkeys(names))
         row = {"key": r["key"], "kind": _kind(r["key"]), "used_in": r["used_in"], "text": text,
                "placeholders": legend, "example": sources.get(r["key"]) or _example(text, pool),
                # the Hebrew is reviewed against the English, so a change to either resets its review
@@ -456,8 +477,8 @@ def _language_problems(folder):
             if cur and (r.get("text_sha256") != cur["text_sha256"] or r.get("text") != cur["text"]
                         or r.get("english_for_reference", "") != cur.get("english_for_reference", "")):
                 problems.append(f"{where}: the text changed or was edited; put changes in 'corrected'")
-            if status != "pending" and not ((r.get("reviewer") or "").strip() and (r.get("date") or "").strip()):
-                problems.append(f"{where}: a {status} row needs reviewer and date")
+            if status != "pending" and not (_named(r.get("reviewer")) and (r.get("date") or "").strip()):
+                problems.append(f"{where}: a {status} row needs a reviewer name and a date")
             elif status != "pending" and not _is_date(r.get("date")):
                 problems.append(f"{where}: date must be a real date written YYYY-MM-DD")
             if status == "needs_change" and not ((r.get("corrected") or "").strip() or (r.get("notes") or "").strip()):
