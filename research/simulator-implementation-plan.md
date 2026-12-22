@@ -79,12 +79,13 @@ result reproducible.
 
 | Rule | How |
 | --- | --- |
-| **Money is exact** | Integer agorot (cents) in safe integers: JavaScript `Number` up to 2⁵³, Rust `i64`. Percentages are integer basis points, and division rounds by one written rule (half away from zero). No floats in accounting. |
-| **Randomness is keyed, not sequential** | Each draw is a hash of (seed, entity id, purpose, day), as `Generations.java` already does. So a plan that changes the order of events still gives each customer the same luck. The hash uses only 32-bit operations (`Math.imul` and `>>> 0` in JavaScript, `u32` wrapping in Rust), with published test vectors that both engines must reproduce. |
+| **Money is exact** | Integer agorot (cents) in safe integers: JavaScript `Number` up to 2⁵³, Rust `i64`. Percentages are integer basis points, and division rounds by one written rule (half away from zero). No floats in accounting. Every intermediate, products included, must pass `Number.isSafeInteger` in JavaScript and use `checked_*` arithmetic in Rust; either failing stops the run. |
+| **Randomness is keyed, not sequential** | Each draw is a hash of (seed, entity id, purpose, day), as `Generations.java` already does. So a plan that changes the order of events still gives each customer the same luck. The hash uses only 32-bit operations (`Math.imul` and `>>> 0` in JavaScript, `u32` wrapping in Rust), with published test vectors that both engines must reproduce. Key fields are absorbed one after another through the mix, not combined by XOR (XOR lets two different keys give the same luck). This replaces simulator-rust.md's "one stream per world", so a plan and its alternatives share the luck of each future. |
 | **Floats only where written down** | Sampling a distribution from a uniform draw uses a fixed formula on `f64`, with no fused multiply-add and no library function whose result can differ between platforms (`Math.exp`, `ln` and `pow` can). Where one is needed, a table or an integer approximation is part of the spec. |
-| **Event order is total** | Events sort by (time, kind priority, sequence number). Ties never depend on sort stability or hash-map order. Rust uses `Vec` and `BTreeMap`, never `HashMap` iteration. |
+| **Event order is total** | Events sort by (time, kind priority, sequence number). Ties never depend on sort stability or map order. Every collection is iterated in a defined id order in both languages (arrays indexed by id; never iteration over a JavaScript object's keys or a Rust `HashMap`). |
 | **Reductions have a fixed order** | Results are collected per world in world order, and totals are summed in that order. Parallel runs split by contiguous world ranges and write results back in order. |
-| **Output is canonical** | One line per world, then a SHA-256 over the lines, plus one digest per block of 1,000 worlds, as in the benchmark proposal. |
+| **Early stopping at fixed points** | The runner drops plans and stops only at the end of a 1,000-future block, from the results of all earlier blocks summed in order. A parallel run finishes whole blocks before deciding, so 1 and 8 workers evaluate the same futures and give the same digest. |
+| **Output is canonical** | One line per world, then a SHA-256 over the lines, plus one digest per block of 1,000 worlds, as in the benchmark proposal. Lines hold integers only (money in agorot, times in frames or seconds); a float that must be reported is written as its 64-bit pattern in hex, because JavaScript and Rust print floats differently. The engine's state hash each day, as simulator-rust.md proposes, is kept for debugging and is not part of the digest. |
 | **Versioned** | Engine version, trade file hash and scenario hash go into every result. |
 
 ## Order of work
@@ -96,11 +97,11 @@ week, L is several weeks), not measurements.
 | # | Milestone | What gets built | Gate | Size |
 | --- | --- | --- | --- | --- |
 | 0 | **Spec** (no code) | Two pages: engine rules, trade file schema, plan and action format (v2's strict JSON protocol), the keyed-hash algorithm with test vectors, the money rounding rule | Owner approves | S |
-| 1 | **JS reference engine** | `sim/core` (ES modules, no dependencies), an invented repair-shop trade file, the event log, the daily accounting check | 1. Money, stock and hours balance on 100,000 random futures. 2. The queue matches the M/M/c formulas in a configuration where they hold. 3. The same inputs give the same digest on Node 24 and in Chromium | M |
-| 2 | **Runner and report** | Paired-seed Monte Carlo, the three baselines, early dropping of losing plans, a break-my-business search (smallest shock that causes a cash crisis), a JSON and text report | Ladder step 2 from the proposal: on invented shops with hidden facts, it beats the simple rules, and its 80% ranges hold the truth 75–85% of the time | M |
+| 1 | **JS reference engine** | `sim/core` (ES modules, no dependencies), an invented repair-shop trade file, the event log, the daily accounting check | 1. Money, stock and hours balance exactly on 100,000 random futures. 2. In a configuration where the M/M/c formulas hold, the mean wait over 100,000 simulated customers is within 3% of the formula, with arrivals sampled by the spec's own integer method (the contract bans `exp` and `ln`). 3. The same inputs give the same digest on Node 24 and in Chromium | M |
+| 2 | **Runner and report** | Paired-seed Monte Carlo, the three baselines, early dropping of losing plans (at block ends), a break-my-business search (smallest shock that causes a cash crisis), a JSON and text report | Ladder step 2 from the proposal, on at least 300 invented shops with hidden facts: it beats the simple rules, and its 80% ranges hold the truth 75–85% of the time (a perfectly calibrated simulator passes 97.5% of the time at n = 300, and only 60% at n = 20) | M |
 | 3 | **Performance comparison, part A** (existing engine) | Build what `simulator-js-vs-rust-benchmark.md` describes, on `index.html`'s `simulate()`. That means the extracted reference, the parameterised engine, an optimised JavaScript version, and the line-by-line Rust port with Rayon and WebAssembly builds | Every implementation matches the reference digest, then the timings are recorded | M |
 | 4 | **Rust prototype of the business core** | `sim-rs/`: one crate with no dependencies in its core. Rayon, wasm-bindgen, JNI and PyO3 sit behind features. It ports milestone 1's engine | It reproduces the JavaScript digests on all milestone 1 and 2 workloads, on Linux x86-64 and Android arm64 | L |
-| 5 | **Performance comparison, part B** (business engine) | The same protocol on the business workloads below | The decision rule (next section) | S |
+| 5 | **Performance comparison, part B** (business engine) | An optimised JavaScript business engine (typed arrays, no allocation per day) beside the reference, then the same protocol on the business workloads below | The decision rule (next section) | M |
 | 6 | **Decision and integration** | Keep JavaScript, or switch the hot loop to Rust behind the same interface: a CLI, the browser (WebAssembly), Android (JNI) and Python (PyO3, for `model/`) | Owner decides from the milestone 3 and 5 results | M |
 | 7 | **Aidal in the loop** | Observation and action JSON for Aidal's own model, as in PR #19's evaluation design. Aidal reads questions and explains; code calculates | Evaluation-design gates: zero safety, legal and privacy violations; beats myopic play on long-term pairs | M |
 
@@ -123,10 +124,13 @@ with a bootstrap confidence interval.
 
 **Decision rule, set before running:** port the hot loop to Rust only if:
 - the lower bound of the 95% confidence interval of the JS/Rust time ratio is
-  at least 3 on B2 single-threaded, or on B4 at 8 workers; or Rust meets an
-  interactive target the owner names (for example B1 within one second on a
-  phone) where JavaScript does not;
-- and both engines pass the equivalence gate on every workload.
+  at least 3 on B2 single-threaded, or on B4 at 8 workers, against the better
+  of the two JavaScript engines; or Rust meets an interactive target the owner
+  names (for example B1 within one second on a phone) where JavaScript does not;
+- every engine passes the equivalence gate on every workload;
+- and the build and licence cost is acceptable (simulator-rust.md: the nightly
+  toolchain for WebAssembly threads, the 16 KB page flag on Android, UniFFI's
+  MPL-2.0 text shipped with the APK).
 Otherwise JavaScript stays and the comparison is re-run when the engine grows.
 
 The proposal timed a throwaway JavaScript day model at 59% of C's speed. That
@@ -154,7 +158,7 @@ toolchain runs `cargo test`, the cross-language digest test and `cargo deny`
 | Existing practice | In the new engine |
 | --- | --- |
 | Random events keyed to each person (`android/src/Generations.java`) | Keyed hash per (entity, purpose, day), shared test vectors |
-| A daily accounting check that throws (`simulate()` in `index.html`, `android/test/Systems.java`) | Money, stock and hours checked every simulated day, in both languages |
+| A daily food accounting check that throws (`simulate()` in `index.html`), and a yearly conservation test with a 1e-7 tolerance (`android/test/Systems.java`) | Money, stock and hours checked exactly every simulated day, in both languages |
 | Replays that use only what was known at the time (`world/REPLAY.md`) | The twelve-month replay (ladder step 4), once real records exist |
 | Comparing with simple rules and reporting losses | The baselines that run beside every plan |
 
