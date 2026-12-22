@@ -122,7 +122,9 @@ at the commit in `commit.txt`. It checks:
 - every reply file holds each frozen benchmark item exactly once, as JSON;
 - the reports have their fields, totals, checkpoint hashes, size and context;
 - `code.sha256` matches this checkout;
-- the null checks give the exact reference counts below.
+- each null-check file is exactly what this checkout's null check writes
+  (every null, heuristic and reference entry), and the reference counts are
+  the ones below.
 It does not check the scores. Otherwise, it lists each problem; send them with
 the results.
 

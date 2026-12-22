@@ -8,18 +8,14 @@ from pathlib import Path
 import rescore_check as rc
 
 CK, TK = "a" * 64, "b" * 64
+NULL = {v: rc.null_check_output(v) for v in ("v1", "v2", "v3")}
 
 
 def build(out, runs=rc.RUNS, params=rc.PARAMETERS):
     (out / "commit.txt").write_text(rc._head() + "\n")
     (out / "code.sha256").write_text("".join(f"{rc._sha256(rc.HERE / n)}  model/{n}\n" for n in rc.CODE))
-    (out / "v1-null-check.json").write_text(json.dumps({"reference answers (must be full marks)":
-                                                        {"eval": "240/240", "seen": "72/72"}}))
-    (out / "v2-null-check.json").write_text(json.dumps({f"{l}: reference replies": {"eval": "160/160", "seen": "20/20"}
-                                                        for l in ("en", "he")}))
-    v3 = {f"{l}: reference answers": "96/96" for l in ("en", "he")}
-    v3.update({f"{l}: null: empty": {"pairs": "0/48", "items": "0/96"} for l in ("en", "he")})
-    (out / "v3-null-check.json").write_text(json.dumps(v3))
+    for v in ("v1", "v2", "v3"):  # the real output of this checkout's null checks
+        (out / f"{v}-null-check.json").write_bytes(NULL[v])
     ckpt = {"sha256": CK, "tokenizer_sha256": TK, "parameters": params, "ctx": 256}
     for run in runs:
         d = out / run
@@ -79,6 +75,11 @@ class RescoreCheckTests(unittest.TestCase):
                                                                               "he: reference replies": {}})), "v2-null"),
             (lambda: (self.out / "v1-null-check.json").write_text(json.dumps(
                 {"reference answers (must be full marks)": {"eval": "1/1"}})), "v1-null"),
+            # GPT's input: reference answers only, no null baselines at all
+            (lambda: (self.out / "v3-null-check.json").write_text(json.dumps(
+                {"en: reference answers": "96/96", "he: reference answers": "96/96"})), "v3-null-check.json"),
+            (lambda: (self.out / "v2-null-check.json").write_bytes(
+                NULL["v2"].replace(b'"decision_items": "13/80"', b'"decision_items": "12/80"', 1)), "v2-null-check.json"),
             (lambda: (self.out / "v8-a/v2/report-en.json").unlink(), "missing"),
             (lambda: (self.out / "v7-c-sft/files.sha256").write_text(f"{'f' * 64}  x/aidal-best.pt\n{TK}  x/tokenizer.model\n"),
              "hash differs"),

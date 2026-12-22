@@ -12,6 +12,7 @@ every problem and exits 1. Standard library only.
 """
 import argparse
 import csv
+import functools
 import hashlib
 import json
 import re
@@ -44,6 +45,17 @@ def expected_ids(rel):
     """The question ids a reply file must answer, each once, from the frozen benchmark file."""
     lines = (HERE / FROZEN[rel]).read_text(encoding="utf-8").splitlines()
     return [json.loads(line)["id"] for line in lines if line.strip()]
+
+
+NULL_COMMANDS = {"v1": ["benchmark.py", "--null-check"], "v2": ["benchmark_v2.py", "null-check"],
+                 "v3": ["benchmark_v3.py", "null-check"]}
+
+
+@functools.lru_cache(maxsize=None)
+def null_check_output(version):
+    """What this checkout's null check prints, exactly as rescore.sh saves it. It takes about a second."""
+    cmd = [sys.executable, str(HERE / NULL_COMMANDS[version][0])] + NULL_COMMANDS[version][1:]
+    return subprocess.run(cmd, cwd=HERE.parent, capture_output=True, check=True).stdout
 
 
 def _get(d, *keys):
@@ -115,6 +127,17 @@ def check(out, runs=RUNS, parameters=PARAMETERS):
         elif got != _sha256(HERE / name):
             problems.append(f"code.sha256: model/{name} does not match this checkout")
 
+    for version in NULL_COMMANDS:  # every null, heuristic and reference entry, as this checkout computes them
+        path = out / f"{version}-null-check.json"
+        if path.exists():
+            try:
+                fresh = null_check_output(version)
+            except subprocess.CalledProcessError as e:
+                problems.append(f"this checkout's {version} null check failed: {e.stderr.decode()[-200:]}")
+                continue
+            if path.read_bytes() != fresh:
+                problems.append(f"{path.name} is not what this checkout's {version} null check writes "
+                                "(an entry is missing, extra or different)")
     v1 = _json(out / "v1-null-check.json", problems)
     if v1 is not None:
         if v1.get("reference answers (must be full marks)") != REFERENCES["v1"]:
