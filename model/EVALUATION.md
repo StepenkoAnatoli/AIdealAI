@@ -67,16 +67,24 @@ eight random points near them. Three rules keep it strict:
 - **Answers clamped at 0** must be computed by clamping the same shortage.
   `order_needed(need, have)` passes; `order_needed(need, 60)` and `have - have`
   do not.
-- **Allowed readings:** a number may stand for a named quantity, a constant
-  (18, 0.18, 1.18, 100, 118, 60), an operation between two different
-  quantities, or a quantity scaled by a constant. So subtotal × 118 ÷ 100,
-  parts × 1.18 + labour × 1.18, total × 100 ÷ 118 and workers × hours used ÷
-  job length all pass, and a call that uses a distractor or a lucky constant
-  fails.
+- **Allowed readings:** a number may stand for:
+  - a stated fact;
+  - a natural intermediate result of the question type, listed per item in
+    `math.quantities` and in the review sheet. Examples: the shortfall before
+    stock set aside, the payment before VAT, the subtotal before a call-out
+    fee, all technician-hours used;
+  - a constant (18, 0.18, 1.18, 100, 118, 60);
+  - one of those multiplied or divided by a constant.
+
+  So subtotal × 118 ÷ 100, parts × 1.18 + labour × 1.18, total × 100 ÷ 118,
+  shortfall + stock set aside, and all technician-hours ÷ job length all pass.
+  Free combinations of two quantities are not readings: they let contrived
+  pieces cancel, such as `order_needed(need − reserved, available − reserved)`,
+  which the blind review found.
 - **Natural reading first:** a number that equals a quantity or a constant is
-  read as that quantity or constant. In a two-job question, (24 − 18) + 24 is
-  one job's need plus the base shortfall, and it fails, even though 24 also
-  equals "total need minus one job".
+  read as that quantity or constant. If it equals several, any of them may be
+  meant. The generator rejects facts where a scaled reading of one quantity
+  equals a different one, such as a 90-minute break with a 1.5-hour repair.
 
 **Null check** (`python model/benchmark_v3.py null-check`, required to exit 0):
 
@@ -87,6 +95,53 @@ eight random points near them. Three rules keep it strict:
 - **Heuristics:** eight text-blind rules, given the right unit, also score 0 of
   48 pairs. The best single-item score is 11 of 96, for "larger minus smaller".
 - **References:** reference answers and reference tool calls score 96 of 96.
+
+**Measured scorer error** (`python model/bench_v3_labels.py measure`):
+
+| Labelled set | Rows | False acceptance | False rejection |
+| --- | ---: | --- | --- |
+| Constructed, labelled by a metamorphic test | 5,132 | 0/2,750 (95% CI 0–0.1%) | 0/2,382 (95% CI 0–0.2%) |
+
+**How the constructed rows are labelled.** The labels do not come from the
+scorer. Answer rows are labelled by rule. For tool calls, the labeler searches
+every call over the question's numbers, its intermediates, its distractors and
+the constants whose result equals the answer. Each such call is then rebuilt
+from the same quantities on eight fresh sets of facts for the same question,
+and it counts as correct only if it gives the new answer every time. That test
+shares only the plain arithmetic evaluator with the scorer's identity check,
+plus the SPEC rule for what a number may stand for. So the table checks the
+scorer against the SPEC, not the SPEC itself; the blind review below does that.
+
+**Run it** (CPU; [RESCORE.md](RESCORE.md) does all three existing checkpoints):
+
+```sh
+python model/benchmark_v3.py run CHECKPOINT_DIR --out model/build/bench-v3-NAME
+python model/benchmark_v3.py score REPLIES.jsonl --lang en      # saved replies, no torch
+python model/bench_v3_labels.py sample REPLIES.jsonl --n 60 --out sheet.csv   # for a person to label
+```
+
+**Limits.**
+
+- **No checkpoint has been scored on v3 yet**, and none was trained on its
+  format.
+- **A rule that knows the templates parses them.** Each variant type has one
+  fixed phrasing, numbers come in a fixed order, and the five distractor
+  sentences are fixed. So a parser written from these templates scores every
+  pair: the blind reviewer's `rule_template_keywords` scored 48 of 48 in both
+  languages. v3 measures reasoning only for a model that has not seen these
+  templates. They are kept out of training by the review gate
+  (`template_review.approved_for_training`, enforced by `test_datasets.py`).
+  More phrasings, or human-written paraphrases of each question, would make
+  such a parser harder to write.
+- **Clamped answers.** The two pairs where stock exceeds need, and the two
+  where the customer overpaid, test whether a model clamps at 0. A model that
+  always clamps answers both items correctly, as it should.
+- **Hebrew measures the tokenizer.** With the English-only stand-in tokenizer,
+  no Hebrew item fits the 256-token context with its reference reply (the
+  longest needs 670 tokens). Every English item fits, the longest with 16
+  tokens to spare.
+- **All v3 text is Claude-written and its Hebrew unreviewed.** It is listed for
+  review in `review/templates.csv`, with each variant type's formula.
 
 ## Business benchmark v2 (2026-12-22, frozen; numeric track replaced by v3)
 

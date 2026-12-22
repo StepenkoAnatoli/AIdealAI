@@ -25,18 +25,16 @@ Zippel style identity testing). Two rules keep this strict:
 - No two numbers in a call may be the same function (a - a, need = have).
 
 A number in the call may stand for (its "readings"):
-- a named quantity of the task, or a constant used in such tasks (18, 0.18,
-  1.18, 100, 118, 60);
-- one operation (+ - * /) between two different named quantities, such as
-  need - have before adding stock set aside;
-- a named quantity multiplied or divided by a constant, such as subtotal * 118
-  or price / 1.18.
-Nothing else: not a quantity combined with itself (have + have) and not a
-constant added or subtracted (need - 60), which would let almost any number be
-read as something. And a number that equals a quantity or a constant is read
-as that quantity or constant only: 24 that is the stated need per job is not
-also "total need minus one job" (the natural reading first, from the blind
-adversarial review). That covers forms such as subtotal * 118 / 100 or
+- a stated fact, or a named natural intermediate result of the question type
+  (each item lists them in math.quantities: the shortfall before stock set
+  aside, the payment before VAT, the subtotal before a call-out fee...), or a
+  constant used in such tasks (18, 0.18, 1.18, 100, 118, 60);
+- one of those multiplied or divided by a constant, such as subtotal * 118 or
+  price / 1.18.
+Nothing else. Free combinations of two quantities are not readings: they let
+contrived pieces cancel (need - reserved with available - reserved), as the
+blind adversarial review showed. A number that equals a quantity or a constant
+is read as that quantity or constant only (the natural reading first). That covers forms such as subtotal * 118 / 100 or
 parts * 1.18 + labour * 1.18, and nothing that uses a number the task does not
 contain. bench_v3_labels uses the same readings. Standard library only.
 """
@@ -140,10 +138,8 @@ def _with_quantities(item, env, seed):
 
 
 def combinations(atoms, consts):
-    """Pairs a reading may combine: two different quantities, or a quantity and
-    a constant in either order (for * and / only)."""
-    for x, y in itertools.permutations(atoms.items(), 2):
-        yield x, y
+    """Pairs a reading may combine: a quantity and a constant, in either order
+    (for * and / only)."""
     for x, c in itertools.product(atoms.items(), consts.items()):
         yield x, c
         yield c, x

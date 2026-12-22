@@ -72,16 +72,20 @@ def _inventory(vtype):
                         tool=("order_needed", {"need": "need", "have": "have"}))
         if vtype == "reserved":
             facts = {"have": f["have"], "need": f["need"], "reserved": f["reserved"]}
-            return dict(fill=facts, facts=facts, quantities=[("available", "have - reserved")],
+            return dict(fill=facts, facts=facts, quantities=[("available", "have - reserved"),
+                                                             ("shortfall_before", "need - have")],
                         gold="max(0, need - available)", region=["need - have + reserved", "have - reserved"],
                         tool=("order_needed", {"need": "need", "have": "available"}))
         if vtype == "incoming":
             facts = {"have": f["have"], "need": f["need"], "incoming": f["incoming"]}
-            return dict(fill=facts, facts=facts, quantities=[("stock", "have + incoming")],
+            return dict(fill=facts, facts=facts, quantities=[("stock", "have + incoming"),
+                                                             ("shortfall_before", "need - have"),
+                                                             ("need_after_delivery", "need - incoming")],
                         gold="max(0, need - stock)", region=["need - have - incoming"],
                         tool=("order_needed", {"need": "need", "have": "stock"}))
         facts = {"have": f["have2"], "need": f["need"]}  # overstock: more in stock than needed
-        return dict(fill=facts, facts=facts, quantities=[], gold="max(0, need - have)", region=["have - need"],
+        return dict(fill=facts, facts=facts, quantities=[("surplus", "have - need")], gold="max(0, need - have)",
+                    region=["have - need"],
                     tool=("order_needed", {"need": "need", "have": "have"}))
     return sample, build
 
@@ -101,19 +105,23 @@ def _balance(vtype):
                         tool=("calculate", {"a": "invoice", "b": "paid", "op": "-"}))
         if vtype == "credit":
             facts = dict(base, credit=f["credit"])
-            return dict(fill=facts, facts=facts, quantities=[("owed_before", "invoice - paid")],
+            return dict(fill=facts, facts=facts, quantities=[("owed_before", "invoice - paid"),
+                                                             ("invoice_after_credit", "invoice - credit")],
                         gold="invoice - paid - credit", region=["invoice - paid - credit"],
                         tool=("calculate", {"a": "owed_before", "b": "credit", "op": "-"}))
         if vtype == "overpaid":
             facts = {"invoice": f["invoice"], "paid": f["over"]}
-            return dict(fill=facts, facts=facts, quantities=[], gold="max(0, invoice - paid)",
+            return dict(fill=facts, facts=facts, quantities=[("overpaid_by", "paid - invoice")],
+                        gold="max(0, invoice - paid)",
                         region=["paid - invoice"], tool=None)
         if vtype == "two_payments":
             facts = dict(base, paid2=f["paid2"])
-            return dict(fill=facts, facts=facts, quantities=[("paid_total", "paid + paid2")],
+            return dict(fill=facts, facts=facts, quantities=[("paid_total", "paid + paid2"),
+                                                             ("owed_after_first", "invoice - paid")],
                         gold="invoice - paid_total", region=["invoice - paid - paid2"],
                         tool=("calculate", {"a": "invoice", "b": "paid_total", "op": "-"}))
-        return dict(fill=base, facts=base, quantities=[("with_vat", "invoice * 1.18")],  # vat
+        return dict(fill=base, facts=base, quantities=[("with_vat", "invoice * 1.18"),  # vat
+                                                       ("owed_before_vat", "invoice - paid")],
                     gold="with_vat - paid", region=["invoice * 1.18 - paid"],
                     tool=("calculate", {"a": "with_vat", "b": "paid", "op": "-"}))
     return sample, build
@@ -133,19 +141,25 @@ def _profit(vtype):
         if role == "base":
             return dict(fill=base, facts=base, quantities=[], gold="price - cost", region=["price - cost"], tool=tool)
         if vtype == "vat":
-            return dict(fill=base, facts=base, quantities=[("net", "price / 1.18")], gold="net - cost",
+            return dict(fill=base, facts=base, quantities=[("net", "price / 1.18"), ("vat_in_price", "price - net"),
+                                                           ("profit_with_vat", "price - cost")], gold="net - cost",
                         region=["price / 1.18 - cost"], tool=("gross_profit", {"price": "net", "cost": "cost"}))
         if vtype == "two_costs":
             facts = dict(base, cost2=f["cost2"])
-            return dict(fill=facts, facts=facts, quantities=[("costs", "cost + cost2")], gold="price - costs",
+            return dict(fill=facts, facts=facts, quantities=[("costs", "cost + cost2"),
+                                                             ("profit_before_labour", "price - cost")],
+                        gold="price - costs",
                         region=["price - cost - cost2"], tool=("gross_profit", {"price": "price", "cost": "costs"}))
         if vtype == "discount":
             facts = dict(base, discount=f["discount"])
-            return dict(fill=facts, facts=facts, quantities=[("charged", "price * (100 - discount) / 100")],
+            return dict(fill=facts, facts=facts, quantities=[("charged", "price * (100 - discount) / 100"),
+                                                             ("discount_amount", "price * discount / 100"),
+                                                             ("profit_before_discount", "price - cost")],
                         gold="charged - cost", region=["price * (100 - discount) / 100 - cost", "100 - discount"],
                         tool=("gross_profit", {"price": "charged", "cost": "cost"}))
         facts = dict(base, refund=f["refund"])  # refund
-        return dict(fill=facts, facts=facts, quantities=[("kept", "price - refund")], gold="kept - cost",
+        return dict(fill=facts, facts=facts, quantities=[("kept", "price - refund"),
+                                                         ("profit_before_refund", "price - cost")], gold="kept - cost",
                     region=["price - refund - cost"], tool=("gross_profit", {"price": "kept", "cost": "cost"}))
     return sample, build
 
@@ -158,14 +172,14 @@ def _capacity(vtype):
 
     def build(f, role):
         base = {"workers": f["workers"], "hours": f["hours"], "job": f["job"]}
-        per = [("per", "floor(hours / job)"), ("used", "per * job")]
+        per = [("per", "floor(hours / job)"), ("used", "per * job"), ("all_used", "workers * used")]
         if role == "base":
             return dict(fill=base, facts=base, quantities=per, gold="workers * per", region=[],
                         tool=("jobs_capacity", {"workers": "workers", "hours_each": "hours", "job_hours": "job"}))
         if vtype == "break":
             facts = dict(base, minutes=f["minutes"])
             return dict(fill=facts, facts=facts, quantities=[("left", "hours - minutes / 60"), ("per", "floor(left / job)"),
-                                                             ("used", "per * job")],
+                                                             ("used", "per * job"), ("all_used", "workers * used")],
                         gold="workers * per", region=["hours - minutes / 60"],
                         tool=("jobs_capacity", {"workers": "workers", "hours_each": "left", "job_hours": "job"}))
         if vtype == "pairs":
@@ -199,17 +213,21 @@ def _quote(vtype):
             facts = dict(base, discount=f["discount"])
             return dict(fill=facts, facts=facts,
                         quantities=labour + [("rate_paid", "rate * (100 - discount) / 100"),
-                                             ("labour_paid", "hours * rate_paid"), ("subtotal", "parts + labour_paid")],
+                                             ("labour_paid", "hours * rate_paid"), ("subtotal", "parts + labour_paid"),
+                                             ("labour_discount", "labour - labour_paid"),
+                                             ("subtotal_before_discount", "parts + labour")],
                         gold="subtotal * 1.18", region=["100 - discount"],
                         tool=("calculate", {"a": "subtotal", "b": 1.18, "op": "*"}))
         if vtype == "callout":
             facts = dict(base, fee=f["fee"])
-            return dict(fill=facts, facts=facts, quantities=labour + [("subtotal", "parts + labour + fee")],
+            return dict(fill=facts, facts=facts, quantities=labour + [("subtotal", "parts + labour + fee"),
+                                                                      ("subtotal_before_fee", "parts + labour")],
                         gold="subtotal * 1.18", region=[],
                         tool=("quote_total", {"parts": ["parts", "fee"], "labour_hours": "hours", "labour_rate": "rate",
                                               "vat_rate": 0.18}))
         if vtype == "parts_vat":
-            return dict(fill=base, facts=base, quantities=labour + [("labour_vat", "labour * 1.18")],
+            return dict(fill=base, facts=base, quantities=labour + [("labour_vat", "labour * 1.18"),
+                                                                    ("subtotal_all", "parts + labour")],
                         gold="parts + labour_vat", region=[],
                         tool=("calculate", {"a": "parts", "b": "labour_vat", "op": "+"}))
         facts = dict(base, deposit=f["deposit"])  # deposit
@@ -234,7 +252,8 @@ def _instalments(vtype):
                         tool=("calculate", {"a": "total", "b": "months", "op": "/"}))
         if vtype == "paid_some":
             facts = dict(base, made=f["made"])
-            return dict(fill=facts, facts=facts, quantities=[("each", "total / months"), ("paid", "made * each")],
+            return dict(fill=facts, facts=facts, quantities=[("each", "total / months"), ("paid", "made * each"),
+                                                             ("payments_left", "months - made")],
                         gold="total - paid", region=["months - made"],
                         tool=("calculate", {"a": "total", "b": "paid", "op": "-"}))
         if vtype == "deposit":
@@ -242,10 +261,12 @@ def _instalments(vtype):
             return dict(fill=facts, facts=facts, quantities=[("rest", "total - deposit")], gold="rest / months",
                         region=["total - deposit"], tool=("calculate", {"a": "rest", "b": "months", "op": "/"}))
         if vtype == "vat":
-            return dict(fill=base, facts=base, quantities=[("with_vat", "total * 1.18")], gold="with_vat / months",
+            return dict(fill=base, facts=base, quantities=[("with_vat", "total * 1.18"), ("each_net", "total / months")],
+                        gold="with_vat / months",
                         region=[], tool=("calculate", {"a": "with_vat", "b": "months", "op": "/"}))
         facts = dict(base, fee=f["fee"])  # fee
-        return dict(fill=facts, facts=facts, quantities=[("due", "total + fee")], gold="due / months", region=[],
+        return dict(fill=facts, facts=facts, quantities=[("due", "total + fee"), ("each_net", "total / months"),
+                                                         ("fee_each", "fee / months")], gold="due / months", region=[],
                     tool=("calculate", {"a": "due", "b": "months", "op": "/"}))
     return sample, build
 
@@ -340,6 +361,11 @@ def _ok(item, env, gold):
         return False
     if Decimal(item["gold"]["value"]) in set(numbers(item["q"])):  # the answer is never stated
         return False
+    if gold in {Fraction(c) for c in M.CONSTANTS}:  # nor a constant
+        return False
+    own = item["math"]["gold"].strip()
+    if gold in {v for k, v in env.items() if k != own}:  # nor another value of the task (paid = still owed)
+        return False
     if item["tool"]:
         try:
             got = result_value(item["tool"]["tool"], execute(item["tool"]))
@@ -352,7 +378,7 @@ def _ok(item, env, gold):
 
 def _pair(family, vtype, n, rng, names, kinds):
     sample, build = FAMILIES[family](vtype)
-    for _ in range(500):
+    for _ in range(2000):
         f = sample(rng)
         distract = (kinds, _distractor_values(rng)) if kinds else None
         comps = {role: build(f, role) for role in ("base", "variant")}
@@ -395,17 +421,21 @@ def _consistent(item):
     task = M.Task(item)
     if item["tool"] and task.explains(item["tool"]["tool"], item["tool"]["args"]) is None:
         return False
+    for v, readings in task.derived.items():  # a scaled reading must not look like another quantity
+        same = {vec for _, vec in task.atomic.get(v, [])}
+        if same and any(vec not in same for _, vec in readings):
+            return False
     names_values = {Fraction(v) for v in item["values"].values()}
     return all(not task.readings(d) and Fraction(d) not in names_values for d in item["distractors"])
 
 
 def build():
-    rng = random.Random(SEED)
     cfg = CONFIGS["eval"]
     out = []
     for family in FAMILIES:
         for vtype in T.TEMPLATES[family]:
             for k in range(PAIRS_PER_VARIANT):
+                rng = random.Random(f"{SEED}|{family}|{vtype}|{k}")  # one stream per pair
                 n = len([x for x in out if x["family"] == family and x["lang"] == "en"]) // 2
                 part = cfg["parts"][rng.randrange(len(cfg["parts"]))]
                 shop, cust = rng.randrange(len(cfg["shops"]["en"])), rng.randrange(len(cfg["customers"]["en"]))

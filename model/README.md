@@ -366,12 +366,14 @@ and v1 and v2 are frozen for reproducibility. Details in
   each score 0 of 48 pairs. "Larger minus smaller", which passed 34 of 80 v2
   numeric items, passes 11 of 96 v3 items and no pair.
 - **Tool calls are judged by what they compute:** a call passes if, reading its
-  numbers as quantities of the task, it is the same function of the facts as the
-  answer, checked exactly at random points. Equivalent forms pass (subtotal ×
-  118 ÷ 100); a lucky result, a distractor or an ignored break fails.
-- **Scorer error, on 5,910 replies labelled independently** (by re-running each
-  call on fresh facts for the same question): 0 of 3,086 that should fail
-  accepted, 0 of 2,824 correct ones rejected.
+  numbers as stated facts, natural intermediate results or constants (or those
+  scaled by a constant), it is the same function of the facts as the answer,
+  checked exactly at random points. Equivalent forms pass (subtotal × 118 ÷
+  100); a lucky result, a distractor, a contrived reading or an ignored break
+  fails.
+- **Scorer error, on 5,132 replies labelled independently** (by re-running each
+  call on fresh facts for the same question): 0 of 2,750 that should fail
+  accepted, 0 of 2,382 correct ones rejected.
 
 ## Benchmark v2 (2026-12-22, frozen)
 

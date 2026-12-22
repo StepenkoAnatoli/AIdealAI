@@ -215,7 +215,7 @@ class LabelTests(unittest.TestCase):
         import bench_v3_labels as labels
         r = labels.measure(labels.load())["v3_constructed"]
         self.assertEqual((r["rows"], r["false_acceptance"]["count"], r["false_rejection"]["count"]),
-                         (5960, "0/3168", "0/2792"))
+                         (5132, "0/2750", "0/2382"))
 
 
 if __name__ == "__main__":
