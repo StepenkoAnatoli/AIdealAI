@@ -15,7 +15,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from business_sim import generate  # noqa: E402
+from business_sim_v8_legacy import generate  # noqa: E402  (historical; see its notice)
 
 
 def arithmetic(rng, n):
