@@ -32,13 +32,19 @@ def build(out, runs=rc.RUNS, params=rc.PARAMETERS):
             (d / f"v3/report-{lang}.json").write_text(json.dumps({"checkpoint": ckpt, "numeric": {
                 "pairs": {"passed": 0, "total": 48}, "items": {"passed": 0, "total": 96}}}))
         for rel in rc.LINES:
-            (d / rel).write_text("".join(json.dumps({"id": i, "reply": ""}) + "\n" for i in rc.expected_ids(rel)))
-    for lang in ("en", "he"):
-        (out / f"grading-{lang}").mkdir()
-        (out / f"grading-{lang}" / "key.json").write_text("{}")
-        (out / f"grading-{lang}" / "sheet.csv").write_text("row\n" + "x\n" * (30 * len(runs)), encoding="utf-8-sig")
-    for name in ("label-sample-en.csv", "label-sample-v3-en.csv"):
-        (out / name).write_text("id\n" + "x\n" * 60, encoding="utf-8-sig")
+            frozen = {x["id"]: x for x in rc._frozen(rel)}
+            (d / rel).write_text("".join(json.dumps({"id": i, "reply": f"reply {n} of {run}", "passed": n % 2 == 0,
+                                                     "family": frozen[i].get("family"), "role": frozen[i].get("role")})
+                                         + "\n" for n, i in enumerate(rc.expected_ids(rel))))
+    import bench_v2_freetext
+    import bench_v2_labels
+    import bench_v3_labels
+    last = out / runs[-1]
+    for lang in ("en", "he"):  # the real writers, as rescore.sh calls them
+        bench_v2_freetext.sheet(lang, {r: out / r / f"v2/freetext-{lang}.replies.jsonl" for r in runs},
+                                out / f"grading-{lang}")
+    bench_v2_labels.sample(last / "v2/strict-en.replies.jsonl", "en", 60, out / "label-sample-en.csv")
+    bench_v3_labels.sample(last / "v3/numeric-en.replies.jsonl", 60, out / "label-sample-v3-en.csv")
 
 
 class RescoreCheckTests(unittest.TestCase):
@@ -85,6 +91,18 @@ class RescoreCheckTests(unittest.TestCase):
              "hash differs"),
             (lambda: (self.out / "v8-b" / "aidal-best.pt").write_text("w"), "weights"),
             (lambda: (self.out / "grading-he" / "key.json").unlink(), "key.json"),
+            # GPT's inputs: an empty key, a sheet of placeholder rows, a label sample of placeholder rows
+            (lambda: (self.out / "grading-en" / "key.json").write_text("{}"), "grading-en"),
+            (lambda: (self.out / "grading-he" / "sheet.csv").write_text("row\n" + "x\n" * 90, encoding="utf-8-sig"),
+             "grading-he"),
+            (lambda: (self.out / "label-sample-en.csv").write_text("id\n" + "x\n" * 60, encoding="utf-8-sig"),
+             "label-sample-en.csv"),
+            (lambda: (self.out / "label-sample-v3-en.csv").write_text(
+                (self.out / "label-sample-v3-en.csv").read_text(encoding="utf-8-sig").replace("reply ", "edited ", 1),
+                encoding="utf-8-sig"), "label-sample-v3-en.csv"),
+            (lambda: (self.out / "grading-en" / "sheet.csv").write_text(
+                (self.out / "grading-en" / "sheet.csv").read_text(encoding="utf-8-sig").replace("reply ", "edited ", 1),
+                encoding="utf-8-sig"), "grading-en"),
             (lambda: (self.out / "commit.txt").write_text("main\n"), "commit"),
             (lambda: (self.out / "v3-null-check.json").write_text(json.dumps({"en: reference answers": "95/96"})),
              "96/96"),

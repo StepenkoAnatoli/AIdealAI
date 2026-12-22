@@ -122,6 +122,11 @@ at the commit in `commit.txt`. It checks:
 - every reply file holds each frozen benchmark item exactly once, as JSON;
 - the reports have their fields, totals, checkpoint hashes, size and context;
 - `code.sha256` matches this checkout;
+- each blind grading sheet has the columns `bench_v2_freetext.py` writes, is
+  ungraded, matches its private key row for row (case, run, reply hash), and
+  holds each run's 30 free-text replies exactly once;
+- each label sample has the sampler's columns, 60 different frozen items with
+  their frozen question and answer, the last run's reply, and no labels yet;
 - each null-check file is exactly what this checkout's null check writes
   (every null, heuristic and reference entry), and the reference counts are
   the ones below.

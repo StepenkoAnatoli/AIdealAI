@@ -41,10 +41,113 @@ def _head():
         return ""
 
 
+def _frozen(rel):
+    lines = (HERE / FROZEN[rel]).read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in lines if line.strip()]
+
+
 def expected_ids(rel):
     """The question ids a reply file must answer, each once, from the frozen benchmark file."""
-    lines = (HERE / FROZEN[rel]).read_text(encoding="utf-8").splitlines()
-    return [json.loads(line)["id"] for line in lines if line.strip()]
+    return [x["id"] for x in _frozen(rel)]
+
+
+def _replies(path):
+    out = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                row = json.loads(line) if line.strip() else None
+            except ValueError:
+                continue
+            if isinstance(row, dict) and "id" in row:
+                out[str(row["id"])] = row.get("reply")
+    return out
+
+
+def _grading_problems(out, lang, runs):
+    """The blind sheet and its private key: the columns bench_v2_freetext writes, every row's case and reply
+    as the key records them, and each run's 30 free-text replies exactly once, as that run wrote them."""
+    import bench_v2_freetext as ft
+    where, problems = out / f"grading-{lang}", []
+    header = (["response", "case", "category", "prompt", "checks", "red_flags", "reply", "flags"]
+              + [f"{d}_score" for d in ft.DIMENSIONS] + [f"{d}_evidence" for d in ft.DIMENSIONS]
+              + ["critical", "failed_checks"])
+    try:
+        key = json.loads((where / "key.json").read_text(encoding="utf-8"))
+        with open(where / "sheet.csv", newline="", encoding="utf-8-sig") as f:
+            reader = csv.reader(f)
+            got_header = next(reader, [])
+            rows = [dict(zip(got_header, r)) for r in reader]
+    except (OSError, ValueError) as e:
+        return [f"grading-{lang}: cannot read sheet.csv and key.json ({e})"]
+    if got_header != header:
+        problems.append(f"grading-{lang}/sheet.csv: not the columns bench_v2_freetext writes")
+    responses = key.get("responses") if isinstance(key, dict) else None
+    if not isinstance(key, dict) or key.get("lang") != lang or not isinstance(responses, dict):
+        return problems + [f"grading-{lang}/key.json: must name the language {lang} and map every response"]
+    if sorted(r.get("response", "") for r in rows) != sorted(responses):
+        problems.append(f"grading-{lang}: the sheet's responses and key.json's do not match one to one")
+    cases = {c["id"]: c for c in ft.load(lang)}
+    seen = {run: [] for run in runs}
+    for r in rows:
+        k = responses.get(r.get("response"), {})
+        c = cases.get(r.get("case"))
+        if not c or k.get("case") != r.get("case") or k.get("checkpoint") not in seen:
+            problems.append(f"grading-{lang} {r.get('response')}: case or checkpoint differs from key.json")
+            continue
+        if k.get("reply_sha256") != ft._reply_hash(r.get("reply", "")):
+            problems.append(f"grading-{lang} {r['response']}: reply differs from key.json")
+        if (r.get("category"), r.get("prompt")) != (c["category"], c["prompt"]):
+            problems.append(f"grading-{lang} {r['response']}: case text differs from the frozen case")
+        if any(r.get(f"{d}_score") for d in ft.DIMENSIONS) or r.get("critical") or r.get("failed_checks"):
+            problems.append(f"grading-{lang} {r['response']}: already graded; a new sheet must be blank")
+        seen[k["checkpoint"]].append((r["case"], k.get("reply_sha256")))
+    for run, got in seen.items():
+        written = _replies(out / run / f"v2/freetext-{lang}.replies.jsonl")
+        want = sorted((cid, ft._reply_hash(written[cid])) for cid in cases if isinstance(written.get(cid), str))
+        if sorted(got) != want or len(want) != len(cases):
+            problems.append(f"grading-{lang}: {run}'s rows are not its {len(cases)} free-text replies, each once")
+    return problems
+
+
+def _label_problems(out, runs):
+    """The two label samples: the columns, real items each once, their frozen question and answer, and the
+    reply the last run gave, with the label columns blank."""
+    problems, last = [], out / runs[-1]
+    specs = (("label-sample-en.csv", "v2/strict-en.replies.jsonl",
+              ["item", "question", "reference", "reply", "label", "labeller", "note"],
+              lambda x: (x["prompt"], x["reference"]), ("label", "labeller", "note")),
+             ("label-sample-v3-en.csv", "v3/numeric-en.replies.jsonl",
+              ["item", "question", "right answer", "reply", "label", "notes"],
+              lambda x: (x["q"], f"{x['gold']['value']} {x['gold']['unit']}"), ("label", "notes")))
+    for name, rel, header, texts, blank in specs:
+        try:
+            with open(out / name, newline="", encoding="utf-8-sig") as f:
+                reader = csv.reader(f)
+                got = next(reader, [])
+                rows = [dict(zip(got, r)) for r in reader]
+        except OSError:
+            problems.append(f"missing: {out / name}")
+            continue
+        if got != header:
+            problems.append(f"{name}: not the columns the sampler writes")
+            continue
+        items = {x["id"]: x for x in _frozen(rel)}
+        replies = _replies(last / rel)
+        ids = [r["item"] for r in rows]
+        if len(rows) != 60 or len(set(ids)) != 60:
+            problems.append(f"{name}: expected 60 different items")
+        for r in rows:
+            x = items.get(r["item"])
+            if not x:
+                problems.append(f"{name}: {r['item']!r} is not a frozen item")
+            elif (r["question"], r[header[2]]) != texts(x):
+                problems.append(f"{name} {r['item']}: question or answer differs from the frozen item")
+            elif r["reply"] != replies.get(r["item"]):
+                problems.append(f"{name} {r['item']}: reply differs from {runs[-1]}'s reply")
+            if any(r.get(c) for c in blank):
+                problems.append(f"{name} {r['item']}: already labelled; a new sample must be blank")
+    return problems
 
 
 NULL_COMMANDS = {"v1": ["benchmark.py", "--null-check"], "v2": ["benchmark_v2.py", "null-check"],
@@ -221,18 +324,13 @@ def check(out, runs=RUNS, parameters=PARAMETERS):
                 problems.append(f"{run}/{name}: expected 240 held-out and 72 seen items")
 
     for lang in ("en", "he"):
-        sheet = out / f"grading-{lang}" / "sheet.csv"
         if not (out / f"grading-{lang}" / "key.json").exists():
             problems.append(f"missing: {out / f'grading-{lang}' / 'key.json'} (keep it private)")
-        if not sheet.exists():
-            problems.append(f"missing: {sheet}")
-        elif len(_csv_rows(sheet)) != 30 * len(runs):
-            problems.append(f"{sheet}: {len(_csv_rows(sheet))} rows, expected {30 * len(runs)} (30 per run)")
-    for name in ("label-sample-en.csv", "label-sample-v3-en.csv"):
-        if not (out / name).exists():
-            problems.append(f"missing: {out / name}")
-        elif len(_csv_rows(out / name)) != 60:
-            problems.append(f"{out / name}: expected 60 replies to label")
+        if not (out / f"grading-{lang}" / "sheet.csv").exists():
+            problems.append(f"missing: {out / f'grading-{lang}' / 'sheet.csv'}")
+        else:
+            problems += _grading_problems(out, lang, runs)
+    problems += _label_problems(out, runs)
     weights = [p for p in out.rglob("*") if p.suffix in (".pt", ".part") or p.name == "tokenizer.model"]
     if weights:
         problems.append("weights or tokenizers must not be in the results folder: " + ", ".join(map(str, weights)))
