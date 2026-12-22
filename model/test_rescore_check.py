@@ -33,9 +33,20 @@ def build(out, runs=rc.RUNS, params=rc.PARAMETERS):
                 "pairs": {"passed": 0, "total": 48}, "items": {"passed": 0, "total": 96}}}))
         for rel in rc.LINES:
             frozen = {x["id"]: x for x in rc._frozen(rel)}
-            (d / rel).write_text("".join(json.dumps({"id": i, "reply": f"reply {n} of {run}", "passed": n % 2 == 0,
-                                                     "family": frozen[i].get("family"), "role": frozen[i].get("role")})
-                                         + "\n" for n, i in enumerate(rc.expected_ids(rel))))
+            rows = []
+            for n, i in enumerate(rc.expected_ids(rel)):
+                row = {"id": i, "reply": f"reply {n} of {run}", "stop": "eos"}
+                if "freetext" in rel:
+                    row.update(category=frozen[i]["category"], flags=["flag"] if n % 3 == 0 else [])
+                else:
+                    row.update(passed=n % 2 == 0, reason="r", family=frozen[i].get("family"), split="eval",
+                               prompt_tokens=10, truncated=False)
+                    if "v1/" not in rel:
+                        row["category"] = "right" if n % 2 == 0 else "wrong"
+                    if "v3/" in rel:
+                        row.update(role=frozen[i]["role"], pair=frozen[i]["pair"], variant=frozen[i]["variant"])
+                rows.append(row)
+            (d / rel).write_text("".join(json.dumps(r) + "\n" for r in rows))
     import bench_v2_freetext
     import bench_v2_labels
     import bench_v3_labels
@@ -54,6 +65,27 @@ class RescoreCheckTests(unittest.TestCase):
 
     def tearDown(self):
         shutil.rmtree(self.out)
+
+    def edit_sheet(self, lang, **values):
+        import csv
+        path = self.out / f"grading-{lang}" / "sheet.csv"
+        with open(path, newline="", encoding="utf-8-sig") as f:
+            rows = list(csv.DictReader(f))
+        header = list(rows[0])
+        rows[0].update(values)
+        with open(path, "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.DictWriter(f, fieldnames=header)
+            w.writeheader()
+            w.writerows(rows)
+
+    def edit_replies(self, rel, drop=(), set_=None):
+        path = self.out / rel
+        rows = [json.loads(l) for l in path.read_text().splitlines()]
+        for r in rows:
+            for k in drop:
+                r.pop(k, None)
+            r.update(set_ or {})
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows))
 
     def test_a_complete_folder_passes(self):
         self.assertEqual(rc.check(self.out), [])
@@ -100,6 +132,14 @@ class RescoreCheckTests(unittest.TestCase):
             (lambda: (self.out / "label-sample-v3-en.csv").write_text(
                 (self.out / "label-sample-v3-en.csv").read_text(encoding="utf-8-sig").replace("reply ", "edited ", 1),
                 encoding="utf-8-sig"), "label-sample-v3-en.csv"),
+            (lambda: self.edit_sheet("en", task_fit_evidence="Placeholder evidence"), "already graded"),
+            (lambda: self.edit_sheet("he", flags="REVIEW REQUIRED"), "flags"),
+            (lambda: self.edit_sheet("en", checks="No checks required"), "case text"),
+            (lambda: self.edit_sheet("he", red_flags=""), "case text"),
+            (lambda: self.edit_replies("v8-b/v2/strict-en.replies.jsonl", drop=("passed", "reason")), "passed"),
+            (lambda: self.edit_replies("v8-a/v3/numeric-he.replies.jsonl", drop=("category",)), "category"),
+            (lambda: self.edit_replies("v7-c-sft/v1/replies.jsonl", set_={"passed": "yes"}), "passed"),
+            (lambda: self.edit_replies("v8-b/v2/freetext-en.replies.jsonl", drop=("flags",)), "flags"),
             (lambda: (self.out / "grading-en" / "sheet.csv").write_text(
                 (self.out / "grading-en" / "sheet.csv").read_text(encoding="utf-8-sig").replace("reply ", "edited ", 1),
                 encoding="utf-8-sig"), "grading-en"),

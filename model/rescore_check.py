@@ -51,7 +51,17 @@ def expected_ids(rel):
     return [x["id"] for x in _frozen(rel)]
 
 
-def _replies(path):
+FIELDS = {"v1/replies.jsonl": {"passed": bool, "reason": str, "split": str},
+          "v2/strict": {"passed": bool, "reason": str, "category": str},
+          "v2/freetext": {"category": str, "flags": list},
+          "v3/numeric": {"passed": bool, "reason": str, "category": str, "role": str}}
+
+
+def _fields(rel):
+    return next(v for k, v in FIELDS.items() if rel.startswith(k))
+
+
+def _replies(path, field="reply"):
     out = {}
     if path.exists():
         for line in path.read_text(encoding="utf-8").splitlines():
@@ -60,7 +70,7 @@ def _replies(path):
             except ValueError:
                 continue
             if isinstance(row, dict) and "id" in row:
-                out[str(row["id"])] = row.get("reply")
+                out[str(row["id"])] = row.get(field)
     return out
 
 
@@ -97,9 +107,14 @@ def _grading_problems(out, lang, runs):
             continue
         if k.get("reply_sha256") != ft._reply_hash(r.get("reply", "")):
             problems.append(f"grading-{lang} {r['response']}: reply differs from key.json")
-        if (r.get("category"), r.get("prompt")) != (c["category"], c["prompt"]):
+        if (r.get("category"), r.get("prompt"), r.get("checks"), r.get("red_flags")) != (
+                c["category"], c["prompt"], " | ".join(c["checks"]), " | ".join(c["red_flags"])):
             problems.append(f"grading-{lang} {r['response']}: case text differs from the frozen case")
-        if any(r.get(f"{d}_score") for d in ft.DIMENSIONS) or r.get("critical") or r.get("failed_checks"):
+        flags = _replies(out / k["checkpoint"] / f"v2/freetext-{lang}.replies.jsonl", "flags").get(r["case"])
+        if r.get("flags") != " | ".join(flags if isinstance(flags, list) else ["<missing>"]):
+            problems.append(f"grading-{lang} {r['response']}: flags differ from {k['checkpoint']}'s replies")
+        if any(r.get(f"{d}_{part}") for d in ft.DIMENSIONS for part in ("score", "evidence")) \
+                or r.get("critical") or r.get("failed_checks"):
             problems.append(f"grading-{lang} {r['response']}: already graded; a new sheet must be blank")
         seen[k["checkpoint"]].append((r["case"], k.get("reply_sha256")))
     for run, got in seen.items():
@@ -288,6 +303,8 @@ def check(out, runs=RUNS, parameters=PARAMETERS):
                     continue
                 if not isinstance(row, dict) or not isinstance(row.get("reply"), str):
                     problems.append(f"{path} line {i}: no reply text")
+                elif any(not isinstance(row.get(f), t) for f, t in _fields(rel).items()):
+                    problems.append(f"{path} line {i}: needs {', '.join(_fields(rel))} (the score and its reason)")
                 ids.append(row.get("id") if isinstance(row, dict) else None)
             want = expected_ids(rel)
             if sorted(map(str, ids)) != sorted(want):
