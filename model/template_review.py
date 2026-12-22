@@ -252,7 +252,7 @@ PLACEHOLDERS = {
     "inv1": "an invoice amount in ILS", "inv2": "an invoice amount in ILS", "price": "a price in ILS",
     "cost": "a cost in ILS", "cost2": "a second cost in ILS", "paid": "an amount paid in ILS",
     "paid2": "a second payment in ILS", "credit": "a credit note in ILS", "refund": "a refund in ILS",
-    "fee": "a fee in ILS", "deposit": "a deposit in ILS", "parts": "a parts cost in ILS",
+    "fee": "a fee in ILS", "deposit": "a deposit in ILS", "parts": "the price of that one part in ILS",
     "parts_sum": "the parts total in ILS", "labour": "a labour cost in ILS", "subtotal": "a subtotal in ILS",
     "profit": "a profit in ILS", "gross": "a total in ILS including VAT", "net": "an amount before VAT in ILS",
     "owed": "an amount still owed in ILS", "due": "when the invoice is or was due, as a phrase", "rate": "an hourly rate in ILS",
@@ -431,6 +431,13 @@ def split(folder=REVIEW_DIR):
     return written
 
 
+def _is_date(text):
+    try:
+        return bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", text or "")) and bool(datetime.date.fromisoformat(text))
+    except ValueError:
+        return False
+
+
 def _language_problems(folder):
     """Problems in folder/en.csv and folder/he.csv, against the current text."""
     problems = []
@@ -451,6 +458,8 @@ def _language_problems(folder):
                 problems.append(f"{where}: the text changed or was edited; put changes in 'corrected'")
             if status != "pending" and not ((r.get("reviewer") or "").strip() and (r.get("date") or "").strip()):
                 problems.append(f"{where}: a {status} row needs reviewer and date")
+            elif status != "pending" and not _is_date(r.get("date")):
+                problems.append(f"{where}: date must be a real date written YYYY-MM-DD")
             if status == "needs_change" and not ((r.get("corrected") or "").strip() or (r.get("notes") or "").strip()):
                 problems.append(f"{where}: needs_change without a correction or note")
             if status == "approved" and (r.get("corrected") or "").strip():
@@ -473,6 +482,24 @@ def check_language_sheets(folder=REVIEW_DIR):
 
 
 MERGED = "merged: "
+MERGED_FIELDS = ("status", "reviewer", "date", "corrected_en", "corrected_he", "notes")
+
+
+def _merged(reviews):
+    """The review columns merge writes for one row from its language reviews, or None if none is reviewed."""
+    if all(r["status"] == "pending" for r in reviews.values()):
+        return None
+    statuses = {r["status"] for r in reviews.values()}
+    done = {lang: r for lang, r in reviews.items() if r["status"] != "pending"}
+    return {"status": "needs_change" if "needs_change" in statuses else
+                      "approved" if statuses == {"approved"} else "pending",
+            "reviewer": "; ".join(f"{lang}: {r['reviewer']}" for lang, r in done.items()),
+            "date": max(r["date"] for r in done.values()),
+            "corrected_en": reviews["en"]["corrected"] if "en" in reviews else "",
+            "corrected_he": reviews["he"]["corrected"] if "he" in reviews else "",
+            "notes": MERGED + "; ".join(f"{lang}: {r['status']} by {r['reviewer']} on {r['date']}"
+                                        + (f" ({r['notes']})" if r["notes"] else "") for lang, r in done.items())
+                     + "".join(f"; {lang}: pending" for lang, r in reviews.items() if r["status"] == "pending")}
 
 
 def merge(folder=REVIEW_DIR, path=SHEET):
@@ -488,21 +515,9 @@ def merge(folder=REVIEW_DIR, path=SHEET):
     if direct:
         return [f"{k}: reviewed directly in templates.csv and in a language sheet; keep one review" for k in direct]
     for row in rows:
-        reviews = {lang: by_lang[lang][row["key"]] for lang in LANGS if row["key"] in by_lang[lang]}
-        if all(r["status"] == "pending" for r in reviews.values()):
-            continue  # nothing reviewed per language: leave the row as it is
-        statuses = {r["status"] for r in reviews.values()}
-        status = ("needs_change" if "needs_change" in statuses else
-                  "approved" if statuses == {"approved"} else "pending")
-        done = {lang: r for lang, r in reviews.items() if r["status"] != "pending"}
-        row.update(status=status,
-                   reviewer="; ".join(f"{lang}: {r['reviewer']}" for lang, r in done.items()),
-                   date=max(r["date"] for r in done.values()),
-                   corrected_en=reviews["en"]["corrected"] if "en" in reviews else "",
-                   corrected_he=reviews["he"]["corrected"] if "he" in reviews else "",
-                   notes=MERGED + "; ".join(f"{lang}: {r['status']} by {r['reviewer']} on {r['date']}"
-                                   + (f" ({r['notes']})" if r["notes"] else "") for lang, r in done.items())
-                   + "".join(f"; {lang}: pending" for lang, r in reviews.items() if r["status"] == "pending"))
+        merged = _merged({lang: by_lang[lang][row["key"]] for lang in LANGS if row["key"] in by_lang[lang]})
+        if merged:
+            row.update(merged)
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS)
         w.writeheader()
@@ -638,35 +653,42 @@ def write_xlsx(folder=REVIEW_DIR, out=None):
     return paths
 
 
-def approved_for_training(keys, path=SHEET):
-    """True only if every key is approved, by a named reviewer, for its current
-    text, with no correction pending. An empty list approves nothing."""
+def gate_problems(keys, path=SHEET):
+    """Why the keys are not approved for training; empty only if each one is. The gate trusts no review field
+    of templates.csv on its own: it re-derives each row from the language sheets beside it (folder of path),
+    which must themselves be current and valid, and requires templates.csv to hold exactly what merge writes
+    from them, with every language the row has approved by a named reviewer on a real date. A CSV cannot carry
+    proof of which program wrote it; who approved what is recorded by the language sheets' Git history."""
     keys = list(keys)
     if not keys:
-        return False
-    problems, _ = check(path)
-    if problems:
-        return False
-    sheet = {r["key"]: r for r in read_sheet(path)}
+        return ["no keys"]
     folder = Path(path).parent
-    return all(k in sheet and sheet[k]["status"] == "approved" and _languages_approved(sheet[k], folder)
-               for k in keys)
-
-
-def _languages_approved(row, folder):
-    """A templates.csv approval counts only if merge made it from current approvals in every language sheet."""
-    if not row["notes"].startswith(MERGED):
-        return False
-    current = {lang: {r["key"]: r for r in _lang_rows(lang)} for lang in LANGS}
-    for lang in LANGS:
-        if row["key"] not in current[lang]:
+    problems = check(path)[0] + _language_problems(folder)
+    if problems:
+        return problems
+    sheet = {r["key"]: r for r in read_sheet(path)}
+    by_lang = {lang: {r["key"]: r for r in read_sheet(folder / f"{lang}.csv")} for lang in LANGS}
+    for k in keys:
+        row = sheet.get(k)
+        if row is None:
+            problems.append(f"{k}: not in templates.csv")
             continue
-        mine = {r["key"]: r for r in read_sheet(folder / f"{lang}.csv")}.get(row["key"])
-        want = current[lang][row["key"]]
-        if not mine or mine.get("status") != "approved" or mine.get("text_sha256") != want["text_sha256"] \
-                or not (mine.get("reviewer") or "").strip():
-            return False
-    return True
+        reviews = {lang: by_lang[lang][k] for lang in LANGS if k in by_lang[lang]}
+        if "en" not in reviews:
+            problems.append(f"{k}: not in review/en.csv")
+            continue
+        merged = _merged(reviews)
+        if not merged or merged["status"] != "approved":
+            problems.append(f"{k}: not approved in every language sheet it has")
+        elif any(row.get(f, "") != merged[f] for f in MERGED_FIELDS):
+            problems.append(f"{k}: templates.csv does not hold what merge writes from the language sheets; run merge")
+    return problems
+
+
+def approved_for_training(keys, path=SHEET):
+    """True only if every key is approved in every language it has, by a named reviewer, for its current
+    text, through merge (gate_problems). An empty list approves nothing."""
+    return not gate_problems(keys, path)
 
 
 if __name__ == "__main__":

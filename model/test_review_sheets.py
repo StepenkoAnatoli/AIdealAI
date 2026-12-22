@@ -226,8 +226,7 @@ class LanguageSheetTests(unittest.TestCase):
             self.assertRegex(rows["v1.arithmetic.eval.0.question"]["example"], r"\d")
 
     def test_numeric_placeholders_are_filled_with_numbers(self):
-        numeric = {"a", "b", "amount", "total", "invoice", "price", "cost", "paid", "gross", "net", "have", "need",
-                   "workers", "hours", "rate", "parts", "fee", "deposit", "months", "minutes", "booked"}
+        numeric = review.NUMERIC
         for lang in ("en", "he"):
             for r in self.rows(lang):
                 names = re.findall(r"\{(\w+)\}", r["text"])
@@ -244,6 +243,38 @@ class LanguageSheetTests(unittest.TestCase):
 
     def test_gross_is_the_amount_including_vat(self):
         self.assertIn("including VAT", review.PLACEHOLDERS["gross"])
+
+    def approve_both(self, key, he_date="2026-12-31"):
+        self.fill("en", key, status="approved", reviewer="Alice", date="2026-12-22")
+        self.fill("he", key, status="approved", reviewer="Bob", date=he_date)
+
+    def test_a_typed_merged_record_that_merge_would_not_write_is_refused(self):
+        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        self.approve_both(key)
+        rows = review.read_sheet(self.sheet)
+        for r in rows:
+            if r["key"] == key:  # GPT's input: a "merged:" note typed by hand, never produced by merge
+                r.update(status="approved", reviewer="Alice", date="2026-12-22",
+                         notes="merged: en: approved by Alice on 2026-12-22; he: approved by Bob on 2026-12-22")
+        write(self.sheet, rows, review.COLUMNS)
+        self.assertFalse(review.approved_for_training([key], self.sheet))
+        self.assertTrue(any(key in p for p in review.gate_problems([key], self.sheet)))
+
+    def test_the_gate_checks_the_language_sheets_itself(self):
+        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        self.approve_both(key)
+        self.assertEqual(review.merge(self.tmp, self.sheet), [])
+        self.assertTrue(review.approved_for_training([key], self.sheet))
+        self.fill("he", key, date="yesterday")  # edited after merge
+        self.assertFalse(review.approved_for_training([key], self.sheet))
+
+    def test_a_language_review_needs_a_real_date(self):
+        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        self.approve_both(key, he_date="2026-13-40")
+        self.assertTrue(any("date" in p for p in review.merge(self.tmp, self.sheet)))
+
+    def test_parts_is_the_price_of_the_one_part(self):
+        self.assertEqual(review.PLACEHOLDERS["parts"], "the price of that one part in ILS")
 
     @unittest.skipUnless(review.has_openpyxl(), "openpyxl not installed")
     def test_xlsx_round_trip(self):

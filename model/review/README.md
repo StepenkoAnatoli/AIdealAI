@@ -44,8 +44,12 @@ text has changed since it was sent out is skipped and listed.
 
 `merge` writes `templates.csv` from the language sheets. An approval typed
 there directly does not count: `check` reports it, and the training gate
-(`approved_for_training`) accepts a row only if the English and, where it has
-one, the Hebrew sheet approve its current text with a named reviewer. A
+(`approved_for_training`) re-derives each row from the language sheets. It
+accepts a row only if the English and, where it has one, the Hebrew sheet
+approve its current text with a named reviewer and a real date (YYYY-MM-DD),
+and `templates.csv` holds exactly what `merge` writes from them. A CSV file
+cannot prove which program wrote it; who approved what is recorded by the
+language sheets' Git history. A
 Hebrew review counts only against the English it was shown
 (`english_for_reference`); a returned sheet whose English differs is skipped.
 
