@@ -230,6 +230,9 @@ def check(path=SHEET):
         if status == "approved" and (r.get("corrected_en", "").strip() or r.get("corrected_he", "").strip()):
             problems.append(f"{r['key']}: approved with a correction; apply it to the source text, "
                             "export again and approve the new text")
+        if status == "approved" and not (r.get("notes") or "").startswith(MERGED):
+            problems.append(f"{r['key']}: approved in templates.csv directly; approvals come only from the "
+                            "language sheets (review/en.csv, review/he.csv) through merge")
     return problems, counts
 
 
@@ -251,8 +254,8 @@ PLACEHOLDERS = {
     "paid2": "a second payment in ILS", "credit": "a credit note in ILS", "refund": "a refund in ILS",
     "fee": "a fee in ILS", "deposit": "a deposit in ILS", "parts": "a parts cost in ILS",
     "parts_sum": "the parts total in ILS", "labour": "a labour cost in ILS", "subtotal": "a subtotal in ILS",
-    "profit": "a profit in ILS", "gross": "a gross profit in ILS", "net": "an amount before VAT in ILS",
-    "owed": "an amount still owed in ILS", "due": "an amount due in ILS", "rate": "an hourly rate in ILS",
+    "profit": "a profit in ILS", "gross": "a total in ILS including VAT", "net": "an amount before VAT in ILS",
+    "owed": "an amount still owed in ILS", "due": "when the invoice is or was due, as a phrase", "rate": "an hourly rate in ILS",
     "discount": "a discount in percent", "have": "units in stock", "need": "units needed",
     "per": "units needed per repair", "order": "units to order", "reserved": "units set aside",
     "incoming": "units arriving", "avail": "units available", "workers": "a number of technicians",
@@ -311,22 +314,54 @@ def _texts(lang):
     return out
 
 
+NUMERIC = {"a", "b", "amount", "total", "invoice", "inv1", "inv2", "price", "cost", "cost2", "paid", "paid2",
+           "credit", "refund", "fee", "deposit", "parts", "parts_sum", "labour", "subtotal", "profit", "gross", "net",
+           "owed", "rate", "discount", "have", "need", "per", "order", "reserved", "incoming", "avail",
+           "workers", "hours", "hours_each", "shift", "job", "jobs", "booked", "minutes", "brk", "days", "months",
+           "made", "result", "year", "card", "km", "warranty", "ext"}
+
+
+LONG = {"symptom", "question", "ask", "context", "answer", "due"}
+
+
+def _source_examples(lang):
+    """Each template's own text in the frozen items it wrote, where an item records which template wrote it."""
+    out = {}
+
+    def rows(name):
+        path = HERE / name.format(lang=lang)
+        return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+    for x in rows("eval/aidal-business-eval-v1.jsonl"):
+        family, split, item_lang, n = x["template"].split("/")
+        if item_lang == lang:
+            out.setdefault(f"v1.{family}.{split}.{n}.question", x["q"])
+            out.setdefault(f"v1.{family}.{split}.{n}.answer", x["answer"])
+    for x in rows("eval/v3/numeric-{lang}.jsonl"):
+        out.setdefault(f"v3.{x['family']}.{x['variant']}.{x['role']}", x["q"])
+    for x in rows("eval/v2/freetext-{lang}.jsonl"):
+        out.setdefault(f"v2.freetext.{x['id'].split('-', 2)[2]}", x["prompt"])
+    return out
+
+
 def _example(text, pool):
-    """The first frozen benchmark text this template produced, or the part of it that the template wrote."""
+    """For a template no item records: the first frozen text that matches it with values that look like
+    values (numbers for numeric placeholders, at most four words otherwise), or nothing."""
     parts = re.split(r"(\{\w+\})", text)
-    if len(parts) == 1:
+    literal = "".join(p for p in parts if not re.fullmatch(r"\{\w+\}", p))
+    names = [p[1:-1] for p in parts if re.fullmatch(r"\{\w+\}", p)]
+    if len(parts) == 1 or (len(re.sub(r"\s", "", literal)) < 12 and not all(n in NUMERIC for n in names)):
         return ""
     regex = []
-    for i, part in enumerate(parts):
+    for part in parts:
         if not re.fullmatch(r"\{\w+\}", part):
             regex.append(re.escape(part))
-        elif i == len(parts) - 1 or (i == len(parts) - 2 and not parts[-1]):
-            regex.append(r"[^\n]+?(?=[.?!:]?(?:\s|$))")  # a placeholder at the end runs to the end of its sentence
-        elif i <= 1 and not parts[0]:
-            regex.append(r'(?:^|(?<=[\s"(]))[^\s.?!:"\n][^.?!:"\n]*?')  # one at the start begins a sentence or word
+        elif part[1:-1] in NUMERIC:
+            regex.append(r"-?\d[\d.,]*")
+        elif part[1:-1] in LONG:
+            regex.append(r'[^\n"]+?')  # a whole sentence or question
         else:
-            regex.append(r"[^\n]+?")
-    pattern = re.compile("".join(regex), re.S)
+            regex.append(r'[^\s.?!:;"]+(?: [^\s.?!:;"]+){0,3}')
+    pattern = re.compile("".join(regex))
     longest = max((p for p in parts if not re.fullmatch(r"\{\w+\}", p)), key=len)
     for s in (s for s in pool if longest in s):
         m = pattern.search(s)
@@ -347,7 +382,7 @@ def _lang_rows(lang):
 
 
 def _build_lang_rows(lang):
-    rows, pool, en = [], _texts(lang), {}
+    rows, pool, en, sources = [], _texts(lang), {}, _source_examples(lang)
     for r in _rows():
         en[r["key"]] = r["en"]
         text = r[lang]
@@ -357,7 +392,7 @@ def _build_lang_rows(lang):
         legend = "; ".join(f"{{{n}}} = {PLACEHOLDERS.get(n, 'a value the generator fills in')}"
                            for n in dict.fromkeys(names))
         row = {"key": r["key"], "kind": _kind(r["key"]), "used_in": r["used_in"], "text": text,
-               "placeholders": legend, "example": _example(text, pool),
+               "placeholders": legend, "example": sources.get(r["key"]) or _example(text, pool),
                # the Hebrew is reviewed against the English, so a change to either resets its review
                "text_sha256": _lang_hash(text) if lang == "en" else _text_hash(r)}
         if lang == "he":
@@ -411,7 +446,8 @@ def _language_problems(folder):
             if status not in STATUSES:
                 problems.append(f"{where}: status must be one of {', '.join(STATUSES)}")
                 continue
-            if cur and (r.get("text_sha256") != cur["text_sha256"] or r.get("text") != cur["text"]):
+            if cur and (r.get("text_sha256") != cur["text_sha256"] or r.get("text") != cur["text"]
+                        or r.get("english_for_reference", "") != cur.get("english_for_reference", "")):
                 problems.append(f"{where}: the text changed or was edited; put changes in 'corrected'")
             if status != "pending" and not ((r.get("reviewer") or "").strip() and (r.get("date") or "").strip()):
                 problems.append(f"{where}: a {status} row needs reviewer and date")
@@ -511,7 +547,8 @@ def import_reviews(source, lang, folder=REVIEW_DIR):
         back = returned.get(r["key"])
         if not back:
             continue
-        if back.get("text_sha256") != r["text_sha256"] or back.get("text", r["text"]) != r["text"]:
+        if back.get("text_sha256") != r["text_sha256"] or back.get("text", r["text"]) != r["text"] \
+                or back.get("english_for_reference", r.get("english_for_reference")) != r.get("english_for_reference"):
             if (back.get("status") or "pending") != "pending":
                 stale.append(r["key"])
             continue
@@ -611,7 +648,25 @@ def approved_for_training(keys, path=SHEET):
     if problems:
         return False
     sheet = {r["key"]: r for r in read_sheet(path)}
-    return all(k in sheet and sheet[k]["status"] == "approved" for k in keys)
+    folder = Path(path).parent
+    return all(k in sheet and sheet[k]["status"] == "approved" and _languages_approved(sheet[k], folder)
+               for k in keys)
+
+
+def _languages_approved(row, folder):
+    """A templates.csv approval counts only if merge made it from current approvals in every language sheet."""
+    if not row["notes"].startswith(MERGED):
+        return False
+    current = {lang: {r["key"]: r for r in _lang_rows(lang)} for lang in LANGS}
+    for lang in LANGS:
+        if row["key"] not in current[lang]:
+            continue
+        mine = {r["key"]: r for r in read_sheet(folder / f"{lang}.csv")}.get(row["key"])
+        want = current[lang][row["key"]]
+        if not mine or mine.get("status") != "approved" or mine.get("text_sha256") != want["text_sha256"] \
+                or not (mine.get("reviewer") or "").strip():
+            return False
+    return True
 
 
 if __name__ == "__main__":

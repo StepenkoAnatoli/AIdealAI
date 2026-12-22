@@ -40,38 +40,14 @@ A row of `templates.csv` is approved only when every language it has is
 approved, and needs a change when either language does. A returned row whose
 text has changed since it was sent out is skipped and listed.
 
-## Reviewing in templates.csv directly
+## templates.csv is the merged record, not a place to review
 
-You can also open `templates.csv` in a spreadsheet (it is UTF-8 with a
-byte-order mark, so Excel and Google Sheets show the Hebrew). For each row,
-fill in:
-
-| Column | What to write |
-| --- | --- |
-| `status` | `approved`, or `needs_change` |
-| `reviewer` | your name |
-| `date` | the review date, for example 2026-12-30 |
-| `corrected_en`, `corrected_he` | the corrected text, if any; keep the `{placeholders}` |
-| `notes` | anything else, required for `needs_change` without a correction |
-
-Check in particular:
-
-- **Hebrew:** natural, correct grammar and spelling, and no wording that
-  assumes the customer's or the shop's gender. The Hebrew avoids gendered
-  forms with impersonal infinitives, passives and "מאת {customer}".
-- **Facts:** units (ש״ח, ILS), VAT, days, and that the safety advice is right
-  for Israel.
-- **Fairness:** a question must contain everything needed to answer it, and
-  only one answer may be right.
-
-Then run:
-
-```sh
-python model/template_review.py check
-```
-
-It reports rows whose text changed after they were reviewed. A change to the
-text invalidates that row's review.
+`merge` writes `templates.csv` from the language sheets. An approval typed
+there directly does not count: `check` reports it, and the training gate
+(`approved_for_training`) accepts a row only if the English and, where it has
+one, the Hebrew sheet approve its current text with a named reviewer. A
+Hebrew review counts only against the English it was shown
+(`english_for_reference`); a returned sheet whose English differs is skipped.
 
 ## What happens with corrections
 

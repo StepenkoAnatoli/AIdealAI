@@ -106,7 +106,8 @@ class TemplateReviewTests(unittest.TestCase):
             self.assertFalse(review.approved_for_training([key], tmp))
             rows[0]["reviewer"], rows[0]["date"] = "A. Reviewer", "2026-12-30"
             save(rows)
-            self.assertTrue(review.approved_for_training([key], tmp))
+            # approvals come only from the language sheets through merge (test_review_sheets.py)
+            self.assertFalse(review.approved_for_training([key], tmp))
             self.assertFalse(review.approved_for_training([key, rows[1]["key"]], tmp))
             rows[0]["text_sha256"] = "0" * 16
             save(rows)

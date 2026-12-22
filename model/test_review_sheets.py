@@ -188,6 +188,63 @@ class LanguageSheetTests(unittest.TestCase):
         self.assertTrue(any(key in p for p in problems))
         self.assertEqual(self.sheet.read_bytes(), before)
 
+    def test_a_direct_approval_in_templates_csv_does_not_reach_training(self):
+        key = "v1.profit.train.0.question"
+        rows = review.read_sheet(self.sheet)
+        for r in rows:
+            if r["key"] == key:
+                r.update(status="approved", reviewer="Alice", date="2026-12-22")
+        write(self.sheet, rows, review.COLUMNS)
+        self.assertFalse(review.approved_for_training([key], self.sheet))
+        self.assertTrue(any(key in p for p in review.check(self.sheet)[0]))
+
+    def test_a_hebrew_review_against_other_english_is_not_imported(self):
+        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        returned = self.tmp / "returned.csv"
+        rows = self.rows("he")
+        for r in rows:
+            if r["key"] == key:
+                r.update(english_for_reference=r["english_for_reference"] + " (other wording)",
+                         status="approved", reviewer="H", date="2026-12-31")
+        write(returned, rows, review.LANG_COLUMNS["he"])
+        result = review.import_reviews(returned, "he", self.tmp)
+        self.assertEqual(result["copied"], 0)
+        self.assertIn(key, result["skipped_changed_text"])
+        write(self.tmp / "he.csv", rows, review.LANG_COLUMNS["he"])  # edited in place instead
+        self.assertTrue(any(key in p for p in review._language_problems(self.tmp)))
+
+    def test_examples_come_from_the_items_the_template_wrote(self):
+        import json
+        items = [json.loads(l) for l in (review.HERE / "eval/aidal-business-eval-v1.jsonl").read_text(
+            encoding="utf-8").splitlines()]
+        for lang in ("en", "he"):
+            rows = {r["key"]: r for r in self.rows(lang)}
+            answer = next(x["answer"] for x in items if x["template"] == f"insufficient_info/train/{lang}/0")
+            self.assertEqual(rows["v1.insufficient_info.train.0.answer"]["example"], answer)
+            question = next(x["q"] for x in items if x["template"] == f"arithmetic/eval/{lang}/0")
+            self.assertEqual(rows["v1.arithmetic.eval.0.question"]["example"], question)
+            self.assertRegex(rows["v1.arithmetic.eval.0.question"]["example"], r"\d")
+
+    def test_numeric_placeholders_are_filled_with_numbers(self):
+        numeric = {"a", "b", "amount", "total", "invoice", "price", "cost", "paid", "gross", "net", "have", "need",
+                   "workers", "hours", "rate", "parts", "fee", "deposit", "months", "minutes", "booked"}
+        for lang in ("en", "he"):
+            for r in self.rows(lang):
+                names = re.findall(r"\{(\w+)\}", r["text"])
+                if not r["example"] or not set(names) & numeric:
+                    continue
+                parts = re.split(r"(\{\w+\})", r["text"])
+                pattern = "".join(f"(?P<{p[1:-1]}_{i}>.+?)" if re.fullmatch(r"\{\w+\}", p) else re.escape(p)
+                                  for i, p in enumerate(parts))
+                m = re.search(pattern + ("$" if parts[-1] == "" else ""), r["example"], re.S)
+                self.assertTrue(m, (lang, r["key"], r["example"]))
+                for g, v in m.groupdict().items():
+                    if g.rsplit("_", 1)[0] in numeric:
+                        self.assertRegex(v, r"\d", (lang, r["key"], g, v))
+
+    def test_gross_is_the_amount_including_vat(self):
+        self.assertIn("including VAT", review.PLACEHOLDERS["gross"])
+
     @unittest.skipUnless(review.has_openpyxl(), "openpyxl not installed")
     def test_xlsx_round_trip(self):
         import openpyxl
