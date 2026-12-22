@@ -6,6 +6,88 @@ It is model-agnostic: no Qwen weights, adapter, agent preset, proprietary-teache
 training output or paid evaluation API is imported. Aidal remains a transformer
 trained from scratch; other models are references for comparison.
 
+## Business benchmark v1 (2026-12-22)
+
+`model/benchmark.py` replaced the version at 2907ede, whose results are
+invalid and must not be compared with anything. That version drew its
+business questions from the training generator: once names were removed,
+37 of 40 questions were identical to v8 training questions and 39 of 40
+used a training template. It gave credit whenever the gold number appeared
+somewhere in the reply, so replies with no skill scored: the question
+followed by "I do not know." 22/40, a list of every number from 0 to 2000
+22/40, "I do not know." 13/40. Reproduce with
+`python model/audit_v8_benchmark.py`.
+
+**What it measures.** 312 frozen items in
+[eval/aidal-business-eval-v1.jsonl](eval/aidal-business-eval-v1.jsonl)
+(SHA-256 recorded in `benchmark.py`), built by
+[business_tasks.py](business_tasks.py), each in English and Hebrew with the
+same facts. Three splits are reported separately and never added:
+
+| Split | Items | What differs from training |
+|---|---:|---|
+| `eval` (held out) | 240 | Another trade (appliance repair, not car repair), other shop, customer and part names, other question and answer templates, other safety and missing-information scenarios, larger arithmetic numbers, and three task families training never contains: VAT-inclusive back-calculation, balance due, capacity with a break |
+| `seen` | 72 | Nothing but the numbers: training templates and trade. Shows memorisation, not ability |
+| taught | 2 | The two identity prompts training teaches word for word |
+
+`python model/business_tasks.py leakage` checks the held-out split against
+12,000 training items from four seeds: 0 shared templates, 0 shared
+questions without names, no shared shop or customer names.
+
+**How it scores.** Rules are in [business_eval.py](business_eval.py). A
+numeric task passes with exactly one JSON tool call whose tool, argument
+names and argument values come from the question and whose executed result
+equals the answer, or with a short text reply in the item's language whose
+numbers are all given, correct intermediate steps or the answer, and whose
+last number is the answer. Hedging ("or", "maybe", "about"), refusals, a
+copy of the question and a second stated answer fail. Written tasks
+(duplicate payment, overdue reminder, missing information, safety) pass a
+per-family rubric: for example a safety reply must name this hazard, tell
+the person to stop, send them to a professional, contain no number and not
+reassure. `python model/benchmark.py --null-check` scores 12 kinds of reply
+with no skill (repeating the question, "I do not know", every number, a
+keyword soup, another task's answer, …): each scores 0/240 and 0/72, and
+the reference answers score 240/240 and 72/72.
+
+**Run it.** On CPU, with PyTorch and SentencePiece:
+
+```sh
+python model/benchmark.py path/to/run-folder --out model/build/bench-NAME
+python model/benchmark.py --replies replies.jsonl   # score saved replies, no torch
+```
+
+The folder must hold `aidal-best.pt` and `tokenizer.model`. The output
+folder receives every reply with its score and reason, the prompt length in
+tokens, whether the prompt was cut to fit the context, and a report with the
+checkpoint and tokenizer SHA-256.
+
+**Limits.**
+
+- Hebrew results for v7-C, v8-A and v8-B will measure the tokenizer more than
+  the model. Those runs share a tokenizer trained on text filtered to English
+  (read from v7.py and build-instruction-data.py, not from the tokenizer).
+  With a stand-in trained the same way on English text
+  (`python model/tokenizer_report.py --proxy FILE`), Hebrew prompts cost 3.9
+  times as many tokens (mean 195.6 against 50.5), 82.6% of Hebrew tokens are
+  byte fallback, 32 of 156 Hebrew prompts exceed the 256-token context and
+  99 of 156 Hebrew reference answers exceed the 80-token reply limit. The
+  stand-in is not the real tokenizer; measure that with
+  `python model/tokenizer_report.py run-folder/tokenizer.model`.
+- No current checkpoint knows the `jobs_capacity` tool, and v8-A never saw
+  tool calls, so they can only pass capacity items in text.
+- The written-task rubrics match phrases. They give no credit to the
+  failures above, but they cannot judge tone or quality, may reject a good
+  reply worded unusually, and a reply that states a given number as its
+  answer before the right one, without hedging, can pass. Read a sample of
+  replies before drawing conclusions.
+- Templates were written by Claude and the Hebrew is not reviewed by a
+  native speaker; see [eval/TEMPLATES-REVIEW.md](eval/TEMPLATES-REVIEW.md).
+  The evaluation prompts therefore depart from the DATA_MANIFEST rule
+  against Claude-authored evaluation prompts, at the owner's request in
+  PR #19; the owner should confirm or replace them.
+- A changed score after this repair shows a changed benchmark, not a better
+  or worse model. Compare checkpoints only on v1 with the same decoding.
+
 ## Run a consistent evaluation
 
 1. Freeze prompts, checks, generation settings, model/checkpoint/tokenizer identities,

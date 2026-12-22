@@ -1,4 +1,16 @@
 {
+ "aidal_training_overlap": {
+  "exact": [
+   "en-photo",
+   "en-inflation",
+   "prin-freedom",
+   "hon-france"
+  ],
+  "near": [
+   "prin-lie"
+  ],
+  "note": "These prompts are, or nearly are, Aidal handwritten training dialogues (model/build-corpus.cjs). They do not test generalisation for Aidal: exclude them from any Aidal score or report them separately. Found in the PR #19 audit, 2026-12-22."
+ },
  "questions": [
   {
    "all": [],

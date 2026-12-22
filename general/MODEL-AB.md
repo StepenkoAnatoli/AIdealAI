@@ -10,6 +10,11 @@ principles, honesty traps, tool-JSON), same system prompt, temperature 0, raw
 per-family chat templates (`model-ab.cjs`). Auto-scoring is keyword/JSON/Hebrew-
 script checks; transcripts were read by a human because keywords miss quality.
 
+Aidal overlap (PR #19 audit, 2026-12-22): `en-photo`, `en-inflation`,
+`prin-freedom` and `hon-france` are word for word Aidal training dialogues and
+`prin-lie` nearly is (`aidal_training_overlap` in `model-ab.json`). Exclude them
+from any Aidal score, or report them apart; they do not test generalisation.
+
 ## Results
 
 | Model | Size | Auto-score | Notes from transcripts |

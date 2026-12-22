@@ -265,7 +265,9 @@ FineWeb. Validation loss still not comparable with v6 (corpus changed).
 - From v7-C SFT best, 1,500 steps lr 2e-4, data: 4,000 business-simulator
   tasks + 4,000 verified arithmetic + core dialogues. Modal L4, 134 s,
   ~$0.05 free credits, billed $0. Volume `aidal-v8-a`, app `aidal-v8-a`.
-- Val 0.327 (templated data; not comparable with v7 2.201).
+- Val 0.327 (templated data; not comparable with v7 2.201). **Not a
+  generalisation measure** (PR #19 audit): every business row is its own split
+  group, so validation rows use the same 356 templates as training.
 - Greedy eval: identity/principles exact; arithmetic format learned but
   answers still wrong (17+25=31, 38+46=272, 93-28=728, 593+878=1469);
   unseen quote emitted memorised ILS template; gravity answered vaccines.
@@ -283,6 +285,10 @@ FineWeb. Validation loss still not comparable with v6 (corpus changed).
   results (17+25=42, 38+46=84, 93-28=65, 593+878=1471, quote total
   654.90 ILS). Identity/principles stayed plain text exact.
 - Calculator pattern works at 12.58M: model copies numbers, code computes.
+- **Qualified by the PR #19 audit (2026-12-22):** these five probes are a
+  hand check, not a benchmark, and the quote probe used the training template
+  word for word. The outputs were not re-checked here: the checkpoint is on
+  the Modal volume `aidal-v8-b`, which this audit could not reach.
 
 ## Held-out benchmark v8-B vs v7-C (2026-12-22)
 
@@ -291,3 +297,45 @@ FineWeb. Validation loss still not comparable with v6 (corpus changed).
   business_sim_eval **30/40**, identity_principles 2/2.
 - v7-C: arithmetic 0/30, quote 0/20, business 5/40, identity 2/2.
 Arithmetic tool calls generalise; quote list-copying does not yet.
+
+## PR #19 audit and benchmark repair (2026-12-22)
+
+What changed, and which earlier results no longer hold. Details and commands
+in [EVALUATION.md](EVALUATION.md#business-benchmark-v1-2026-12-22).
+
+- **Invalid:** any result from `benchmark.py` at 2907ede or earlier. Its
+  business questions repeated training (37/40 identical once names were
+  removed) and its substring rule passed replies with no skill (22/40 for the
+  question followed by "I do not know."). No result from it was recorded in
+  this repository. `python model/audit_v8_benchmark.py` reproduces both counts.
+- **Wrong training answers:** v8-A and v8-B learned capacity answers that pool
+  hours across mechanics; 12 of the 36 capacity rows are wrong (3 mechanics ×
+  8 hours with 3-hour jobs gives 8 instead of 6). Their Hebrew rows were
+  English with a Hebrew name. The generator is kept, unchanged, as
+  `business_sim_v8_legacy.py` so v8.py and v8b.py still rebuild their exact
+  corpora; do not train on it again.
+- **New:** `business_tasks.py` (task generator, separate from any future
+  business simulator), `business_eval.py` (strict scoring),
+  `benchmark.py` v1, strict `tools.py` (no defaults or repairs, new
+  `jobs_capacity` tool), `tokenizer_report.py` and regression tests that run
+  in CI.
+- **Not yet done:** v7-C SFT, v8-A and v8-B have not been scored on v1. Do this
+  on CPU before spending GPU time. One run of the 312 items took 12 minutes
+  on 2 CPU cores with an untrained model of the same size, which never stops
+  early, so a trained one should take at most that.
+
+```sh
+for run in "aidal-v7-c v7-c-sft" "aidal-v8-a v8-a" "aidal-v8-b v8-b"; do
+  set -- $run; mkdir -p checkpoints/$2
+  modal volume get $1 $2/aidal-best.pt checkpoints/$2/aidal-best.pt
+  modal volume get $1 $2/tokenizer.model checkpoints/$2/tokenizer.model
+  python model/benchmark.py checkpoints/$2 --out model/build/bench-$2
+  python model/tokenizer_report.py checkpoints/$2/tokenizer.model
+done
+```
+
+Expect Hebrew scores near zero for all three: their shared tokenizer was
+trained on text filtered to English (by v7.py and build-instruction-data.py;
+the tokenizer file itself was not inspected; see EVALUATION.md). A different score from the old
+benchmark is a property of the benchmark, not evidence that a model improved
+or regressed.

@@ -74,3 +74,48 @@ repeat 3 and project repeat 100. Its merged file lacks per-pair provenance.
 The library cites sources with differing permissions. Citations do not prove
 copying, but lesson commits credit Claude and individual authorship is unclear.
 Exclude the library, all v6 artifacts and all other subsets from v7 training.
+
+## v8-A and v8-B additions (recorded 2026-12-22, PR #19 audit)
+
+These runs fine-tuned v7-C SFT and were not recorded here before. Both add,
+to the core dialogues:
+
+- 4,000 rows from `business_sim_v8_legacy.py` (then `business_sim.py`, seed
+  20261222). Templates written in this repository; authorship of the file is
+  not recorded. Known defects, listed in the file: 12 of 36 capacity rows
+  have a wrong answer, rows labelled Hebrew are English with a Hebrew name,
+  and the evaluation split reuses the training templates.
+- v8-A: 4,000 arithmetic rows built in `v8.py`. v8-B: 6,000 `calculate` and
+  3,000 `quote_total` tool-call rows built in `v8b.py`. Answers computed by
+  code.
+
+`python model/audit_v8_benchmark.py` reproduces the counts above.
+
+## Business task templates (2026-12-22, PR #19 repair)
+
+`business_templates.py` holds the templates and names used by
+`business_tasks.py` for the business benchmark and for any future business
+training data. They were written by Claude (Anthropic) at the owner's request
+and the Hebrew has not been reviewed by a native speaker, so they fall under
+the rule above against Claude-generated training additions and evaluation
+prompts. Consequences:
+
+- Training: `business_tasks.training_records()` raises an error unless called
+  with `allow_unreviewed=True`, which should only be passed after the owner
+  decides to allow these templates, or after replacing them with templates
+  written by the owner or a reviewer. No run has used them.
+- Evaluation: the frozen benchmark uses them. This is an exception the owner
+  asked for in PR #19 and should confirm. Every template is listed for review
+  in [eval/TEMPLATES-REVIEW.md](eval/TEMPLATES-REVIEW.md).
+
+## Llama terms that may apply to Smol-Magpie-Ultra
+
+The SmolTalk card licenses Smol-Magpie-Ultra under Apache 2.0 and says it was
+generated with Llama 3.1 405B Instruct. Section 1.b.i of the
+[Llama 3.1 Community License](https://www.llama.com/llama3_1/license/) says
+that if Llama outputs are used to create, train or fine-tune an AI model that
+is distributed or made available, the model's name must begin with "Llama"
+and "Built with Llama" must be displayed. v7-C trained on that subset and
+v8-A and v8-B were fine-tuned from v7-C. Whether the clause binds a model trained on a third party's
+Apache-licensed redistribution is a legal question this manifest does not
+answer; decide it before publishing any of these weights.
