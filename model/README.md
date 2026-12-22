@@ -343,28 +343,37 @@ in [EVALUATION.md](EVALUATION.md#business-benchmark-v1-2026-12-22).
 - **New:** `business_tasks.py` (task generator, separate from any future
   business simulator), `business_eval.py` (strict scoring),
   `benchmark.py` v1 (strict numeric score and a written-task screen, reported
-  apart), strict `tools.py` (no defaults or repairs, new
+  apart; frozen since 2026-12-22), strict `tools.py` (no defaults or repairs, new
   `jobs_capacity` tool), `tokenizer_report.py` and regression tests that run
   in CI.
-- **Not yet done:** v7-C SFT, v8-A and v8-B have not been scored on v1. Do this
-  on CPU before spending GPU time. In the repair, the 312 items took 12 minutes
-  on 2 CPU cores with a randomly initialised TinyLM of the same size
-  (d=320, 8 layers, ctx 256, saved in train.py's checkpoint format, run with
-  `python model/benchmark.py DIR`); it never stops early, so a trained model
-  should take at most that. It scored 0/240, 0/72 and 0/2, as expected.
+- **Not yet done:** v7-C SFT, v8-A and v8-B have not been scored on v1 or v2.
+  Do this on CPU before spending GPU time: `bash model/rescore.sh` (see
+  [RESCORE.md](RESCORE.md)). Expect Hebrew near zero: their shared tokenizer was
+  trained on text filtered to English. A different score from the old benchmark
+  is a property of the benchmark, not evidence that a model improved or regressed.
 
-```sh
-for run in "aidal-v7-c v7-c-sft" "aidal-v8-a v8-a" "aidal-v8-b v8-b"; do
-  set -- $run; mkdir -p checkpoints/$2
-  modal volume get $1 $2/aidal-best.pt checkpoints/$2/aidal-best.pt
-  modal volume get $1 $2/tokenizer.model checkpoints/$2/tokenizer.model
-  python model/benchmark.py checkpoints/$2 --out model/build/bench-$2
-  python model/tokenizer_report.py checkpoints/$2/tokenizer.model
-done
-```
+## Benchmark v2 (2026-12-22)
 
-Expect Hebrew scores near zero for all three: their shared tokenizer was
-trained on text filtered to English (by v7.py and build-instruction-data.py;
-the tokenizer file itself was not inspected; see EVALUATION.md). A different score from the old
-benchmark is a property of the benchmark, not evidence that a model improved
-or regressed.
+Benchmark v1 is frozen for reproducibility; v2 is what new results should use.
+Details in [EVALUATION.md](EVALUATION.md#business-benchmark-v2-2026-12-22).
+
+- **Strict track:** one JSON object per reply, scored exactly: numeric answers
+  with units or tool calls, and decisions as minimal pairs (the headline is pairs
+  with both items right, so constant replies score 0). On replies built as
+  variants of the references, it accepts 0 of 2,468 that should fail and rejects
+  0 of 564 correct ones. By construction, that checks the protocol, not real
+  output.
+- **Why:** on fresh hand-written replies, v1's text rules accept 6 of 55 that
+  should fail (11%, 95% CI 5–22%) and reject 3 of 29 correct ones. For example,
+  they accept "731.60 hours" because they never check units.
+- **Free-text track:** customer service, conversation and business reasoning,
+  graded blind by people; no automatic score.
+- **English and Hebrew** are separate files and separate reports.
+- **Text provenance:** Claude-written, Hebrew unreviewed, evaluation only, listed
+  for review in `review/templates.csv`. A test checks that no training script uses
+  it.
+- **Research:** [Hebrew tokenizer and data](../research/hebrew-tokenizer-and-data.md)
+  (8,000 pieces with about 25% Hebrew cuts Hebrew from 9.9 to 2.2 tokens per word
+  at English's current cost) and
+  [simulator evaluation design](../research/business-simulator-evaluation.md).
+  Nothing was trained.

@@ -119,3 +119,33 @@ and "Built with Llama" must be displayed. v7-C trained on that subset and
 v8-A and v8-B were fine-tuned from v7-C. Whether the clause binds a model trained on a third party's
 Apache-licensed redistribution is a legal question this manifest does not
 answer; decide it before publishing any of these weights.
+
+## Benchmark v2 text (2026-12-22)
+
+`bench_v2_templates.py` (decision pairs and format instructions) and
+`bench_v2_freetext_cases.py` (free-text prompts) were written by Claude at the
+owner's request; the Hebrew is not reviewed by a native speaker. Like the v1
+templates, they are an evaluation-only exception to the rule above, for the owner
+to confirm. Every string is listed for review in `review/templates.csv`;
+`template_review.approved_for_training()` is the gate any future training builder
+must pass, and `test_datasets.py` checks that no training script imports this text.
+The labelled replies in `eval/v2/scorer-labels.jsonl` are Claude-written too and
+are used only to measure the scorers.
+
+## Duplicates fixed without changing past corpora (2026-12-22)
+
+- **Core dialogues:** "What are your principles?" and "Who are you?" each appear
+  twice in `build-corpus.cjs`, which doubled their training weight. New corpora
+  should pass `--dedupe` (29 unique dialogues). The default output is unchanged,
+  and pinned by hash in `test_build_corpus.cjs`, so v7-C, v8-A and v8-B still
+  rebuild byte for byte.
+- **Golden set:** `general/golden.json` listed two English questions twice, once
+  per source file. The rows are merged and the second source is kept in
+  `also_in`. `BAKEOFF.md` notes that its results counted them twice.
+
+## Hebrew data (research only)
+
+`research/hebrew-tokenizer-and-data.md` lists Hebrew sources with the licence each
+card states. Nothing from them is in any corpus. The tokenizer measurement there
+read one FineWeb-2 `heb_Hebr` test shard (ODC-By 1.0) to train throwaway
+tokenizers; no model was trained.

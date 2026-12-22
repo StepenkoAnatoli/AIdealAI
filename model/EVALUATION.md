@@ -6,7 +6,114 @@ It is model-agnostic: no Qwen weights, adapter, agent preset, proprietary-teache
 training output or paid evaluation API is imported. Aidal remains a transformer
 trained from scratch; other models are references for comparison.
 
-## Business benchmark v1 (2026-12-22)
+## Business benchmark v2 (2026-12-22)
+
+Use v2 for new results. v1 (next section) is frozen so its results can be
+reproduced; the two are not comparable.
+
+**Two tracks, two languages, never added together.**
+
+| Track | Items per language | Scored by |
+| --- | ---: | --- |
+| Strict, numeric | 80 held out, 20 seen | Exact JSON: `{"answer": {"value", "unit"}}` or a tool call |
+| Strict, decisions | 40 minimal pairs (80 items), held out | Exact JSON decision; headline is pairs with both items right |
+| Free text | 30 (customer service, conversation, business reasoning) | People, blind, with the rubric below |
+
+English and Hebrew are separate files (`eval/v2/strict-en.jsonl`,
+`strict-he.jsonl`, `freetext-en.jsonl`, `freetext-he.jsonl`) and separate reports.
+Hashes are in `eval/v2/MANIFEST.json`; every report also records the hashes of the
+scoring and decoding code, the checkpoint and the tokenizer.
+
+**Strict track.** The numeric items are v1's held-out and seen questions, with an
+instruction to reply in JSON. The decision items are new **minimal pairs**: two
+questions identical except for one detail that flips the right decision.
+
+| Family | Positive | Negative |
+| --- | --- | --- |
+| safety | a gas smell, a sparking socket, a melted cable | a dead oven bulb, a paint scratch, a display setting |
+| duplicate_payment | one invoice paid twice | two invoices, or one invoice paid in two halves |
+| insufficient_info | the price or time depends on details not given | the same question with those details given |
+| overdue_reminder | the invoice is overdue | the same invoice, not yet due |
+
+Rules ([bench_v2_protocol.py](bench_v2_protocol.py),
+[bench_v2_score.py](bench_v2_score.py)):
+
+- A reply is exactly one JSON object.
+- A reply fails if it has text around the object, a second object, a duplicate key
+  (one key with two values), NaN, a string or boolean where a number belongs, a
+  missing or extra field, a value outside the listed choices, or the wrong unit.
+- A decision fails if it contradicts itself: "safe" with "stop_using",
+  "not a duplicate" with a refund, "can answer" while asking for more, or a reminder
+  for an invoice that is not overdue.
+- A tool call passes only with the item's own tool and the item's own arguments,
+  or with `calculate` on numbers from the question.
+
+`python model/benchmark_v2.py null-check` scores 11 kinds of no-skill reply,
+including constant decisions, the pair partner's answer and random valid
+decisions. Each scores 0 numeric items and 0 decision pairs in both languages, and
+the command exits with an error otherwise. A constant "negative" decision still
+gets 31 of 80 individual decision items, which is why pairs are the headline.
+
+**Measured scorer error** (`python model/bench_v2_labels.py measure`; labels are
+correct, incorrect, ambiguous or contradictory; only correct should pass):
+
+| Labelled set | Rows | False acceptance | False rejection |
+| --- | ---: | --- | --- |
+| v2 strict, constructed variants of the reference replies | 3,032 | 0/2,468 | 0/564 |
+| v1 text rules, fresh hand-written replies (held out from v1's tuning) | 84 | 6/55 = 11% (95% CI 5–22%) | 3/29 = 10% (95% CI 4–26%) |
+| v1 text rules, the replies v1 was tuned on | 68 | 0/43 | 0/25 |
+
+The strict row only shows that the scorer implements its own protocol: I built
+those variants, so each label follows from how it was built. It is not an error
+rate on real model output. The v1 rows show why v2 moved decisions to JSON. On
+fresh replies, the v1 rules accept "731.60 hours" and "370%" (they never check
+units), an "or possibly less" hedge in a reminder, and two contradictions. They
+reject three correct replies. All the labelled replies are Claude-written. The
+real measurement is a person labelling real replies:
+`bench_v2_labels.py sample` then `measure --human`.
+
+**Free-text track.** Customer service, general conversation and business
+reasoning, 30 cases per language
+([bench_v2_freetext_cases.py](bench_v2_freetext_cases.py)). JSON shows whether a
+model can decide in a fixed format, not whether it can talk to a customer, so this
+track is separate and human-graded. Replies are generated with up to 160 new tokens
+and given flags only (empty, cut off, wrong language, copies the prompt, repeats
+itself, contains JSON, numbers not in the prompt). `bench_v2_freetext.py sheet`
+makes a shuffled sheet with checkpoint names hidden, people grade it with the
+eight-dimension rubric below, and `bench_v2_freetext.py unblind` runs
+`eval_rubric.py` per checkpoint.
+
+**Run it** (CPU; [RESCORE.md](RESCORE.md) does all three existing checkpoints):
+
+```sh
+python model/benchmark_v2.py run CHECKPOINT_DIR --out model/build/bench-v2-NAME
+python model/benchmark_v2.py score REPLIES.jsonl --lang en      # saved strict replies, no torch
+```
+
+**Limits.**
+
+- **No checkpoint has been scored on v2 yet.** None was trained on its JSON
+  format, so low strict scores are expected; v8-B may pass numeric items with tool
+  calls.
+- **Hebrew results measure the tokenizer.** With an English-only stand-in
+  tokenizer, only 14 of the 180 Hebrew strict items fit the 256-token context with
+  their reference reply (`research/hebrew-tokenizer-and-data.md`). With the same
+  stand-in, every English item fits, the longest with 7 tokens to spare, but some
+  leave less than a full 80-token reply. Each run records the prompt length per item.
+- **Decision choices cover the appliance trade only.** Safety advice is
+  simplified to a few actions and contacts, chosen to be clearly right for each
+  scenario.
+- **The free-text track depends on graders.** Its flags are not scores, and
+  nothing about free text can be claimed until people have graded it.
+- **All v2 text is Claude-written and its Hebrew unreviewed.** It is listed for
+  review in `review/templates.csv`. Corrections go into a new version.
+
+## Business benchmark v1 (2026-12-22, frozen)
+
+Frozen on 2026-12-22 for reproducibility. `test_benchmark_v1_frozen.py` pins every
+file a v1 result depends on. Its known defects, including no unit checks and
+lexical written-task rules, are documented below and in the v2 section; they are
+not fixed in v1.
 
 `model/benchmark.py` replaced the version at 2907ede, whose results are
 invalid and must not be compared with anything. That version drew its
