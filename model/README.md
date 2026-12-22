@@ -286,8 +286,9 @@ FineWeb. Validation loss still not comparable with v6 (corpus changed).
   654.90 ILS). Identity/principles stayed plain text exact.
 - Calculator pattern works at 12.58M: model copies numbers, code computes.
 - **Qualified by the PR #19 audit (2026-12-22):** these five probes are a
-  hand check, not a benchmark, and the quote probe used the training template
-  word for word. The outputs were not re-checked here: the checkpoint is on
+  hand check, not a benchmark. Three of them (17+25, 593+878 and the quote)
+  used v8-B's training question templates word for word, though not training
+  rows. The outputs were not re-checked here: the checkpoint is on
   the Modal volume `aidal-v8-b`, which this audit could not reach.
 
 ## Held-out benchmark v8-B vs v7-C (2026-12-22)
@@ -320,9 +321,11 @@ in [EVALUATION.md](EVALUATION.md#business-benchmark-v1-2026-12-22).
   `jobs_capacity` tool), `tokenizer_report.py` and regression tests that run
   in CI.
 - **Not yet done:** v7-C SFT, v8-A and v8-B have not been scored on v1. Do this
-  on CPU before spending GPU time. One run of the 312 items took 12 minutes
-  on 2 CPU cores with an untrained model of the same size, which never stops
-  early, so a trained one should take at most that.
+  on CPU before spending GPU time. In the repair, the 312 items took 12 minutes
+  on 2 CPU cores with a randomly initialised TinyLM of the same size
+  (d=320, 8 layers, ctx 256, saved in train.py's checkpoint format, run with
+  `python model/benchmark.py DIR`); it never stops early, so a trained model
+  should take at most that. It scored 0/240, 0/72 and 0/2, as expected.
 
 ```sh
 for run in "aidal-v7-c v7-c-sft" "aidal-v8-a v8-a" "aidal-v8-b v8-b"; do

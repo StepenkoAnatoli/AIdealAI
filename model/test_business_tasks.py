@@ -79,6 +79,26 @@ class HoldoutTests(unittest.TestCase):
         rules = {x["family"] for x in self.heldout} - train_families
         self.assertGreaterEqual(len(rules), 3, "no task family is reserved for evaluation")
 
+    def test_held_out_numbers_differ_from_all_training_data(self):
+        """Held-out facts (the numbers in a question) never equal those of a
+        training question of the same family, new generator or v8 data."""
+        import business_sim_v8_legacy as legacy
+        kind = {"duplicate": "duplicate_payment", "overdue": "overdue_reminder"}
+        def facts(family, q):
+            return family, tuple(sorted(n for n in bt.numbers(q) if n != 18))
+        seen = {facts(x["family"], x["q"]) for x in self.train}
+        seen |= {facts(kind.get(r["kind"], r["kind"]), r["q"]) for r in legacy.generate(20261222, 4000, "train")}
+        leaked = [x["id"] for x in self.heldout if x["tool"] or x["family"] in ("duplicate_payment", "overdue_reminder")
+                  if facts(x["family"], x["q"]) in seen]
+        self.assertEqual(leaked, [])
+
+    def test_held_out_written_families_use_every_scenario_equally(self):
+        for family in ("insufficient_info", "safety"):
+            for lang in ("en", "he"):
+                count = collections.Counter(x["check"]["scenario"] for x in self.heldout
+                                            if x["family"] == family and x["lang"] == lang)
+                self.assertLessEqual(max(count.values()) - min(count.values()), 1, count)
+
     def test_eval_has_enough_items_per_family_and_language(self):
         count = collections.Counter((x["family"], x["lang"]) for x in self.heldout)
         families = {x["family"] for x in self.heldout}
@@ -153,12 +173,17 @@ class ProvenanceTests(unittest.TestCase):
         records = bt.training_records(10, 1, allow_unreviewed=True)
         self.assertTrue(all("unreviewed" in " ".join(r["source_refs"]) for r in records))
 
-    def test_training_groups_keep_each_template_on_one_side(self):
-        records = bt.training_records(200, 3, allow_unreviewed=True)
-        groups = collections.defaultdict(set)
-        for r in records:
-            groups[r["group"]].add(r["template"])
-        self.assertTrue(all(len(v) == 1 for v in groups.values()))
+    def test_corpus_split_keeps_each_template_on_one_side(self):
+        from corpus_split import split_records
+        records = bt.training_records(600, 3, allow_unreviewed=True)
+        template = {r["id"]: r["template"] for r in records}
+        _, val, manifest = split_records(records, val_fraction=0.2)
+        self.assertTrue(val)
+        sides = collections.defaultdict(set)
+        for a in manifest["assignments"]:
+            sides[template[a["id"]]].add(a["split"])
+        self.assertEqual({len(v) for v in sides.values()}, {1}, sides)
+        self.assertEqual({s for v in sides.values() for s in v}, {"train", "validation"})
 
     def test_frozen_eval_file_matches_the_generator(self):
         self.assertEqual(bt.build_eval_set(), bt.eval_set())

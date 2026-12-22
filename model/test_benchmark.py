@@ -27,6 +27,15 @@ class BenchmarkTests(unittest.TestCase):
         data = (HERE / bt.EVAL_PATH).read_bytes()
         self.assertEqual(hashlib.sha256(data).hexdigest(), benchmark.EVAL_SHA256)
 
+    def test_report_records_the_scoring_code(self):
+        report = benchmark.score_replies(self.items, {})
+        self.assertEqual(set(report["scorer_sha256"]), set(benchmark.SCORER_FILES))
+        for name, digest in report["scorer_sha256"].items():
+            self.assertEqual(digest, hashlib.sha256((HERE / name).read_bytes()).hexdigest())
+
+    def test_null_check_command_passes(self):
+        subprocess.run([sys.executable, str(HERE / "benchmark.py"), "--null-check"], capture_output=True, check=True)
+
     def test_reference_replies_score_full_marks(self):
         report = benchmark.score_replies(self.items, {x["id"]: x["answer"] for x in self.items})
         for split in ("eval", "seen"):

@@ -9,8 +9,9 @@ Splits:
   train  car-repair configuration, training templates, training number ranges
   seen   the same as train with a separate seed; reported apart, never as
          held-out ability
-  eval   appliance-repair configuration, evaluation templates, held-out
-         number ranges and three rule families that training never contains
+  eval   appliance-repair configuration, evaluation templates, number
+         ranges disjoint from training and from the v8 data, and three rule
+         families that this generator never puts in training
 
 Every numeric gold answer is the result of executing the item's tool call in
 tools.py. Templates live in business_templates.py and are Claude-authored and
@@ -42,7 +43,9 @@ TRAIN_FAMILIES = ("quote", "profit", "inventory", "capacity", "duplicate_payment
 EVAL_ONLY_FAMILIES = ("vat_inclusive", "balance_due", "capacity_break")
 WRITTEN = {"duplicate_payment", "overdue_reminder", "insufficient_info", "safety"}
 SOURCE = "model/business_tasks.py v1; templates Claude-authored 2026-12-22, unreviewed"
-NUMBER = re.compile(r"(?<![\d.])\d+(?:\.\d+)?")
+# A minus sign right before a digit, not after a digit or a word, is a sign:
+# "-370" is negative, "650 - 280" and "3-4" are not.
+NUMBER = re.compile(r"(?<![\d.])(?:(?<![\w)\d])-(?=\d))?\d+(?:\.\d+)?")
 
 
 def numbers(text):
@@ -82,10 +85,10 @@ def sample(family, split, rng):
         f.update(workers=rng.randint(*cfg["workers"]), hours_each=rng.choice(cfg["hours_each"]),
                  job=rng.choice(cfg["job"]))
     elif family == "capacity_break":
-        f.update(workers=rng.randint(2, 5), shift=rng.choice(cfg["shift"]),
+        f.update(workers=rng.randint(*cfg["break_workers"]), shift=rng.choice(cfg["shift"]),
                  brk=rng.choice(cfg["break_minutes"]), job=rng.choice(cfg["break_job"]))
     elif family == "duplicate_payment":
-        f.update(amount=rng.choice(cfg["duplicate_amounts"]), invoice=rng.randint(1000, 9999),
+        f.update(amount=rng.choice(cfg["duplicate_amounts"]), invoice=rng.randint(*cfg["invoices"]),
                  days=sorted(rng.sample(range(len(DAYS["en"])), 2)))
     elif family == "overdue_reminder":
         f.update(amount=rng.choice(cfg["overdue_amounts"]), days=rng.choice(cfg["overdue_days"]))
@@ -133,7 +136,7 @@ def solve(family, f, cfg):
         tool = {"tool": "jobs_capacity", "args": {"workers": f["workers"], "hours_each": f["hours_each"],
                                                   "job_hours": f["job"]}}
         per = int(Decimal(str(f["hours_each"])) // Decimal(str(f["job"])))
-        steps = [str(per)]
+        steps = [str(per), str(per * Decimal(str(f["job"])))]  # jobs and hours used per worker
         view = dict(workers=f["workers"], hours_each=show(f["hours_each"]), job=show(f["job"]), per=per)
     elif family == "capacity_break":
         avail = Decimal(f["shift"]) - Decimal(f["brk"]) / 60
@@ -141,7 +144,7 @@ def solve(family, f, cfg):
         tool = {"tool": "jobs_capacity", "args": {"workers": f["workers"], "hours_each": hours,
                                                   "job_hours": f["job"]}}
         per = int(avail // Decimal(str(f["job"])))
-        steps = [str(avail), str(Decimal(f["brk"]) / 60), str(per)]
+        steps = [str(avail), str(Decimal(f["brk"]) / 60), str(per), str(per * Decimal(str(f["job"])))]
         view = dict(workers=f["workers"], shift=f["shift"], brk=f["brk"], job=show(f["job"]),
                     avail=show(avail), per=per)
     elif family == "arithmetic":
@@ -247,6 +250,8 @@ def build_eval_set():
                 if attempts > 5000:
                     raise RuntimeError(f"cannot build {EVAL_PER_FAMILY[split]} {family} items")
                 f = sample(family, split, rng)
+                if "scenario" in f:  # every scenario equally often
+                    f["scenario"] = i % len(SCENARIOS[family][config_of(split)])
                 pair = [render(family, f, lang, split, i) for lang in LANGS]
                 if any(x is None or x["q"] in seen for x in pair):
                     continue

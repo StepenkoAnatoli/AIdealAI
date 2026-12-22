@@ -7,11 +7,12 @@ gives credit only for a correct answer or a correct tool call; see its
 docstring for the rules.
 
 Reported separately, never added together:
-  eval    held out: a trade, names, templates, number ranges and three rule
-          families (vat_inclusive, balance_due, capacity_break) that no
-          training data contains
-  seen    training templates and the training trade with fresh numbers: shows
-          what the model memorised, not what it can do on new tasks
+  eval    held out: a trade, names, templates, scenarios, number ranges and
+          three rule families (vat_inclusive, balance_due, capacity_break)
+          that neither business_tasks.py training data nor the v8 data contains
+  seen    the generator's training templates and trade with fresh numbers.
+          For v8-A and v8-B this is mostly new wording too: only 6 of the 72
+          items use a question template those runs trained on
   taught  the two identity prompts the training data teaches word for word
 
 Usage:
@@ -23,7 +24,9 @@ Usage:
 
 CHECKPOINT is aidal-best.pt or the folder holding it with tokenizer.model.
 Results from benchmark.py at 2907ede and earlier are not comparable: that
-version scored training templates by substring.
+version scored training templates by substring. Each report records the
+SHA-256 of the eval file and of the code that scores it; compare only reports
+whose hashes all match.
 """
 import argparse
 import hashlib
@@ -38,7 +41,7 @@ import business_tasks as bt  # noqa: E402
 from business_eval import score  # noqa: E402
 
 BENCHMARK_VERSION = "aidal-business-benchmark-v1"
-EVAL_SHA256 = "acc7933d7b9fda5db561cee2a8765afe46dadf06b3b0f3888af9ed8f849212a9"
+EVAL_SHA256 = "aa0e380d6e4ef6316c9e2509ae01c780976d781a100eead7f9da0fe4b3ab0dcb"
 TAUGHT = [("What is your name?", "I am Aidal"),
           ("What are your principles?", "Help people in a general way")]
 PROMPT = "User: {q}\nAidal:"
@@ -57,10 +60,17 @@ def sha256(path):
     return h.hexdigest()
 
 
+SCORER_FILES = ("business_eval.py", "business_tasks.py", "business_templates.py", "tools.py")
+
+
+def scorer_sha256():
+    return {name: sha256(HERE / name) for name in SCORER_FILES}
+
+
 def score_replies(items, replies):
     """Pass counts per split, and per family/language within each split.
     A missing reply counts as a failure."""
-    report = {"benchmark": BENCHMARK_VERSION, "eval_sha256": EVAL_SHA256}
+    report = {"benchmark": BENCHMARK_VERSION, "eval_sha256": EVAL_SHA256, "scorer_sha256": scorer_sha256()}
     for split in ("eval", "seen"):
         part = {"passed": 0, "total": 0, "groups": {}, "by_language": {}}
         for x in (y for y in items if y["split"] == split):
@@ -159,6 +169,12 @@ def main():
     items = bt.eval_set()
     if args.null_check:
         report = null_check(items)
+        full = {s: f"{sum(x['split'] == s for x in items)}/{sum(x['split'] == s for x in items)}" for s in ("eval", "seen")}
+        failed = [name for name, r in report.items()
+                  if r != (full if name.startswith("reference") else {s: f"0/{full[s].split('/')[1]}" for s in full})]
+        if failed:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            sys.exit(f"null check failed: {', '.join(failed)}")
     elif args.replies:
         with open(args.replies, encoding="utf-8") as f:
             replies = {r["id"]: r["reply"] for r in map(json.loads, f) if r}

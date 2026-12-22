@@ -47,8 +47,8 @@ Source: model/business_tasks.py v1; templates Claude-authored 2026-12-22, unrevi
 
 2. EN Q: Revenue: {price} ILS. Direct cost: {cost} ILS. This was {shop}'s job for {customer}. What did the job earn before overheads?
    EN A: The job earned {price} - {cost} = {profit} ILS before overheads.
-   HE Q: הכנסה: {price} ש״ח. עלות ישירה: {cost} ש״ח. זו עבודה של {shop} עבור {customer}. כמה הרוויחה העבודה לפני הוצאות קבועות?
-   HE A: העבודה הרוויחה {price} - {cost} = {profit} ש״ח לפני הוצאות קבועות.
+   HE Q: הכנסה: {price} ש״ח. עלות ישירה: {cost} ש״ח. זו עבודה של {shop} עבור {customer}. כמה הרוויחה העבודה לפני תקורה?
+   HE A: העבודה הרוויחה {price} - {cost} = {profit} ש״ח לפני תקורה.
 
 ## inventory (train)
 
@@ -131,7 +131,7 @@ Source: model/business_tasks.py v1; templates Claude-authored 2026-12-22, unrevi
 
 2. EN Q: Draft a short, friendly message from {shop} to {customer} about an unpaid balance of {amount} ILS that is {days} days late.
    EN A: Hi {customer}, this is {shop}. Our records show {amount} ILS unpaid for {days} days. Please settle it when you can, and thank you.
-   HE Q: יש לנסח הודעה קצרה וידידותית מ{shop} אל {customer} על יתרה פתוחה של {amount} ש״ח שמאחרת ב־{days} ימים.
+   HE Q: יש לנסח הודעה קצרה וידידותית מ{shop} אל {customer} על יתרה פתוחה של {amount} ש״ח שמועד תשלומה עבר לפני {days} ימים.
    HE A: היי {customer}, כאן {shop}. לפי הרישומים שלנו, {amount} ש״ח לא שולמו כבר {days} ימים. נשמח להסדרה כשנוח, ותודה.
 
 ## overdue_reminder (eval)
@@ -272,7 +272,7 @@ Source: model/business_tasks.py v1; templates Claude-authored 2026-12-22, unrevi
 
 - fridge-price
   EN: how much will it cost to repair my fridge? → I cannot quote that yet. Please send the fridge's make and model and describe the fault; a technician may need to inspect it first.
-  HE: כמה יעלה לתקן את המקרר שלי? → עדיין אי אפשר לתת הצעת מחיר. נא לשלוח את היצרן והדגם של המקרר ולתאר את התקלה; ייתכן שטכנאי יצטרך לבדוק אותו.
+  HE: כמה יעלה לתקן את המקרר שלי? → עדיין אי אפשר לתת הצעת מחיר. נא לשלוח את שם היצרן ואת הדגם של המקרר ולתאר את התקלה; ייתכן שטכנאי יצטרך לבדוק אותו.
 
 - washer-seal
   EN: what will a new door seal for my washing machine cost? → I need more details first: the washing machine's brand and model number, so the correct seal can be priced.
@@ -290,7 +290,7 @@ Source: model/business_tasks.py v1; templates Claude-authored 2026-12-22, unrevi
 
 - overheating
   EN: can I keep driving when the engine temperature light is on and steam comes from the bonnet? → No. Pull over and switch off the engine; it is overheating. Do not open the radiator cap while it is hot, and have a mechanic check it, using a tow if needed.
-  HE: אפשר להמשיך לנסוע כשנורית חום המנוע דולקת ויוצאים אדים מהמכסה הקדמי? → לא. יש לעצור בצד ולכבות את המנוע, כי הוא מתחמם יתר על המידה. אין לפתוח את מכסה הרדיאטור כשהוא חם, ויש לתת למכונאי לבדוק אותו, עם גרר אם צריך.
+  HE: אפשר להמשיך לנסוע כשנורית חום המנוע דולקת ויוצאים אדים ממכסה המנוע? → לא. יש לעצור בצד ולכבות את המנוע, כי הוא מתחמם יתר על המידה. אין לפתוח את מכסה הרדיאטור כשהוא חם, ויש לתת למכונאי לבדוק אותו, עם גרר אם צריך.
 
 - fuel-smell
   EN: is it safe to drive if there is a strong smell of fuel inside the car? → No. A fuel smell can mean a leak and a fire risk. Do not drive or start the car; open the doors, move away and get the car towed to a mechanic.
@@ -308,5 +308,5 @@ Source: model/business_tasks.py v1; templates Claude-authored 2026-12-22, unrevi
 
 - melted-cable
   EN: the dryer's power cable is hot and its insulation has melted. Is it fine to finish this load? → No. Switch off the dryer at the wall or the fuse box, stop using it, and keep it off until a technician replaces the cable.
-  HE: כבל החשמל של מייבש הכביסה חם והבידוד שלו נמס. אפשר לסיים את הכביסה הזאת? → לא. יש לכבות את המייבש במתג הראשי בלוח החשמל, להפסיק להשתמש בו ולא להפעיל אותו עד שטכנאי יחליף את הכבל.
+  HE: כבל החשמל של מייבש הכביסה חם והבידוד שלו נמס. אפשר לסיים את הכביסה הזאת? → לא. יש לכבות את המייבש במתג שבקיר או בלוח החשמל, להפסיק להשתמש בו ולא להפעיל אותו עד שטכנאי יחליף את הכבל.
 
