@@ -299,6 +299,28 @@ FineWeb. Validation loss still not comparable with v6 (corpus changed).
 - v7-C: arithmetic 0/30, quote 0/20, business 5/40, identity 2/2.
 Arithmetic tool calls generalise; quote list-copying does not yet.
 
+**Status after the PR #19 audit (2026-12-22).** These numbers came from
+`benchmark.py` at 2907ede. Counts below are from
+`python model/audit_v8_benchmark.py`.
+
+- business_sim_eval 30/40 and 5/40: **invalid**. Its questions repeated v8
+  training (37 of 40 identical once names were removed) and its substring rule
+  gives 22/40 to the question followed by "I do not know.", so neither score
+  shows skill.
+- arithmetic_tool 30/30 and 0/30: measured on v8-B's own training template
+  ("What is {a} {op} {b}?"); 24 of the 30 questions lie inside v8-B's training
+  number ranges and 1 is a training row. It shows that v8-B turns its training
+  question form into correct calls, including 6 multiplications just past the
+  training range; it does not show generalisation to new wording. The rule
+  checked the gold as a substring of the tool result after renaming aliases.
+- quote_tool 1/20 and 0/20: the training template with part prices and labour
+  rates that never occur in v8-B training (0 of 20 are training rows); the
+  only partly held-out section, and its pass rule was exact.
+- identity_principles 2/2: prompts taught word for word.
+
+Re-score both checkpoints with benchmark v1 (next section) before drawing
+conclusions.
+
 ## PR #19 audit and benchmark repair (2026-12-22)
 
 What changed, and which earlier results no longer hold. Details and commands
@@ -307,8 +329,9 @@ in [EVALUATION.md](EVALUATION.md#business-benchmark-v1-2026-12-22).
 - **Invalid:** any result from `benchmark.py` at 2907ede or earlier. Its
   business questions repeated training (37/40 identical once names were
   removed) and its substring rule passed replies with no skill (22/40 for the
-  question followed by "I do not know."). No result from it was recorded in
-  this repository. `python model/audit_v8_benchmark.py` reproduces both counts.
+  question followed by "I do not know."). Its business scores recorded in the
+  section above are invalid and its arithmetic scores are in-distribution;
+  `python model/audit_v8_benchmark.py` reproduces the counts.
 - **Wrong training answers:** v8-A and v8-B learned capacity answers that pool
   hours across mechanics; 12 of the 36 capacity rows are wrong (3 mechanics ×
   8 hours with 3-hour jobs gives 8 instead of 6). Their Hebrew rows were

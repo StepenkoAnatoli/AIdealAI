@@ -11,6 +11,7 @@ Compare with the repaired benchmark: python model/benchmark.py --null-check
 and python model/business_tasks.py leakage.
 """
 import json
+import random
 import re
 import sys
 from pathlib import Path
@@ -25,6 +26,38 @@ def old_business_score(reply, row):
     """benchmark.py at 2907ede, business section (tool-call branch omitted)."""
     return str(row["gold"]) in reply or row["gold"] in ("insufficient", "escalate") \
         and any(w in reply.lower() for w in ("not enough", "do not", "no.", "tow", "inspect"))
+
+
+def old_tool_questions():
+    """The arithmetic and quote questions of benchmark.py at 2907ede, in order."""
+    rng = random.Random(777)
+    arithmetic, quotes = [], []
+    for _ in range(30):
+        op = rng.choice(["+", "-", "*"])
+        a, b = rng.randint(101, 999), rng.randint(101, 999)
+        if op == "*":
+            a, b = rng.randint(11, 99), rng.randint(11, 29)
+        arithmetic.append((a, op, b))
+    for _ in range(20):
+        parts = [rng.choice([55, 130, 210, 340, 460, 720]) for _ in range(rng.randint(1, 3))]
+        quotes.append((parts, rng.choice([0.5, 1.5, 2.5]), rng.choice([200, 240, 300])))
+    return arithmetic, quotes
+
+
+def v8b_tool_rows():
+    """The calculate and quote_total questions v8b.py trained on, in order."""
+    rng = random.Random(20261222)
+    calc, quotes = [], []
+    for _ in range(6000):
+        op = rng.choice(["+", "-", "*"])
+        a, b = rng.randint(11, 999), rng.randint(11, 999)
+        if op == "*":
+            a, b = rng.randint(3, 99), rng.randint(3, 19)
+        calc.append((a, op, b))
+    for _ in range(3000):
+        parts = [rng.choice([45, 120, 180, 310, 380, 420, 650, 900]) for _ in range(rng.randint(1, 3))]
+        quotes.append((parts, rng.choice([0.5, 1, 1.5, 2, 3]), rng.choice([180, 220, 260])))
+    return calc, quotes
 
 
 def without_names(text):
@@ -63,6 +96,11 @@ def main():
              "question + I do not know.": lambda r: r["q"] + " I do not know.",
              "No. Do not drive.": lambda r: "No. Do not drive.",
              "every number 0..2000": lambda r: " ".join(map(str, range(2001)))}
+    arithmetic, quotes = old_tool_questions()
+    calc, train_quotes = v8b_tool_rows()
+    in_range = sum(11 <= a <= 999 and 11 <= b <= 999 if op != "*" else 3 <= a <= 99 and 3 <= b <= 19
+                   for a, op, b in arithmetic)
+    train_prices = {p for parts, _, _ in train_quotes for p in parts}
     kinds = {}
     for r in train:
         kinds[r["kind"]] = kinds.get(r["kind"], 0) + 1
@@ -78,6 +116,13 @@ def main():
         "capacity_training_rows_with_wrong_gold": f"{sum(int(r['gold']) != correct_capacity(r['q']) for r in capacity)}/{len(capacity)}",
         "distinct_capacity_questions_with_wrong_gold": f"{sum(int(r['gold']) != correct_capacity(r['q']) for r in distinct_capacity)}/{len(distinct_capacity)}",
         "training_rows_by_kind": kinds,
+        "old_arithmetic_template": "What is {a} {op} {b}? (the v8-B training template)",
+        "old_arithmetic_questions_that_are_v8b_training_rows": f"{sum(q in set(calc) for q in arithmetic)}/30",
+        "old_arithmetic_questions_inside_v8b_training_ranges": f"{in_range}/30",
+        "old_quote_template": "Quote: parts [...] ILS, labour h hours at r ILS/hour, VAT 18%. (the v8-B training template)",
+        "old_quote_questions_that_are_v8b_training_rows": f"{sum(q in train_quotes for q in quotes)}/20",
+        "old_quote_part_prices_seen_in_v8b_training": sorted({p for parts, _, _ in quotes for p in parts} & train_prices),
+        "old_quote_labour_rates_seen_in_v8b_training": sorted({r for _, _, r in quotes} & {r for _, _, r in train_quotes}),
     }, ensure_ascii=False, indent=1))
 
 
