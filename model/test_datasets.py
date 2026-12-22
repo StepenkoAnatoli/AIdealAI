@@ -69,6 +69,34 @@ class DatasetTests(unittest.TestCase):
         sheet = (HERE / "eval/TEMPLATES-REVIEW.md").read_text(encoding="utf-8")
         self.assertEqual(sheet, bt.review_sheet() + "\n", "run: python business_tasks.py review-sheet > eval/TEMPLATES-REVIEW.md")
 
+    def test_v2_task_generator_is_not_a_simulation_engine(self):
+        allowed = {"bench_v2_templates", "business_templates", "business_tasks", "tools", "bench_v2_protocol",
+                   "hashlib", "json", "random", "sys", "pathlib", "decimal", "collections", "math", "csv", "ast",
+                   "argparse", "re", "bench_v2_tasks", "bench_v2_score", "business_eval"}
+        for name in ("bench_v2_tasks.py", "bench_v2_protocol.py", "bench_v2_score.py", "bench_v2_templates.py",
+                     "bench_v2_labels.py"):
+            self.assertLessEqual(imports(HERE / name), allowed, name)
+
+    def test_no_training_script_uses_unreviewed_benchmark_text(self):
+        """Claude-written templates stay out of training until approved in review/."""
+        unreviewed = {"business_templates", "business_tasks", "bench_v2_templates", "bench_v2_tasks",
+                      "bench_v2_freetext_cases", "bench_v2_freetext", "bench_v2_labels"}
+        training = ["train.py", "v7.py", "v8.py", "v8b.py", "corpus_split.py", "build-instruction-data.py",
+                    "fetch-fineweb.py", "modal_v7.py", "modal_v8.py", "modal_v8b.py"]
+        for name in training:
+            self.assertFalse(unreviewed & imports(HERE / name), name)
+        for name in training + ["build-corpus.cjs"]:
+            text = (HERE / name).read_text(encoding="utf-8")
+            self.assertNotIn("allow_unreviewed", text, name)
+            self.assertNotIn("training_records", text, name)
+            self.assertNotIn("eval/v2", text, name)
+
+    def test_golden_set_has_no_duplicate_questions(self):
+        golden = json.loads((ROOT / "general/golden.json").read_text(encoding="utf-8"))["questions"]
+        keys = [(norm(q["q"]), q["lang"]) for q in golden]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(len(golden), 125)
+
     def test_legacy_generator_carries_its_defect_notice(self):
         text = (HERE / "business_sim_v8_legacy.py").read_text(encoding="utf-8")
         for words in ("Do not use for evaluation", "mechanics * hours // job", "English"):

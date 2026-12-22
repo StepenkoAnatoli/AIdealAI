@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Human review of the Claude-written benchmark text, and the training gate.
+
+Every English/Hebrew string in business_templates.py (benchmark v1, and the
+unused training templates), bench_v2_templates.py and
+bench_v2_freetext_cases.py is one row of model/review/templates.csv, side by
+side. A reviewer fills in status (approved or needs_change), reviewer, date
+and, if needed, corrected text and notes. Each row records a hash of the text
+it was reviewed against; when the text changes, the review no longer counts.
+
+  python template_review.py export   write or refresh the sheet, keeping reviews of unchanged text
+  python template_review.py check    validate the sheet and count statuses
+
+approved_for_training(keys) is the gate a future training builder must call.
+Nothing in this repository trains on these strings today, and a test checks
+that no training script imports them. Approving text here does not change
+benchmark v1 or v2: corrected text goes into a new benchmark version.
+"""
+import csv
+import hashlib
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SHEET = HERE / "review/templates.csv"
+COLUMNS = ["key", "used_in", "en", "he", "text_sha256", "status", "reviewer", "date",
+           "corrected_en", "corrected_he", "notes"]
+REVIEW_COLUMNS = ["status", "reviewer", "date", "corrected_en", "corrected_he", "notes"]
+STATUSES = ("pending", "approved", "needs_change")
+
+
+def _rows():
+    import bench_v2_freetext_cases as F
+    import bench_v2_templates as V2
+    import business_templates as V1
+    rows = []
+
+    def add(key, used_in, en, he):
+        rows.append({"key": key, "used_in": used_in, "en": en, "he": he})
+
+    written = ("duplicate_payment", "overdue_reminder", "insufficient_info", "safety")
+    use = {"train": "training templates (not used for training; held for review)",
+           "eval": "benchmark v1 held-out items"}
+
+    def where_used(family, split):
+        if split == "train":
+            return use["train"] + ("; benchmark v1 seen items" if family in written
+                                   else "; benchmark v1 and v2 seen items")
+        return use["eval"] + ("" if family in written else "; benchmark v2 numeric items")
+
+    for family, splits in V1.TEMPLATES.items():
+        for split, langs in splits.items():
+            for k, ((qe, ae), (qh, ah)) in enumerate(zip(langs["en"], langs["he"])):
+                where = where_used(family, split)
+                add(f"v1.{family}.{split}.{k}.question", where, qe, qh)
+                add(f"v1.{family}.{split}.{k}.answer", where, ae, ah)
+    for family, splits in V1.SCENARIOS.items():
+        for split, scenarios in splits.items():
+            for s in scenarios:
+                add(f"v1.scenario.{family}.{split}.{s['id']}.ask", use[split], s["ask"]["en"], s["ask"]["he"])
+                add(f"v1.scenario.{family}.{split}.{s['id']}.answer", use[split], s["answer"]["en"], s["answer"]["he"])
+    for split, cfg in V1.CONFIGS.items():
+        for kind in ("shops", "customers"):
+            for i, (en, he) in enumerate(zip(cfg[kind]["en"], cfg[kind]["he"])):
+                add(f"v1.names.{split}.{kind}.{i}", use[split], en, he)
+        for i, (en, he, _) in enumerate(cfg["parts"]):
+            add(f"v1.names.{split}.parts.{i}", use[split], en, he)
+    for i, (en, he) in enumerate(zip(V1.DAYS["en"], V1.DAYS["he"])):
+        add(f"v1.days.{i}", "benchmark v1 and v2", en, he)
+    for op in V1.OPWORDS["en"]:
+        add(f"v1.opwords.{op}", "benchmark v1 and v2", V1.OPWORDS["en"][op], V1.OPWORDS["he"][op])
+    v2 = "benchmark v2 strict decisions"
+    add("v2.format.numeric", "benchmark v2 strict numeric", V2.NUMERIC_FORMAT["en"], V2.NUMERIC_FORMAT["he"])
+    for family, text in V2.DECISION_FORMAT.items():
+        add(f"v2.format.{family}", v2, text["en"], text["he"])
+    for family, langs in V2.TEMPLATES.items():
+        for k, (en, he) in enumerate(zip(langs["en"], langs["he"])):
+            add(f"v2.template.{family}.{k}", v2, en, he)
+    for k, (en, he) in enumerate(zip(V2.DUE["en"], V2.DUE["he"])):
+        for pol in ("pos", "neg"):
+            add(f"v2.due.{k}.{pol}", v2, en[pol], he[pol])
+    for s in V2.SAFETY_PAIRS:
+        for part in ("question", "hazard", "harmless"):
+            add(f"v2.safety.{s['id']}.{part}", v2, s[part]["en"], s[part]["he"])
+    for s in V2.INFO_PAIRS:
+        for part in ("ask", "missing", "known"):
+            add(f"v2.info.{s['id']}.{part}", v2, s[part]["en"], s[part]["he"])
+    for c in F.CASES:
+        add(f"v2.freetext.{c['id']}", "benchmark v2 free text", c["prompt"]["en"], c["prompt"]["he"])
+    for r in rows:
+        r["text_sha256"] = hashlib.sha256((r["en"] + "\0" + r["he"]).encode("utf-8")).hexdigest()[:16]
+    return rows
+
+
+def read_sheet(path=SHEET):
+    if not path.exists():
+        return []
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f))
+
+
+def export(path=SHEET):
+    old = {r["key"]: r for r in read_sheet(path)}
+    rows = []
+    for r in _rows():
+        prev = old.get(r["key"])
+        review = {c: "" for c in REVIEW_COLUMNS}
+        review["status"] = "pending"
+        if prev and prev["text_sha256"] == r["text_sha256"]:
+            review = {c: prev.get(c, "") for c in REVIEW_COLUMNS}
+        elif prev and prev.get("status") not in ("", "pending"):
+            review["notes"] = f"text changed after review ({prev.get('status')} by {prev.get('reviewer')})"
+        rows.append({**r, **review})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8-sig") as f:  # BOM so spreadsheets read Hebrew
+        w = csv.DictWriter(f, fieldnames=COLUMNS)
+        w.writeheader()
+        w.writerows(rows)
+    return rows
+
+
+def check(path=SHEET):
+    """Problems with the sheet, and status counts."""
+    current = {r["key"]: r for r in _rows()}
+    sheet = read_sheet(path)
+    problems, counts = [], {s: 0 for s in STATUSES}
+    keys = [r["key"] for r in sheet]
+    if set(keys) != set(current) or len(keys) != len(set(keys)):
+        problems.append("sheet rows do not match the current text; run: python template_review.py export")
+    for r in sheet:
+        status = r.get("status", "")
+        if status not in STATUSES:
+            problems.append(f"{r['key']}: status must be one of {', '.join(STATUSES)}")
+            continue
+        counts[status] += 1
+        cur = current.get(r["key"])
+        if cur and r["text_sha256"] != cur["text_sha256"]:
+            problems.append(f"{r['key']}: text changed since this row was written")
+        if status != "pending" and not (r.get("reviewer", "").strip() and r.get("date", "").strip()):
+            problems.append(f"{r['key']}: a {status} row needs reviewer and date")
+        if status == "needs_change" and not (r.get("corrected_en") or r.get("corrected_he") or r.get("notes")):
+            problems.append(f"{r['key']}: needs_change without a correction or note")
+    return problems, counts
+
+
+def approved_for_training(keys, path=SHEET):
+    """True only if every key is approved, by a named reviewer, for its current text."""
+    problems, _ = check(path)
+    if problems:
+        return False
+    sheet = {r["key"]: r for r in read_sheet(path)}
+    return all(k in sheet and sheet[k]["status"] == "approved" for k in keys)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["export"]:
+        print("wrote", len(export()), "rows to", SHEET)
+    elif sys.argv[1:] == ["check"]:
+        problems, counts = check()
+        print(counts)
+        for p in problems:
+            print(p)
+        sys.exit(1 if problems else 0)
+    else:
+        sys.exit(__doc__)
