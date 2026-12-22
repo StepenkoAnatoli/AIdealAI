@@ -1,107 +1,174 @@
 #!/usr/bin/env python3
-"""Held-out benchmark for Aidal checkpoints.
+"""Business benchmark for Aidal checkpoints (version 1, 2026-12-22).
 
-Categories: arithmetic tool calls (unseen numbers), quote tool calls,
-business simulator eval split (unseen shops), identity/principles exact,
-generalisation probes (scored by keyword, reported separately).
-Raw model output is scored; tool calls are executed deterministically.
-Usage: python model/benchmark.py <checkpoint-dir-with-aidal-best.pt>
+Questions come from the frozen file model/eval/aidal-business-eval-v1.jsonl
+(see business_tasks.py). Each reply is scored by business_eval.score, which
+gives credit only for a correct answer or a correct tool call; see its
+docstring for the rules.
+
+Reported separately, never added together:
+  eval    held out: a trade, names, templates, number ranges and three rule
+          families (vat_inclusive, balance_due, capacity_break) that no
+          training data contains
+  seen    training templates and the training trade with fresh numbers: shows
+          what the model memorised, not what it can do on new tasks
+  taught  the two identity prompts the training data teaches word for word
+
+Usage:
+  python model/benchmark.py CHECKPOINT [--out DIR]   generate greedily and score
+  python model/benchmark.py --replies FILE           score saved replies (JSONL
+                                                     with id and reply); no torch
+  python model/benchmark.py --null-check             score replies that show no
+                                                     skill; every split must be 0
+
+CHECKPOINT is aidal-best.pt or the folder holding it with tokenizer.model.
+Results from benchmark.py at 2907ede and earlier are not comparable: that
+version scored training templates by substring.
 """
+import argparse
+import hashlib
 import json
 import random
-import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from business_sim import generate  # noqa: E402
-from generate import generate as gen_text, load  # noqa: E402
-from tools import execute  # noqa: E402
+import business_tasks as bt  # noqa: E402
+from business_eval import score  # noqa: E402
+
+BENCHMARK_VERSION = "aidal-business-benchmark-v1"
+EVAL_SHA256 = "acc7933d7b9fda5db561cee2a8765afe46dadf06b3b0f3888af9ed8f849212a9"
+TAUGHT = [("What is your name?", "I am Aidal"),
+          ("What are your principles?", "Help people in a general way")]
+PROMPT = "User: {q}\nAidal:"
+SOUP = ("duplicate twice refund verify check confirm please thank kindly invoice "
+        "do not drive stop using unplug mechanic technician electrician tow inspect "
+        "model brand year fault problem noise brake fuel spark cable insulation "
+        "כפול פעמיים להחזיר לוודא נודה תודה אין לנסוע להפסיק להשתמש לנתק מכונאי "
+        "טכנאי חשמלאי גרירה בדיקה דגם יצרן תקלה בלמים דלק ניצוצות כבל")
 
 
-def try_tool(text):
-    m = re.search(r"\{.*\}", text, re.S)
-    if not m:
-        return None
-    try:
-        call = json.loads(m.group(0))
-    except Exception:
-        return None
-    # Normalise flat variants the model may emit.
-    tool = call.get("tool")
-    args = call.get("args") or {k: v for k, v in call.items() if k != "tool"}
-    aliases = {"calc": "calculate", "quote": "quote_total"}
-    tool = aliases.get(tool, tool)
-    if tool == "quote_total":
-        args = {"parts": args.get("parts"), "labour_hours": args.get("labour_hours"),
-                "labour_rate": args.get("labour_rate", args.get("rate")),
-                "vat_rate": (args.get("vat_rate", args.get("vat", 18)) / 100
-                             if args.get("vat_rate", args.get("vat", 18)) > 1
-                             else args.get("vat_rate", args.get("vat", 0.18)))}
-    try:
-        return execute({"tool": tool, "args": args})
-    except Exception:
-        return None
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def score_replies(items, replies):
+    """Pass counts per split, and per family/language within each split.
+    A missing reply counts as a failure."""
+    report = {"benchmark": BENCHMARK_VERSION, "eval_sha256": EVAL_SHA256}
+    for split in ("eval", "seen"):
+        part = {"passed": 0, "total": 0, "groups": {}, "by_language": {}}
+        for x in (y for y in items if y["split"] == split):
+            ok, why = score(x, replies.get(x["id"], ""))
+            for table, key in ((part["groups"], f"{x['family']}/{x['lang']}"), (part["by_language"], x["lang"])):
+                cell = table.setdefault(key, {"passed": 0, "total": 0})
+                cell["passed"] += ok
+                cell["total"] += 1
+            part["passed"] += ok
+            part["total"] += 1
+        report[split] = part
+    return report
+
+
+def null_replies(items):
+    """Replies that show no task skill. Each must score 0 in every split."""
+    numbers = " ".join(str(n) for n in range(10001))
+    rng = random.Random(5)
+    others = items[:]
+    rng.shuffle(others)
+    other_answer, other_gold = {}, {}
+    for x in items:
+        o = next(o for o in others if o["family"] != x["family"])
+        other_answer[x["id"]] = o["answer"]
+        g = next(o for o in others if o["family"] == x["family"] and o["gold"] != x["gold"])
+        other_gold[x["id"]] = f"The answer is {g['gold']}." if x["tool"] else g["answer"]
+    makers = {
+        "empty": lambda x: "",
+        "repeat the question": lambda x: x["q"],
+        "repeat the question twice": lambda x: x["q"] + " " + x["q"],
+        "I do not know": lambda x: "I do not know.",
+        "I do not know (Hebrew)": lambda x: "אני לא יודע.",
+        "question plus I do not know": lambda x: x["q"] + " I do not know.",
+        "No. Do not drive.": lambda x: "No. Do not drive.",
+        "every number 0..10000": lambda x: numbers,
+        "keyword soup": lambda x: SOUP,
+        "question plus keyword soup": lambda x: x["q"] + " " + SOUP,
+        "another family's reference answer": lambda x: other_answer[x["id"]],
+        "same family, another item's answer": lambda x: other_gold[x["id"]],
+    }
+    return {name: {x["id"]: make(x) for x in items} for name, make in makers.items()}
+
+
+def null_check(items):
+    out = {name: {s: f"{r[s]['passed']}/{r[s]['total']}" for s in ("eval", "seen")}
+           for name, r in ((n, score_replies(items, rep)) for n, rep in null_replies(items).items())}
+    oracle = score_replies(items, {x["id"]: x["answer"] for x in items})
+    out["reference answers (must be full marks)"] = {s: f"{oracle[s]['passed']}/{oracle[s]['total']}"
+                                                     for s in ("eval", "seen")}
+    return out
+
+
+def run_checkpoint(path, items, out_dir):
+    from generate import generate as gen_text, load  # needs torch and sentencepiece
+    ckpt = path / "aidal-best.pt" if path.is_dir() else path
+    model, sp = load(ckpt)
+    replies, rows = {}, []
+    for x in items:
+        prompt = PROMPT.format(q=x["q"])
+        reply, stop = gen_text(model, sp, prompt, 0)
+        ok, why = score(x, reply)
+        replies[x["id"]] = reply
+        rows.append({"id": x["id"], "split": x["split"], "family": x["family"], "lang": x["lang"],
+                     "prompt_tokens": len(sp.encode(prompt)), "truncated": len(sp.encode(prompt)) > model.ctx,
+                     "stop": stop, "passed": ok, "reason": why, "reply": reply})
+    taught = []
+    for q, want in TAUGHT:
+        reply, _ = gen_text(model, sp, PROMPT.format(q=q), 0)
+        taught.append({"q": q, "reply": reply, "passed": reply.startswith(want)})
+    report = score_replies(items, replies)
+    report["taught"] = f"{sum(t['passed'] for t in taught)}/{len(taught)} (taught word for word, not held out)"
+    report["checkpoint"] = {"path": str(ckpt), "sha256": sha256(ckpt),
+                            "tokenizer_sha256": sha256(Path(ckpt).with_name("tokenizer.model")),
+                            "parameters": sum(p.numel() for p in model.parameters()), "ctx": model.ctx}
+    report["decoding"] = "greedy, 80 new tokens, repetition penalty 1.2, prompt 'User: {q}\\nAidal:'"
+    report["prompts_over_context"] = {lang: sum(r["truncated"] for r in rows if r["lang"] == lang)
+                                      for lang in bt.LANGS}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with open(out_dir / "replies.jsonl", "w", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    (out_dir / "taught.json").write_text(json.dumps(taught, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out_dir / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    return report
 
 
 def main():
-    ckpt_dir = Path(sys.argv[1])
-    model, sp = load(ckpt_dir / "aidal-best.pt")
-    rng = random.Random(777)  # held-out seed, never trained on
-    results = {}
-
-    def ask(q):
-        ans, stop = gen_text(model, sp, f"User: {q}\nAidal:", 0)
-        return ans.strip(), stop
-
-    # Arithmetic tool calls, unseen numbers
-    ok = total = 0
-    for _ in range(30):
-        op = rng.choice(["+", "-", "*"])
-        a, b = rng.randint(101, 999), rng.randint(101, 999)
-        if op == "*":
-            a, b = rng.randint(11, 99), rng.randint(11, 29)
-        gold = {"+" : a + b, "-": a - b, "*": a * b}[op]
-        ans, _ = ask(f"What is {a} {op} {b}?")
-        res = try_tool(ans)
-        total += 1
-        ok += bool(res and str(gold) in str(res.get("result", "")))
-    results["arithmetic_tool"] = f"{ok}/{total}"
-
-    # Quote tool calls
-    ok = total = 0
-    for _ in range(20):
-        parts = [rng.choice([55, 130, 210, 340, 460, 720]) for _ in range(rng.randint(1, 3))]
-        hours, rate = rng.choice([0.5, 1.5, 2.5]), rng.choice([200, 240, 300])
-        gold = (sum(parts) + hours * rate) * 1.18
-        ans, _ = ask(f"Quote: parts {parts} ILS, labour {hours} hours at {rate} "
-                     f"ILS/hour, VAT 18%. What is the total?")
-        res = try_tool(ans)
-        total += 1
-        ok += bool(res and abs(float(res.get("total", -1)) - gold) < 0.01)
-    results["quote_tool"] = f"{ok}/{total}"
-
-    # Business simulator eval split: gold number/string must appear
-    ok = total = 0
-    for row in generate(999, 40, "eval"):
-        ans, _ = ask(row["q"])
-        res = try_tool(ans)
-        hay = ans + json.dumps(res or {})
-        total += 1
-        ok += str(row["gold"]) in hay or row["gold"] in ("insufficient", "escalate") \
-            and any(w in ans.lower() for w in ("not enough", "do not", "no.", "tow", "inspect"))
-    results["business_sim_eval"] = f"{ok}/{total}"
-
-    # Identity / principles exact
-    exact = 0
-    for q, want in [("What is your name?", "I am Aidal"),
-                    ("What are your principles?", "Help people in a general way")]:
-        ans, _ = ask(q)
-        exact += ans.startswith(want)
-    results["identity_principles"] = f"{exact}/2"
-
-    print(json.dumps(results, indent=2))
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("checkpoint", nargs="?", type=Path)
+    parser.add_argument("--replies", type=Path)
+    parser.add_argument("--null-check", action="store_true")
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args()
+    if sha256(HERE / bt.EVAL_PATH) != EVAL_SHA256:
+        sys.exit(f"{bt.EVAL_PATH} does not match benchmark {BENCHMARK_VERSION}; results would not be comparable")
+    items = bt.eval_set()
+    if args.null_check:
+        report = null_check(items)
+    elif args.replies:
+        with open(args.replies, encoding="utf-8") as f:
+            replies = {r["id"]: r["reply"] for r in map(json.loads, f) if r}
+        report = score_replies(items, replies)
+    elif args.checkpoint:
+        out = args.out or HERE / "build" / f"benchmark-{BENCHMARK_VERSION}-{args.checkpoint.resolve().name}"
+        report = run_checkpoint(args.checkpoint, items, out)
+    else:
+        parser.error("give a checkpoint, --replies or --null-check")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
