@@ -74,17 +74,22 @@ early and stops when more futures no longer change the answer.
 
 ## Determinism contract (both languages)
 
+Every entity in a trade file has a stable integer `id` beside its display
+`name`. Random keys, event order and output use the `id`, never the name, so
+renaming an entity changes no result.
+
 This is what makes the JavaScript and Rust engines comparable, and every
 result reproducible.
 
 | Rule | How |
 | --- | --- |
-| **Money is exact** | Integer agorot (cents) in safe integers: JavaScript `Number` up to 2⁵³, Rust `i64`. Percentages are integer basis points, and division rounds by one written rule (half away from zero). No floats in accounting. Every intermediate, products included, must pass `Number.isSafeInteger` in JavaScript and use `checked_*` arithmetic in Rust; either failing stops the run. |
-| **Randomness is keyed, not sequential** | Each draw is a hash of (seed, entity id, purpose, day), as `Generations.java` already does. So a plan that changes the order of events still gives each customer the same luck. The hash uses only 32-bit operations (`Math.imul` and `>>> 0` in JavaScript, `u32` wrapping in Rust), with published test vectors that both engines must reproduce. Key fields are absorbed one after another through the mix, not combined by XOR (XOR lets two different keys give the same luck). This replaces simulator-rust.md's "one stream per world", so a plan and its alternatives share the luck of each future. |
+| **Money is exact** | Integer agorot (cents) in safe integers: JavaScript `Number` up to 2⁵³, Rust `i64`. Percentages are integer basis points, and division rounds by one written rule (half away from zero). No floats in accounting. Both engines enforce the same limit: every value, intermediates and products included, must lie within ±(2⁵³ − 1). JavaScript checks `Number.isSafeInteger`; Rust uses `checked_*` arithmetic and also refuses any `i64` result beyond that bound, which it could hold but JavaScript could not. A breach stops the run in both, with the same error. The early-stopping sums (next rows) are the one exception: they use `BigInt` and `i128`. |
+| **Randomness is keyed, not sequential** | Each draw is a hash of (seed, entity id, purpose, day, draw number), as `Generations.java` already keys its draws by entity. The draw number counts the draws of that entity, purpose and day from 0, so two draws there never share a value. So a plan that changes the order of events still gives each customer the same luck. The hash uses only 32-bit operations (`Math.imul` and `>>> 0` in JavaScript, `u32` wrapping in Rust), with published test vectors that both engines must reproduce. Key fields are absorbed one after another through the mix, not combined by XOR (XOR lets two different keys give the same luck). This replaces simulator-rust.md's "one stream per world", so a plan and its alternatives share the luck of each future. |
 | **Floats only where written down** | Sampling a distribution from a uniform draw uses a fixed formula on `f64`, with no fused multiply-add and no library function whose result can differ between platforms (`Math.exp`, `ln` and `pow` can). Where one is needed, a table or an integer approximation is part of the spec. |
 | **Event order is total** | Events sort by (time, kind priority, sequence number). Ties never depend on sort stability or map order. Every collection is iterated in a defined id order in both languages (arrays indexed by id; never iteration over a JavaScript object's keys or a Rust `HashMap`). |
 | **Reductions have a fixed order** | Results are collected per world in world order, and totals are summed in that order. Parallel runs split by contiguous world ranges and write results back in order. |
-| **Early stopping at fixed points** | The runner drops plans and stops only at the end of a 1,000-future block, from the results of all earlier blocks summed in order. A parallel run finishes whole blocks before deciding, so 1 and 8 workers evaluate the same futures and give the same digest. |
+| **Early stopping at fixed points** | The runner decides only at the end of a 1,000-future block, from all completed futures summed in order. A parallel run finishes whole blocks before deciding, so 1 and 8 workers evaluate the same futures and give the same digest. |
+| **Exact stopping formulas** | The metric is integer agorot (for example, cash at the year's end). At each block end with n ≥ 2,000 futures, the leader is the plan with the highest total (ties to the lower plan number). For each other plan j, d is the leader's metric minus j's in each future; S = Σd and Q = Σd² over the n futures, as exact integers (`BigInt`, `i128`). j is dropped when S > 0 and S²·(n − 1) > z²·(n·Q − S²) with z = 4, which says the mean of d exceeds 4 standard errors, with no division or square root. The run stops when one plan is left, or at n = 100,000. z = 4 is a fixed, conservative rule for repeated looks at many plans, not an exact error rate: milestone 2 measures how often it drops the truly best plan on invented shops (target: under 1%). |
 | **Output is canonical** | One line per world, then a SHA-256 over the lines, plus one digest per block of 1,000 worlds, as in the benchmark proposal. Lines hold integers only (money in agorot, times in frames or seconds); a float that must be reported is written as its 64-bit pattern in hex, because JavaScript and Rust print floats differently. The engine's state hash each day, as simulator-rust.md proposes, is kept for debugging and is not part of the digest. |
 | **Versioned** | Engine version, trade file hash and scenario hash go into every result. |
 
@@ -163,7 +168,7 @@ toolchain runs `cargo test`, the cross-language digest test and `cargo deny`
 | Comparing with simple rules and reporting losses | The baselines that run beside every plan |
 
 New tests:
-- **Metamorphic checks:** renaming entities or currency, or reordering
+- **Metamorphic checks:** renaming entities (their display names) or currency, or reordering
   irrelevant inputs, leaves the digest of decisions unchanged. Scaling all
   prices by 10 scales money results by 10.
 - **Exploit hunt:** a search for plans with impossible profits, treated as
