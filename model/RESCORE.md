@@ -114,11 +114,15 @@ v7-c-sft   he        ?/48      ?/96           ?/40        ?/80        ?/80      
 it prints the results folder. Check that the folder is complete:
 
 ```sh
-python3 model/rescore_check.py model/build/rescore-YYYYMMDD
+python3 model/rescore_check.py model/build/rescore-YYYYMMDD --checkpoints model/build/checkpoints
 ```
 
 It must print `rescore output complete: 3 runs`. Run it from the same checkout,
-at the commit in `commit.txt`. It checks:
+at the commit in `commit.txt`, with `--checkpoints` set to the folder the script
+downloaded the checkpoints to (sentencepiece must be installed). Without
+`--checkpoints` it prints `rescore output complete except token counts`, which
+is not enough: the token counts are then only checked against each other. It
+checks:
 - every reply file holds each frozen benchmark item exactly once, as JSON;
 - the reports have their fields, totals, checkpoint hashes, size and context;
 - `code.sha256` matches this checkout;
@@ -133,11 +137,18 @@ at the commit in `commit.txt`. It checks:
   identical. `v1.json` must equal `v1/report.json`;
 - `v1/taught.json` holds the 2 taught prompts with their replies and pass
   marks, and the report's `taught` line agrees with it;
-- `tokenizer.json` names the run's `tokenizer.model`, has vocabulary 6,000,
-  context 256 and reply budget 80, and for each language the item count, mean
-  and maximum prompt tokens, tokens per character and prompts over context
-  that the v1 replies' `prompt_tokens` give. The byte-fallback and unknown
-  shares need the tokenizer itself, so only their range (0 to 1) is checked;
+- each run's `tokenizer.model` in the checkpoints folder has the hash in
+  `files.sha256`; then, with that tokenizer, every v1, v2 strict and v3 reply's
+  `prompt_tokens` is its prompt's real token count, and `tokenizer.json` is
+  exactly what `tokenizer_report.py` computes: all 9 numbers for each language,
+  including the byte-fallback and unknown shares and the two reference-answer
+  counts, and the vocabulary size;
+- `tokenizer.json` names the same tokenizer path that `files.sha256` hashed, and
+  has vocabulary 6,000, context 256 and reply budget 80. Without
+  `--checkpoints`, the item counts, mean and maximum prompt tokens, tokens per
+  character and prompts over context are checked only against the v1 replies'
+  `prompt_tokens` (which could be changed with them), and the shares and the
+  two reference-answer counts only for their range;
 - each blind grading sheet has the columns `bench_v2_freetext.py` writes, is
   ungraded (no score, evidence, critical or failed checks), matches its
   private key row for row (case, run, reply hash), shows each case's frozen
@@ -182,7 +193,9 @@ whole script ran for one run,
 with a stand-in `modal` serving a tiny model (99,380 parameters). It finished
 with exit 0 in 8 minutes 48 seconds on 2 CPU cores, and
 `rescore_check.py --runs v8-b --params 0` printed `rescore output complete: 1
-runs`. The real checkpoints are about 126 times larger, so expect each run to
+runs`. (`--params 0` skips the parameter and vocabulary size checks for the
+stand-in; the latest stand-in run and its checker result are in PR #19's
+comments.) The real checkpoints are about 126 times larger, so expect each run to
 take much longer.
 
 ## 4. What to send back

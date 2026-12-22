@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
 """Check that a re-scoring run (model/rescore.sh) left a complete, consistent result folder.
 
-  python3 model/rescore_check.py model/build/rescore-YYYYMMDD
-  python3 model/rescore_check.py OUT --runs v8-b --params 0      # a partial run; 0 skips the size check
+  python3 model/rescore_check.py model/build/rescore-YYYYMMDD --checkpoints model/build/checkpoints
+  python3 model/rescore_check.py OUT --runs v8-b --params 0 --checkpoints CKPT   # a partial run of a stand-in;
+                                                                  # 0 skips the size checks (parameters, vocabulary)
+
+--checkpoints is the folder rescore.sh downloaded the checkpoints to (its CKPT).
+With it, every prompt's token count and the whole tokenizer report are recomputed
+with each run's own tokenizer.model, after checking its hash against files.sha256;
+that needs sentencepiece. Without it the token counts are only checked against each
+other, and the last line says they were not checked.
 
 It checks files, replies against the frozen benchmark items, report contents,
 hashes (of the checkpoint, and of model/train.py and model/generate.py against
@@ -241,10 +248,12 @@ def _rows_by_id(path):
     return rows
 
 
-def _rescored(d, rel, items, score, names, problems):
+def _rescored(d, rel, items, score, names, problems, sp=None, prompt="prompt"):
     """Each saved score must be what the frozen scorer gives the saved reply, and each
-    truncation flag what its prompt length gives. Returns the replies by id."""
-    rows, wrong, cut = _rows_by_id(d / rel), [], []
+    truncation flag what its prompt length gives; with the run's tokenizer (sp), each
+    prompt length must be what it gives the prompt. Returns the replies by id."""
+    import benchmark as b1
+    rows, wrong, cut, counted = _rows_by_id(d / rel), [], [], []
     for x in items:
         r = rows.get(x["id"])
         if r is None:
@@ -254,6 +263,11 @@ def _rescored(d, rel, items, score, names, problems):
         if "prompt_tokens" in r and (not isinstance(r["prompt_tokens"], int)
                                      or r.get("truncated") is not (r["prompt_tokens"] > CTX)):
             cut.append(x["id"])
+        if sp is not None and r.get("prompt_tokens") != len(sp.encode(b1.PROMPT.format(q=x[prompt]))):
+            counted.append(x["id"])
+    if counted:
+        problems.append(f"{d.name}/{rel}: {len(counted)} replies' prompt_tokens are not what the run's tokenizer "
+                        f"gives their prompt (first: {counted[0]})")
     if wrong:
         problems.append(f"{d.name}/{rel}: {len(wrong)} replies' {'/'.join(names)} are not what the frozen scorer "
                         f"gives the saved reply (first: {wrong[0]})")
@@ -275,17 +289,40 @@ TOKENIZER_STATS = ("items", "mean_prompt_tokens", "max_prompt_tokens", "tokens_p
                    "prompt_plus_reference_over_context")
 
 
-def _tokenizer_problems(d, tok, v1_items, v1_rows, problems):
-    """tokenizer.json is tokenizer_report.py on the v1 items. The counts and token lengths are
-    checked against the v1 replies' prompt_tokens (same prompts, same tokenizer); the byte
-    and unknown shares need the tokenizer itself, so only their range is checked."""
+def _files(d):
+    """files.sha256 as {file name: (hash, the path rescore.sh hashed)}."""
+    files = {}
+    if (d / "files.sha256").exists():
+        for line in (d / "files.sha256").read_text().splitlines():
+            if line.strip():
+                digest, name = line.split(maxsplit=1)
+                files[Path(name.strip()).name] = (digest, name.strip())
+    return files
+
+
+VOCAB = 6000
+
+
+def _tokenizer_problems(d, tok, v1_items, v1_rows, problems, parameters=PARAMETERS, sp=None):
+    """tokenizer.json is tokenizer_report.py on the v1 items. With the run's tokenizer (sp)
+    the whole report is recomputed. Without it, the counts and token lengths are checked
+    against the v1 replies' prompt_tokens only, and the shares and reference-answer counts
+    only for their range."""
     import benchmark as b1
+    import tokenizer_report
     where = f"{d.name}/tokenizer.json"
     if not isinstance(tok, dict):
         return
-    if not (isinstance(tok.get("tokenizer"), str) and Path(tok["tokenizer"]).name == "tokenizer.model"):
-        problems.append(f"{where}: tokenizer must be the path of the run's tokenizer.model")
-    for key, want in (("vocab_size", 6000), ("ctx", CTX), ("reply_tokens", 80)):
+    hashed = _files(d).get("tokenizer.model", (None, None))[1]
+    if tok.get("tokenizer") != hashed:  # rescore.sh hashes and reports the same "$ck/tokenizer.model"
+        problems.append(f"{where}: tokenizer is {tok.get('tokenizer')!r}, but the tokenizer hashed in files.sha256 "
+                        f"is {hashed!r}")
+    wanted = [("ctx", CTX), ("reply_tokens", 80)]
+    if parameters:
+        wanted.append(("vocab_size", VOCAB))
+    if sp is not None:
+        wanted.append(("vocab_size", sp.vocab_size()))
+    for key, want in wanted:
         if tok.get(key) != want:
             problems.append(f"{where}: {key} is {tok.get(key)!r}, expected {want}")
     langs = sorted({x["lang"] for x in v1_items})
@@ -316,9 +353,17 @@ def _tokenizer_problems(d, tok, v1_items, v1_rows, problems):
         for key in ("reference_answers_over_reply_budget", "prompt_plus_reference_over_context"):
             if not (isinstance(stats[key], int) and 0 <= stats[key] <= len(mine)):
                 problems.append(f"{where}: {lang} {key} must be a count from 0 to {len(mine)}")
+    if sp is not None:
+        fresh = tokenizer_report.report(sp, v1_items, CTX, 80)
+        for lang in langs:
+            for key in TOKENIZER_STATS:
+                got = by_language[lang].get(key) if isinstance(by_language[lang], dict) else None
+                if got != fresh[lang][key]:
+                    problems.append(f"{where}: {lang} {key} is {got!r}, but the run's tokenizer gives "
+                                    f"{fresh[lang][key]!r}")
 
 
-def _score_problems(d, reports, problems):
+def _score_problems(d, reports, problems, parameters=PARAMETERS, sp=None):
     """Re-score every saved reply with this checkout's frozen scorers and rebuild every
     report section from those scores; the saved ones must match exactly. Scoring needs no
     model, so nothing a report or a reply line says about a score is taken on trust."""
@@ -328,7 +373,7 @@ def _score_problems(d, reports, problems):
     import benchmark_v3 as b3
     run = d.name
     items = b1.bt.eval_set()
-    replies, rows = _rescored(d, "v1/replies.jsonl", items, b1.safe_score, ("passed", "reason"), problems)
+    replies, rows = _rescored(d, "v1/replies.jsonl", items, b1.safe_score, ("passed", "reason"), problems, sp, "q")
     report = reports.get("v1/report.json")
     if isinstance(report, dict):
         _same(problems, f"{run}/v1/report.json", report, dict(b1.score_replies(items, replies), prompts_over_context={
@@ -346,11 +391,11 @@ def _score_problems(d, reports, problems):
         elif isinstance(report, dict) and report.get("taught") != TAUGHT_LINE.format(
                 passed=sum(t["passed"] for t in taught), total=len(taught)):
             problems.append(f"{run}/v1/report.json: taught is not what v1/taught.json gives")
-    _tokenizer_problems(d, reports.get("tokenizer.json"), items, rows, problems)
+    _tokenizer_problems(d, reports.get("tokenizer.json"), items, rows, problems, parameters, sp)
     for lang in ("en", "he"):
         items = b2.tasks.load(lang)
         replies, rows = _rescored(d, f"v2/strict-{lang}.replies.jsonl", items, b2.safe_score,
-                                  ("passed", "category", "reason"), problems)
+                                  ("passed", "category", "reason"), problems, sp)
         free = ft.load(lang)
         free_rows = _rows_by_id(d / f"v2/freetext-{lang}.replies.jsonl")
         wrong = [c["id"] for c in free if c["id"] in free_rows and (
@@ -368,7 +413,7 @@ def _score_problems(d, reports, problems):
                                 "truncated strict replies")
         items = b3.tasks.load(lang)
         replies, rows = _rescored(d, f"v3/numeric-{lang}.replies.jsonl", items, b3.safe_score,
-                                  ("passed", "category", "reason"), problems)
+                                  ("passed", "category", "reason"), problems, sp)
         report = reports.get(f"v3/report-{lang}.json")
         if isinstance(report, dict):
             _same(problems, f"{run}/v3/report-{lang}.json", report, {"numeric": b3.score_replies(items, replies)})
@@ -377,7 +422,24 @@ def _score_problems(d, reports, problems):
                                 "truncated replies")
 
 
-def check(out, runs=RUNS, parameters=PARAMETERS):
+def _run_tokenizer(checkpoints, run, hashes, problems):
+    """The run's own tokenizer.model from the checkpoints folder, if its hash is the one in files.sha256."""
+    path = Path(checkpoints) / run / "tokenizer.model"
+    if not path.exists():
+        problems.append(f"missing: {path} (the run's tokenizer, to check the token counts)")
+        return None
+    if _sha256(path) != hashes.get("tokenizer.model"):
+        problems.append(f"{path}: hash differs from {run}/files.sha256, so it is not the tokenizer the run used")
+        return None
+    try:
+        import sentencepiece as spm
+    except ImportError:
+        problems.append("install sentencepiece to check the token counts with --checkpoints")
+        return None
+    return spm.SentencePieceProcessor(model_file=str(path))
+
+
+def check(out, runs=RUNS, parameters=PARAMETERS, checkpoints=None):
     out, problems = Path(out), []
     if not out.is_dir():
         return [f"no such folder: {out}"]
@@ -495,7 +557,8 @@ def check(out, runs=RUNS, parameters=PARAMETERS):
         for name in ("v1.json", "v1/report.json"):
             if (_get(reports.get(name), "eval", "total"), _get(reports.get(name), "seen", "total")) != (240, 72):
                 problems.append(f"{run}/{name}: expected 240 held-out and 72 seen items")
-        _score_problems(d, reports, problems)
+        sp = _run_tokenizer(checkpoints, run, hashes, problems) if checkpoints else None
+        _score_problems(d, reports, problems, parameters, sp)
 
     for lang in ("en", "he"):
         if not (out / f"grading-{lang}" / "key.json").exists():
@@ -516,11 +579,18 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--runs", nargs="+", default=list(RUNS))
     parser.add_argument("--params", type=int, default=PARAMETERS)
+    parser.add_argument("--checkpoints", type=Path, help="rescore.sh's CKPT folder, to recompute the token counts")
     args = parser.parse_args()
-    problems = check(args.out, args.runs, args.params)
+    problems = check(args.out, args.runs, args.params, args.checkpoints)
     for p in problems:
         print(p)
-    print(f"rescore output complete: {len(args.runs)} runs" if not problems else f"{len(problems)} problems")
+    if problems:
+        print(f"{len(problems)} problems")
+    elif args.checkpoints:
+        print(f"rescore output complete: {len(args.runs)} runs")
+    else:
+        print(f"rescore output complete except token counts: {len(args.runs)} runs (token counts not checked; "
+              "give --checkpoints, the folder rescore.sh downloaded the checkpoints to)")
     sys.exit(1 if problems else 0)
 
 

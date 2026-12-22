@@ -157,8 +157,8 @@ above:
 | v9-B | v9-R plus business decisions and customer service data | v9-R | v2 decision pairs and blind free-text grades improve, safety does not regress |
 
 Each run records its commit, data hashes, tokenizer hash, steps, best
-validation loss and the full re-scoring folder (`model/rescore_check.py` must
-pass on it).
+validation loss and the full re-scoring folder (`model/rescore_check.py
+--checkpoints` must pass on it).
 
 ## What is not decided here
 
