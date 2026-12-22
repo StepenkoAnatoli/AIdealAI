@@ -117,23 +117,32 @@ it prints the results folder. Check that the folder is complete:
 python3 model/rescore_check.py model/build/rescore-YYYYMMDD --checkpoints model/build/checkpoints
 ```
 
-It must print `rescore output complete: 3 runs; N replies regenerated from the
-checkpoints, all identical (seed S)`. Run it from the repository root of the same
-checkout, at the commit in `commit.txt`, with `--checkpoints` set to the folder
-the script downloaded the checkpoints to (torch and sentencepiece must be
-installed). Two shorter lines are not enough:
+It must print `rescore output complete: 3 runs; 111 of 2778 replies regenerated
+from the checkpoints, all identical (seed S)`, with no `--seed` in it and nothing
+after the closing bracket. Run it from the repository root of a clean checkout of
+the commit in `commit.txt`: it refuses uncommitted or untracked files in `model/`,
+and so does `rescore.sh`. Give `--checkpoints` the folder the script downloaded the
+checkpoints to (torch and sentencepiece must be installed), and give `--runs`, if
+at all, every run in the folder in `RUNS` order: the grading sheets are replayed in
+that order. Other lines are not enough:
 `rescore output complete except token counts and reply provenance` (no
-`--checkpoints`) and `rescore output complete except reply provenance`
-(`--regenerate 0`).
+`--checkpoints`), `rescore output complete except reply provenance`
+(`--regenerate 0`), a line that says the seed was `chosen with --seed`, and a
+line that ends `fixed sizes not checked (--params 0)`.
 
-**What a pass proves.** Re-scoring proves that each saved score is the one the
-frozen scorer gives the saved reply. It does not prove that the checkpoint wrote
-the reply. Regeneration does that: the two taught replies and, by default, 5
+**What a pass proves.** A pass means something only from a clean checkout of a
+commit the reader trusts, run by the reader. Re-scoring proves that each saved
+score is the one the frozen scorer gives the saved reply. It does not prove that
+the checkpoint wrote the reply. Regeneration does that: the two taught replies and, by default, 5
 replies per reply file (35 per run, drawn by a random seed that the last line
 prints) are generated again from the checkpoint, greedily as the benchmarks do,
 and must be identical, stop reason included. A sample can miss made-up replies:
 if a fraction f of one file's replies were made up, 5 draws miss all of them with
-probability about (1 − f)⁵, for example 77% for f = 5% and 17% for f = 30%. For
+probability about (1 − f)⁵, for example 77% for f = 5% and 17% for f = 30%. The
+other 889 of each run's 926 replies are not regenerated, which the last line shows.
+The sample is evidence only if whoever made the results could not know the seed:
+`--seed` repeats a draw, and a folder made for a known seed passes it every time,
+so the last line says when the seed was given. For
 proof of every reply, use `--regenerate all`; it takes about as long as the
 generation in the run. Greedy decoding should give the same text for the same
 code, checkpoint and tokenizer, but a different torch version or processor can
@@ -141,14 +150,27 @@ change a near tie. If a regenerated reply differs, run the check on the machine
 and torch version that made the results before concluding anything.
 
 It checks:
-- every reply file holds each frozen benchmark item exactly once, as JSON;
+- the folder holds exactly the files `rescore.sh` writes (the tree below):
+  nothing extra, such as a summary or another language's report;
+- every reply file holds each frozen benchmark item exactly once, as JSON lines
+  (split on line feeds only, so a reply may contain any character). Each line
+  has exactly the fields its benchmark writes, and the fields copied from the
+  item (`split`, `family`, `lang`, `pair`, `variant`, `role`, `category`) are the
+  frozen item's;
+- numbers are compared as JSON, so `48.0` is not `48` and `false` is not `0`;
 - each report has exactly the fields its benchmark writes. The benchmark name,
   manifest, code hashes, language and decoding settings must be what this
   checkout writes. `checkpoint` must be the path and hash of `aidal-best.pt` and
   the hash of `tokenizer.model` from `files.sha256`, with context 256 and
   12,575,680 parameters. With `--checkpoints` and regeneration, the size and
-  context come from the loaded checkpoint instead;
-- `code.sha256` matches this checkout;
+  context must also be those of the loaded checkpoint. `--params 0` skips only
+  the 12,575,680; context 256 is always required (every real checkpoint uses
+  it, so a stand-in with another context is rejected);
+- `files.sha256` is exactly `sha256sum`'s two lines, for `aidal-best.pt` and
+  `tokenizer.model` in one folder; `code.sha256` is exactly the two lines for
+  `model/train.py` and `model/generate.py` in this checkout;
+- `v1/taught.json` holds exactly the 2 taught prompts, each with only `q`,
+  `reply` and `passed`;
 - every reply line has its score fields (`passed`, `reason`, and `category`
   where the benchmark writes one; `category` and `flags` for free text);
 - every saved score is re-computed: each reply is scored again by this
@@ -158,19 +180,20 @@ It checks:
   score sections (v1 `eval`, `seen` and `prompts_over_context`, v2 `strict`
   and `freetext`, v3 `numeric`) are rebuilt from the replies and must be
   identical. `v1.json` must equal `v1/report.json`;
-- `v1/taught.json` holds the 2 taught prompts with their replies and pass
-  marks, and the report's `taught` line agrees with it. Only regeneration shows
-  that the checkpoint wrote those replies;
+- the report's `taught` line agrees with `v1/taught.json`'s pass marks. Only
+  regeneration shows that the checkpoint wrote those replies;
 - with `--checkpoints`, each run's `aidal-best.pt` and `tokenizer.model` must be
   in that folder (`CKPT/<run>/`), at the path `files.sha256` recorded (a
-  relative path is taken from the repository root, where `rescore.sh` runs),
-  with the hash it recorded;
+  relative path is taken from the repository root, where `rescore.sh` runs; a
+  leading `./` or a doubled `/` from `CKPT=./x/` is fine), with the hash it
+  recorded;
 - with that tokenizer, every v1, v2 strict and v3 reply's
   `prompt_tokens` is its prompt's real token count, and `tokenizer.json` is
   exactly what `tokenizer_report.py` computes: all 9 numbers for each language,
   including the byte-fallback and unknown shares and the two reference-answer
   counts, and the vocabulary size (the tokenizer's own size);
-- `tokenizer.json` names the same tokenizer path that `files.sha256` hashed, and
+- `tokenizer.json` has exactly the fields `tokenizer_report.py` writes, names the
+  tokenizer path that `files.sha256` hashed (as `str(Path(...))` writes it), and
   has context 256, reply budget 80 and vocabulary 6,000. Without
   `--checkpoints`, the item counts, mean and maximum prompt tokens, tokens per
   character and prompts over context are checked only against the v1 replies'
@@ -180,15 +203,20 @@ It checks:
   ungraded (no score, evidence, critical or failed checks), matches its
   private key row for row (case, run, reply hash), shows each case's frozen
   checks and red flags and each reply's own flags, and holds each run's 30
-  free-text replies exactly once;
+  free-text replies exactly once. The sheet and key are then written again
+  from the runs' replies with the shuffle seed in `key.json`, and must be the
+  same byte for byte, so the rows are in the shuffled order;
 - each label sample has the sampler's columns, 60 different frozen items with
-  their frozen question and answer, the last run's reply, and no labels yet;
+  their frozen question and answer, the last run's reply, and no labels yet.
+  Both samplers use a fixed seed, so each sample is drawn again from the last
+  run's replies and must be the same byte for byte: no item was picked by hand;
 - each null-check file is exactly what this checkout's null check writes
   (every null, heuristic and reference entry), and the reference counts are
   the ones below.
 Any score is a valid result: it checks that each score is the one the frozen
 scorer gives the saved reply, not that it is high. Otherwise, it lists each
-problem; send them with the results.
+problem, including malformed files it could not read, and exits 1; send the
+problems with the results.
 
 ```text
 model/build/rescore-YYYYMMDD/
@@ -219,11 +247,10 @@ changed the v3 scorer; the v3 stage was re-run at 0944aba with exit 0):** the
 whole script ran for one run,
 with a stand-in `modal` serving a tiny model (99,380 parameters). It finished
 with exit 0 in 8 minutes 48 seconds on 2 CPU cores, and
-`rescore_check.py --runs v8-b --params 0` printed `rescore output complete: 1
-runs`. (`--params 0` skips the fixed sizes, 12,575,680 parameters and
-vocabulary 6,000, for the stand-in. The sizes the loaded checkpoint and its
-tokenizer report are still compared. The latest stand-in run and its checker
-result are in PR #19's comments.) The real checkpoints are about 126 times larger, so expect each run to
+the checker passed it; that was an earlier checker. (`--params 0` skips the fixed
+sizes, 12,575,680 parameters and vocabulary 6,000, for the stand-in; the sizes of
+the loaded checkpoint and its tokenizer are still compared. The latest stand-in
+run, with the checker's exact last line, is in PR #19's comments.) The real checkpoints are about 126 times larger, so expect each run to
 take much longer.
 
 ## 4. What to send back

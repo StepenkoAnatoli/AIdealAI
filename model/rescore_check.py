@@ -13,6 +13,10 @@ taught replies plus --regenerate N replies per file (default 5, 'all' for every
 reply), drawn by --seed, are generated again from the checkpoint (torch) and must be
 identical. Re-scoring alone shows only that each score follows from its saved reply,
 not that the checkpoint wrote it; the last line says what was not checked.
+Run it in a clean checkout of the commit in commit.txt (it refuses uncommitted files in
+model/), with --runs, if given, naming every run in the folder in RUNS order. A seed given
+with --seed is named in the last line: a sample is evidence only if the seed was unknown
+to whoever made the results.
 
 It checks files, replies against the frozen benchmark items, report contents,
 hashes (of the checkpoint, and of model/train.py and model/generate.py against
@@ -55,8 +59,41 @@ def _head():
         return ""
 
 
+def _eq(a, b):
+    """Equal as JSON: 48.0 is not 48 and false is not 0, as they would be for ==."""
+    dump = lambda x: json.dumps(x, sort_keys=True, ensure_ascii=False)
+    return dump(a) == dump(b)
+
+
+def _dirty(root=HERE.parent):
+    """Uncommitted or untracked files under model/ ('git status --porcelain'; ignored files such as
+    model/build/ do not count). The checker compares the results with this working tree, so it must be
+    the commit in commit.txt and nothing else."""
+    try:
+        r = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--", "model"],
+                           capture_output=True, text=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return ["(git status failed)"]
+    return [line for line in r.stdout.split("\n") if line.strip()]
+
+
+HASH_LINE = re.compile(r"([0-9a-f]{64}) [ *](.+)")
+
+
+def _hash_lines(path):
+    """sha256sum's lines as [(hash, path)], or None if any line is not one."""
+    out = []
+    for line in path.read_text(encoding="utf-8").split("\n"):
+        if line.strip():
+            m = HASH_LINE.fullmatch(line.rstrip("\r"))
+            if not m:
+                return None
+            out.append((m.group(1), m.group(2)))
+    return out
+
+
 def _frozen(rel):
-    lines = (HERE / FROZEN[rel]).read_text(encoding="utf-8").splitlines()
+    lines = (HERE / FROZEN[rel]).read_text(encoding="utf-8").split("\n")
     return [json.loads(line) for line in lines if line.strip()]
 
 
@@ -71,6 +108,21 @@ FIELDS = {"v1/replies.jsonl": {"passed": bool, "reason": str, "split": str},
           "v3/numeric": {"passed": bool, "reason": str, "category": str, "role": str}}
 
 
+ROW_FIELDS = {"v1/replies.jsonl": ("id", "split", "family", "lang", "prompt_tokens", "truncated", "stop", "passed",
+                                    "reason", "reply"),
+              "v2/strict": ("id", "family", "split", "stop", "prompt_tokens", "truncated", "passed", "category",
+                            "reason", "reply"),
+              "v2/freetext": ("id", "category", "stop", "flags", "reply"),
+              "v3/numeric": ("id", "pair", "family", "variant", "role", "stop", "prompt_tokens", "truncated",
+                             "passed", "category", "reason", "reply")}
+FROM_ITEM = {"v1/replies.jsonl": ("split", "family", "lang"), "v2/strict": ("family", "split"),
+             "v2/freetext": ("category",), "v3/numeric": ("pair", "family", "variant", "role")}
+
+
+def _by_prefix(table, rel):
+    return next(v for k, v in table.items() if rel.startswith(k))
+
+
 def _fields(rel):
     return next(v for k, v in FIELDS.items() if rel.startswith(k))
 
@@ -78,13 +130,13 @@ def _fields(rel):
 def _replies(path, field="reply"):
     out = {}
     if path.exists():
-        for line in path.read_text(encoding="utf-8").splitlines():
+        for line in path.read_text(encoding="utf-8").split("\n"):
             try:
                 row = json.loads(line) if line.strip() else None
             except ValueError:
                 continue
-            if isinstance(row, dict) and "id" in row:
-                out[str(row["id"])] = row.get(field)
+            if isinstance(row, dict) and isinstance(row.get("id"), str):
+                out[row["id"]] = row.get(field)
     return out
 
 
@@ -115,6 +167,7 @@ def _grading_problems(out, lang, runs):
     seen = {run: [] for run in runs}
     for r in rows:
         k = responses.get(r.get("response"), {})
+        k = k if isinstance(k, dict) else {}
         c = cases.get(r.get("case"))
         if not c or k.get("case") != r.get("case") or k.get("checkpoint") not in seen:
             problems.append(f"grading-{lang} {r.get('response')}: case or checkpoint differs from key.json")
@@ -227,7 +280,7 @@ def _json(path, problems):
 
 
 def _lines(path):
-    return sum(1 for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
+    return sum(1 for line in path.read_text(encoding="utf-8").split("\n") if line.strip())
 
 
 def _csv_rows(path):
@@ -243,13 +296,13 @@ def _plain(data):
 def _rows_by_id(path):
     rows = {}
     if path.exists():
-        for line in path.read_text(encoding="utf-8").splitlines():
+        for line in path.read_text(encoding="utf-8").split("\n"):
             try:
                 row = json.loads(line)
             except ValueError:
                 continue  # reported with the line checks
-            if isinstance(row, dict) and isinstance(row.get("reply"), str):
-                rows[row.get("id")] = row
+            if isinstance(row, dict) and isinstance(row.get("reply"), str) and isinstance(row.get("id"), str):
+                rows[row["id"]] = row
     return rows
 
 
@@ -258,18 +311,23 @@ def _rescored(d, rel, items, score, names, problems, sp=None, prompt="prompt"):
     truncation flag what its prompt length gives; with the run's tokenizer (sp), each
     prompt length must be what it gives the prompt. Returns the replies by id."""
     import benchmark as b1
-    rows, wrong, cut, counted = _rows_by_id(d / rel), [], [], []
+    rows, wrong, cut, counted, copied = _rows_by_id(d / rel), [], [], [], []
     for x in items:
         r = rows.get(x["id"])
         if r is None:
             continue  # missing ids are reported with the line checks
-        if [r.get(n) for n in names] != list(score(x, r["reply"]))[:len(names)]:
+        if not _eq([r.get(n) for n in names], list(score(x, r["reply"]))[:len(names)]):
             wrong.append(x["id"])
-        if "prompt_tokens" in r and (not isinstance(r["prompt_tokens"], int)
+        if any(not _eq(r.get(k), x.get(k)) for k in _by_prefix(FROM_ITEM, rel)):
+            copied.append(x["id"])
+        if "prompt_tokens" in r and (type(r["prompt_tokens"]) is not int
                                      or r.get("truncated") is not (r["prompt_tokens"] > CTX)):
             cut.append(x["id"])
         if sp is not None and r.get("prompt_tokens") != len(sp.encode(b1.PROMPT.format(q=x[prompt]))):
             counted.append(x["id"])
+    if copied:
+        problems.append(f"{d.name}/{rel}: {len(copied)} replies' {', '.join(_by_prefix(FROM_ITEM, rel))} are not "
+                        f"the frozen item's (first: {copied[0]})")
     if counted:
         problems.append(f"{d.name}/{rel}: {len(counted)} replies' prompt_tokens are not what the run's tokenizer "
                         f"gives their prompt (first: {counted[0]})")
@@ -284,11 +342,12 @@ def _rescored(d, rel, items, score, names, problems, sp=None, prompt="prompt"):
 
 def _same(problems, where, saved, fresh):
     for key, value in _plain(fresh).items():
-        if not isinstance(saved, dict) or saved.get(key) != value:
+        if not isinstance(saved, dict) or not _eq(saved.get(key), value):
             problems.append(f"{where}: {key} is not what re-scoring the saved replies gives")
 
 
 TAUGHT_LINE = "{passed}/{total} (taught word for word, not held out)"  # benchmark.py run_checkpoint
+TOKENIZER_KEYS = {"tokenizer", "vocab_size", "ctx", "reply_tokens", "by_language"}
 TOKENIZER_STATS = ("items", "mean_prompt_tokens", "max_prompt_tokens", "tokens_per_character", "byte_fallback_share",
                    "unknown_share", "prompts_over_context", "reference_answers_over_reply_budget",
                    "prompt_plus_reference_over_context")
@@ -296,13 +355,8 @@ TOKENIZER_STATS = ("items", "mean_prompt_tokens", "max_prompt_tokens", "tokens_p
 
 def _files(d):
     """files.sha256 as {file name: (hash, the path rescore.sh hashed)}."""
-    files = {}
-    if (d / "files.sha256").exists():
-        for line in (d / "files.sha256").read_text().splitlines():
-            if line.strip():
-                digest, name = line.split(maxsplit=1)
-                files[Path(name.strip()).name] = (digest, name.strip())
-    return files
+    lines = _hash_lines(d / "files.sha256") if (d / "files.sha256").exists() else None
+    return {Path(name).name: (digest, name) for digest, name in lines or []}
 
 
 VOCAB = 6000
@@ -318,8 +372,14 @@ def _tokenizer_problems(d, tok, v1_items, v1_rows, problems, parameters=PARAMETE
     where = f"{d.name}/tokenizer.json"
     if not isinstance(tok, dict):
         return
+    if set(tok) != TOKENIZER_KEYS:
+        problems.append(f"{where}: fields {sorted(set(tok) ^ TOKENIZER_KEYS)} differ from the fields "
+                        "tokenizer_report.py writes")
     hashed = _files(d).get("tokenizer.model", (None, None))[1]
-    if tok.get("tokenizer") != hashed:  # rescore.sh hashes and reports the same "$ck/tokenizer.model"
+    # rescore.sh hashes "$ck/tokenizer.model" as given; tokenizer_report.py writes it as str(Path(...)),
+    # which drops a leading ./ and doubled slashes
+    if not (isinstance(tok.get("tokenizer"), str) and hashed is not None
+            and tok["tokenizer"] == str(Path(hashed))):
         problems.append(f"{where}: tokenizer is {tok.get('tokenizer')!r}, but the tokenizer hashed in files.sha256 "
                         f"is {hashed!r}")
     wanted = [("ctx", CTX), ("reply_tokens", 80)]
@@ -328,7 +388,7 @@ def _tokenizer_problems(d, tok, v1_items, v1_rows, problems, parameters=PARAMETE
     if sp is not None:
         wanted.append(("vocab_size", sp.vocab_size()))
     for key, want in wanted:
-        if tok.get(key) != want:
+        if not _eq(tok.get(key), want):
             problems.append(f"{where}: {key} is {tok.get(key)!r}, expected {want}")
     langs = sorted({x["lang"] for x in v1_items})
     by_language = tok.get("by_language")
@@ -350,7 +410,7 @@ def _tokenizer_problems(d, tok, v1_items, v1_rows, problems, parameters=PARAMETE
                  "max_prompt_tokens": max(tokens), "tokens_per_character": round(sum(tokens) / chars, 3),
                  "prompts_over_context": sum(t > CTX for t in tokens)}
         for key, value in fresh.items():
-            if stats[key] != value:
+            if not _eq(stats[key], value):
                 problems.append(f"{where}: {lang} {key} is {stats[key]}, but the v1 replies' prompt_tokens give {value}")
         for key in ("byte_fallback_share", "unknown_share"):
             if not 0 <= stats[key] <= 1:
@@ -363,7 +423,7 @@ def _tokenizer_problems(d, tok, v1_items, v1_rows, problems, parameters=PARAMETE
         for lang in langs:
             for key in TOKENIZER_STATS:
                 got = by_language[lang].get(key) if isinstance(by_language[lang], dict) else None
-                if got != fresh[lang][key]:
+                if not _eq(got, fresh[lang][key]):
                     problems.append(f"{where}: {lang} {key} is {got!r}, but the run's tokenizer gives "
                                     f"{fresh[lang][key]!r}")
 
@@ -384,12 +444,13 @@ def _score_problems(d, reports, problems, parameters=PARAMETERS, sp=None):
         _same(problems, f"{run}/v1/report.json", report, dict(b1.score_replies(items, replies), prompts_over_context={
             lang: sum(rows[x["id"]].get("truncated") is True for x in items if x["lang"] == lang and x["id"] in rows)
             for lang in b1.bt.LANGS}))
-        if reports.get("v1.json") is not None and reports["v1.json"] != report:
+        if reports.get("v1.json") is not None and not _eq(reports["v1.json"], report):
             problems.append(f"{run}/v1.json must be what benchmark.py printed, the same as v1/report.json")
     taught = _json(d / "v1/taught.json", problems)
     if taught is not None:
         if not (isinstance(taught, list) and len(taught) == len(b1.TAUGHT) and all(
-                isinstance(t, dict) and t.get("q") == q and isinstance(t.get("reply"), str)
+                isinstance(t, dict) and set(t) == {"q", "reply", "passed"} and t.get("q") == q
+                and isinstance(t.get("reply"), str)
                 and t.get("passed") is t["reply"].startswith(want) for t, (q, want) in zip(taught, b1.TAUGHT))):
             problems.append(f"{run}/v1/taught.json: must be the {len(b1.TAUGHT)} taught prompts in order, each with "
                             "its reply and passed = the reply starts with the taught answer")
@@ -405,7 +466,7 @@ def _score_problems(d, reports, problems, parameters=PARAMETERS, sp=None):
         free_rows = _rows_by_id(d / f"v2/freetext-{lang}.replies.jsonl")
         wrong = [c["id"] for c in free if c["id"] in free_rows and (
             free_rows[c["id"]].get("category") != c["category"]
-            or free_rows[c["id"]].get("flags") != ft.flags(c, free_rows[c["id"]]["reply"], free_rows[c["id"]].get("stop")))]
+            or not _eq(free_rows[c["id"]].get("flags"), ft.flags(c, free_rows[c["id"]]["reply"], free_rows[c["id"]].get("stop"))))]
         if wrong:
             problems.append(f"{run}/v2/freetext-{lang}.replies.jsonl: {len(wrong)} replies' category or flags are not "
                             f"what the frozen case and flag rules give (first: {wrong[0]})")
@@ -413,7 +474,7 @@ def _score_problems(d, reports, problems, parameters=PARAMETERS, sp=None):
         if isinstance(report, dict):
             _same(problems, f"{run}/v2/report-{lang}.json", report, {"strict": b2.score_replies(items, replies),
                                                                      "freetext": {"replies": len(free)}})
-            if report.get("strict_prompts_over_context") != sum(r.get("truncated") is True for r in rows.values()):
+            if not _eq(report.get("strict_prompts_over_context"), sum(r.get("truncated") is True for r in rows.values())):
                 problems.append(f"{run}/v2/report-{lang}.json: strict_prompts_over_context is not the number of "
                                 "truncated strict replies")
         items = b3.tasks.load(lang)
@@ -422,7 +483,7 @@ def _score_problems(d, reports, problems, parameters=PARAMETERS, sp=None):
         report = reports.get(f"v3/report-{lang}.json")
         if isinstance(report, dict):
             _same(problems, f"{run}/v3/report-{lang}.json", report, {"numeric": b3.score_replies(items, replies)})
-            if report.get("prompts_over_context") != sum(r.get("truncated") is True for r in rows.values()):
+            if not _eq(report.get("prompts_over_context"), sum(r.get("truncated") is True for r in rows.values())):
                 problems.append(f"{run}/v3/report-{lang}.json: prompts_over_context is not the number of "
                                 "truncated replies")
 
@@ -469,13 +530,13 @@ def _report_problems(d, reports, parameters, model, problems):
             problems.append(f"{run}/{name}: fields {sorted(set(saved) ^ want)} differ from the fields its "
                             "benchmark writes")
         for key, value in values.items():
-            if saved.get(key) != _plain(value):
+            if not _eq(saved.get(key), _plain(value)):
                 problems.append(f"{run}/{name}: {key} is not what this checkout's benchmark writes")
         size = (sum(p.numel() for p in model.parameters()) if model is not None
                 else parameters or _get(saved, "checkpoint", "parameters"))
-        checkpoint = {"path": pt[1], "sha256": pt[0], "tokenizer_sha256": tok[0], "parameters": size,
+        checkpoint = {"path": pt[1] and str(Path(pt[1])), "sha256": pt[0], "tokenizer_sha256": tok[0], "parameters": size,
                       "ctx": model.ctx if model is not None else CTX}
-        if saved.get("checkpoint") != checkpoint:
+        if not _eq(saved.get("checkpoint"), checkpoint):
             problems.append(f"{run}/{name}: checkpoint is {saved.get('checkpoint')!r}, expected {checkpoint!r} "
                             "(from files.sha256" + (" and the loaded checkpoint)" if model is not None else ")"))
 
@@ -568,34 +629,73 @@ def _regenerate_problems(d, model, sp, n, seed, problems):
     return made
 
 
-def check(out, runs=RUNS, parameters=PARAMETERS, checkpoints=None, regenerate=0, seed=None, info=None):
-    """regenerate: how many replies per file to generate again (None for all) with --checkpoints;
-    info, if given, receives how many were regenerated and the seed."""
-    out, problems = Path(out), []
-    info = {} if info is None else info
-    info.update(regenerated=0, seed=seed if seed is not None else secrets.randbelow(10 ** 6))
-    if not out.is_dir():
-        return [f"no such folder: {out}"]
-    commit = (out / "commit.txt").read_text().strip() if (out / "commit.txt").exists() else ""
-    head = _head()
-    if not re.fullmatch(r"[0-9a-f]{40}", commit):
-        problems.append("commit.txt must hold the 40-character commit the run used")
-    elif commit != head:
-        problems.append(f"commit.txt is {commit[:12]} but this checkout is {head[:12] or 'not a Git checkout'}; "
-                        "check out the run's commit and run the checker again")
-    code = {}
-    if (out / "code.sha256").exists():
-        for line in (out / "code.sha256").read_text().splitlines():
-            if line.strip():
-                digest, name = line.split(maxsplit=1)
-                code[name.strip()] = digest
-    for name in CODE:
-        got = code.get(f"model/{name}")
-        if got is None:
-            problems.append(f"code.sha256 must list model/{name}")
-        elif got != _sha256(HERE / name):
-            problems.append(f"code.sha256: model/{name} does not match this checkout")
+RUN_FILES = ("files.sha256", "tokenizer.json", "v1.json", "v1/report.json", "v1/taught.json", "v2/report-en.json",
+             "v2/report-he.json", "v3/report-en.json", "v3/report-he.json", *LINES)
+OUT_FILES = ("commit.txt", "code.sha256", "v1-null-check.json", "v2-null-check.json", "v3-null-check.json",
+             "grading-en/key.json", "grading-en/sheet.csv", "grading-he/key.json", "grading-he/sheet.csv",
+             "label-sample-en.csv", "label-sample-v3-en.csv")
 
+
+def _tree_problems(out, runs):
+    """Only the files rescore.sh writes: anything else (a summary, another language's report,
+    weights) is not part of the results."""
+    want = set(OUT_FILES) | {f"{run}/{name}" for run in runs for name in RUN_FILES}
+    have = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
+    extra = sorted(have - want)
+    problems = []
+    weights = [p for p in extra if p.endswith((".pt", ".part")) or p.endswith("tokenizer.model")]
+    if weights:
+        problems.append("weights or tokenizers must not be in the results folder: " + ", ".join(weights))
+    if extra:
+        problems.append("unexpected files in the results folder (rescore.sh does not write them; with --runs, "
+                        "name every run in it): " + ", ".join(extra))
+    return problems
+
+
+def _replay_problems(out, runs):
+    """Write the grading sheets and the label samples again from the runs' replies, as rescore.sh
+    does: the sheets with the shuffle seed in their key, the samples with the samplers' fixed seeds.
+    The files must be byte for byte the same, so no row was moved, renumbered, swapped or picked."""
+    import tempfile
+    import bench_v2_freetext as ft
+    import bench_v2_labels
+    import bench_v3_labels
+    problems = []
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        for lang in ("en", "he"):
+            key = _json(out / f"grading-{lang}" / "key.json", [])
+            if not (isinstance(key, dict) and set(key) == {"lang", "seed", "responses"} and type(key["seed"]) is int):
+                problems.append(f"grading-{lang}/key.json: must hold lang, the shuffle seed (a whole number) and "
+                                "responses, as bench_v2_freetext.py writes it")
+                continue
+            ft.sheet(lang, {run: out / run / f"v2/freetext-{lang}.replies.jsonl" for run in runs},
+                     tmp / f"grading-{lang}", key["seed"])
+            for name in ("sheet.csv", "key.json"):
+                if (tmp / f"grading-{lang}" / name).read_bytes() != (out / f"grading-{lang}" / name).read_bytes():
+                    problems.append(f"grading-{lang}/{name} is not what bench_v2_freetext.py writes from the runs' "
+                                    "replies with the key's shuffle seed (rows moved, renumbered or changed; "
+                                    "--runs must list the runs in RUNS order)")
+        last = out / runs[-1]
+        bench_v2_labels.sample(last / "v2/strict-en.replies.jsonl", "en", 60, tmp / "label-sample-en.csv")
+        bench_v3_labels.sample(last / "v3/numeric-en.replies.jsonl", 60, tmp / "label-sample-v3-en.csv")
+        for name in ("label-sample-en.csv", "label-sample-v3-en.csv"):
+            if (tmp / name).read_bytes() != (out / name).read_bytes():
+                problems.append(f"{name} is not what the sampler writes from {runs[-1]}'s replies (items picked "
+                                "by hand, or rows changed)")
+    return problems
+
+
+def _guarded(problems, where, fn, *args):
+    """A malformed folder is a problem to list, not a crash."""
+    try:
+        return fn(*args)
+    except Exception as e:  # noqa: BLE001
+        problems.append(f"{where}: could not be checked, the files are malformed ({type(e).__name__}: {e})")
+        return None
+
+
+def _null_problems(out, problems):
     for version in NULL_COMMANDS:  # every null, heuristic and reference entry, as this checkout computes them
         path = out / f"{version}-null-check.json"
         if path.exists():
@@ -608,106 +708,145 @@ def check(out, runs=RUNS, parameters=PARAMETERS, checkpoints=None, regenerate=0,
                 problems.append(f"{path.name} is not what this checkout's {version} null check writes "
                                 "(an entry is missing, extra or different)")
     v1 = _json(out / "v1-null-check.json", problems)
-    if v1 is not None:
-        if v1.get("reference answers (must be full marks)") != REFERENCES["v1"]:
-            problems.append(f"v1-null-check.json: reference answers must be {REFERENCES['v1']}")
+    if v1 is not None and (not isinstance(v1, dict)
+                           or v1.get("reference answers (must be full marks)") != REFERENCES["v1"]):
+        problems.append(f"v1-null-check.json: reference answers must be {REFERENCES['v1']}")
     v2 = _json(out / "v2-null-check.json", problems)
     if v2 is not None:
         for lang in ("en", "he"):
-            if v2.get(f"{lang}: reference replies") != REFERENCES["v2"]:
+            if not isinstance(v2, dict) or v2.get(f"{lang}: reference replies") != REFERENCES["v2"]:
                 problems.append(f"v2-null-check.json: {lang} reference replies must be {REFERENCES['v2']}")
     v3 = _json(out / "v3-null-check.json", problems)
     if v3 is not None:
         for lang in ("en", "he"):
-            if v3.get(f"{lang}: reference answers") != "96/96":
+            if not isinstance(v3, dict) or v3.get(f"{lang}: reference answers") != "96/96":
                 problems.append(f"v3-null-check.json: {lang} reference answers must be 96/96")
-        for name, r in v3.items():
-            if ": null: " in name and r.get("pairs", "").split("/")[0] != "0":
+        for name, r in (v3.items() if isinstance(v3, dict) else ()):
+            if ": null: " in name and not (isinstance(r, dict) and str(r.get("pairs", "")).split("/")[0] == "0"):
                 problems.append(f"v3-null-check.json: {name} must score 0 pairs")
 
-    for run in runs:
-        d = out / run
-        hashes = {}
-        if (d / "files.sha256").exists():
-            for line in (d / "files.sha256").read_text().splitlines():
-                if line.strip():
-                    digest, name = line.split(maxsplit=1)
-                    hashes[Path(name).name] = digest
-        if set(hashes) != {"aidal-best.pt", "tokenizer.model"}:
-            problems.append(f"{run}/files.sha256 must hash aidal-best.pt and tokenizer.model")
-        reports = {name: _json(d / name, problems) for name in JSON_FILES}
-        for rel, n in LINES.items():
-            path = d / rel
-            if not path.exists():
-                problems.append(f"missing: {path}")
-                continue
-            if _lines(path) != n:
-                problems.append(f"{path}: {_lines(path)} replies, expected {n}")
-            ids = []
-            for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-                if not line.strip():
-                    continue
-                try:
-                    row = json.loads(line)
-                except ValueError:
-                    problems.append(f"{path} line {i}: not valid JSON")
-                    continue
-                if not isinstance(row, dict) or not isinstance(row.get("reply"), str):
-                    problems.append(f"{path} line {i}: no reply text")
-                elif any(not isinstance(row.get(f), t) for f, t in _fields(rel).items()):
-                    problems.append(f"{path} line {i}: needs {', '.join(_fields(rel))} (the score and its reason)")
-                ids.append(row.get("id") if isinstance(row, dict) else None)
-            want = expected_ids(rel)
-            if sorted(map(str, ids)) != sorted(want):
-                problems.append(f"{path}: the ids are not each frozen item of {FROZEN[rel]} exactly once")
-        for name in JSON_FILES:
-            if reports.get(name) is None:
-                continue
-            for keys in REQUIRED[name]:
-                if _get(reports[name], *keys) is None:
-                    problems.append(f"{run}/{name}: missing {'.'.join(keys)}")
-        for name in ("v1.json", "v2/report-en.json", "v2/report-he.json", "v3/report-en.json", "v3/report-he.json"):
-            r = reports.get(name)
-            if not isinstance(r, dict) or "checkpoint" not in r:
-                continue
-            ck = r.get("checkpoint", {})
-            if hashes and (ck.get("sha256"), ck.get("tokenizer_sha256")) != (hashes.get("aidal-best.pt"),
-                                                                          hashes.get("tokenizer.model")):
-                problems.append(f"{run}/{name}: checkpoint or tokenizer hash differs from files.sha256")
-            if parameters and ck.get("parameters") != parameters:
-                problems.append(f"{run}/{name}: {ck.get('parameters')} parameters, expected {parameters}; "
-                                "report it, do not change the expected size")
-            if ck.get("ctx") != CTX:
-                problems.append(f"{run}/{name}: context {ck.get('ctx')}, expected {CTX}")
-        for lang in ("en", "he"):
-            r3 = reports.get(f"v3/report-{lang}.json")
-            if (_get(r3, "numeric", "pairs", "total"), _get(r3, "numeric", "items", "total")) != (48, 96):
-                problems.append(f"{run}/v3/report-{lang}.json: expected 48 pairs and 96 items")
-            r2 = reports.get(f"v2/report-{lang}.json")
-            if (_get(r2, "strict", "eval", "decisions", "pairs", "total"),
-                    _get(r2, "strict", "eval", "numeric", "total")) != (40, 80):
-                problems.append(f"{run}/v2/report-{lang}.json: expected 40 decision pairs and 80 numeric items")
-        for name in ("v1.json", "v1/report.json"):
-            if (_get(reports.get(name), "eval", "total"), _get(reports.get(name), "seen", "total")) != (240, 72):
-                problems.append(f"{run}/{name}: expected 240 held-out and 72 seen items")
-        sp, model = (_run_checkpoint(checkpoints, run, d, problems, regenerate != 0) if checkpoints
-                     else (None, None))
-        _score_problems(d, reports, problems, parameters, sp)
-        _report_problems(d, reports, parameters, model, problems)
-        if model is not None:
-            info["regenerated"] += _regenerate_problems(d, model, sp, regenerate, info["seed"], problems)
 
+def _code_problems(out, problems):
+    lines = _hash_lines(out / "code.sha256") if (out / "code.sha256").exists() else None
+    want = [(_sha256(HERE / name), f"model/{name}") for name in CODE]
+    if lines != want:
+        problems.append("code.sha256 must be exactly the hashes of " + " and ".join(n for _, n in want)
+                        + " in this checkout, as rescore.sh writes them")
+
+
+def _run_problems(out, run, parameters, checkpoints, regenerate, info, problems):
+    d = out / run
+    lines = _hash_lines(d / "files.sha256") if (d / "files.sha256").exists() else None
+    hashes = {Path(name).name: digest for digest, name in lines or []}
+    if lines is None or [Path(name).name for _, name in lines] != ["aidal-best.pt", "tokenizer.model"] \
+            or len({str(Path(name).parent) for _, name in lines}) != 1:
+        problems.append(f"{run}/files.sha256 must be exactly sha256sum's two lines for the run's aidal-best.pt and "
+                        "tokenizer.model, in one folder")
+    reports = {name: _json(d / name, problems) for name in JSON_FILES}
+    for rel, n in LINES.items():
+        path = d / rel
+        if not path.exists():
+            problems.append(f"missing: {path}")
+            continue
+        if _lines(path) != n:
+            problems.append(f"{path}: {_lines(path)} replies, expected {n}")
+        ids, odd = [], []
+        for i, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except ValueError:
+                problems.append(f"{path} line {i}: not valid JSON")
+                continue
+            if not isinstance(row, dict) or not isinstance(row.get("reply"), str):
+                problems.append(f"{path} line {i}: no reply text")
+            elif any(not isinstance(row.get(f), t) for f, t in _fields(rel).items()):
+                problems.append(f"{path} line {i}: needs {', '.join(_fields(rel))} (the score and its reason)")
+            elif set(row) != set(_by_prefix(ROW_FIELDS, rel)):
+                odd.append(i)
+            ids.append(row.get("id") if isinstance(row, dict) else None)
+        if odd:
+            problems.append(f"{path}: {len(odd)} lines' fields differ from the fields the benchmark writes "
+                            f"(first: line {odd[0]})")
+        if not all(isinstance(i, str) for i in ids) or sorted(ids) != sorted(expected_ids(rel)):
+            problems.append(f"{path}: the ids are not each frozen item of {FROZEN[rel]} exactly once")
+    for name in JSON_FILES:
+        if reports.get(name) is None:
+            continue
+        for keys in REQUIRED[name]:
+            if _get(reports[name], *keys) is None:
+                problems.append(f"{run}/{name}: missing {'.'.join(keys)}")
+    for name in ("v1.json", "v2/report-en.json", "v2/report-he.json", "v3/report-en.json", "v3/report-he.json"):
+        r = reports.get(name)
+        if not isinstance(r, dict) or not isinstance(r.get("checkpoint"), dict):
+            continue
+        ck = r["checkpoint"]
+        if hashes and (ck.get("sha256"), ck.get("tokenizer_sha256")) != (hashes.get("aidal-best.pt"),
+                                                                      hashes.get("tokenizer.model")):
+            problems.append(f"{run}/{name}: checkpoint or tokenizer hash differs from files.sha256")
+        if parameters and not _eq(ck.get("parameters"), parameters):
+            problems.append(f"{run}/{name}: {ck.get('parameters')} parameters, expected {parameters}; "
+                            "report it, do not change the expected size")
+        if not _eq(ck.get("ctx"), CTX):
+            problems.append(f"{run}/{name}: context {ck.get('ctx')}, expected {CTX}")
+    for lang in ("en", "he"):
+        r3 = reports.get(f"v3/report-{lang}.json")
+        if (_get(r3, "numeric", "pairs", "total"), _get(r3, "numeric", "items", "total")) != (48, 96):
+            problems.append(f"{run}/v3/report-{lang}.json: expected 48 pairs and 96 items")
+        r2 = reports.get(f"v2/report-{lang}.json")
+        if (_get(r2, "strict", "eval", "decisions", "pairs", "total"),
+                _get(r2, "strict", "eval", "numeric", "total")) != (40, 80):
+            problems.append(f"{run}/v2/report-{lang}.json: expected 40 decision pairs and 80 numeric items")
+    for name in ("v1.json", "v1/report.json"):
+        if (_get(reports.get(name), "eval", "total"), _get(reports.get(name), "seen", "total")) != (240, 72):
+            problems.append(f"{run}/{name}: expected 240 held-out and 72 seen items")
+    sp, model = (_run_checkpoint(checkpoints, run, d, problems, regenerate != 0) if checkpoints else (None, None))
+    _guarded(problems, f"{run} re-scoring", _score_problems, d, reports, problems, parameters, sp)
+    _guarded(problems, f"{run} report metadata", _report_problems, d, reports, parameters, model, problems)
+    if model is not None:
+        info["regenerated"] += _guarded(problems, f"{run} regeneration", _regenerate_problems, d, model, sp,
+                                        regenerate, info["seed"], problems) or 0
+
+
+def check(out, runs=RUNS, parameters=PARAMETERS, checkpoints=None, regenerate=0, seed=None, info=None):
+    """regenerate: how many replies per file to generate again (None for all) with --checkpoints.
+    info, if given, receives how many replies were regenerated of how many, and the seed."""
+    import benchmark as b1
+    out, problems, runs = Path(out), [], tuple(runs)
+    info = {} if info is None else info
+    info.update(regenerated=0, replies=len(runs) * (len(b1.TAUGHT) + sum(LINES.values())),
+                seed=seed if seed is not None else secrets.randbelow(10 ** 6), seed_given=seed is not None)
+    if not out.is_dir():
+        return [f"no such folder: {out}"]
+    if len(set(runs)) != len(runs):
+        return ["--runs names a run twice: " + " ".join(runs)]
+    dirty = _dirty()
+    if dirty:
+        problems.append("this checkout has uncommitted changes in model/, so it is not the commit in commit.txt: "
+                        + "; ".join(dirty[:5]) + ("; ..." if len(dirty) > 5 else "") + ". Check in a clean checkout")
+    commit = (out / "commit.txt").read_text().strip() if (out / "commit.txt").exists() else ""
+    head = _head()
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        problems.append("commit.txt must hold the 40-character commit the run used")
+    elif commit != head:
+        problems.append(f"commit.txt is {commit[:12]} but this checkout is {head[:12] or 'not a Git checkout'}; "
+                        "check out the run's commit and run the checker again")
+    _guarded(problems, "code.sha256", _code_problems, out, problems)
+    _guarded(problems, "null checks", _null_problems, out, problems)
+    for run in runs:
+        _guarded(problems, run, _run_problems, out, run, parameters, checkpoints, regenerate, info, problems)
     for lang in ("en", "he"):
         if not (out / f"grading-{lang}" / "key.json").exists():
             problems.append(f"missing: {out / f'grading-{lang}' / 'key.json'} (keep it private)")
         if not (out / f"grading-{lang}" / "sheet.csv").exists():
             problems.append(f"missing: {out / f'grading-{lang}' / 'sheet.csv'}")
         else:
-            problems += _grading_problems(out, lang, runs)
-    problems += _label_problems(out, runs)
-    weights = [p for p in out.rglob("*") if p.suffix in (".pt", ".part") or p.name == "tokenizer.model"]
-    if weights:
-        problems.append("weights or tokenizers must not be in the results folder: " + ", ".join(map(str, weights)))
+            problems += _guarded(problems, f"grading-{lang}", _grading_problems, out, lang, runs) or []
+    problems += _guarded(problems, "label samples", _label_problems, out, runs) or []
+    if not any("missing:" in p or "grading-" in p and "cannot read" in p for p in problems):
+        problems += _guarded(problems, "grading sheets and label samples", _replay_problems, out, runs) or []
+    problems += _tree_problems(out, runs)
     return problems
 
 
@@ -728,16 +867,19 @@ def main():
     for p in problems:
         print(p)
     n = len(args.runs)
+    sizes = "; fixed sizes not checked (--params 0)" if not args.params else ""
     if problems:
         print(f"{len(problems)} problems")
     elif not args.checkpoints:
         print(f"rescore output complete except token counts and reply provenance: {n} runs (not checked; give "
-              "--checkpoints, the folder rescore.sh downloaded the checkpoints to)")
+              f"--checkpoints, the folder rescore.sh downloaded the checkpoints to){sizes}")
     elif regenerate == 0:
-        print(f"rescore output complete except reply provenance: {n} runs (no replies regenerated)")
+        print(f"rescore output complete except reply provenance: {n} runs (no replies regenerated){sizes}")
     else:
-        print(f"rescore output complete: {n} runs; {info['regenerated']} replies regenerated from the checkpoints, "
-              f"all identical (seed {info['seed']})")
+        chosen = (", chosen with --seed: a sample is evidence only if whoever made the results could not know "
+                  "the seed" if info["seed_given"] else "")
+        print(f"rescore output complete: {n} runs; {info['regenerated']} of {info['replies']} replies regenerated "
+              f"from the checkpoints, all identical (seed {info['seed']}{chosen}){sizes}")
     sys.exit(1 if problems else 0)
 
 

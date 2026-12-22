@@ -350,15 +350,16 @@ def adversarial(round_name="round3"):
     return out
 
 
-def sample(replies_path, n, out):
+def sample(replies_path, n, out, seed=11):
     """A sheet of real replies for a person to label, without the scorer's verdict.
-    Stratified: passed and failed replies, each family, base and variant."""
+    Stratified: passed and failed replies, each family, base and variant. The seed is fixed,
+    not taken from the path, so rescore_check.py can draw the same sample again."""
     rows = [json.loads(line) for line in Path(replies_path).read_text(encoding="utf-8").splitlines() if line.strip()]
     items = {x["id"]: x for lang in tasks.LANGS for x in tasks.load(lang)}
     groups = collections.defaultdict(list)
     for r in rows:
         groups[(r["passed"], r["family"], r["role"])].append(r)
-    rng = random.Random(f"sample|{replies_path}")
+    rng = random.Random(seed)
     picked = []
     while len(picked) < min(n, len(rows)):
         for key in sorted(groups, key=str):

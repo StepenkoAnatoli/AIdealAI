@@ -349,7 +349,8 @@ class RescoreScriptTests(unittest.TestCase):
         (tmp / "bin" / "modal").write_text("#!/bin/sh\n" + modal_body, encoding="utf-8")
         (tmp / "bin" / "modal").chmod(0o755)
         env = dict(__import__("os").environ, PATH=f"{tmp / 'bin'}:" + __import__("os").environ["PATH"],
-                   RUNS="aidal-v8-b:v8-b", CKPT=str(tmp / "ckpt"), OUT=str(out or tmp / "out"))
+                   RUNS="aidal-v8-b:v8-b", CKPT=str(tmp / "ckpt"), OUT=str(out or tmp / "out"),
+                   RESCORE_ALLOW_DIRTY="1")  # these tests run in a working tree that may have edits
         r = subprocess.run(["bash", str(HERE / "rescore.sh")], env=env, capture_output=True, text=True, timeout=600)
         return tmp, r
 
@@ -362,6 +363,28 @@ class RescoreScriptTests(unittest.TestCase):
             self.assertFalse((tmp / "ckpt" / "v8-b" / "aidal-best.pt").exists())
         finally:
             shutil.rmtree(tmp)
+
+    def test_uncommitted_code_is_refused(self):
+        # Fable's review of 5c39a94: results made with an uncommitted edit carry the clean commit's hash
+        repo = Path(tempfile.mkdtemp())
+        try:
+            git = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)
+            git("init", "-q")
+            (repo / "model").mkdir()
+            shutil.copy(HERE / "rescore.sh", repo / "model" / "rescore.sh")
+            git("add", "-A")
+            git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x")
+            (repo / "model" / "bench_v2_generate.py").write_text("# an edit\n")
+            env = dict(__import__("os").environ, OUT=str(repo / "out"))
+            env.pop("RESCORE_ALLOW_DIRTY", None)
+            r = subprocess.run(["bash", "model/rescore.sh"], cwd=repo, env=env, capture_output=True, text=True,
+                               timeout=60)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("uncommitted", r.stdout + r.stderr)
+            self.assertIn("bench_v2_generate.py", r.stdout + r.stderr)
+            self.assertFalse((repo / "out").exists())
+        finally:
+            shutil.rmtree(repo)
 
     def test_a_folder_with_grading_keys_is_refused(self):
         out = Path(tempfile.mkdtemp())

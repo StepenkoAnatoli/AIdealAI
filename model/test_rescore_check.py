@@ -9,6 +9,15 @@ from pathlib import Path
 import rescore_check as rc
 
 CK, TK = "a" * 64, "b" * 64
+_DIRTY = getattr(rc, "_dirty", None)
+
+
+def setUpModule():  # a developer's uncommitted edits are not the folder's problem; tested on its own below
+    rc._dirty = lambda root=None: []
+
+
+def tearDownModule():
+    rc._dirty = _DIRTY
 NULL = {v: rc.null_check_output(v) for v in ("v1", "v2", "v3")}
 
 
@@ -62,12 +71,16 @@ def build(out, runs=rc.RUNS, params=rc.PARAMETERS, sp=None, tk=TK, ck=CK, ck_dir
         d = out / run
         for sub in ("v1", "v2", "v3"):
             (d / sub).mkdir(parents=True)
+        # sha256sum records "$CKPT/$dir/..." as given; the benchmarks and tokenizer_report.py write str(Path(...))
         pt, tok = f"{ck_dir}/{run}/aidal-best.pt", f"{ck_dir}/{run}/tokenizer.model"
         (d / "files.sha256").write_text(f"{ck}  {pt}\n{tk}  {tok}\n")
+        pt, tok = str(Path(pt)), str(Path(tok))
         ckpt = {"path": pt, "sha256": ck, "tokenizer_sha256": tk, "parameters": params, "ctx": 256}
         items, rows, replies = bt.eval_set(), [], {}
         for n, x in enumerate(items):
             reply, stop = answer("v1/replies.jsonl", x, n, run, x["q"], 80)
+            if n == 3 and model is None:
+                reply += "\u0085next line"  # NEL: one JSON line, though str.splitlines() would split it
             tokens = count(x["q"], 20 + n % 7 + (300 if n == 1 else 0))
             ok, why = b1.safe_score(x, reply)
             replies[x["id"]] = reply
@@ -174,7 +187,7 @@ class RescoreCheckTests(unittest.TestCase):
 
     def edit_replies(self, rel, drop=(), set_=None):
         path = self.out / rel
-        rows = [json.loads(l) for l in path.read_text().splitlines()]
+        rows = [json.loads(l) for l in path.read_text(encoding="utf-8").split("\n") if l]
         for r in rows:
             for k in drop:
                 r.pop(k, None)
@@ -189,6 +202,53 @@ class RescoreCheckTests(unittest.TestCase):
             node = node[k]
         node[keys[-1]] = value(node[keys[-1]]) if callable(value) else value
         path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+    def edit_key(self, lang, fn):
+        path = self.out / f"grading-{lang}" / "key.json"
+        key = json.loads(path.read_text(encoding="utf-8"))
+        fn(key)
+        path.write_text(json.dumps(key, indent=2), encoding="utf-8")
+
+    def group_sheet(self, lang):
+        """Fable's input: the sheet's rows grouped by run, r001 onward, and the key renumbered to match."""
+        import csv
+        folder = self.out / f"grading-{lang}"
+        key = json.loads((folder / "key.json").read_text(encoding="utf-8"))
+        with open(folder / "sheet.csv", newline="", encoding="utf-8-sig") as f:
+            rows = list(csv.reader(f))
+        header, body = rows[0], rows[1:]
+        body.sort(key=lambda r: (list(rc.RUNS).index(key["responses"][r[0]]["checkpoint"]), r[0]))
+        responses = {}
+        for n, r in enumerate(body, 1):
+            responses[f"r{n:03d}"] = key["responses"][r[0]]
+            r[0] = f"r{n:03d}"
+        key["responses"] = responses
+        (folder / "key.json").write_text(json.dumps(key, indent=2), encoding="utf-8")
+        with open(folder / "sheet.csv", "w", newline="", encoding="utf-8-sig") as f:
+            csv.writer(f).writerows([header] + body)
+
+    def pick_labels(self, name):
+        """Fable's input: the first 60 items in id order instead of the sampler's draw."""
+        import csv
+        import bench_v2_tasks
+        import bench_v3_tasks
+        path = self.out / name
+        v3 = "v3" in name
+        enc = "utf-8-sig" if v3 else "utf-8"
+        with open(path, newline="", encoding=enc) as f:
+            header = next(csv.reader(f))
+        rel = "v3/numeric-en.replies.jsonl" if v3 else "v2/strict-en.replies.jsonl"
+        replies = {r["id"]: r["reply"] for r in map(json.loads, (self.out / "v8-b" / rel).read_text(
+            encoding="utf-8").split("\n")[:-1])}
+        items = sorted(bench_v3_tasks.load("en") if v3 else bench_v2_tasks.load("en"), key=lambda x: x["id"])[:60]
+        with open(path, "w", newline="", encoding=enc) as f:
+            w = csv.writer(f)
+            w.writerow(header)
+            for x in items:
+                if v3:
+                    w.writerow([x["id"], x["q"], f"{x['gold']['value']} {x['gold']['unit']}", replies[x["id"]], "", ""])
+                else:
+                    w.writerow([x["id"], x["prompt"], x["reference"], replies[x["id"]], "", "", ""])
 
     def test_a_complete_folder_passes(self):
         self.assertEqual(rc.check(self.out), [])
@@ -275,6 +335,40 @@ class RescoreCheckTests(unittest.TestCase):
             (lambda: self.edit_json("v8-b/tokenizer.json", ("by_language", "he", "mean_prompt_tokens"), 1.0),
              "tokenizer.json"),
             (lambda: self.edit_json("v8-b/tokenizer.json", ("vocab_size",), 32000), "tokenizer.json"),
+            # Fable's inputs on 5c39a94: fields and files the checker did not look at
+            (lambda: self.edit_replies("v8-b/v3/numeric-en.replies.jsonl", set_={"family": "made-up"}), "frozen item"),
+            (lambda: self.edit_replies("v8-b/v1/replies.jsonl", set_={"split": "seen"}), "frozen item"),
+            (lambda: self.edit_replies("v8-a/v2/strict-en.replies.jsonl", set_={"invented": 1}), "fields"),
+            (lambda: (self.out / "v8-b/files.sha256").write_text(
+                f"{'f' * 64}  checkpoints/v8-a/aidal-best.pt\n" + (self.out / "v8-b/files.sha256").read_text()),
+             "files.sha256"),
+            (lambda: self.edit_json("v8-b/v1/taught.json", (0, "extra"), 1), "taught.json"),
+            (lambda: self.edit_json("v8-b/tokenizer.json", ("extra",), 1), "tokenizer.json"),
+            (lambda: (self.out / "code.sha256").write_text((self.out / "code.sha256").read_text()
+                                                           + f"{'0' * 64}  model/extra.py\n"), "code.sha256"),
+            (lambda: (self.out / "v8-b/v2/report-fr.json").write_text("{}"), "unexpected"),
+            (lambda: (self.out / "SUMMARY.md").write_text("all good"), "unexpected"),
+            (lambda: self.edit_json("v8-b/v3/report-en.json", ("numeric", "pairs", "total"), 48.0), "re-scoring"),
+            (lambda: self.edit_json("v8-b/v3/report-he.json", ("checkpoint", "ctx"), 256.0), "checkpoint"),
+            (lambda: self.edit_replies("v8-a/v3/numeric-he.replies.jsonl", set_={"passed": 0}), "passed"),
+            (lambda: self.edit_json("v8-a/v1/report.json", ("eval", "by_language", "he", "passed"),
+                                    lambda v: False if v == 0 else v), "re-scoring"),
+            (lambda: self.edit_key("en", lambda k: k.pop("seed")), "seed"),
+            (lambda: self.group_sheet("he"), "shuffle"),
+            (lambda: self.pick_labels("label-sample-en.csv"), "sampler"),
+            (lambda: self.pick_labels("label-sample-v3-en.csv"), "sampler"),
+            # GPT's inputs on 5c39a94
+            (lambda: self.edit_replies("v8-b/v2/strict-en.replies.jsonl", set_={"fabricated_metadata": True}), "fields"),
+            (lambda: self.edit_replies("v8-b/v1/replies.jsonl", set_={"lang": "he"}), "frozen item"),
+            (lambda: self.edit_json("v8-b/tokenizer.json", ("training_data_verified",), True), "tokenizer.json"),
+            (lambda: (self.out / "v8-a/files.sha256").write_text(
+                f"{'0' * 64}  ck/v8-a/aidal-best.pt\n" + (self.out / "v8-a/files.sha256").read_text()),
+             "files.sha256"),
+            # Fable's inputs that raised instead of being listed
+            (lambda: (self.out / "v8-b/files.sha256").write_text("onlyoneword\n"), "files.sha256"),
+            (lambda: (self.out / "v1-null-check.json").write_text("[]"), "v1-null-check.json"),
+            (lambda: self.edit_replies("v8-b/v3/numeric-en.replies.jsonl", set_={"id": ["a", "list"]}), "ids"),
+            (lambda: self.edit_key("he", lambda k: k["responses"].update(r001="a string")), "key"),
             # GPT's input on 575066f: report fields that were not checked
             (lambda: [self.edit_json(r, ("decoding",), "beam search, temperature 1.0")
                       for r in ("v8-b/v1/report.json", "v8-b/v1.json")], "decoding"),
@@ -305,6 +399,42 @@ class RescoreCheckTests(unittest.TestCase):
         build(self.out, params=99380)
         self.assertTrue(any("expected 12575680" in p for p in rc.check(self.out)))
         self.assertEqual(rc.check(self.out, parameters=0), [])
+
+    def test_a_run_named_twice_is_refused(self):
+        # Fable's input: --runs v8-b v8-b v8-b on a one-run folder
+        shutil.rmtree(self.out)
+        self.out.mkdir()
+        build(self.out, runs=("v8-b",))
+        self.assertTrue(any("twice" in p for p in rc.check(self.out, runs=("v8-b", "v8-b", "v8-b"))))
+
+    def test_uncommitted_code_is_refused(self):
+        # Fable's input: an uncommitted edit in model/ makes a folder that only that working tree accepts
+        rc._dirty = lambda root=None: [" M model/bench_v2_generate.py"]
+        try:
+            self.assertTrue(any("uncommitted" in p and "bench_v2_generate.py" in p for p in rc.check(self.out)))
+        finally:
+            rc._dirty = lambda root=None: []
+
+    def test_dirty_reads_git_status_of_model(self):
+        import subprocess
+        root = Path(tempfile.mkdtemp())
+        try:
+            git = lambda *a: subprocess.run(["git", "-C", str(root), *a], check=True, capture_output=True)
+            git("init", "-q")
+            (root / "model").mkdir()
+            (root / "model" / "x.py").write_text("a = 1\n")
+            (root / ".gitignore").write_text("build/\n")
+            git("add", "-A")
+            git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x")
+            self.assertEqual(_DIRTY(root), [])
+            (root / "model" / "build").mkdir()
+            (root / "model" / "build" / "out.json").write_text("{}")  # ignored, like rescore.sh's results
+            self.assertEqual(_DIRTY(root), [])
+            (root / "model" / "x.py").write_text("a = 2\n")
+            (root / "model" / "new.py").write_text("")
+            self.assertEqual(sorted(_DIRTY(root)), [" M model/x.py", "?? model/new.py"])
+        finally:
+            shutil.rmtree(root)
 
     def test_a_partial_run(self):
         shutil.rmtree(self.out)
@@ -359,7 +489,7 @@ class TokenCountTests(unittest.TestCase):
     def edit(self, rel, fn):
         path = self.out / rel
         if rel.endswith(".jsonl"):
-            rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines()]
+            rows = [json.loads(l) for l in path.read_text(encoding="utf-8").split("\n") if l]
             for r in rows:
                 fn(r)
             path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
@@ -420,6 +550,22 @@ class TokenCountTests(unittest.TestCase):
         sums.write_text(sums.read_text().replace(f"{self.ck}/v8-b/tokenizer.model", "elsewhere/v8-b/tokenizer.model"))
         self.assertTrue(any("checkpoints folder" in p for p in self.check()))
 
+    def test_a_checkpoints_folder_given_with_dot_and_slash(self):
+        # Fable's genuine run: CKPT=./model/build/ckpt-b/ makes sha256sum record ./model/build/ckpt-b//v8-b/...
+        import os
+        shutil.rmtree(self.out)
+        self.out.mkdir()
+        given = "./" + os.path.relpath(self.ck, rc.HERE.parent) + "/"
+        build(self.out, runs=self.RUN, sp=self.sp, tk=self.tk, ck=rc._sha256(self.ck / "v8-b" / "aidal-best.pt"),
+              ck_dir=given)
+        self.assertIn("//v8-b/aidal-best.pt", (self.out / "v8-b/files.sha256").read_text())
+        cwd = os.getcwd()
+        os.chdir(rc.HERE.parent)  # rescore.sh and the checker run at the repository root
+        try:
+            self.assertEqual(rc.check(self.out, runs=self.RUN, parameters=0, checkpoints=Path(given), regenerate=0), [])
+        finally:
+            os.chdir(cwd)
+
     def test_the_command_line_says_what_was_not_checked(self):
         import contextlib
         import io
@@ -447,7 +593,7 @@ except ImportError:
 class RegenerationTests(unittest.TestCase):
     """With --checkpoints and --regenerate N, the taught replies and N replies per file,
     drawn by the seed, are generated again by the checkpoint and must be identical."""
-    RUN, SEED, N = ("v8-b",), 7, 2
+    RUN, SEED, N = ("v8-b",), 7, 3
 
     @classmethod
     def setUpClass(cls):
@@ -459,13 +605,28 @@ class RegenerationTests(unittest.TestCase):
         text.write_text("\n".join(x["q"] + " " + x["answer"] for x in bt.generate("train", 400, 1)), encoding="utf-8")
         tokenizer = tokenizer_report.train_proxy([text], cls.tmp / "proxy", vocab_size=400)
         cls.sp = spm.SentencePieceProcessor(model_file=str(tokenizer))
+        # A few seconds of training, so replies differ by prompt and some stop at <|end|>: a model
+        # that writes the same reply everywhere cannot tell a wrong prompt or token budget apart.
         torch.manual_seed(0)
-        cls.model = train.TinyLM(cls.sp.vocab_size(), d=16, layers=1, ctx=256).eval()
+        cls.model = train.TinyLM(cls.sp.vocab_size(), d=32, layers=1, ctx=256)
+        ids = []
+        for x in bt.generate("train", 400, 1):
+            ids += cls.sp.encode(f"User: {x['q']}\nAidal: {x['answer']}") + [cls.sp.piece_to_id("<|end|>")]
+        ids = torch.tensor(ids)
+        opt = torch.optim.AdamW(cls.model.parameters(), 3e-3)
+        for _ in range(600):
+            at = torch.randint(0, len(ids) - 65, (16,))
+            xb, yb = torch.stack([ids[j:j + 64] for j in at]), torch.stack([ids[j + 1:j + 65] for j in at])
+            loss = torch.nn.functional.cross_entropy(cls.model(xb).reshape(-1, cls.sp.vocab_size()), yb.reshape(-1))
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+        cls.model.eval()
         cls.params = sum(p.numel() for p in cls.model.parameters())
         cls.ck = cls.tmp / "ck"
         (cls.ck / "v8-b").mkdir(parents=True)
         shutil.copy(tokenizer, cls.ck / "v8-b" / "tokenizer.model")
-        torch.save({"vocab": [cls.sp.id_to_piece(i) for i in range(cls.sp.vocab_size())], "dim": 16, "layers": 1,
+        torch.save({"vocab": [cls.sp.id_to_piece(i) for i in range(cls.sp.vocab_size())], "dim": 32, "layers": 1,
                     "ctx": 256, "state": cls.model.state_dict(),
                     "tokenizer_sha256": rc._sha256(cls.ck / "v8-b" / "tokenizer.model")}, cls.ck / "v8-b" / "aidal-best.pt")
 
@@ -487,10 +648,59 @@ class RegenerationTests(unittest.TestCase):
         return rc.check(self.out, runs=self.RUN, parameters=0, checkpoints=self.ck, regenerate=self.N,
                         seed=self.SEED, info=info)
 
+    def sampled(self, rel):
+        rows = {r["id"]: r for r in map(json.loads, (self.out / "v8-b" / rel).read_text(encoding="utf-8").split("\n")[:-1])}
+        return [rows[i] for i in rc.regeneration_sample("v8-b", rel, rc.expected_ids(rel), self.N, self.SEED)]
+
     def test_replies_the_checkpoint_wrote_pass(self):
         info = {}
         self.assertEqual(self.check(info), [])
         self.assertEqual(info["regenerated"], 2 + self.N * len(rc.LINES))
+        # The sample can tell the generation settings apart: a free-text reply that used its whole
+        # 160-token budget (80 would cut it), replies that stopped at <|end|> and at the limit, and
+        # strict and v3 prompts that differ from the items' bare questions.
+        import bench_v2_tasks
+        import bench_v3_tasks
+        free = [r for l in ("en", "he") for r in self.sampled(f"v2/freetext-{l}.replies.jsonl")]
+        self.assertTrue(any(r["stop"] == "limit" for r in free), free)
+        stops = {r["stop"] for rel in rc.LINES for r in self.sampled(rel)}
+        self.assertEqual(stops, {"end", "limit"})
+        replies = [r["reply"] for rel in rc.LINES for r in self.sampled(rel)]
+        self.assertGreater(len(set(replies)), len(replies) // 2, replies)
+        for load, rel in ((bench_v2_tasks.load, "v2/strict-en.replies.jsonl"),
+                          (bench_v3_tasks.load, "v3/numeric-en.replies.jsonl")):
+            items = {x["id"]: x for x in load("en")}
+            self.assertTrue(all(items[r["id"]]["prompt"] != items[r["id"]].get("q") for r in self.sampled(rel)))
+
+    def test_a_changed_stop_reason_is_caught(self):
+        rel = "v2/strict-he.replies.jsonl"
+        target = self.sampled(rel)[0]["id"]
+        path = self.out / "v8-b" / rel
+        rows = list(map(json.loads, path.read_text(encoding="utf-8").split("\n")[:-1]))
+        for r in rows:
+            if r["id"] == target:
+                r["stop"] = "end" if r["stop"] == "limit" else "limit"
+        _write(path, rows)
+        self.assertTrue(any(rel in p and "regenerat" in p and target in p for p in self.check()))
+
+    def test_the_last_line_says_a_given_seed_and_how_many_were_regenerated(self):
+        # Fable's input: a seed known before the folder was made samples only the genuine replies
+        import contextlib
+        import io
+        import sys
+        argv, sys.argv = sys.argv, ["rescore_check.py", str(self.out), "--runs", "v8-b", "--params", "0",
+                                    "--checkpoints", str(self.ck), "--regenerate", str(self.N), "--seed", str(self.SEED)]
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf), self.assertRaises(SystemExit) as done:
+                rc.main()
+        finally:
+            sys.argv = argv
+        self.assertEqual(done.exception.code, 0, buf.getvalue())
+        line = buf.getvalue()
+        self.assertIn(f"{2 + self.N * len(rc.LINES)} of {2 + sum(rc.LINES.values())} replies regenerated", line)
+        self.assertIn("chosen with --seed", line)
+        self.assertIn("--params 0", line)
 
     def test_made_up_taught_replies_are_caught(self):
         # GPT's input on 575066f: replies that start with the taught answers, and 2/2 in both reports
@@ -511,7 +721,7 @@ class RegenerationTests(unittest.TestCase):
         rel = "v3/numeric-he.replies.jsonl"
         target = rc.regeneration_sample("v8-b", rel, rc.expected_ids(rel), self.N, self.SEED)[0]
         path = self.out / "v8-b" / rel
-        rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines()]
+        rows = [json.loads(l) for l in path.read_text(encoding="utf-8").split("\n") if l]
         for r in rows:
             if r["id"] == target:
                 r["reply"] += " (edited)"

@@ -8,6 +8,12 @@
 #   RUNS="aidal-v8-b:v8-b" bash model/rescore.sh
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
+# The results must come from the commit recorded in commit.txt, not from uncommitted or untracked code.
+# (RESCORE_ALLOW_DIRTY=1 is for this script's own tests; rescore_check.py refuses such results anyway.)
+if [ -n "$(git status --porcelain -- model)" ] && [ "${RESCORE_ALLOW_DIRTY:-}" != 1 ]; then
+  echo "model/ has uncommitted or untracked files; commit or stash them first:"; git status --porcelain -- model
+  exit 1
+fi
 
 RUNS=${RUNS:-"aidal-v7-c:v7-c-sft aidal-v8-a:v8-a aidal-v8-b:v8-b"}
 OUT=${OUT:-model/build/rescore-$(date -u +%Y%m%d)}
