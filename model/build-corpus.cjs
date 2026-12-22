@@ -64,7 +64,15 @@ const records = rows.map((r, i) => {
     repeat: 1, source_refs: Array.isArray(r.sources) ? r.sources : []
   };
 });
+// --dedupe drops exact repeats in the list above ("What are your principles?" and
+// "Who are you?" each appear twice, which doubled their training weight). New corpora
+// should use it. The default keeps them, so the v7-C, v8-A and v8-B corpora rebuild
+// byte for byte; kept records keep their historical ids.
+const dedupe = process.argv.includes('--dedupe');
+const seenDialogue = new Set();
 for (const [i, [q, a]] of dialogues.entries()) {
+  if (dedupe && seenDialogue.has(`${q}\n${a}`)) continue;
+  seenDialogue.add(`${q}\n${a}`);
   records.push({
     id: `handwritten:${i}`, source: 'project:handwritten-dialogue',
     group: `handwritten:${hash(a)}`, text: `User: ${q}\nAidal: ${a}\n<|end|>`,

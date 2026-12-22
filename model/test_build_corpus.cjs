@@ -46,3 +46,18 @@ test('builder preserves records, lesson groups, optional-input hashes and train-
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('--dedupe drops repeated dialogues; the default output is unchanged for old runs', () => {
+  const script = path.join(__dirname, 'build-corpus.cjs');
+  const plain = execFileSync(process.execPath, [script, '--core-only']);
+  // The core corpus behind v7-C, v8-A and v8-B. Changing it breaks their reproduction.
+  assert.equal(crypto.createHash('sha256').update(plain).digest('hex'),
+    '021f33c59b21ad761859af01d292056e65a8e5d50e3bb76788261ac8d6f13b0e');
+  const all = JSON.parse(plain);
+  const unique = JSON.parse(execFileSync(process.execPath, [script, '--core-only', '--dedupe']));
+  assert.equal(all.length, 31);
+  assert.equal(unique.length, new Set(all.map(r => r.text)).size);
+  assert.equal(new Set(unique.map(r => r.text)).size, unique.length);
+  const byId = new Map(all.map(r => [r.id, r]));
+  assert.ok(unique.every(r => JSON.stringify(byId.get(r.id)) === JSON.stringify(r)));
+});

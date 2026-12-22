@@ -13,6 +13,14 @@ model cards, vectors cached in `general/build/`).
 
 ## Results (2026-12-20)
 
+**Note (2026-12-22):** these results were measured with `golden.json` as of commit
+9abbf2d, which listed two English questions twice ("Why do we forget things we just
+read?" and "How do planes stay up in the air?"), once from each source file. The
+duplicates have been merged, so the file now has 95 English covered questions. Each
+English figure below therefore counted those two questions twice; with 97 rows, the
+merge moves any English rate by at most 2/97 (about 0.02). The bake-off has not been
+re-run.
+
 | Method | EN R@1 | EN R@3 | EN R@5 | HE R@1 | HE R@3 | HE R@5 | Size (int8) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | BM25 | 0.70 | 0.89 | 0.94 | 0.06 | 0.06 | 0.06 | — |

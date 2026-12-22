@@ -8,7 +8,8 @@
 //   node general/bakeoff.cjs embed onnx-community/Qwen3-Embedding-0.6B-ONNX
 //   node general/bakeoff.cjs rerank Xenova/multilingual-e5-small onnx-community/bge-reranker-v2-m3-ONNX
 //
-// Golden set: general/golden.json (97 EN covered, 17 HE covered, 13 known gaps).
+// Golden set: general/golden.json (95 EN covered, 17 HE covered, 13 known gaps; 97 EN with two
+// duplicates when the 2026-12-20 results in BAKEOFF.md were measured).
 // Metrics: Recall@1/3/5 and MRR on covered questions, split EN/HE; for gaps, the top
 // score distribution, so an abstention threshold can be chosen with a false-ground budget.
 // Vectors are cached in general/build/ (gitignored); results print as JSON lines.
