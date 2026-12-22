@@ -113,13 +113,14 @@ eight random points near them. Three rules keep it strict:
 
 | Labelled set | Rows | False acceptance | False rejection |
 | --- | ---: | --- | --- |
-| Constructed: answers by rule, tool calls by a metamorphic test | 4,576 (1,320 tool calls) | 0/2,560 (95% CI 0–0.2%), of which 264 tool calls | 0/2,016 (95% CI 0–0.2%), of which 1,056 tool calls |
+| Constructed: answers by rule, tool calls by a metamorphic test | 4,576 (1,320 tool calls) | 0/2,560 (95% Wilson CI 0–0.15%), of which 264 tool calls | 0/2,016 (95% Wilson CI 0–0.19%), of which 1,056 tool calls |
 | Blind adversarial cases (round 3), clear-cut, on the 144 items whose question is unchanged since | 1,337 | 24/981, all right arithmetic (see below) | 0/356 |
 | The same, borderline (the reviewer marked them as depending on how the SPEC is read) | 41 | 7/7 | 20/34 |
 
 Both sets measure the scorer against a rule for which routes are correct.
 Neither can find a correct route that the rule and the reviewer both missed:
-verification pass 1 found four such routes (adding two stated amounts first).
+an independent verification pass found four such routes (adding two stated
+amounts first).
 The constructed set never built them, and the reviewer labelled them wrong.
 They are now named steps.
 
@@ -136,8 +137,8 @@ rule, not the rule itself.
 
 **Blind adversarial review.** An independent agent worked from a written SPEC,
 the questions with their answers, and `tools.py`, without seeing any scorer or
-generator code. The SPEC listed the natural intermediate steps, so its labels
-follow that list. It wrote cases (2,038 in round 3, kept in
+generator code. A clarification to the SPEC listed the natural intermediate
+steps, so its labels follow that list. It wrote cases (2,038 in round 3, kept in
 [eval/v3/adversarial/](eval/v3/adversarial/) with its shallow rules), labelled
 them by exact arithmetic, and searched each item for tool calls that reach the
 answer by a wrong route. Three rounds found real problems, all fixed with a failing test
@@ -158,7 +159,7 @@ What remains:
   right, but this step is not on the list". 8 are profit as if there were no
   VAT, minus the VAT in the price, a named step I left off the reviewer's
   list. 16 add two stated amounts first; these became named steps after
-  verification pass 1. None reaches the answer with a wrong number or wrong
+  the verification pass. None reaches the answer with a wrong number or wrong
   arithmetic.
 - **Borderline rejections** are deliberate: hours and rate swapped, rounded
   intermediates and odd scalings fail.
@@ -185,7 +186,7 @@ python model/bench_v3_labels.py sample REPLIES.jsonl --n 60 --out sheet.csv   # 
   fixed phrasing, numbers come in a fixed order, and the five distractor
   sentences are fixed. So a parser written from these templates scores every
   pair: the blind reviewer's `rule_template_keywords` scored 48 of 48 in both
-  languages in all three rounds, and a rule that uses family keywords and the
+  languages in round 3 (the committed cases), and a rule that uses family keywords and the
   number of numbers scores 30 of 48 on the frozen items. v3 measures reasoning only for a model that has not seen these
   templates. They are kept out of training by the review gate
   (`template_review.approved_for_training`, enforced by `test_datasets.py`).

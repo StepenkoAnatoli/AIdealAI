@@ -360,10 +360,12 @@ and v1 and v2 are frozen for reproducibility. Details in
 
 - **Contrast pairs:** 48 per language. In each, a base question has the usual
   one-step answer, and a variant changes one detail so that method, or plain
-  subtraction, is wrong. Half carry numbers that do not matter. Most variants
+  subtraction, is wrong. In 4 pairs (stock above need, an overpaid invoice) the
+  one-step method clamped at 0 still gives both answers, as it should. Half carry numbers that do not matter. Most variants
   need several steps. The headline is pairs with both items right.
-- **No shortcut scores a pair:** 12 no-skill replies and 8 text-blind rules
-  each score 0 of 48 pairs. "Larger minus smaller", which passed 34 of 80 v2
+- **No shortcut in the null check scores a pair:** 12 no-skill replies and 8
+  text-blind rules each score 0 of 48 pairs. The blind reviewer's rule "the
+  base method, clamped at 0" scores those 4 clamped pairs. "Larger minus smaller", which passed 34 of 80 v2
   numeric items, passes 11 of 96 v3 items and no pair.
 - **Tool calls are judged by what they compute:** a call passes if, reading its
   numbers as stated facts, natural intermediate results or constants (or those
@@ -383,7 +385,7 @@ and v1 and v2 are frozen for reproducibility. Details in
   the reviewer labelled correct (0/356). It accepted 24 of 981 the reviewer
   labelled wrong; for each, the reviewer itself noted the arithmetic is right
   but the step was not on the list it was given.
-- **Verification pass 1 found four correct routes that both labelled sets had
+- **An independent verification pass found four correct routes that both labelled sets had
   missed:** they add two stated amounts first, such as need plus stock set
   aside. They now pass.
 - **A parser written from the templates still scores every pair** (48/48), so

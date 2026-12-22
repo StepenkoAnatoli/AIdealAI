@@ -13,7 +13,7 @@ benchmarks v1, v2 and v3, **before any further GPU training**.
 
 ## 1. Before you start (checklist)
 
-1. You need Python 3.11 or 3.12, Node 24, Git and Bash. Node runs part of the
+1. You need Python 3.11 to 3.13, Node 24, Git and Bash. Node runs part of the
    tests. torch 2.8.0 has wheels for Python 3.9 to 3.13 only, on PyPI and on the
    CPU index, so Python 3.14 will not work.
 2. Check out the head of PR #19 (branch `research/model-ab`).
