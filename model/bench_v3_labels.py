@@ -7,17 +7,24 @@ constants whose result equals the answer is found by search, and is labelled
 by a metamorphic test: rebuilt from the same quantities on RESAMPLES fresh sets
 of facts for the same question (bench_v3_tasks' generator, executed by
 tools.py), a correct method gives the new answer every time; a lucky one does
-not. That test shares no code with bench_v3_math's identity check except the
-plain arithmetic evaluator.
+not. That test is separate from bench_v3_math's identity check, but it uses
+the same rule for what a number in a call may stand for (M.combinations,
+SCALINGS, SCALED_KIND, CONSTANT_KIND, TOOL_KINDS) and the same evaluator. So
+these rows check the scorer against that rule; a correct route the rule leaves
+out is never generated, and cannot show up as a false rejection here. The
+blind review (eval/v3/adversarial/) checks the rule itself.
 
   python bench_v3_labels.py freeze       rewrite eval/v3/scorer-labels.jsonl and MANIFEST
   python bench_v3_labels.py measure      false acceptance and false rejection
   python bench_v3_labels.py measure --cases FILE.jsonl   score external cases ({item, reply, expected})
   python bench_v3_labels.py sample RUN/numeric-en.replies.jsonl --n 60 --out sheet.csv
   python bench_v3_labels.py measure --human sheet.csv      after a person fills in the label column
+  python bench_v3_labels.py adversarial  the blind reviewer's round-3 cases and shallow rules
 """
 import csv
 import collections
+import hashlib
+import importlib.util
 import itertools
 import json
 import math
@@ -293,6 +300,47 @@ def external(path):
     return rows
 
 
+ADVERSARIAL = tasks.HERE / "eval" / "v3" / "adversarial"
+
+
+def adversarial():
+    """Score the blind reviewer's round-3 cases on the items whose question is unchanged since, and run its
+    shallow rules on the frozen items. Its labels follow the SPEC it was given, so a case it marks as wrong
+    only because a route was not on that SPEC's list of natural steps counts here as a false acceptance."""
+    from bench_v3_score import score
+    items = {x["id"]: x for lang in tasks.LANGS for x in tasks.load(lang)}
+    cases = load(ADVERSARIAL / "round3-cases.jsonl")
+    same = {i for i, x in items.items() if hashlib.sha256(x["q"].encode("utf-8")).hexdigest()
+            in {c["q_sha256"] for c in cases if c["item"] == i}}
+    out = {"cases": len(cases), "items_unchanged": len(same), "clear_cut_accepted": []}
+    for name in ("clear_cut", "borderline"):
+        part = [c for c in cases if c["item"] in same and c["why"].startswith("BORDERLINE") == (name == "borderline")]
+        passed = [score(items[c["item"]], c["reply"])[0] for c in part]
+        fa = [c for c, ok in zip(part, passed) if ok and c["expected"] == "fail"]
+        fr = [c for c, ok in zip(part, passed) if not ok and c["expected"] == "pass"]
+        n_fail = sum(c["expected"] == "fail" for c in part)
+        out[name] = {"cases": len(part), "false_acceptance": f"{len(fa)}/{n_fail}",
+                     "false_rejection": f"{len(fr)}/{len(part) - n_fail}"}
+        if name == "clear_cut":
+            out["clear_cut_accepted"] = fa
+    spec = importlib.util.spec_from_file_location("v3_blind_shortcuts", ADVERSARIAL / "shortcuts.py")
+    rules = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rules)
+    out["shortcut_pairs"] = {}
+    for name, rule in rules.RULES.items():
+        right = collections.defaultdict(list)
+        for x in items.values():
+            try:
+                guess = rule(x["q"])
+            except Exception:  # a shallow rule that cannot parse a question makes no guess
+                guess = None
+            right[(x["lang"], x["pair"])].append(guess is not None and
+                                                 Fraction(repr(float(guess))) == Fraction(x["gold"]["value"]))
+        out["shortcut_pairs"][name] = {lang: f"{sum(all(v) for (l, _), v in right.items() if l == lang)}/48"
+                                       for lang in tasks.LANGS}
+    return out
+
+
 def sample(replies_path, n, out):
     """A sheet of real replies for a person to label, without the scorer's verdict.
     Stratified: passed and failed replies, each family, base and variant."""
@@ -336,6 +384,8 @@ if __name__ == "__main__":
         print(len(rows), "rows;", collections.Counter(r["label"] for r in rows))
     elif sys.argv[1:2] == ["sample"] and len(sys.argv) == 7 and sys.argv[3] == "--n" and sys.argv[5] == "--out":
         print("wrote", sample(sys.argv[2], int(sys.argv[4]), sys.argv[6]), "rows to", sys.argv[6])
+    elif sys.argv[1:] == ["adversarial"]:
+        print(json.dumps(adversarial(), indent=2, ensure_ascii=False))
     elif sys.argv[1:2] == ["measure"]:
         rows = (external(sys.argv[3]) if sys.argv[2:3] == ["--cases"] else
                 human(sys.argv[3]) if sys.argv[2:3] == ["--human"] else load())

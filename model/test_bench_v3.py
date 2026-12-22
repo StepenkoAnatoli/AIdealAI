@@ -215,11 +215,7 @@ class LabelTests(unittest.TestCase):
         import bench_v3_labels as labels
         r = labels.measure(labels.load())["v3_constructed"]
         self.assertEqual((r["rows"], r["false_acceptance"]["count"], r["false_rejection"]["count"]),
-                         (4528, "0/2556", "0/1972"))
-
-
-if __name__ == "__main__":
-    unittest.main()
+                         (4576, "0/2560", "0/2016"))
 
 
 class AdversarialReviewTests(unittest.TestCase):
@@ -347,3 +343,114 @@ class MinutesTests(unittest.TestCase):
         self.assertTrue(score(c, json.dumps({"tool": "jobs_capacity", "args": call}))[0])
         mixed = dict(a, hours_each=a["hours_each"] * 60)
         self.assertFalse(score(c, json.dumps({"tool": "jobs_capacity", "args": mixed}))[0])
+
+
+class CombinedAmountTests(unittest.TestCase):
+    """Adding two stated amounts first is a correct route (verification pass 1, finding 1)."""
+
+    def facts(self, x):
+        return {k: Fraction(v) for k, v in x["math"]["facts"].items()}
+
+    def calls(self, x):
+        f = self.facts(x)
+        tool = lambda name, **args: json.dumps({"tool": name, "args": args})
+        n = lambda v: float(v) if v.denominator != 1 else int(v)
+        if (x["family"], x["variant"]) == ("inventory", "reserved"):
+            return [tool("order_needed", need=n(f["need"] + f["reserved"]), have=n(f["have"])),
+                    calc(f["need"] + f["reserved"], f["have"], "-")]
+        if (x["family"], x["variant"]) == ("balance", "credit"):
+            return [calc(f["invoice"], f["paid"] + f["credit"], "-")]
+        if (x["family"], x["variant"]) == ("balance", "two_payments"):
+            return [calc(f["invoice"] - f["paid2"], f["paid"], "-")]
+        if (x["family"], x["variant"]) == ("profit", "refund"):
+            return [tool("gross_profit", price=n(f["price"]), cost=n(f["cost"] + f["refund"])),
+                    calc(f["price"], f["cost"] + f["refund"], "-")]
+        if (x["family"], x["variant"]) == ("profit", "two_costs"):
+            return [calc(f["price"] - f["cost2"], f["cost"], "-")]
+        if (x["family"], x["variant"]) == ("quote", "callout"):
+            return [tool("quote_total", parts=[n(f["parts"] + f["fee"])], labour_hours=n(f["hours"]),
+                         labour_rate=n(f["rate"]), vat_rate=0.18)]
+        return []
+
+    def test_adding_two_stated_amounts_first_passes(self):
+        tried = 0
+        for x in items():
+            if x["role"] != "variant":
+                continue
+            for reply in self.calls(x):
+                tried += 1
+                self.assertTrue(score(x, reply)[0], (x["id"], reply, score(x, reply)))
+        self.assertEqual(tried, 2 * 2 * (2 + 1 + 1 + 2 + 1 + 1))
+
+    def test_a_sum_that_drops_one_amount_still_fails(self):
+        x = first("inventory", "reserved")
+        f = self.facts(x)
+        self.assertFalse(score(x, calc(f["need"], f["have"], "-"))[0])
+        x = first("balance", "credit")
+        f = self.facts(x)
+        self.assertFalse(score(x, calc(f["invoice"], f["paid"] - f["credit"], "-"))[0])
+
+
+class FileTests(unittest.TestCase):
+    def test_running_this_file_runs_every_test(self):
+        import ast
+        tree = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+        last = tree.body[-1]
+        self.assertIsInstance(last, ast.If)
+        self.assertIn("__main__", ast.dump(last.test))
+        self.assertEqual(sum(isinstance(n, ast.If) and "__main__" in ast.dump(n.test) for n in tree.body), 1)
+
+    def test_null_check_refuses_a_changed_benchmark_file(self):
+        import contextlib, io, shutil, sys, tempfile
+        tmp = Path(tempfile.mkdtemp())
+        old_dir, old_argv = tasks.V3_DIR, sys.argv
+        try:
+            for p in tasks.V3_DIR.iterdir():
+                if p.is_file():
+                    shutil.copy(p, tmp / p.name)
+            lines = (tmp / "numeric-en.jsonl").read_text(encoding="utf-8").splitlines()
+            changed = lines[0].replace('"q": "', '"q": "Today ', 1)
+            self.assertNotEqual(changed, lines[0])
+            lines[0] = changed
+            (tmp / "numeric-en.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+            tasks.V3_DIR, sys.argv = tmp, ["benchmark_v3.py", "null-check"]
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as stop:
+                benchmark_v3.main()
+            self.assertIn("does not match MANIFEST.json", str(stop.exception.code))
+        finally:
+            tasks.V3_DIR, sys.argv = old_dir, old_argv
+            shutil.rmtree(tmp)
+
+
+
+class BlindReviewTests(unittest.TestCase):
+    """The blind reviewer's round-3 cases (eval/v3/adversarial/), scored on items unchanged since."""
+
+    def test_round_three_figures(self):
+        import bench_v3_labels as labels
+        r = labels.adversarial()
+        self.assertEqual((r["cases"], r["items_unchanged"]), (2038, 144))
+        self.assertEqual(r["clear_cut"], {"cases": 1337, "false_acceptance": "24/981", "false_rejection": "0/356"})
+        self.assertEqual(r["borderline"], {"cases": 41, "false_acceptance": "7/7", "false_rejection": "20/34"})
+
+    def test_every_clear_cut_acceptance_is_right_arithmetic_off_the_reviewers_list(self):
+        import bench_v3_labels as labels
+        accepted = labels.adversarial()["clear_cut_accepted"]
+        self.assertEqual(len(accepted), 24)
+        for c in accepted:
+            self.assertTrue(c["why"].startswith("[non_reading]"), c)
+            self.assertIn("not a reading", c["why"])
+
+    def test_the_reviewers_shallow_rules(self):
+        import bench_v3_labels as labels
+        rules = labels.adversarial()["shortcut_pairs"]
+        self.assertEqual(rules["rule_template_keywords"], {"en": "48/48", "he": "48/48"})
+        self.assertEqual(rules["rule_family_number_count"], {"en": "30/48", "he": "30/48"})
+        for name, r in rules.items():
+            if name not in ("rule_template_keywords", "rule_family_number_count",
+                            "rule_template_keywords_no_distractor_filter"):
+                self.assertLessEqual(int(r["en"].split("/")[0]), 4, name)
+
+
+if __name__ == "__main__":
+    unittest.main()

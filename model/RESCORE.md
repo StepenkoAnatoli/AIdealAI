@@ -13,8 +13,20 @@ benchmarks v1, v2 and v3, **before any further GPU training**.
 
 ## 1. Before you start (checklist)
 
-1. Check out the head of PR #19 (branch `research/model-ab`) and confirm the
-   checks pass. Each command must print `OK` or exit 0:
+1. You need Python 3.11 or 3.12, Node 24, Git and Bash. Node runs part of the
+   tests. torch 2.8.0 has wheels for Python 3.9 to 3.13 only, on PyPI and on the
+   CPU index, so Python 3.14 will not work.
+2. Check out the head of PR #19 (branch `research/model-ab`).
+3. Install CPU PyTorch 2.8 and SentencePiece 0.2.1, the versions the runs used.
+   The tests below need them:
+
+   ```sh
+   pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+   pip install sentencepiece==0.2.1 modal
+   ```
+
+4. From the repository root, confirm the checks pass. Each command must print
+   `OK` or `null checks ok`:
 
    ```sh
    python3 -m unittest discover -s model -p 'test_*.py'
@@ -23,14 +35,7 @@ benchmarks v1, v2 and v3, **before any further GPU training**.
    python3 model/benchmark_v3.py null-check > /dev/null && echo "null checks ok"
    ```
 
-2. Install CPU PyTorch 2.8 and SentencePiece 0.2.1, the versions the runs used:
-
-   ```sh
-   pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
-   pip install sentencepiece==0.2.1 modal
-   ```
-
-3. Authenticate the Modal CLI to the owner's workspace (`modal token new`). Only
+5. Authenticate the Modal CLI to the owner's workspace (`modal token new`). Only
    read access to these volumes is needed:
 
    | Run | Volume | Files |
@@ -135,5 +140,5 @@ git add -f model/build/rescore-YYYYMMDD ':(exclude)model/build/rescore-YYYYMMDD/
   `python3 model/bench_v2_freetext.py unblind DIR --lang en`.
 - **Scorer error on real replies:** after a person fills in the `label` column,
   run:
-  - v2: `python3 model/bench_v2_labels.py measure --human label-sample-en.csv --lang en`
-  - v3: `python3 model/bench_v3_labels.py measure --human label-sample-v3-en.csv`
+  - v2: `python3 model/bench_v2_labels.py measure --human model/build/rescore-YYYYMMDD/label-sample-en.csv --lang en`
+  - v3: `python3 model/bench_v3_labels.py measure --human model/build/rescore-YYYYMMDD/label-sample-v3-en.csv`

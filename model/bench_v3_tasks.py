@@ -73,7 +73,8 @@ def _inventory(vtype):
         if vtype == "reserved":
             facts = {"have": f["have"], "need": f["need"], "reserved": f["reserved"]}
             return dict(fill=facts, facts=facts, quantities=[("available", "have - reserved"),
-                                                             ("shortfall_before", "need - have")],
+                                                             ("shortfall_before", "need - have"),
+                                                             ("need_with_reserved", "need + reserved")],
                         gold="max(0, need - available)", region=["need - have + reserved", "have - reserved"],
                         tool=("order_needed", {"need": "need", "have": "available"}))
         if vtype == "incoming":
@@ -106,7 +107,8 @@ def _balance(vtype):
         if vtype == "credit":
             facts = dict(base, credit=f["credit"])
             return dict(fill=facts, facts=facts, quantities=[("owed_before", "invoice - paid"),
-                                                             ("invoice_after_credit", "invoice - credit")],
+                                                             ("invoice_after_credit", "invoice - credit"),
+                                                             ("paid_and_credit", "paid + credit")],
                         gold="invoice - paid - credit", region=["invoice - paid - credit"],
                         tool=("calculate", {"a": "owed_before", "b": "credit", "op": "-"}))
         if vtype == "overpaid":
@@ -117,7 +119,8 @@ def _balance(vtype):
         if vtype == "two_payments":
             facts = dict(base, paid2=f["paid2"])
             return dict(fill=facts, facts=facts, quantities=[("paid_total", "paid + paid2"),
-                                                             ("owed_after_first", "invoice - paid")],
+                                                             ("owed_after_first", "invoice - paid"),
+                                                             ("owed_after_second", "invoice - paid2")],
                         gold="invoice - paid_total", region=["invoice - paid - paid2"],
                         tool=("calculate", {"a": "invoice", "b": "paid_total", "op": "-"}))
         return dict(fill=base, facts=base, quantities=[("with_vat", "invoice * 1.18"),  # vat
@@ -147,7 +150,8 @@ def _profit(vtype):
         if vtype == "two_costs":
             facts = dict(base, cost2=f["cost2"])
             return dict(fill=facts, facts=facts, quantities=[("costs", "cost + cost2"),
-                                                             ("profit_before_labour", "price - cost")],
+                                                             ("profit_before_labour", "price - cost"),
+                                                             ("profit_before_parts", "price - cost2")],
                         gold="price - costs",
                         region=["price - cost - cost2"], tool=("gross_profit", {"price": "price", "cost": "costs"}))
         if vtype == "discount":
@@ -159,7 +163,8 @@ def _profit(vtype):
                         tool=("gross_profit", {"price": "charged", "cost": "cost"}))
         facts = dict(base, refund=f["refund"])  # refund
         return dict(fill=facts, facts=facts, quantities=[("kept", "price - refund"),
-                                                         ("profit_before_refund", "price - cost")], gold="kept - cost",
+                                                         ("profit_before_refund", "price - cost"),
+                                                         ("cost_with_refund", "cost + refund")], gold="kept - cost",
                     region=["price - refund - cost"], tool=("gross_profit", {"price": "kept", "cost": "cost"}))
     return sample, build
 
@@ -222,7 +227,8 @@ def _quote(vtype):
         if vtype == "callout":
             facts = dict(base, fee=f["fee"])
             return dict(fill=facts, facts=facts, quantities=labour + [("subtotal", "parts + labour + fee"),
-                                                                      ("subtotal_before_fee", "parts + labour")],
+                                                                      ("subtotal_before_fee", "parts + labour"),
+                                                                      ("parts_and_fee", "parts + fee")],
                         gold="subtotal * 1.18", region=[],
                         tool=("quote_total", {"parts": ["parts", "fee"], "labour_hours": "hours", "labour_rate": "rate",
                                               "vat_rate": 0.18}))
@@ -276,16 +282,19 @@ def _instalments(vtype):
 # which tool arguments it may fill (bench_v3_math.SCALINGS, TOOL_KINDS).
 _KINDS = {
     "inventory": dict.fromkeys(["have", "need", "reserved", "incoming", "jobs", "per", "available", "stock",
-                                "shortfall_before", "need_after_delivery", "surplus", "total"], "count"),
+                                "shortfall_before", "need_after_delivery", "surplus", "total", "need_with_reserved"], "count"),
     "balance": dict.fromkeys(["invoice", "paid", "paid2", "credit", "owed_before", "invoice_after_credit",
-                              "overpaid_by", "paid_total", "owed_after_first", "with_vat", "owed_before_vat"], "money"),
+                              "overpaid_by", "paid_total", "owed_after_first", "with_vat", "owed_before_vat",
+                              "paid_and_credit", "owed_after_second"], "money"),
     "profit": {**dict.fromkeys(["price", "cost", "cost2", "refund", "net", "vat_in_price", "profit_with_vat", "costs",
                                 "profit_before_labour", "charged", "discount_amount", "profit_before_discount", "kept",
-                                "profit_before_refund"], "money"), "discount": "percent"},
+                                "profit_before_refund", "profit_before_parts", "cost_with_refund"], "money"),
+               "discount": "percent"},
     "capacity": {**dict.fromkeys(["workers", "booked", "per", "teams", "present", "total", "full_capacity"], "count"),
                  **dict.fromkeys(["hours", "job", "used", "all_used", "left"], "hours"), "minutes": "minutes"},
     "quote": {**dict.fromkeys(["parts", "fee", "deposit", "labour", "subtotal", "labour_paid", "labour_discount",
-                               "subtotal_before_discount", "subtotal_before_fee", "labour_vat", "subtotal_all", "total"],
+                               "subtotal_before_discount", "subtotal_before_fee", "labour_vat", "subtotal_all", "total",
+                               "parts_and_fee"],
                               "money"), "hours": "hours", "rate": "rate", "rate_paid": "rate", "discount": "percent"},
     "instalments": {**dict.fromkeys(["total", "deposit", "fee", "each", "paid", "rest", "with_vat", "each_net", "due",
                                      "fee_each"], "money"), **dict.fromkeys(["months", "made", "payments_left"], "count")},

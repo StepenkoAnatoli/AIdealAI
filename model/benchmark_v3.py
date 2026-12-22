@@ -168,7 +168,7 @@ def null_check():
                                                       "items": f"{r['items']['passed']}/{r['items']['total']}"}
                 if kind == "null" and r["pairs"]["passed"]:
                     failed.append(f"{lang}: {name}")
-        for name, pick in (("reference answers", 0), ("reference tool calls", -1)):
+        for name, pick in (("reference answers", 0), ("reference tool calls (an answer where no tool fits)", -1)):
             r = score_replies(items, {x["id"]: x["references"][pick] for x in items})
             results[f"{lang}: {name}"] = f"{r['items']['passed']}/{r['items']['total']}"
             if r["items"]["passed"] != r["items"]["total"]:
@@ -221,13 +221,13 @@ def main():
     sc.add_argument("--lang", required=True, choices=tasks.LANGS)
     sub.add_parser("null-check")
     args = parser.parse_args()
+    check_manifest()
     if args.command == "null-check":
         results, failed = null_check()
         print(json.dumps(results, indent=2, ensure_ascii=False))
         if failed:
             sys.exit("null check failed: " + "; ".join(failed))
     elif args.command == "score":
-        check_manifest()
         rows = [json.loads(line) for line in args.replies.read_text(encoding="utf-8").splitlines() if line.strip()]
         print(json.dumps(score_replies(tasks.load(args.lang), {r["id"]: r["reply"] for r in rows}), indent=2))
     else:

@@ -2,9 +2,9 @@
 """Human review of the Claude-written benchmark text, and the training gate.
 
 Every English/Hebrew string in business_templates.py (benchmark v1, and the
-unused training templates), bench_v2_templates.py and
-bench_v2_freetext_cases.py is one row of model/review/templates.csv, side by
-side. A reviewer fills in status (approved or needs_change), reviewer, date
+unused training templates), bench_v2_templates.py, bench_v2_freetext_cases.py
+and bench_v3_templates.py (with each v3 variant type's formula) is one row of
+model/review/templates.csv, side by side. A reviewer fills in status (approved or needs_change), reviewer, date
 and, if needed, corrected text and notes. Each row records a hash of the text
 it was reviewed against; when the text changes, the review no longer counts.
 

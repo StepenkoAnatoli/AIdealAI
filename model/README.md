@@ -371,14 +371,21 @@ and v1 and v2 are frozen for reproducibility. Details in
   checked exactly at random points. Equivalent forms pass (subtotal × 118 ÷
   100); a lucky result, a distractor, a contrived reading or an ignored break
   fails.
-- **Scorer error, on 4,528 replies labelled independently** (by re-running each
-  call on fresh facts for the same question): 0 of 2,556 that should fail
-  accepted, 0 of 1,972 correct ones rejected.
+- **Scorer error on 4,576 constructed replies:** 0 of 2,560 that should fail
+  were accepted, and 0 of 2,016 correct ones rejected. Answers are labelled by
+  rule. The 1,320 tool calls are labelled by re-running each call on fresh
+  facts for the same question. These labels use the scorer's own rule for which
+  steps are natural, so they check the scorer against that rule, not the rule
+  itself.
 - **Blind adversarial review:** an agent without access to the scorer wrote
-  2,038 cases in its third round. On the 1,337 clear-cut ones for unchanged
-  items, the scorer rejected no correct reply (0/356). It accepted 8 of 981
-  that the reviewer labelled wrong, all one natural route I had left off the
-  reviewer's list.
+  2,038 cases in its third round (`python model/bench_v3_labels.py adversarial`).
+  On the 1,337 clear-cut ones for unchanged items, the scorer rejected no reply
+  the reviewer labelled correct (0/356). It accepted 24 of 981 the reviewer
+  labelled wrong; for each, the reviewer itself noted the arithmetic is right
+  but the step was not on the list it was given.
+- **Verification pass 1 found four correct routes that both labelled sets had
+  missed:** they add two stated amounts first, such as need plus stock set
+  aside. They now pass.
 - **A parser written from the templates still scores every pair** (48/48), so
   the templates must stay out of training (they do, behind the review gate).
 

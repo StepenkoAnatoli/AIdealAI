@@ -41,10 +41,40 @@ BENCHMARK_SIDE = {"benchmark.py", "benchmark_v2.py", "benchmark_v3.py", "templat
                   "audit_v8_benchmark.py", "business_templates.py", "business_tasks.py", "business_eval.py"}
 
 
+UNREVIEWED = {"business_templates", "business_tasks", "bench_v2_templates", "bench_v2_tasks",
+              "bench_v2_freetext_cases", "bench_v2_freetext", "bench_v2_labels", "bench_v3_templates",
+              "bench_v3_tasks", "bench_v3_labels"}
+
+
+BENCHMARK_MODULES = {f"bench_v2_{n}.py" for n in ("templates", "tasks", "protocol", "score", "labels", "generate",
+                                                   "freetext", "freetext_cases")} \
+                  | {f"bench_v3_{n}.py" for n in ("math", "templates", "tasks", "score", "labels")}
+
+
+def is_benchmark_side(name):
+    """Benchmark, review and test files; a new bench_v*_ file is checked until it is listed here."""
+    return name in BENCHMARK_SIDE or name in BENCHMARK_MODULES or name.startswith("test_")
+
+
 def training_entry_points():
     """Every script that is not part of a benchmark, the review gate or a test."""
-    return [p for p in sorted(HERE.glob("*.py")) + sorted(HERE.glob("*.cjs"))
-            if p.name not in BENCHMARK_SIDE and not p.name.startswith(("test_", "bench_v2_", "bench_v3_"))]
+    return [p for p in sorted(HERE.glob("*.py")) + sorted(HERE.glob("*.cjs")) if not is_benchmark_side(p.name)]
+
+
+def local_imports(path, seen=None):
+    """The repository modules a script imports, directly or through other repository modules."""
+    seen = set() if seen is None else seen
+    for name in imports(path):
+        name = name.split(".")[0]
+        if name not in seen and (HERE / f"{name}.py").exists():
+            seen.add(name)
+            local_imports(HERE / f"{name}.py", seen)
+    return seen
+
+
+def reaches_unreviewed(path):
+    """The unreviewed modules a Python script reaches, directly or through another module."""
+    return UNREVIEWED & local_imports(path)
 
 
 def calls_the_gate(path):
@@ -107,9 +137,6 @@ class DatasetTests(unittest.TestCase):
         Every script that is not a benchmark, review or test module counts as a
         possible training entry point, so a new v9.py is checked too. One may use
         the text only if it calls template_review.approved_for_training."""
-        unreviewed = {"business_templates", "business_tasks", "bench_v2_templates", "bench_v2_tasks",
-                      "bench_v2_freetext_cases", "bench_v2_freetext", "bench_v2_labels", "bench_v3_templates",
-                      "bench_v3_tasks", "bench_v3_labels"}
         others = training_entry_points()
         self.assertIn("train.py", {p.name for p in others})
         self.assertIn("business_sim_v8_legacy.py", {p.name for p in others})  # v8 training text
@@ -118,7 +145,7 @@ class DatasetTests(unittest.TestCase):
             if calls_the_gate(path):
                 continue
             if path.suffix == ".py":
-                self.assertFalse(unreviewed & imports(path), path.name)
+                self.assertFalse(reaches_unreviewed(path), path.name)
             for marker in ("allow_unreviewed", "training_records", "eval/v2", "eval/v3", "review/templates"):
                 self.assertNotIn(marker, text, path.name)
 
@@ -132,6 +159,22 @@ class DatasetTests(unittest.TestCase):
             self.assertTrue(calls_the_gate(tmp / "b.py"))
         finally:
             shutil.rmtree(tmp)
+
+    def test_benchmark_text_reached_through_another_module_is_caught(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            for name, code in (("v9.py", "import benchmark_v3\nrows = benchmark_v3.tasks.load('en')\n"),
+                               ("v10.py", "import benchmark_v2\n"), ("v11.py", "import benchmark\n"),
+                               ("v12.py", "import template_review\nrows = template_review._rows()\n")):
+                (tmp / name).write_text(code)
+                self.assertTrue(reaches_unreviewed(tmp / name), name)
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_a_new_file_with_a_benchmark_prefix_is_still_checked(self):
+        self.assertFalse(is_benchmark_side("bench_v3_train.py"))
+        self.assertFalse(is_benchmark_side("bench_v2_finetune.py"))
+        self.assertTrue(is_benchmark_side("bench_v3_tasks.py"))
 
     def test_golden_set_has_no_duplicate_questions(self):
         golden = json.loads((ROOT / "general/golden.json").read_text(encoding="utf-8"))["questions"]

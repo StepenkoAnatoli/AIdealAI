@@ -90,7 +90,7 @@ for name in names:
         print(f"{name:10} {lang:4} {cell(r3['pairs']):>9} {cell(r3['items']):>9} "
               f"{cell(r['eval']['decisions']['pairs']):>14} {cell(r['eval']['numeric']):>11} "
               f"{cell(v1_part(v1, lang, False)):>11} {cell(v1_part(v1, lang, True)):>12}")
-print("\nAll held out except 'v2 seen'. *v1 written is a phrase screen (11% false acceptance on fresh replies),"
+print("\nAll columns are held-out items. *v1 written is a phrase screen (11% false acceptance on fresh replies),"
       "\nnot a score. v1 and v2 are different benchmarks; English and Hebrew are separate."
       "\nHeadlines: v3 pairs (numeric) and v2 decision pairs. v2 and v1 numeric have a shortcut floor:"
       "\n'larger minus smaller', ignoring the wording, passes 34/80 of those items; in v3 it passes 0/48 pairs.")

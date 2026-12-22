@@ -127,11 +127,15 @@ answer; decide it before publishing any of these weights.
 the answer format) was written by Claude at the owner's request; the Hebrew is not
 reviewed by a native speaker. `bench_v3_tasks.py` fills it with numbers from a
 fixed seed and the held-out shop, customer and part names of benchmark v1
-(`business_tasks.CONFIGS["eval"]`). Evaluation only: every string and each
-variant type's formula is listed in `review/templates.csv`, and
-`test_datasets.py` checks that no training script imports this text unless it
-calls the approval gate. The labelled replies in `eval/v3/scorer-labels.jsonl` are
-generated and used only to measure the scorer.
+(`business_tasks.CONFIGS["eval"]`). Like the v1 and v2 text, it is an
+evaluation-only exception to the rule above, for the owner to confirm. Every
+string and each variant type's formula is listed in `review/templates.csv`, and
+`test_datasets.py` checks that no training script reaches this text, directly or
+through another module, unless it calls the approval gate. The labelled replies in
+`eval/v3/scorer-labels.jsonl` are generated and used only to measure the scorer.
+`eval/v3/adversarial/` holds the blind reviewer's round-3 cases and shallow rules,
+written by a separate Claude agent that did not see the scorer. They fall under
+the same exception and are used only to measure the scorer.
 
 ## Benchmark v2 text (2026-12-22)
 
