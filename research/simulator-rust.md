@@ -31,8 +31,10 @@ the end, as read on 2026-12-22. Versions move, so re-check them before any build
 
 ## Rayon and deterministic parallel simulation
 
-- **Rayon 1.12.0**: dual-licensed MIT and Apache-2.0, requires rustc 1.85.0 or
-  newer. Parallel iterators produce "the same results as their sequential
+- **Rayon 1.12.0** (released 2026-04-14): dual-licensed MIT and Apache-2.0.
+  Its published manifest requires rustc 1.80 or newer (crates.io
+  `rust_version`); the 1.85 in the repository's main branch is not released
+  yet. Parallel iterators produce "the same results as their sequential
   counterparts" for the most part, but side effects "may occur in a different
   order".
 - **Reductions:** a bare parallel `sum::<f64>()` or `fold().reduce()` groups
@@ -104,8 +106,9 @@ the end, as read on 2026-12-22. Versions move, so re-check them before any build
   The current Android page also says that from 1 February 2027, updates
   without 16 KB support cannot be released.
   - This repository already complies for its native library:
-    `android/native/build.sh` uses NDK r27d with
-    `ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON`, `CMakeLists.txt` links with
+    `android/native/build.sh` builds with
+    `ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON` (it asks for NDK r27d in its error
+    message but does not check the version), `CMakeLists.txt` links with
     `-Wl,-z,max-page-size=16384`, and `android/RESULTS.md` records the checked
     alignment.
   - A Rust library would need the same link flag. That is an inference from the
@@ -136,7 +139,8 @@ the end, as read on 2026-12-22. Versions move, so re-check them before any build
     redistribution must keep its notices.
 - **UniFFI is MPL-2.0.** That is file-level copyleft: modified MPL files must be
   published, while the rest of the application stays closed. It is acceptable,
-  but it needs a note in `licenses/`.
+  but it needs a third-party notice. The repository has no notices file yet, so
+  adding a Rust library means adding one (for example `THIRD_PARTY_NOTICES.md`).
 - **Enforcement:** add `cargo-deny` (Apache-2.0 or MIT) in CI. Its licences
   check verifies "that every crate you use has license terms you find
   acceptable". Allow Apache-2.0, MIT, BSD-2/3, ISC, Zlib and Unicode-3.0. Allow
@@ -155,6 +159,7 @@ the end, as read on 2026-12-22. Versions move, so re-check them before any build
 - **Rayon:**
   - [Rayon README](https://github.com/rayon-rs/rayon)
   - [rayon 1.12.0 docs](https://docs.rs/rayon/latest/rayon/)
+  - [rayon 1.12.0 on crates.io](https://crates.io/crates/rayon/1.12.0) (`rust_version` 1.80, released 2026-04-14)
   - [rustyml: deterministic reductions with Rayon](https://docs.rs/crate/rustyml/0.14.0/source/guide/en/src/Chapter-06/6.3._Parallel_Reductions.md)
 - **Rust and JavaScript behaviour:**
   - [Rust `HashMap` docs](https://doc.rust-lang.org/std/collections/struct.HashMap.html)
