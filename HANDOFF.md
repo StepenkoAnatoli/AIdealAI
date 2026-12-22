@@ -1,6 +1,6 @@
 # Aidal training handoff for Muse AI
 
-**22 December 2026 · Before any further training, re-score v7-C, v8-A and v8-B on CPU with `bash model/rescore.sh`; see [model/RESCORE.md](model/RESCORE.md). Use benchmark v2 for new results; v1 is frozen.**
+**22 December 2026 · Before any further training, re-score v7-C, v8-A and v8-B on CPU with `bash model/rescore.sh`; follow [model/RESCORE.md](model/RESCORE.md) step by step. Use benchmark v3 for numeric results and v2's decision and free-text tracks for the rest; v1 and v2 are frozen.**
 
 **21 December 2026 · GPU run complete: 5,000/5,000 steps on free Colab T4, final/best val 3.882, Drive persistence verified. See model/README.md.**
 
