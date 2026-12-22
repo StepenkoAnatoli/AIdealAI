@@ -117,14 +117,37 @@ it prints the results folder. Check that the folder is complete:
 python3 model/rescore_check.py model/build/rescore-YYYYMMDD --checkpoints model/build/checkpoints
 ```
 
-It must print `rescore output complete: 3 runs`. Run it from the same checkout,
-at the commit in `commit.txt`, with `--checkpoints` set to the folder the script
-downloaded the checkpoints to (sentencepiece must be installed). Without
-`--checkpoints` it prints `rescore output complete except token counts`, which
-is not enough: the token counts are then only checked against each other. It
-checks:
+It must print `rescore output complete: 3 runs; N replies regenerated from the
+checkpoints, all identical (seed S)`. Run it from the repository root of the same
+checkout, at the commit in `commit.txt`, with `--checkpoints` set to the folder
+the script downloaded the checkpoints to (torch and sentencepiece must be
+installed). Two shorter lines are not enough:
+`rescore output complete except token counts and reply provenance` (no
+`--checkpoints`) and `rescore output complete except reply provenance`
+(`--regenerate 0`).
+
+**What a pass proves.** Re-scoring proves that each saved score is the one the
+frozen scorer gives the saved reply. It does not prove that the checkpoint wrote
+the reply. Regeneration does that: the two taught replies and, by default, 5
+replies per reply file (35 per run, drawn by a random seed that the last line
+prints) are generated again from the checkpoint, greedily as the benchmarks do,
+and must be identical, stop reason included. A sample can miss made-up replies:
+if a fraction f of one file's replies were made up, 5 draws miss all of them with
+probability about (1 − f)⁵, for example 77% for f = 5% and 17% for f = 30%. For
+proof of every reply, use `--regenerate all`; it takes about as long as the
+generation in the run. Greedy decoding should give the same text for the same
+code, checkpoint and tokenizer, but a different torch version or processor can
+change a near tie. If a regenerated reply differs, run the check on the machine
+and torch version that made the results before concluding anything.
+
+It checks:
 - every reply file holds each frozen benchmark item exactly once, as JSON;
-- the reports have their fields, totals, checkpoint hashes, size and context;
+- each report has exactly the fields its benchmark writes. The benchmark name,
+  manifest, code hashes, language and decoding settings must be what this
+  checkout writes. `checkpoint` must be the path and hash of `aidal-best.pt` and
+  the hash of `tokenizer.model` from `files.sha256`, with context 256 and
+  12,575,680 parameters. With `--checkpoints` and regeneration, the size and
+  context come from the loaded checkpoint instead;
 - `code.sha256` matches this checkout;
 - every reply line has its score fields (`passed`, `reason`, and `category`
   where the benchmark writes one; `category` and `flags` for free text);
@@ -136,15 +159,19 @@ checks:
   and `freetext`, v3 `numeric`) are rebuilt from the replies and must be
   identical. `v1.json` must equal `v1/report.json`;
 - `v1/taught.json` holds the 2 taught prompts with their replies and pass
-  marks, and the report's `taught` line agrees with it;
-- each run's `tokenizer.model` in the checkpoints folder has the hash in
-  `files.sha256`; then, with that tokenizer, every v1, v2 strict and v3 reply's
+  marks, and the report's `taught` line agrees with it. Only regeneration shows
+  that the checkpoint wrote those replies;
+- with `--checkpoints`, each run's `aidal-best.pt` and `tokenizer.model` must be
+  in that folder (`CKPT/<run>/`), at the path `files.sha256` recorded (a
+  relative path is taken from the repository root, where `rescore.sh` runs),
+  with the hash it recorded;
+- with that tokenizer, every v1, v2 strict and v3 reply's
   `prompt_tokens` is its prompt's real token count, and `tokenizer.json` is
   exactly what `tokenizer_report.py` computes: all 9 numbers for each language,
   including the byte-fallback and unknown shares and the two reference-answer
-  counts, and the vocabulary size;
+  counts, and the vocabulary size (the tokenizer's own size);
 - `tokenizer.json` names the same tokenizer path that `files.sha256` hashed, and
-  has vocabulary 6,000, context 256 and reply budget 80. Without
+  has context 256, reply budget 80 and vocabulary 6,000. Without
   `--checkpoints`, the item counts, mean and maximum prompt tokens, tokens per
   character and prompts over context are checked only against the v1 replies'
   `prompt_tokens` (which could be changed with them), and the shares and the
@@ -193,9 +220,10 @@ whole script ran for one run,
 with a stand-in `modal` serving a tiny model (99,380 parameters). It finished
 with exit 0 in 8 minutes 48 seconds on 2 CPU cores, and
 `rescore_check.py --runs v8-b --params 0` printed `rescore output complete: 1
-runs`. (`--params 0` skips the parameter and vocabulary size checks for the
-stand-in; the latest stand-in run and its checker result are in PR #19's
-comments.) The real checkpoints are about 126 times larger, so expect each run to
+runs`. (`--params 0` skips the fixed sizes, 12,575,680 parameters and
+vocabulary 6,000, for the stand-in. The sizes the loaded checkpoint and its
+tokenizer report are still compared. The latest stand-in run and its checker
+result are in PR #19's comments.) The real checkpoints are about 126 times larger, so expect each run to
 take much longer.
 
 ## 4. What to send back

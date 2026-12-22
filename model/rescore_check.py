@@ -6,10 +6,13 @@
                                                                   # 0 skips the size checks (parameters, vocabulary)
 
 --checkpoints is the folder rescore.sh downloaded the checkpoints to (its CKPT).
-With it, every prompt's token count and the whole tokenizer report are recomputed
-with each run's own tokenizer.model, after checking its hash against files.sha256;
-that needs sentencepiece. Without it the token counts are only checked against each
-other, and the last line says they were not checked.
+With it, each run's aidal-best.pt and tokenizer.model must be there, at the path
+files.sha256 recorded and with its hash. Then every prompt's token count and the
+whole tokenizer report are recomputed with that tokenizer (sentencepiece), and the
+taught replies plus --regenerate N replies per file (default 5, 'all' for every
+reply), drawn by --seed, are generated again from the checkpoint (torch) and must be
+identical. Re-scoring alone shows only that each score follows from its saved reply,
+not that the checkpoint wrote it; the last line says what was not checked.
 
 It checks files, replies against the frozen benchmark items, report contents,
 hashes (of the checkpoint, and of model/train.py and model/generate.py against
@@ -17,14 +20,16 @@ this checkout at the commit the run used) and the null checks. It re-scores
 every saved reply with the frozen scorers and rebuilds every report's score
 sections, which must match exactly: any score is a valid result, but only the
 one the scorer gives. Run it from a checkout of the commit in commit.txt. It prints "rescore output complete" and exits 0, or lists
-every problem and exits 1. Standard library only.
+every problem and exits 1. Without --checkpoints, standard library only.
 """
 import argparse
 import csv
 import functools
 import hashlib
 import json
+import random
 import re
+import secrets
 import subprocess
 import sys
 from pathlib import Path
@@ -422,25 +427,153 @@ def _score_problems(d, reports, problems, parameters=PARAMETERS, sp=None):
                                 "truncated replies")
 
 
-def _run_tokenizer(checkpoints, run, hashes, problems):
-    """The run's own tokenizer.model from the checkpoints folder, if its hash is the one in files.sha256."""
-    path = Path(checkpoints) / run / "tokenizer.model"
-    if not path.exists():
-        problems.append(f"missing: {path} (the run's tokenizer, to check the token counts)")
-        return None
-    if _sha256(path) != hashes.get("tokenizer.model"):
-        problems.append(f"{path}: hash differs from {run}/files.sha256, so it is not the tokenizer the run used")
-        return None
+V1_DECODING = "greedy, 80 new tokens, repetition penalty 1.2, prompt 'User: {q}\\nAidal:'"  # benchmark.py (frozen)
+V2_DECODING_METHOD = "greedy, repetition penalty 1.2"  # benchmark_v2.py and benchmark_v3.py run_checkpoint
+REPORT_FIELDS = {
+    "v1/report.json": {"benchmark", "eval_sha256", "scorer_sha256", "eval", "seen", "taught", "checkpoint",
+                       "decoding", "prompts_over_context"},
+    "v2": {"benchmark", "manifest", "code_sha256", "checkpoint", "decoding", "lang", "strict",
+           "strict_prompts_over_context", "freetext"},
+    "v3": {"benchmark", "manifest", "code_sha256", "checkpoint", "decoding", "lang", "numeric",
+           "prompts_over_context"}}
+
+
+def _report_problems(d, reports, parameters, model, problems):
+    """Each report has exactly the fields its benchmark writes. The metadata is rebuilt: the
+    benchmark name, manifest, code hashes and decoding from this checkout, the checkpoint
+    from files.sha256 (and, with the loaded checkpoint, its real size and context)."""
+    import benchmark_v2 as b2
+    import benchmark_v3 as b3
+    run, files = d.name, _files(d)
+    pt, tok = files.get("aidal-best.pt", (None, None)), files.get("tokenizer.model", (None, None))
+    fixed = {"v1/report.json": {"decoding": V1_DECODING}}
+    for b, name, decoding in ((b2, "v2", {"method": V2_DECODING_METHOD, "prompt": b2.PROMPT,
+                                          "strict_new_tokens": b2.STRICT_TOKENS,
+                                          "freetext_new_tokens": b2.FREETEXT_TOKENS}),
+                              (b3, "v3", {"method": V2_DECODING_METHOD, "prompt": b3.PROMPT,
+                                          "new_tokens": b3.NEW_TOKENS})):
+        try:
+            manifest = b.check_manifest()
+        except SystemExit as e:  # the frozen files changed; the null checks report it too
+            problems.append(f"this checkout's {name} manifest does not match its files: {e}")
+            manifest = None
+        for lang in ("en", "he"):
+            fixed[f"{name}/report-{lang}.json"] = {"benchmark": b.BENCHMARK, "manifest": manifest,
+                                                   "code_sha256": b.code_sha256(), "decoding": decoding, "lang": lang}
+    for name, values in fixed.items():
+        saved = reports.get(name)
+        if not isinstance(saved, dict):
+            continue
+        want = REPORT_FIELDS[name if name in REPORT_FIELDS else name[:2]]
+        if set(saved) != want:
+            problems.append(f"{run}/{name}: fields {sorted(set(saved) ^ want)} differ from the fields its "
+                            "benchmark writes")
+        for key, value in values.items():
+            if saved.get(key) != _plain(value):
+                problems.append(f"{run}/{name}: {key} is not what this checkout's benchmark writes")
+        size = (sum(p.numel() for p in model.parameters()) if model is not None
+                else parameters or _get(saved, "checkpoint", "parameters"))
+        checkpoint = {"path": pt[1], "sha256": pt[0], "tokenizer_sha256": tok[0], "parameters": size,
+                      "ctx": model.ctx if model is not None else CTX}
+        if saved.get("checkpoint") != checkpoint:
+            problems.append(f"{run}/{name}: checkpoint is {saved.get('checkpoint')!r}, expected {checkpoint!r} "
+                            "(from files.sha256" + (" and the loaded checkpoint)" if model is not None else ")"))
+
+
+def _run_checkpoint(checkpoints, run, d, problems, load_model):
+    """The run's tokenizer (and, for regeneration, its model) from the checkpoints folder,
+    if each file is where files.sha256 says it was hashed and has that hash."""
+    files, ok = _files(d), True
+    for name in ("aidal-best.pt", "tokenizer.model"):
+        path = Path(checkpoints) / run / name
+        digest, recorded = files.get(name, (None, None))
+        if recorded is not None:
+            where = Path(recorded) if Path(recorded).is_absolute() else HERE.parent / recorded  # rescore.sh runs at the root
+            if where.resolve() != path.resolve():
+                problems.append(f"{run}/files.sha256 records {recorded}, which is not {path} in the checkpoints folder")
+                ok = False
+        if not path.exists():
+            problems.append(f"missing: {path} (the run's {name}, to check the results against)")
+            ok = False
+        elif _sha256(path) != digest:
+            problems.append(f"{path}: hash differs from {run}/files.sha256, so it is not the {name} the run used")
+            ok = False
+    if not ok:
+        return None, None
     try:
         import sentencepiece as spm
     except ImportError:
         problems.append("install sentencepiece to check the token counts with --checkpoints")
-        return None
-    return spm.SentencePieceProcessor(model_file=str(path))
+        return None, None
+    sp = spm.SentencePieceProcessor(model_file=str(Path(checkpoints) / run / "tokenizer.model"))
+    if not load_model:
+        return sp, None
+    try:
+        import bench_v2_generate
+        model, _ = bench_v2_generate.load(Path(checkpoints) / run / "aidal-best.pt")
+    except ImportError:
+        problems.append("install torch to regenerate replies (or give --regenerate 0)")
+        return sp, None
+    except Exception as e:  # a checkpoint that does not load is a result to report, not a crash
+        problems.append(f"{run}: the checkpoint does not load: {type(e).__name__}: {e}")
+        return sp, None
+    return sp, model
 
 
-def check(out, runs=RUNS, parameters=PARAMETERS, checkpoints=None):
+def regeneration_sample(run, rel, ids, n, seed):
+    """The ids of one reply file to generate again: n of them (all for None), drawn by the seed."""
+    ids = sorted(ids)
+    return ids if n is None or n >= len(ids) else sorted(random.Random(f"{seed}:{run}:{rel}").sample(ids, n))
+
+
+def _regenerate_problems(d, model, sp, n, seed, problems):
+    """Generate the taught replies and a seeded sample of each reply file again with the
+    run's checkpoint, as the benchmarks do (greedy, so the same code, checkpoint and
+    tokenizer give the same text); each must be identical. Returns how many were made."""
+    import bench_v2_freetext as ft
+    import bench_v2_generate as bg
+    import benchmark as b1
+    import benchmark_v2 as b2
+    import benchmark_v3 as b3
+    import generate
+    run, made = d.name, 0
+    taught = _json(d / "v1/taught.json", [])
+    for i, (q, _) in enumerate(b1.TAUGHT):
+        reply, _ = generate.generate(model, sp, b1.PROMPT.format(q=q), 0)
+        made += 1
+        saved = taught[i] if isinstance(taught, list) and i < len(taught) and isinstance(taught[i], dict) else {}
+        if saved.get("reply") != reply:
+            problems.append(f"{run}/v1/taught.json: the reply to {q!r} is not what the checkpoint generates "
+                            "when regenerated")
+    makers = {"v1/replies.jsonl": (b1.bt.eval_set(), "q", lambda p: generate.generate(model, sp, p, 0))}
+    for lang in ("en", "he"):
+        makers[f"v2/strict-{lang}.replies.jsonl"] = (b2.tasks.load(lang), "prompt",
+                                                     lambda p: bg.generate(model, sp, p, b2.STRICT_TOKENS))
+        makers[f"v2/freetext-{lang}.replies.jsonl"] = (ft.load(lang), "prompt",
+                                                       lambda p: bg.generate(model, sp, p, b2.FREETEXT_TOKENS))
+        makers[f"v3/numeric-{lang}.replies.jsonl"] = (b3.tasks.load(lang), "prompt",
+                                                      lambda p: bg.generate(model, sp, p, b3.NEW_TOKENS))
+    for rel, (items, field, make) in makers.items():
+        rows, by_id, differ = _rows_by_id(d / rel), {x["id"]: x for x in items}, []
+        for i in regeneration_sample(run, rel, expected_ids(rel), n, seed):
+            if i not in rows:
+                continue  # reported with the line checks
+            reply, stop = make(b1.PROMPT.format(q=by_id[i][field]))
+            made += 1
+            if (rows[i]["reply"], rows[i].get("stop")) != (reply, stop):
+                differ.append(i)
+        if differ:
+            problems.append(f"{run}/{rel}: {len(differ)} replies are not what the checkpoint generates when "
+                            f"regenerated (seed {seed}): {', '.join(differ)}")
+    return made
+
+
+def check(out, runs=RUNS, parameters=PARAMETERS, checkpoints=None, regenerate=0, seed=None, info=None):
+    """regenerate: how many replies per file to generate again (None for all) with --checkpoints;
+    info, if given, receives how many were regenerated and the seed."""
     out, problems = Path(out), []
+    info = {} if info is None else info
+    info.update(regenerated=0, seed=seed if seed is not None else secrets.randbelow(10 ** 6))
     if not out.is_dir():
         return [f"no such folder: {out}"]
     commit = (out / "commit.txt").read_text().strip() if (out / "commit.txt").exists() else ""
@@ -557,8 +690,12 @@ def check(out, runs=RUNS, parameters=PARAMETERS, checkpoints=None):
         for name in ("v1.json", "v1/report.json"):
             if (_get(reports.get(name), "eval", "total"), _get(reports.get(name), "seen", "total")) != (240, 72):
                 problems.append(f"{run}/{name}: expected 240 held-out and 72 seen items")
-        sp = _run_tokenizer(checkpoints, run, hashes, problems) if checkpoints else None
+        sp, model = (_run_checkpoint(checkpoints, run, d, problems, regenerate != 0) if checkpoints
+                     else (None, None))
         _score_problems(d, reports, problems, parameters, sp)
+        _report_problems(d, reports, parameters, model, problems)
+        if model is not None:
+            info["regenerated"] += _regenerate_problems(d, model, sp, regenerate, info["seed"], problems)
 
     for lang in ("en", "he"):
         if not (out / f"grading-{lang}" / "key.json").exists():
@@ -580,17 +717,27 @@ def main():
     parser.add_argument("--runs", nargs="+", default=list(RUNS))
     parser.add_argument("--params", type=int, default=PARAMETERS)
     parser.add_argument("--checkpoints", type=Path, help="rescore.sh's CKPT folder, to recompute the token counts")
+    parser.add_argument("--regenerate", default="5", help="replies per file to generate again with --checkpoints "
+                        "(needs torch): a number, 0 for none or 'all'; the taught replies are always included")
+    parser.add_argument("--seed", type=int, help="which replies to regenerate (default: a new random seed)")
     args = parser.parse_args()
-    problems = check(args.out, args.runs, args.params, args.checkpoints)
+    regenerate = None if args.regenerate == "all" else int(args.regenerate)
+    info = {}
+    problems = check(args.out, args.runs, args.params, args.checkpoints, regenerate if args.checkpoints else 0,
+                     args.seed, info)
     for p in problems:
         print(p)
+    n = len(args.runs)
     if problems:
         print(f"{len(problems)} problems")
-    elif args.checkpoints:
-        print(f"rescore output complete: {len(args.runs)} runs")
+    elif not args.checkpoints:
+        print(f"rescore output complete except token counts and reply provenance: {n} runs (not checked; give "
+              "--checkpoints, the folder rescore.sh downloaded the checkpoints to)")
+    elif regenerate == 0:
+        print(f"rescore output complete except reply provenance: {n} runs (no replies regenerated)")
     else:
-        print(f"rescore output complete except token counts: {len(args.runs)} runs (token counts not checked; "
-              "give --checkpoints, the folder rescore.sh downloaded the checkpoints to)")
+        print(f"rescore output complete: {n} runs; {info['regenerated']} replies regenerated from the checkpoints, "
+              f"all identical (seed {info['seed']})")
     sys.exit(1 if problems else 0)
 
 
