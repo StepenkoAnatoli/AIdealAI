@@ -388,9 +388,11 @@ and v1 and v2 are frozen for reproducibility. Details in
     counts written `9.0`, which the runtime refuses.
   - **Round 4:** a new reviewer, the 48 items regenerated after round 3, 2,124
     cases. On the 2,045 clear-cut ones, the scorer accepted 0 of 1,408 that
-    should fail and rejected 0 of 637 correct ones. That was after fixing what
-    the reviewer found: four kinds of correct hours-based routes, jobs read as
-    technicians, and counts written `31.0`.
+    should fail and rejected 0 of 637 correct ones, before and after this
+    round's fixes. The fixes changed the borderline cases: four kinds of
+    correct hours-based routes now pass, jobs are no longer read as
+    technicians, and counts written `31.0` fail. Its keyword rule scores 12 of
+    12 pairs, and a rule using the extra number scores 6 of 12.
 - **An independent verification pass found four correct routes that both labelled sets had
   missed:** they add two stated amounts first, such as need plus stock set
   aside. They now pass.

@@ -219,7 +219,7 @@ python model/bench_v3_labels.py sample REPLIES.jsonl --n 60 --out sheet.csv   # 
   sentences are fixed. So a parser written from these templates scores every
   pair: the blind reviewer's `rule_template_keywords` scored 48 of 48 in both
   languages in round 3 (the committed cases), and round 4's reviewer's own
-  keyword rule scored 12 of 12 on its pairs. A rule that uses family keywords
+  keyword rule scored 12 of 12 on its pairs (its extra-number rule 6 of 12). A rule that uses family keywords
   and the number of numbers scores 30 of 48 on the frozen items. v3 measures reasoning only for a model that has not seen these
   templates. They are kept out of training by the review gate
   (`template_review.approved_for_training`, enforced by `test_datasets.py`).

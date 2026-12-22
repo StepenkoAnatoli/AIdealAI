@@ -357,7 +357,9 @@ def _build_lang_rows(lang):
         legend = "; ".join(f"{{{n}}} = {PLACEHOLDERS.get(n, 'a value the generator fills in')}"
                            for n in dict.fromkeys(names))
         row = {"key": r["key"], "kind": _kind(r["key"]), "used_in": r["used_in"], "text": text,
-               "placeholders": legend, "example": _example(text, pool), "text_sha256": _lang_hash(text)}
+               "placeholders": legend, "example": _example(text, pool),
+               # the Hebrew is reviewed against the English, so a change to either resets its review
+               "text_sha256": _lang_hash(text) if lang == "en" else _text_hash(r)}
         if lang == "he":
             row["english_for_reference"] = r["en"]
         rows.append(row)
@@ -434,6 +436,9 @@ def check_language_sheets(folder=REVIEW_DIR):
     return problems
 
 
+MERGED = "merged: "
+
+
 def merge(folder=REVIEW_DIR, path=SHEET):
     """Fold the language reviews into templates.csv. A row is approved only when every language it has is
     approved, and needs a change when any language does. Returns problems; changes nothing if there are any."""
@@ -442,6 +447,10 @@ def merge(folder=REVIEW_DIR, path=SHEET):
         return problems
     by_lang = {lang: {r["key"]: r for r in read_sheet(folder / f"{lang}.csv")} for lang in LANGS}
     rows = read_sheet(path)
+    direct = [row["key"] for row in rows if row["status"] != "pending" and not row["notes"].startswith(MERGED)
+              and any(by_lang[lang].get(row["key"], {}).get("status") != "pending" for lang in LANGS)]
+    if direct:
+        return [f"{k}: reviewed directly in templates.csv and in a language sheet; keep one review" for k in direct]
     for row in rows:
         reviews = {lang: by_lang[lang][row["key"]] for lang in LANGS if row["key"] in by_lang[lang]}
         if all(r["status"] == "pending" for r in reviews.values()):
@@ -455,7 +464,7 @@ def merge(folder=REVIEW_DIR, path=SHEET):
                    date=max(r["date"] for r in done.values()),
                    corrected_en=reviews["en"]["corrected"] if "en" in reviews else "",
                    corrected_he=reviews["he"]["corrected"] if "he" in reviews else "",
-                   notes="; ".join(f"{lang}: {r['status']} by {r['reviewer']} on {r['date']}"
+                   notes=MERGED + "; ".join(f"{lang}: {r['status']} by {r['reviewer']} on {r['date']}"
                                    + (f" ({r['notes']})" if r["notes"] else "") for lang, r in done.items())
                    + "".join(f"; {lang}: pending" for lang, r in reviews.items() if r["status"] == "pending"))
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
@@ -497,7 +506,7 @@ def import_reviews(source, lang, folder=REVIEW_DIR):
     target = folder / f"{lang}.csv"
     rows = read_sheet(target)
     returned = {r.get("key"): r for r in _read_any(source)}
-    copied, stale = 0, []
+    copied, stale, kept = 0, [], 0
     for r in rows:
         back = returned.get(r["key"])
         if not back:
@@ -508,6 +517,9 @@ def import_reviews(source, lang, folder=REVIEW_DIR):
             continue
         new = {c: (back.get(c) or "").strip() for c in LANG_REVIEW}
         new["status"] = new["status"] or "pending"
+        if new["status"] == "pending" and (r.get("status") or "pending") != "pending":
+            kept += 1  # a file returned without this row's review never undoes it
+            continue
         if any(new[c] != (r.get(c) or "") for c in LANG_REVIEW):
             r.update(new)
             copied += 1
@@ -515,7 +527,7 @@ def import_reviews(source, lang, folder=REVIEW_DIR):
         w = csv.DictWriter(f, fieldnames=LANG_COLUMNS[lang])
         w.writeheader()
         w.writerows(rows)
-    return {"copied": copied, "skipped_changed_text": stale}
+    return {"copied": copied, "skipped_changed_text": stale, "kept_reviews_the_file_left_pending": kept}
 
 
 README_ROWS = {

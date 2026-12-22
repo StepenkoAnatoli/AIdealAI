@@ -12,9 +12,11 @@ does not recommend a change yet.
   adapter on someone else's weights, no training on GPT or Claude output.
 - **Data:** only licences that allow commercial use, every source recorded in
   `model/DATA_MANIFEST.md`.
-- **Benchmark text stays out of training.** Claude-written templates are used
-  only if `template_review.approved_for_training()` approves them, and the
-  training generators must not reuse the v1, v2 or v3 benchmark templates. The
+- **Benchmark text stays out of training.** The training generators must not
+  reuse the v1, v2 or v3 benchmark templates. The review gate
+  (`template_review.approved_for_training()`) checks wording; it does not lift
+  the rule against training on Claude output. New training templates must be
+  written by people, or come from a source whose licence allows it. The
   v3 template parser scores 48 of 48 pairs, so any leak would fake the result.
 - **Cost:** free Colab T4 sessions and the remaining Modal credits (about
   $28.60 after v8-B, `model/README.md`). If the owner's separate low-cost
@@ -44,7 +46,8 @@ stand-in tokenizer, not the real one):
 - Today's English-only tokenizer turns Hebrew into bytes: about 10 tokens per
   Hebrew word and 88% byte fallback.
 - Only 14 of 180 Hebrew v2 items fit the 256-token context.
-- No v3 Hebrew item fits; the prompt alone is 345 to 633 tokens.
+- No v3 Hebrew item fits; the prompt alone is 345 to 633 tokens (measured
+  2026-12-22 with the same 6,000-piece stand-in on the frozen v3 items).
 - An 8,000-piece tokenizer with about 25% Hebrew characters brings Hebrew to
   2.16 tokens per word and fits all 180 Hebrew v2 items, at almost no English
   cost (1.83 against 1.81 tokens per word).
@@ -68,8 +71,11 @@ stand-in tokenizer, not the real one):
 4. **Route:** a new tokenizer means a new pretraining run. Extending the
    current vocabulary (as DictaLM 2.0 did for Mistral) keeps v7-C's training,
    but SentencePiece cannot append learned pieces directly, and it is risky at
-   this size. Recommended order: the new pretraining run, because every later
-   run inherits it. Try extension only if the pretraining budget is the blocker.
+   this size. The choice waits for the re-scoring:
+   - if Hebrew matters for the next release and the real tokenizer confirms the
+     stand-in's cost, a new pretraining run, because every later run inherits it;
+   - extension only if the pretraining budget is the blocker;
+   - neither yet if the English results show a more urgent problem.
 5. **Hebrew data gaps decided by the owner, not by this plan:** no clean,
    substantial Hebrew dialogue or instruction set exists. The options are
    native-speaker dialogues, translation with a model whose licence allows
@@ -94,8 +100,9 @@ compute.
    same validation as `tools.py`, and the loop is capped at four calls.
 2. **Contrast pairs in training, from new templates.** The benchmark's lesson
    is that a detail must change the method. Train on base and variant pairs
-   written fresh, approved through the review gate, and checked by the n-gram
-   leakage test against v1, v2 and v3. Keep shops, customers and parts
+   written fresh by people, and checked for overlap with v1, v2 and v3 by an
+   n-gram leakage test. That test still has to be written: today's 4-gram test
+   compares only v1's training and held-out templates. Keep shops, customers and parts
    disjoint, as now.
 3. **Irrelevant numbers.** Add distractor sentences of new kinds (not the five
    benchmark kinds), so the model learns to ignore numbers in general rather
@@ -118,7 +125,7 @@ compute.
 | --- | --- | --- |
 | Quotes, VAT, profit, stock, capacity, instalments | simulator and task generators, gold computed by code (no third-party text) | v3 pairs, held out |
 | Business decisions: duplicate payment, overdue reminder, missing information, safety | new reviewed templates, distinct from v2's | v2 decision pairs |
-| Customer service and conversation, English | core dialogues; OASST2 (Apache 2.0) and SmolTalk `smol-magpie-ultra` (Apache 2.0 for that subset), as in v7 | v2 free text, graded blind |
+| Customer service and conversation, English | core dialogues; OASST2 (Apache 2.0) and SmolTalk `smol-magpie-ultra` (Apache 2.0 for that subset, with the Llama 3.1 naming question DATA_MANIFEST.md leaves open), as in v7 | v2 free text, graded blind |
 | Hebrew customer messages | depends on the Workstream A data decision; MASSIVE he-IL (CC BY 4.0) for intents | Hebrew v2 and v3 files once their text is reviewed; HeQ, Belebele, FLORES (evaluation only) |
 | Receipts and invoices to JSON | CORD (CC BY 4.0), simulator invoices | a new held-out extraction set, to be built |
 | The business simulator as a teacher | simulator rollouts once it exists (PR #17's plan) | the simulator evaluation design in `research/business-simulator-evaluation.md` |
@@ -131,13 +138,16 @@ Two rules for all of it:
 
 ## Model size and runs
 
-Keep the 320-wide, 8-layer architecture for v9, with the bigger vocabulary
-(about 13.2M parameters), unless the re-scoring shows the model fails in ways
-data cannot fix. A wider model (512×8, 30.3M) only makes sense after a
-same-data comparison: `model/README.md` gives the projections (about 130
-minutes on a T4 for a matched budget, against 54 for the current size).
+The starting point, if the re-scoring gives no reason to change it, is the
+320-wide, 8-layer architecture with the bigger vocabulary (about 13.2M
+parameters). A wider model (512×8, 30.3M) only makes sense after a same-data
+comparison. `model/README.md` projects about 130 minutes on a T4 at 12,000
+steps, against 54 for the current size, and about 4.9 hours with fine-tuning
+at the current size's exposure per parameter.
 
-Runs, in order, each against the same frozen evaluation:
+Candidate runs, each against the same frozen evaluation. Which run comes first,
+and whether the tokenizer run comes at all, is decided from the re-scoring as
+above:
 
 | Run | Changes | Compared with | Proceed if |
 | --- | --- | --- | --- |
@@ -152,7 +162,8 @@ pass on it).
 
 ## What is not decided here
 
-- Any change to the model, until the re-scoring results exist.
+- Any change to the model, until the re-scoring results exist. The runs and
+  the starting architecture above are candidates, not recommendations.
 - The Hebrew dialogue data source.
 - Whether the context grows beyond 256.
 - Model width.

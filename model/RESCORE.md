@@ -49,8 +49,9 @@ All three checkpoints are on Modal volumes in the owner's workspace.
 | v8-B | v7-C + 1,500 steps of JSON tool calls | `aidal-v8-b` | `v8-b/aidal-best.pt`, `v8-b/tokenizer.model` | `model/build/checkpoints/v8-b/` | `model/modal_v8b.py` → `v8b.py` |
 
 - **Same architecture for all three:** 12,575,680 parameters (320 wide, 8
-  layers, 8 heads), context 256, a SentencePiece vocabulary of 6,000. Every
-  report records these, and `rescore_check.py` checks them.
+  layers, 8 heads), context 256, a SentencePiece vocabulary of 6,000. The v2
+  and v3 reports record the parameter count and context, and
+  `rescore_check.py` checks those two.
 - **Use `aidal-best.pt`, not `aidal.pt`.** `aidal.pt` is the latest weights,
   kept for resuming training.
 - **Check the files exist** before running:
@@ -135,7 +136,7 @@ model/build/rescore-YYYYMMDD/
   v7-c-sft/                  one folder per run, the same for v8-a and v8-b:
     files.sha256             hashes of aidal-best.pt and tokenizer.model
     tokenizer.json           tokens per prompt, by language
-    v1.json, v1/             v1 report and 312 replies (240 held out + 72 seen)
+    v1.json, v1/             v1 report, taught.json and 312 replies (240 held out + 72 seen)
     v2/report-en.json        v2 report; checkpoint hash, 12,575,680 parameters, context 256
     v2/strict-en.replies.jsonl     180 replies, each with its score and reason
     v2/freetext-en.replies.jsonl   PRIVATE: 30 replies that would unblind the grading sheet
@@ -144,7 +145,9 @@ model/build/rescore-YYYYMMDD/
     ... and the same files with -he for Hebrew
 ```
 
-**Measured on a stand-in (2026-12-22):** the whole script ran for one run,
+**Measured on a stand-in (2026-12-22, at commit 967d471, before round 4
+changed the v3 scorer; the v3 stage was re-run at 0944aba with exit 0):** the
+whole script ran for one run,
 with a stand-in `modal` serving a tiny model (99,380 parameters). It finished
 with exit 0 in 8 minutes 48 seconds on 2 CPU cores, and
 `rescore_check.py --runs v8-b --params 0` printed `rescore output complete: 1

@@ -136,6 +136,58 @@ class LanguageSheetTests(unittest.TestCase):
         self.assertEqual(result["copied"], 1)
         self.assertEqual({r["key"]: r for r in self.rows("he")}[key]["status"], "approved")
 
+    def test_an_english_change_sends_the_hebrew_back_to_review(self):
+        from unittest import mock
+        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        self.fill("en", key, status="approved", reviewer="E", date="2026-12-30")
+        self.fill("he", key, status="approved", reviewer="H", date="2026-12-30")
+        self.assertEqual(review.merge(self.tmp, self.sheet), [])
+        original = review._rows
+
+        def changed():
+            out = []
+            for r in original():
+                if r["key"] == key:
+                    r = dict(r, en=r["en"] + " (changed)")
+                    r["text_sha256"] = review._text_hash(r)
+                out.append(r)
+            return out
+        with mock.patch.object(review, "_rows", changed):
+            review.export(self.sheet)
+            review.split(self.tmp)
+            he = {r["key"]: r for r in self.rows("he")}[key]
+            self.assertEqual(he["status"], "pending")
+            self.fill("en", key, status="approved", reviewer="E2", date="2026-12-31")
+            self.assertEqual(review.merge(self.tmp, self.sheet), [])
+            self.assertFalse(review.approved_for_training([key], self.sheet))
+
+    def test_import_never_turns_a_review_back_to_pending(self):
+        keys = [r["key"] for r in self.rows("he")][:2]
+        base = self.rows("he")
+        a, b = self.tmp / "a.csv", self.tmp / "b.csv"
+        write(a, [dict(r, status="approved", reviewer="A", date="2026-12-30") if r["key"] == keys[0] else r
+                  for r in base], review.LANG_COLUMNS["he"])
+        write(b, [dict(r, status="approved", reviewer="B", date="2026-12-30") if r["key"] == keys[1] else r
+                  for r in base], review.LANG_COLUMNS["he"])
+        review.import_reviews(a, "he", self.tmp)
+        result = review.import_reviews(b, "he", self.tmp)
+        rows = {r["key"]: r for r in self.rows("he")}
+        self.assertEqual((rows[keys[0]]["reviewer"], rows[keys[1]]["reviewer"]), ("A", "B"))
+        self.assertEqual(result["kept_reviews_the_file_left_pending"], 1)
+
+    def test_merge_does_not_overwrite_a_review_made_in_templates_csv(self):
+        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        rows = review.read_sheet(self.sheet)
+        for r in rows:
+            if r["key"] == key:
+                r.update(status="needs_change", reviewer="D", date="2026-12-29", corrected_he="תיקון", notes="direct")
+        write(self.sheet, rows, review.COLUMNS)
+        before = self.sheet.read_bytes()
+        self.fill("en", key, status="approved", reviewer="E", date="2026-12-30")
+        problems = review.merge(self.tmp, self.sheet)
+        self.assertTrue(any(key in p for p in problems))
+        self.assertEqual(self.sheet.read_bytes(), before)
+
     @unittest.skipUnless(review.has_openpyxl(), "openpyxl not installed")
     def test_xlsx_round_trip(self):
         import openpyxl
