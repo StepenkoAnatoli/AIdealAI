@@ -12,11 +12,18 @@ cd "$(git rev-parse --show-toplevel)"
 RUNS=${RUNS:-"aidal-v7-c:v7-c-sft aidal-v8-a:v8-a aidal-v8-b:v8-b"}
 OUT=${OUT:-model/build/rescore-$(date -u +%Y%m%d)}
 CKPT=${CKPT:-model/build/checkpoints}
+# A re-run must not reshuffle grading sheets that graders may already hold.
+if [ -d "$OUT" ] && [ -n "$(ls -A "$OUT")" ]; then
+  echo "$OUT already has results; set OUT to a new folder (e.g. OUT=$OUT-2)"; exit 1
+fi
 mkdir -p "$OUT" "$CKPT"
+sha256() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
 
 python3 -c "import torch, sentencepiece" || { echo "install CPU torch and sentencepiece first (see RESCORE.md)"; exit 1; }
 command -v modal >/dev/null || { echo "install and authenticate the Modal CLI first (see RESCORE.md)"; exit 1; }
 git rev-parse HEAD > "$OUT/commit.txt"
+# v1 pins its own files but not the model code; v2 reports hash it too.
+sha256 model/train.py model/generate.py > "$OUT/code.sha256"
 
 # Frozen benchmark files must match before anything runs.
 python3 model/benchmark.py --null-check > "$OUT/v1-null-check.json"
@@ -28,9 +35,13 @@ for run in $RUNS; do
   names+=("$dir")
   mkdir -p "$ck" "$OUT/$dir"
   for f in aidal-best.pt tokenizer.model; do
-    [ -s "$ck/$f" ] || modal volume get "$volume" "$dir/$f" "$ck/$f"
+    if [ ! -s "$ck/$f" ]; then  # download beside it, so a cut-off copy is never used
+      rm -f "$ck/$f.part"
+      modal volume get "$volume" "$dir/$f" "$ck/$f.part"
+      mv "$ck/$f.part" "$ck/$f"
+    fi
   done
-  sha256sum "$ck/aidal-best.pt" "$ck/tokenizer.model" | tee "$OUT/$dir/files.sha256"
+  sha256 "$ck/aidal-best.pt" "$ck/tokenizer.model" | tee "$OUT/$dir/files.sha256"
   echo "== $dir: tokenizer"
   python3 model/tokenizer_report.py "$ck/tokenizer.model" > "$OUT/$dir/tokenizer.json"
   echo "== $dir: benchmark v1 (frozen)"
@@ -72,6 +83,8 @@ for name in names:
         print(f"{name:10} {lang:4} {cell(r['eval']['numeric']):>11} {cell(r['eval']['decisions']['pairs']):>9} "
               f"{cell(r['seen']['numeric']):>8} {cell(v1_part(v1, lang, False)):>11} {cell(v1_part(v1, lang, True)):>12}")
 print("\nAll held out except 'v2 seen'. *v1 written is a phrase screen (11% false acceptance on fresh replies),"
-      "\nnot a score. v1 and v2 are different benchmarks; English and Hebrew are separate.")
+      "\nnot a score. v1 and v2 are different benchmarks; English and Hebrew are separate."
+      "\nNumeric floor: 'larger minus smaller', ignoring the wording, passes 34/80 v2 (and v1) numeric items;"
+      "\nread numeric scores by family (report-*.json, strict.eval.numeric.by_family).")
 EOF
 echo "results in $OUT (no weights there); grading sheets in $OUT/grading-en and $OUT/grading-he"

@@ -18,6 +18,7 @@ English and Hebrew are separate sheets and separate reports.
 """
 import argparse
 import csv
+import hashlib
 import json
 import random
 import re
@@ -118,6 +119,11 @@ def generate_replies(model, sp, generate, lang, path, max_new):
 DIMENSIONS = list(WEIGHTS)
 
 
+def _reply_hash(text):
+    """Whitespace-insensitive, so a spreadsheet that rewrites line ends still matches."""
+    return hashlib.sha256(" ".join(text.split()).encode("utf-8")).hexdigest()
+
+
 def sheet(lang, runs, out_dir, seed=None):
     """runs: {checkpoint name: replies path}. Writes sheet.csv and key.json.
 
@@ -133,6 +139,8 @@ def sheet(lang, runs, out_dir, seed=None):
                 r = json.loads(line)
                 rows.append((name, r))
     random.Random(seed).shuffle(rows)
+    if (out_dir / "key.json").exists():  # graders may already hold the old sheet
+        sys.exit(f"{out_dir / 'key.json'} exists; write the new sheet to another folder")
     out_dir.mkdir(parents=True, exist_ok=True)
     key = {}
     with open(out_dir / "sheet.csv", "w", newline="", encoding="utf-8") as f:
@@ -142,7 +150,8 @@ def sheet(lang, runs, out_dir, seed=None):
                    + ["critical", "failed_checks"])
         for n, (name, r) in enumerate(rows, 1):
             rid = f"r{n:03d}"
-            key[rid] = {"checkpoint": name, "case": r["id"]}
+            key[rid] = {"checkpoint": name, "case": r["id"],
+                        "reply_sha256": _reply_hash(r["reply"])}
             c = cases[r["id"]]
             w.writerow([rid, r["id"], c["category"], c["prompt"], " | ".join(c["checks"]),
                         " | ".join(c["red_flags"]), r["reply"], " | ".join(r.get("flags", []))]
@@ -159,7 +168,10 @@ def unblind(out_dir, lang):
     per = {}
     with open(out_dir / "sheet.csv", newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            k = key["responses"][row["response"]]
+            k = key["responses"].get(row["response"])
+            if k is None or k["case"] != row["case"] or \
+                    k["reply_sha256"] != _reply_hash(row["reply"]):
+                sys.exit(f"{row['response']}: this sheet does not match key.json (another run's sheet?)")
             split = lambda s: [x.strip() for x in (s or "").split("|") if x.strip()]  # noqa: E731
             try:
                 dims = {d: {"score": int(row[f"{d}_score"]), "evidence": row[f"{d}_evidence"]} for d in DIMENSIONS}

@@ -55,17 +55,31 @@ free-text replies). More cores are faster.
 From `model/build/rescore-YYYYMMDD/`, everything except weights:
 
 - `*/v1.json`, `*/v2/report-en.json`, `*/v2/report-he.json`,
-  `*/tokenizer.json`, `*/files.sha256` and `commit.txt`
-- `*/v1/replies.jsonl` and `*/v2/*.replies.jsonl`: every reply with its score
-  and reason
-- `grading-en/` and `grading-he/`: free-text grading sheets (`sheet.csv`) and
-  their keys (`key.json`). Give graders only `sheet.csv`.
+  `*/tokenizer.json`, `*/files.sha256`, `code.sha256` and `commit.txt`
+- `*/v1/replies.jsonl` and `*/v2/strict-*.replies.jsonl`: every strict reply
+  with its score and reason
+- `grading-en/sheet.csv` and `grading-he/sheet.csv`: the blind free-text
+  grading sheets, for the graders
 - `label-sample-en.csv`: 60 real strict replies for a person to label, to
   measure scorer error on real output
 
-`model/build/` is ignored by Git, so add the results folder explicitly, for example
-`git add -f model/build/rescore-YYYYMMDD` (the weights are in `model/build/checkpoints/`, a
-different folder, and are not included), on a new branch or on PR #19 as the owner prefers.
+**Keep two kinds of file private until grading is finished:** `grading-*/key.json`
+(which checkpoint wrote each reply) and `*/v2/freetext-*.replies.jsonl` (the same
+replies by checkpoint, which unblind the sheet by matching text). Send them to the
+owner only, not to graders and not to Git. After the grades are in, run
+`python model/bench_v2_freetext.py unblind` and commit them then.
+
+`model/build/` is ignored by Git, so add the results explicitly; this leaves out
+the private files (the weights are in `model/build/checkpoints/`, a different
+folder, and are never included). Use a new branch or PR #19, as the owner prefers:
+
+```sh
+git add -f model/build/rescore-YYYYMMDD ':(exclude)model/build/rescore-YYYYMMDD/grading-*/key.json' ':(exclude)model/build/rescore-YYYYMMDD/*/v2/freetext-*.replies.jsonl'
+```
+
+If a download is cut off, the script stops and leaves only a `.part` file; run it
+again. The script refuses a results folder that already has files, so a re-run
+never reshuffles sheets that graders already hold: set `OUT` to a new folder.
 
 ## Reading the results
 
@@ -73,7 +87,7 @@ different folder, and are not included), on a new branch or on PR #19 as the own
   not read a change between them as model improvement.
 - **English and Hebrew are separate.** Expect Hebrew near zero: the shared
   tokenizer was trained on English-filtered text, and most Hebrew prompts do not
-  fit the 256-token context (`tokenizer.json`; `prompts_over_context` in the v2
+  fit the 256-token context (`tokenizer.json`; `strict_prompts_over_context` in the v2
   reports).
 - **v2 strict needs JSON.** None of these checkpoints was trained on v2's answer
   or decision format, so low v2 strict scores are expected. v8-B was trained on

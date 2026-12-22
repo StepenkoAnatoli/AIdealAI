@@ -203,3 +203,208 @@ class CorpusPinInCITests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ---------------------------------------------------------------------------
+# Second independent review (2026-12-22): one test per confirmed finding.
+# ---------------------------------------------------------------------------
+
+def _calc(a, b, op):
+    return '{"tool": "calculate", "args": {"a": %s, "b": %s, "op": "%s"}}' % (a, b, op)
+
+
+def _numeric_items(split=None):
+    return [x for lang in tasks.LANGS for x in tasks.load(lang)
+            if x["kind"] == "numeric" and split in (None, x["split"])]
+
+
+class CalculateIsAFinalStepTests(unittest.TestCase):
+    """Second review, finding 1: a calculate call passes only as a final step of the task."""
+
+    def test_a_constant_call_passes_no_item(self):
+        self.assertEqual([x["id"] for x in _numeric_items() if score(x, _calc(100, 0.18, "*"))[0]], [])
+
+    def test_only_listed_final_steps_pass(self):
+        from business_tasks import numbers
+        consts = {Decimal(c) for c in ("18", "0.18", "1.18", "100")}
+        for x in _numeric_items("eval"):
+            listed = {(Decimal(a), Decimal(b), op) for a, b, op in x["calculate"]}
+            listed |= {(b, a, op) for a, b, op in listed if op in "+*"}
+            pool = set(numbers(x["q"])) | {Decimal(s) for s in x["steps"]} | consts
+            for a in pool:
+                for b in pool:
+                    for op in "+-*/":
+                        if score(x, _calc(a, b, op))[0]:
+                            self.assertIn((a, b, op), listed, f"{x['id']}: {a} {op} {b}")
+            for a, b, op in x["calculate"]:
+                self.assertTrue(score(x, _calc(a, b, op))[0], f"{x['id']}: listed {a} {op} {b} fails")
+
+    def test_every_item_lists_its_final_steps(self):
+        for x in _numeric_items():
+            self.assertTrue(x["calculate"], x["id"])
+
+    def test_the_items_own_tool_needs_exactly_its_own_arguments(self):
+        x = next(y for y in _numeric_items("eval") if y["family"] == "inventory")
+        a = x["tool"]["args"]
+        self.assertFalse(score(x, json.dumps({"tool": "order_needed", "args": dict(a, extra=a["have"])}))[0])
+
+    def test_null_check_has_tool_call_nulls(self):
+        import benchmark_v2
+        names = set(benchmark_v2.null_replies(tasks.load("en")))
+        self.assertTrue({"constant calculate call", "calculate on two numbers from the question"} <= names)
+
+    def test_labelled_set_has_wrong_number_calculate_calls(self):
+        import bench_v2_labels as labels
+        rows = [r for r in labels.strict_rows() if r["variant"].startswith("calculate")]
+        self.assertTrue(any(r["label"] == "incorrect" for r in rows))
+        self.assertTrue(any(r["label"] == "correct" for r in rows))
+
+
+class SheetCellEditTests(unittest.TestCase):
+    """Second review, finding 2: editing the text in the sheet must not carry an approval."""
+
+    def test_an_edited_text_cell_is_a_problem(self):
+        tmp = Path(tempfile.mkdtemp()) / "sheet.csv"
+        try:
+            review.export(tmp)
+            rows = review.read_sheet(tmp)
+            row = next(r for r in rows if r["he"])
+            row.update(he=row["he"] + " (תוקן)", status="approved", reviewer="A. Reviewer", date="2026-12-30")
+            with open(tmp, "w", newline="", encoding="utf-8-sig") as f:
+                w = csv.DictWriter(f, fieldnames=review.COLUMNS)
+                w.writeheader()
+                w.writerows(rows)
+            self.assertTrue(any(row["key"] in p for p in review.check(tmp)[0]))
+            self.assertFalse(review.approved_for_training([row["key"]], tmp))
+        finally:
+            shutil.rmtree(tmp.parent)
+
+
+class UnblindMatchesTheKeyTests(unittest.TestCase):
+    """Second review, finding 3: grades must reach the checkpoint that wrote the reply."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.runs = {}
+        for name in ("a", "b"):
+            p = self.tmp / f"{name}.jsonl"
+            p.write_text("".join(json.dumps({"id": c["id"], "reply": f"{name} reply {c['id']}", "flags": []}) + "\n"
+                                 for c in ft.load("en")), encoding="utf-8")
+            self.runs[name] = p
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_a_sheet_never_overwrites_a_key(self):
+        ft.sheet("en", self.runs, self.tmp / "g")
+        with self.assertRaises(SystemExit):
+            ft.sheet("en", self.runs, self.tmp / "g")
+
+    def test_a_sheet_from_another_key_is_refused(self):
+        ft.sheet("en", self.runs, self.tmp / "one")
+        ft.sheet("en", self.runs, self.tmp / "two")
+        shutil.copy(self.tmp / "one" / "key.json", self.tmp / "two" / "key.json")  # the wrong key
+        with open(self.tmp / "two" / "sheet.csv", newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        for r in rows:
+            for d in ft.DIMENSIONS:
+                r[f"{d}_score"], r[f"{d}_evidence"] = "3", "seen in the reply"
+        with open(self.tmp / "two" / "sheet.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+        with self.assertRaises(SystemExit):
+            ft.unblind(self.tmp / "two", "en")
+
+
+class GoldsFollowFromThePromptTests(unittest.TestCase):
+    """Second review, finding 4: the rule behind every gold is in the prompt."""
+
+    def test_duplicate_questions_state_the_bank_check_rule(self):
+        for lang in tasks.LANGS:
+            for x in tasks.load(lang):
+                if x["family"] == "duplicate_payment":
+                    self.assertIn(T.DUPLICATE_POLICY[lang], x["q"], x["id"])
+
+    def test_the_format_says_which_unit_counts_visits_and_repairs(self):
+        self.assertRegex(T.NUMERIC_FORMAT["en"], r'"jobs" \([^)]*visits[^)]*repairs')
+        self.assertRegex(T.NUMERIC_FORMAT["en"], r'null \(')
+
+
+class RescoreScriptTests(unittest.TestCase):
+    """Second review, findings 5 and 8: downloads and results folders."""
+
+    def run_script(self, modal_body, out):
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "bin").mkdir()
+        (tmp / "bin" / "modal").write_text("#!/bin/sh\n" + modal_body, encoding="utf-8")
+        (tmp / "bin" / "modal").chmod(0o755)
+        env = dict(__import__("os").environ, PATH=f"{tmp / 'bin'}:" + __import__("os").environ["PATH"],
+                   RUNS="aidal-v8-b:v8-b", CKPT=str(tmp / "ckpt"), OUT=str(out or tmp / "out"))
+        r = subprocess.run(["bash", str(HERE / "rescore.sh")], env=env, capture_output=True, text=True, timeout=600)
+        return tmp, r
+
+    def test_an_interrupted_download_leaves_no_file(self):
+        tmp, r = self.run_script('printf partial > "$5"; exit 1\n', None)
+        try:
+            self.assertNotEqual(r.returncode, 0)
+            self.assertFalse((tmp / "ckpt" / "v8-b" / "aidal-best.pt").exists())
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_an_existing_results_folder_is_refused(self):
+        out = Path(tempfile.mkdtemp())
+        (out / "old.txt").write_text("x")
+        tmp, r = self.run_script('echo called >> "$(dirname "$0")/calls"; exit 1\n', out)
+        try:
+            self.assertNotEqual(r.returncode, 0)
+            self.assertFalse((tmp / "bin" / "calls").exists())
+            self.assertEqual(sorted(p.name for p in out.iterdir()), ["old.txt"])
+        finally:
+            shutil.rmtree(tmp)
+            shutil.rmtree(out)
+
+    def test_the_commit_command_keeps_grading_keys_and_free_text_replies_out(self):
+        line = next(l for l in (HERE / "RESCORE.md").read_text(encoding="utf-8").splitlines()
+                    if l.strip().startswith("git add -f"))
+        repo = Path(tempfile.mkdtemp())
+        try:
+            run = lambda *c: subprocess.run(c, cwd=repo, check=True, capture_output=True, text=True)  # noqa: E731
+            run("git", "init", "-q")
+            (repo / ".gitignore").write_text("model/build/\n")
+            base = repo / "model/build/rescore-YYYYMMDD"
+            files = ["commit.txt", "v8-b/v1.json", "v8-b/v2/report-en.json", "v8-b/v2/strict-en.replies.jsonl",
+                     "v8-b/v2/freetext-en.replies.jsonl", "grading-en/sheet.csv", "grading-en/key.json"]
+            for f in files:
+                (base / f).parent.mkdir(parents=True, exist_ok=True)
+                (base / f).write_text("x")
+            run("bash", "-c", line.strip())
+            staged = run("git", "diff", "--cached", "--name-only").stdout.split()
+            self.assertIn("model/build/rescore-YYYYMMDD/v8-b/v2/report-en.json", staged)
+            self.assertIn("model/build/rescore-YYYYMMDD/grading-en/sheet.csv", staged)
+            self.assertFalse([s for s in staged if s.endswith("key.json") or "freetext-" in s], staged)
+        finally:
+            shutil.rmtree(repo)
+
+
+class ModelCodeIsHashedTests(unittest.TestCase):
+    """Second review, finding 7: the model code a score depends on is recorded."""
+
+    def test_v2_reports_hash_the_model_code(self):
+        import benchmark_v2
+        self.assertIn("train.py", benchmark_v2.CODE_FILES)
+
+    def test_rescoring_records_the_code_v1_does_not_hash(self):
+        self.assertIn("model/train.py", (HERE / "rescore.sh").read_text(encoding="utf-8"))
+
+
+class DistinctCapacityFactsTests(unittest.TestCase):
+    """Second review, finding 8: no two regenerated items share their facts."""
+
+    def test_regenerated_items_have_distinct_facts(self):
+        for lang in tasks.LANGS:
+            for family in tasks.REGENERATED:
+                for split in ("eval", "seen"):
+                    args = [json.dumps(x["tool"]["args"], sort_keys=True) for x in tasks.load(lang)
+                            if x["family"] == family and x["split"] == split]
+                    self.assertEqual(len(args), len(set(args)), (lang, family, split))

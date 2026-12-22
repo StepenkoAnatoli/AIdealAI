@@ -9,17 +9,16 @@ the other way round), "wrong" (well-formed but incorrect).
 
 Numeric items accept {"answer": {"value", "unit"}} with the exact value and
 unit, or a tool call whose executed result is the answer: either the item's
-own tool with the item's own arguments (list order aside), or calculate with
-arguments that all come from the question, a constant or a correct step. Decision items accept a decision of the
-item's type whose every field meets the item's gold constraint.
+own tool with exactly the item's own arguments (list order aside), or a
+calculate call that is one of the item's listed final steps (item["calculate"],
+a and b swapped for + and *). A right result from any other call is a lucky
+guess, not a correct method. Decision items accept a decision of the item's
+type whose every field meets the item's gold constraint.
 """
 from decimal import Decimal
 
 from bench_v2_protocol import ReplyError, is_number, parse
-from business_tasks import numbers
 from tools import execute, result_value
-
-CONSTANTS = {Decimal("18"), Decimal("0.18"), Decimal("1.18"), Decimal("100")}
 
 
 def _num(x):
@@ -63,25 +62,34 @@ def _canonical(args):
     return out
 
 
+def _listed(item, args):
+    """Is this calculate call one of the item's final steps?"""
+    a, b, op = Decimal(str(args["a"])), Decimal(str(args["b"])), args["op"]
+    for x, y, o in item["calculate"]:
+        x, y = Decimal(x), Decimal(y)
+        if op == o and ((a, b) == (x, y) or (op in ("+", "*") and (a, b) == (y, x))):
+            return True
+    return False
+
+
 def _tool(item, call):
     if call["tool"] not in (item["tool"]["tool"], "calculate"):
         return False, "wrong", f"wrong tool {call['tool']!r}"
-    if call["tool"] == item["tool"]["tool"] != "calculate":
-        # The item's own tool must get the item's own arguments: a right
-        # result from wrong arguments (a shift length instead of the hours
-        # left after the break) is a lucky guess, not a correct calculation.
-        if set(call["args"]) == set(item["tool"]["args"]) and \
-                _canonical(call["args"]) != _canonical(item["tool"]["args"]):
-            return False, "wrong", "tool arguments do not match the question"
-    allowed = set(numbers(item["q"])) | {Decimal(s) for s in item["steps"]} | CONSTANTS
     for key, value in call["args"].items():
         if key == "op":
             continue
         for v in value if isinstance(value, list) else [value]:
             if not is_number(v):
                 return False, "schema", f"argument {key} is not a number"
-            if Decimal(str(v)) not in allowed:
-                return False, "wrong", f"argument {key}={v} is not from the question"
+    if call["tool"] == "calculate":
+        if set(call["args"]) != {"a", "b", "op"}:
+            return False, "schema", "calculate needs exactly a, b and op"
+        if not _listed(item, call["args"]):
+            return False, "wrong", "not a final step of this task"
+    elif _canonical(call["args"]) != _canonical(item["tool"]["args"]):
+        # A right result from wrong arguments (a shift length instead of the
+        # hours left after the break) is a lucky guess, not a calculation.
+        return False, "wrong", "tool arguments do not match the question"
     try:
         result = result_value(call["tool"], execute({"tool": call["tool"], "args": _plain(call["args"])}))
     except (ValueError, KeyError, TypeError) as e:

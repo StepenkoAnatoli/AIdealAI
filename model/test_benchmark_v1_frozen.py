@@ -1,8 +1,10 @@
 """Benchmark v1 is frozen for historical reproducibility (2026-12-22).
 
-Every file a v1 result depends on is pinned here; benchmark.py records the same
-hashes in its reports. Change none of them. Fixes and new rules go into a new
-benchmark version (benchmark v2: benchmark_v2.py and bench_v2_*.py).
+The benchmark's own files are pinned here; benchmark.py records the same hashes
+in its reports. Change none of them. Fixes and new rules go into a new benchmark
+version (benchmark v2: benchmark_v2.py and bench_v2_*.py). Not pinned: the model
+code (train.TinyLM), which training may change. rescore.sh records its hash
+beside each v1 result, and v2 reports include it.
 """
 import hashlib
 import unittest

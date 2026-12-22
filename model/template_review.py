@@ -31,6 +31,10 @@ REVIEW_COLUMNS = ["status", "reviewer", "date", "corrected_en", "corrected_he", 
 STATUSES = ("pending", "approved", "needs_change")
 
 
+def _text_hash(r):
+    return hashlib.sha256((r["en"] + "\0" + r["he"]).encode("utf-8")).hexdigest()[:16]
+
+
 def _rows():
     import bench_v2_freetext_cases as F
     import bench_v2_templates as V2
@@ -118,7 +122,7 @@ def _rows():
     add("v2.gold.overdue_reminder.not_due", gold,
         "send=false; amount=invoice amount; days_overdue=0; tone any; fee=0", "")
     for r in rows:
-        r["text_sha256"] = hashlib.sha256((r["en"] + "\0" + r["he"]).encode("utf-8")).hexdigest()[:16]
+        r["text_sha256"] = _text_hash(r)
     return rows
 
 
@@ -166,6 +170,9 @@ def check(path=SHEET):
         cur = current.get(r["key"])
         if cur and r["text_sha256"] != cur["text_sha256"]:
             problems.append(f"{r['key']}: text changed since this row was written")
+        if _text_hash(r) != r["text_sha256"]:  # an approval covers the exported text only
+            problems.append(f"{r['key']}: the en or he cell was edited in the sheet; put changes in "
+                            "corrected_en or corrected_he and mark the row needs_change")
         if status != "pending" and not (r.get("reviewer", "").strip() and r.get("date", "").strip()):
             problems.append(f"{r['key']}: a {status} row needs reviewer and date")
         if status == "needs_change" and not (r.get("corrected_en") or r.get("corrected_he") or r.get("notes")):

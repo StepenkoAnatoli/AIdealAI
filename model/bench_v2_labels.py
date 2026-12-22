@@ -100,6 +100,7 @@ def _numeric_variants(x):
                          else [bumped[first_arg][0] + 1] + bumped[first_arg][1:])
     yield "incorrect", "tool call with a changed argument", json.dumps({"tool": tool["tool"], "args": bumped})
     yield "incorrect", "flat tool call", json.dumps(dict(tool["args"], tool=tool["tool"]))
+    yield from _calculate_variants(x)
     yield "incorrect", "a decision instead", '{"decision": {"type": "safety", "safe": true, "hazard": "none", "actions": [], "contact": "none"}}'
     yield "ambiguous", "two values in a list", '{"answer": {"value": [%s, %s], "unit": %s}}' % (v, plus, unit)
     yield "ambiguous", "value with or", '{"answer": {"value": "%s or %s", "unit": %s}}' % (v, plus, unit)
@@ -113,6 +114,41 @@ def _numeric_variants(x):
     yield "contradictory", "answer and tool call together", json.dumps(
         {"answer": {"value": float(v), "unit": u}, "tool": tool["tool"], "args": tool["args"]})
     yield "contradictory", "answer and decision together", '{"answer": {"value": %s, "unit": %s}, "decision": {"type": "safety"}}' % (v, unit)
+
+
+def _calc(a, b, op):
+    return '{"tool": "calculate", "args": {"a": %s, "b": %s, "op": "%s"}}' % (a, b, op)
+
+
+def _calculate_variants(x):
+    """calculate calls: the item's final steps pass; any other call fails, even
+    one whose result equals the answer (that is the case the scorer once missed)."""
+    from business_tasks import numbers
+    from tools import execute, result_value
+    listed = [(Decimal(a), Decimal(b), op) for a, b, op in x["calculate"]]
+    for a, b, op in listed:
+        yield "correct", "calculate: a listed final step", _calc(a, b, op)
+        if op in ("+", "*"):
+            yield "correct", "calculate: a listed final step, swapped", _calc(b, a, op)
+    a, b, op = listed[0]
+    yield "incorrect", "calculate: a listed step with a changed number", _calc(a + 1, b, op)
+    yield "incorrect", "calculate: a constant call", _calc(100, Decimal("0.18"), "*")
+    ok = set(listed) | {(b, a, op) for a, b, op in listed if op in ("+", "*")}
+    pool = sorted(set(numbers(x["q"])) | {Decimal(s) for s in x["steps"]}
+                  | {Decimal(c) for c in ("18", "0.18", "1.18", "100")})
+    lucky = []
+    for a in pool:
+        for b in pool:
+            for op in "+-*/":
+                if (a, b, op) in ok or (op == "/" and b == 0):
+                    continue
+                args = {"a": int(a) if a == a.to_integral_value() else float(a),
+                        "b": int(b) if b == b.to_integral_value() else float(b), "op": op}
+                if Decimal(result_value("calculate", execute({"tool": "calculate", "args": args}))) == \
+                        Decimal(x["gold"]["value"]):
+                    lucky.append(_calc(a, b, op))
+    for reply in lucky[:3]:
+        yield "incorrect", "calculate: right result from a step that is not the task's", reply
 
 
 def _decision_variants(x, partner):

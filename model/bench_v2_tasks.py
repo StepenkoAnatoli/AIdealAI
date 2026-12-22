@@ -73,18 +73,43 @@ def capacity_items():
             while i < n:
                 f = bt.sample(family, split, rng)
                 pair = [bt.render(family, f, lang, split, i) for lang in LANGS]
-                if any(x is None for x in pair) or pair[0]["q"] in seen:
+                facts = json.dumps(pair[0]["tool"]["args"], sort_keys=True) if pair[0] else None
+                if any(x is None for x in pair) or facts in seen:  # distinct facts, not just wording
                     continue
                 gold = D(pair[0]["gold"])
                 if gold in wrong_methods(family, pair[0]["tool"]["args"], f):
                     continue
-                seen.add(pair[0]["q"])
+                seen.add(facts)
                 for x in pair:
                     x["id"] = f"{split}:{family}:{x['lang']}:{i}"
                     x["v2_facts"] = {"shift": f["shift"]} if family == "capacity_break" else {}
                     out.append(x)
                 i += 1
     return out
+
+
+def final_steps(family, tool, steps):
+    """The calculate calls that finish a numeric task, as [a, b, op] strings.
+
+    A calculate call passes only if it is one of these (a and b may be swapped
+    for + and *). Any other call, even one whose result happens to equal the
+    answer, is a wrong method: 100 * 0.18 is not an inventory calculation."""
+    from decimal import Decimal as D
+    a = tool["args"]
+    if tool["tool"] == "calculate":
+        out = [[str(a["a"]), str(a["b"]), a["op"]]]
+        if family == "vat_inclusive":  # the total minus the VAT it includes
+            out.append([str(a["a"]), steps[0], "-"])
+        return out
+    if family == "quote":  # steps: parts, labour, subtotal, VAT
+        return [[steps[2], steps[3], "+"], [steps[2], "1.18", "*"]]
+    if family == "profit":
+        return [[str(a["price"]), str(a["cost"]), "-"]]
+    if family == "inventory":
+        return [[str(a["need"]), str(a["have"]), "-"]]
+    if family in ("capacity", "capacity_break"):  # workers times whole jobs per worker
+        return [[str(a["workers"]), str(D(str(a["hours_each"])) // D(str(a["job_hours"]))), "*"]]
+    raise ValueError(f"no final steps for {family}")
 
 
 def numeric_items():
@@ -105,6 +130,7 @@ def numeric_items():
                     "split": x["split"], "family": x["family"], "kind": "numeric", "lang": x["lang"],
                     "pair": None, "polarity": None, "q": x["q"], "prompt": prompt_text(x["q"], fmt),
                     "gold": {"value": x["gold"], "unit": unit}, "tool": x["tool"], "steps": x["steps"],
+                    "calculate": final_steps(x["family"], x["tool"], x["steps"]),
                     "facts": x.get("v2_facts", {}), "reference": reference, "references": [reference, json.dumps(x["tool"])],
                     "shop": x["shop"], "customer": x["customer"], "source": PROVENANCE})
     return out

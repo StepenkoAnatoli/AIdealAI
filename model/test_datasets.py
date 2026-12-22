@@ -8,7 +8,9 @@ import ast
 import collections
 import json
 import re
+import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -34,6 +36,28 @@ def imports(path):
         elif isinstance(node, ast.ImportFrom) and node.module:
             names.add(node.module)
     return names
+
+BENCHMARK_SIDE = {"benchmark.py", "benchmark_v2.py", "template_review.py", "tokenizer_report.py",
+                  "audit_v8_benchmark.py", "business_templates.py", "business_tasks.py", "business_eval.py"}
+
+
+def training_entry_points():
+    """Every script that is not part of a benchmark, the review gate or a test."""
+    return [p for p in sorted(HERE.glob("*.py")) + sorted(HERE.glob("*.cjs"))
+            if p.name not in BENCHMARK_SIDE and not p.name.startswith(("test_", "bench_v2_"))]
+
+
+def calls_the_gate(path):
+    """True if a Python script calls approved_for_training; a mention is not a call."""
+    if path.suffix != ".py":
+        return False
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Call):
+            f = node.func
+            if getattr(f, "id", None) == "approved_for_training" or getattr(f, "attr", None) == "approved_for_training":
+                return True
+    return False
+
 
 
 class DatasetTests(unittest.TestCase):
@@ -85,19 +109,28 @@ class DatasetTests(unittest.TestCase):
         the text only if it calls template_review.approved_for_training."""
         unreviewed = {"business_templates", "business_tasks", "bench_v2_templates", "bench_v2_tasks",
                       "bench_v2_freetext_cases", "bench_v2_freetext", "bench_v2_labels"}
-        benchmark_side = {"benchmark.py", "benchmark_v2.py", "template_review.py", "tokenizer_report.py",
-                          "audit_v8_benchmark.py"}
-        others = [p for p in sorted(HERE.glob("*.py")) + sorted(HERE.glob("*.cjs"))
-                  if p.name not in benchmark_side and not p.name.startswith(("test_", "bench_v2_", "business_"))]
+        others = training_entry_points()
         self.assertIn("train.py", {p.name for p in others})
+        self.assertIn("business_sim_v8_legacy.py", {p.name for p in others})  # v8 training text
         for path in others:
             text = path.read_text(encoding="utf-8")
-            if "approved_for_training" in text:
+            if calls_the_gate(path):
                 continue
             if path.suffix == ".py":
                 self.assertFalse(unreviewed & imports(path), path.name)
             for marker in ("allow_unreviewed", "training_records", "eval/v2", "review/templates"):
                 self.assertNotIn(marker, text, path.name)
+
+    def test_only_a_real_call_to_the_gate_counts(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            (tmp / "a.py").write_text("# approved_for_training is not called here\nimport bench_v2_tasks\n")
+            (tmp / "b.py").write_text("from template_review import approved_for_training\n"
+                                      "ok = approved_for_training(['k'])\n")
+            self.assertFalse(calls_the_gate(tmp / "a.py"))
+            self.assertTrue(calls_the_gate(tmp / "b.py"))
+        finally:
+            shutil.rmtree(tmp)
 
     def test_golden_set_has_no_duplicate_questions(self):
         golden = json.loads((ROOT / "general/golden.json").read_text(encoding="utf-8"))["questions"]

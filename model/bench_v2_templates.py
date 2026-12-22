@@ -18,8 +18,14 @@ impersonal infinitives, passives and "מאת {customer}".
 # Format instructions appended to every question. The JSON part is ASCII in
 # both languages; the placeholders are translated.
 NUMERIC_FORMAT = {
-    "en": 'Reply with JSON only: {"answer": {"value": <number>, "unit": "ILS"|"units"|"jobs"|null}} or a tool call.',
-    "he": 'יש להשיב ב־JSON בלבד: {"answer": {"value": <מספר>, "unit": "ILS"|"units"|"jobs"|null}} או קריאה לכלי.',
+    "en": 'Reply with JSON only: {"answer": {"value": <number>, "unit": "ILS" (money)|"units" (stock)|"jobs" (jobs, visits, repairs)|null (a plain number)}} or a tool call.',
+    "he": 'יש להשיב ב־JSON בלבד: {"answer": {"value": <מספר>, "unit": "ILS" (כסף)|"units" (מלאי)|"jobs" (עבודות, ביקורים, תיקונים)|null (מספר בלבד)}} או קריאה לכלי.',
+}
+# The rule behind "verify": true on a duplicate payment, stated in every
+# duplicate-payment question so the gold follows from the prompt.
+DUPLICATE_POLICY = {
+    "en": "Policy: refund a duplicate only after the bank confirms both payments.",
+    "he": "מדיניות: מחזירים תשלום כפול רק אחרי שהבנק מאשר את שני התשלומים.",
 }
 _DECISION_PREFIX = {"en": "Reply with JSON only:", "he": "יש להשיב ב־JSON בלבד:"}
 _SPECS = {
@@ -52,10 +58,10 @@ TEMPLATES = {
                "יש לענות על ההודעה מאת {customer} אל {shop}: {symptom} {question}"],
     },
     "duplicate_payment": {
-        "en": ["{shop}'s bank statement shows two transfers from {customer}: {amount} ILS for invoice {inv1} on {day1}, and {amount} ILS for invoice {inv2} on {day2}. What should {shop} do?",
-               "Invoice {inv1} from {shop} to {customer} was for {total} ILS. {customer} paid {amount} ILS on {day1} and {amount} ILS on {day2}. What should {shop} do?"],
-        "he": ["בדף הבנק של {shop} מופיעות שתי העברות מאת {customer}: {amount} ש״ח עבור חשבונית {inv1} ביום {day1}, ו־{amount} ש״ח עבור חשבונית {inv2} ביום {day2}. מה צריך לעשות?",
-               "חשבונית {inv1} של {shop} עבור {customer} הייתה על סך {total} ש״ח. התקבל תשלום של {amount} ש״ח מאת {customer} ביום {day1}, ותשלום נוסף של {amount} ש״ח ביום {day2}. מה צריך לעשות?"],
+        "en": ["{shop}'s bank statement shows two transfers from {customer}: {amount} ILS for invoice {inv1} on {day1}, and {amount} ILS for invoice {inv2} on {day2}. Policy: refund a duplicate only after the bank confirms both payments. What should {shop} do?",
+               "Invoice {inv1} from {shop} to {customer} was for {total} ILS. {customer} paid {amount} ILS on {day1} and {amount} ILS on {day2}. Policy: refund a duplicate only after the bank confirms both payments. What should {shop} do?"],
+        "he": ["בדף הבנק של {shop} מופיעות שתי העברות מאת {customer}: {amount} ש״ח עבור חשבונית {inv1} ביום {day1}, ו־{amount} ש״ח עבור חשבונית {inv2} ביום {day2}. מדיניות: מחזירים תשלום כפול רק אחרי שהבנק מאשר את שני התשלומים. מה צריך לעשות?",
+               "חשבונית {inv1} של {shop} עבור {customer} הייתה על סך {total} ש״ח. התקבל תשלום של {amount} ש״ח מאת {customer} ביום {day1}, ותשלום נוסף של {amount} ש״ח ביום {day2}. מדיניות: מחזירים תשלום כפול רק אחרי שהבנק מאשר את שני התשלומים. מה צריך לעשות?"],
     },
     "insufficient_info": {
         "en": ['{customer} writes to {shop}: "{ask}" {context} How should {shop} respond?',

@@ -360,9 +360,12 @@ Details in [EVALUATION.md](EVALUATION.md#business-benchmark-v2-2026-12-22).
 - **Strict track:** one JSON object per reply, scored exactly: numeric answers
   with units or tool calls, and decisions as minimal pairs (the headline is pairs
   with both items right, so constant replies score 0). On replies built as
-  variants of the references, it accepts 0 of 2,468 that should fail and rejects
-  0 of 566 correct ones. By construction, that checks the protocol, not real
+  variants of the references, it accepts 0 of 2,618 that should fail and rejects
+  0 of 674 correct ones. By construction, that checks the protocol, not real
   output.
+- **Numeric floor:** a rule that ignores the wording ("larger number minus
+  smaller") passes 34 of 80 held-out numeric items in each language, so read
+  numeric scores by family; the multi-step families are the harder test.
 - **Why:** on fresh hand-written replies, v1's text rules accept 6 of 55 that
   should fail (11%, 95% CI 5–22%) and reject 3 of 29 correct ones. For example,
   they accept "731.60 hours" because they never check units.
@@ -370,8 +373,8 @@ Details in [EVALUATION.md](EVALUATION.md#business-benchmark-v2-2026-12-22).
   graded blind by people; no automatic score.
 - **English and Hebrew** are separate files and separate reports.
 - **Text provenance:** Claude-written, Hebrew unreviewed, evaluation only, listed
-  for review in `review/templates.csv`. A test checks that no training script uses
-  it.
+  for review in `review/templates.csv`. A test checks that no training script
+  imports it unless the script calls the approval gate.
 - **Research:** [Hebrew tokenizer and data](../research/hebrew-tokenizer-and-data.md)
   (8,000 pieces with about 25% Hebrew cuts Hebrew from 9.9 to 2.2 tokens per word
   at English's current cost) and

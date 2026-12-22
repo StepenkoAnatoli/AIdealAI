@@ -27,8 +27,9 @@ scoring and decoding code, the checkpoint and the tokenizer.
 **Strict track.** The numeric items are v1's held-out and seen questions, with an
 instruction to reply in JSON, except the capacity items. In v1, in each language, 6 of
 the 10 held-out "capacity with a break" items could be answered by ignoring the
-break, and 2 of the 14 capacity items by pooling hours across workers. v2 draws new facts for those two
-families with v1's own held-out templates and keeps only facts where both wrong
+break, and 2 of the 14 capacity items by pooling hours across workers. v2 draws new
+facts for those two families, with v1's held-out templates for held-out items and
+v1's seen templates for seen items, and keeps only distinct facts where both wrong
 methods give a wrong answer (24 items per language). The decision items are new
 **minimal pairs**: two questions identical except for one detail that flips the
 right decision.
@@ -50,30 +51,53 @@ Rules ([bench_v2_protocol.py](bench_v2_protocol.py),
 - A decision fails if it contradicts itself: "safe" with "stop_using",
   "not a duplicate" with a refund, "can answer" while asking for more, or a reminder
   for an invoice that is not overdue.
-- A tool call passes only with the item's own tool and the item's own arguments,
-  or with `calculate` on numbers from the question, the item's correct intermediate
-  steps or the constants 18, 0.18, 1.18 and 100.
+- A tool call passes only with the item's own tool and exactly the item's own
+  arguments, or with a `calculate` call that is one of the item's listed final
+  steps (`calculate` in each item): for example subtotal × 1.18 or subtotal + VAT
+  for a quote, and workers × whole jobs per worker for capacity. Any other call
+  fails, even when its result equals the answer.
+- Every field a gold depends on is defined in the prompt: the units (money, stock,
+  jobs or visits or repairs, plain number), and for duplicate payments the rule
+  that a refund waits for the bank to confirm both payments.
 - Numbers beyond 15 digits or exponents are refused before any arithmetic. Whole
   numbers may be written as 12.0, in decisions and in tool calls alike.
 
-`python model/benchmark_v2.py null-check` scores 11 kinds of no-skill reply,
-including constant decisions, the pair partner's answer and random valid
-decisions. Each scores 0 numeric items and 0 decision pairs in both languages, and
-the command exits with an error otherwise. A constant "negative" decision still
-gets 31 of 80 individual decision items, which is why pairs are the headline.
+`python model/benchmark_v2.py null-check` scores 13 kinds of no-skill reply,
+including constant decisions, the pair partner's answer, random valid decisions,
+a constant `calculate` call and `calculate` on two numbers from the question. Each
+scores 0 numeric items and 0 decision pairs in both languages, and the command
+exits with an error otherwise. A constant "negative" decision still gets 31 of 80
+individual decision items, which is why pairs are the headline.
+
+**Read numeric scores against a floor, and by family.** The null check also
+reports three rules that ignore the question's wording (given the right unit).
+Each is the formula of some family, so they are not required to score 0:
+
+| Rule, applied to every item | Held-out numeric items passed (each language) |
+| --- | --- |
+| larger number minus smaller | 34 of 80: every profit, inventory and balance-due item, 4 of 10 arithmetic |
+| largest number divided by 1.18 | 10 of 80: every VAT back-calculation |
+| first × (second // last) | 10 of 80: every capacity item |
+
+So 34 of 80 is reachable without reading the question; the multi-step families
+(quote, VAT back-calculation, both capacity families) are the harder test. The
+same 34 items are in v1.
 
 **Measured scorer error** (`python model/bench_v2_labels.py measure`; labels are
 correct, incorrect, ambiguous or contradictory; only correct should pass):
 
 | Labelled set | Rows | False acceptance | False rejection |
 | --- | ---: | --- | --- |
-| v2 strict, constructed variants of the reference replies | 3,034 | 0/2,468 | 0/566 |
+| v2 strict, constructed variants of the reference replies | 3,292 | 0/2,618 (95% CI 0–0.1%) | 0/674 (95% CI 0–0.6%) |
 | v1 text rules, fresh hand-written replies (held out from v1's tuning) | 84 | 6/55 = 11% (95% CI 5–22%) | 3/29 = 10% (95% CI 4–26%) |
 | v1 text rules, the replies v1 was tuned on | 68 | 0/43 | 0/25 |
 
 The strict row only shows that the scorer implements its own protocol: I built
 those variants, so each label follows from how it was built. It is not an error
-rate on real model output. The v1 rows show why v2 moved decisions to JSON. On
+rate on real model output, and it is only as good as the variants: the second
+review found `calculate` calls with the right result from a step that is not the
+task's (100 × 0.18 on an inventory item). The scorer before that fix accepts all 34
+such rows now in the set. The v1 rows show why v2 moved decisions to JSON. On
 fresh replies, the v1 rules accept "731.60 hours" and "370%" (they never check
 units), an "or possibly less" hedge in a reminder, and two contradictions. They
 reject three correct replies. All the labelled replies are Claude-written. The
@@ -106,7 +130,7 @@ python model/benchmark_v2.py score REPLIES.jsonl --lang en      # saved strict r
 - **Hebrew results measure the tokenizer.** With an English-only stand-in
   tokenizer, only 14 of the 180 Hebrew strict items fit the 256-token context with
   their reference reply (`research/hebrew-tokenizer-and-data.md`). With the same
-  stand-in, every English item fits, the longest with 12 tokens to spare, but some
+  stand-in, every English item fits, the longest with 9 tokens to spare, but some
   leave less than a full 80-token reply. Each run records the prompt length per item.
 - **Decision choices cover the appliance trade only.** Safety advice is
   simplified to a few actions and contacts, chosen to be clearly right for each
@@ -118,8 +142,9 @@ python model/benchmark_v2.py score REPLIES.jsonl --lang en      # saved strict r
 
 ## Business benchmark v1 (2026-12-22, frozen)
 
-Frozen on 2026-12-22 for reproducibility. `test_benchmark_v1_frozen.py` pins every
-file a v1 result depends on. Its known defects, including no unit checks and
+Frozen on 2026-12-22 for reproducibility. `test_benchmark_v1_frozen.py` pins the
+benchmark's own files; the model code (`train.py`) is not pinned, and `rescore.sh`
+records its hash beside each result. Its known defects, including no unit checks and
 lexical written-task rules, are documented below and in the v2 section; they are
 not fixed in v1.
 

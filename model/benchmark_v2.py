@@ -42,7 +42,7 @@ PROMPT = "User: {q}\nAidal:"
 STRICT_TOKENS, FREETEXT_TOKENS = 80, 160
 CODE_FILES = ("benchmark_v2.py", "bench_v2_protocol.py", "bench_v2_score.py", "bench_v2_tasks.py",
               "bench_v2_templates.py", "bench_v2_generate.py", "bench_v2_freetext.py", "business_tasks.py",
-              "business_templates.py", "tools.py", "generate.py")
+              "business_templates.py", "tools.py", "generate.py", "train.py")  # train.py: TinyLM
 
 
 def sha256(path):
@@ -161,8 +161,35 @@ def null_replies(items):
         "another family's reference": lambda x: other_family[x["id"]],
         "random valid decision": lambda x: json.dumps(_random_decision(x["family"], rng))
         if x["kind"] == "decision" else '{"answer": {"value": 1, "unit": null}}',
+        "constant calculate call": lambda x: _calc(100, 0.18, "*"),
+        "calculate on two numbers from the question": lambda x: _calc(
+            *(list(tasks_numbers(x["q"])) + [1, 1])[:2], "/"),
     }
     return {name: {x["id"]: make(x) for x in items} for name, make in makers.items()}
+
+
+def _calc(a, b, op):
+    return '{"tool": "calculate", "args": {"a": %s, "b": %s, "op": "%s"}}' % (a, b, op)
+
+
+def heuristic_replies(items):
+    """Rules that ignore the question's wording, given the right unit. They are
+    reported, not required to score 0: each is the right formula for some
+    family, so they show the floor a numeric score must be read against."""
+    from decimal import ROUND_HALF_UP, Decimal
+
+    def nums(x):
+        return [n for n in tasks_numbers(x["q"]) if n != 18] or [Decimal(0)]
+
+    def answer(x, v):
+        return json.dumps({"answer": {"value": float(v) if v != v.to_integral_value() else int(v),
+                                      "unit": x["gold"]["unit"] if x["kind"] == "numeric" else None}})
+    rules = {
+        "larger minus smaller": lambda n: max(n) - min(n),
+        "largest divided by 1.18": lambda n: (max(n) / Decimal("1.18")).quantize(Decimal("0.01"), ROUND_HALF_UP),
+        "first times (second // last)": lambda n: n[0] * (n[1] // n[-1]) if len(n) > 2 and n[-1] else Decimal(0),
+    }
+    return {name: {x["id"]: answer(x, rule(nums(x))) for x in items} for name, rule in rules.items()}
 
 
 def tasks_numbers(text):
@@ -184,6 +211,13 @@ def null_check():
             results[f"{lang}: {name}"] = line
             if any(v["numeric"]["passed"] or v["decisions"]["pairs"]["passed"] for v in r.values()):
                 failed.append(f"{lang}: {name}")
+        for name, replies in heuristic_replies(items).items():
+            r = score_replies(items, replies)
+            results[f"{lang}: heuristic (reported, not a null): {name}"] = {
+                split: {"numeric": f"{v['numeric']['passed']}/{v['numeric']['total']}",
+                        "by_family": {f: f"{c['passed']}/{c['total']}" for f, c in v["numeric"]["by_family"].items()
+                                      if c["passed"]}}
+                for split, v in r.items()}
         ref = score_replies(items, {x["id"]: x["reference"] for x in items})
         results[f"{lang}: reference replies"] = {s: f"{v['numeric']['passed'] + v['decisions']['items']['passed']}"
                                                     f"/{v['numeric']['total'] + v['decisions']['items']['total']}"
