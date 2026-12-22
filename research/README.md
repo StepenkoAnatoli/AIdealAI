@@ -46,6 +46,10 @@ Three shortlist reports, each with candidate tables (URL, licence, fit, adopt/ad
 - [`simulator-js-vs-rust-benchmark.md`](simulator-js-vs-rust-benchmark.md) (2026-12-22) —
   proposed JavaScript-versus-Rust comparison on identical workloads, with an output
   digest that must match before any timing counts. Not run.
+- [`simulator-implementation-plan.md`](simulator-implementation-plan.md) (2026-12-22) —
+  order of work for the business simulator: the JavaScript reference engine, a
+  determinism contract shared with a Rust prototype, and the performance
+  comparison on the existing engine and then on the business engine. Plan only.
 
 [`DECISIONS.md`](DECISIONS.md) is the synthesis: the architecture we will build, model
 tiers, what we adopt/adapt/reject, the eval gates a change must pass, and the roadmap.
