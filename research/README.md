@@ -40,6 +40,12 @@ Three shortlist reports, each with candidate tables (URL, licence, fit, adopt/ad
   retrieval, memory, safety, evaluation suites and thresholds.
 - [`products-data-simulation.md`](products-data-simulation.md) — general-assistant UX to
   learn from, document/vision/speech, training datasets and Hebrew strategy, simulation.
+- [`simulator-rust.md`](simulator-rust.md) (2026-12-22) — Rust for the future business
+  simulator: Rayon and deterministic parallel runs, WebAssembly, Android, PyO3 and
+  licences. Research only; nothing ported.
+- [`simulator-js-vs-rust-benchmark.md`](simulator-js-vs-rust-benchmark.md) (2026-12-22) —
+  proposed JavaScript-versus-Rust comparison on identical workloads, with an output
+  digest that must match before any timing counts. Not run.
 
 [`DECISIONS.md`](DECISIONS.md) is the synthesis: the architecture we will build, model
 tiers, what we adopt/adapt/reject, the eval gates a change must pass, and the roadmap.
