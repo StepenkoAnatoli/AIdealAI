@@ -117,8 +117,13 @@ it prints the results folder. Check that the folder is complete:
 python3 model/rescore_check.py model/build/rescore-YYYYMMDD
 ```
 
-It must print `rescore output complete: 3 runs`. It checks the files, counts and
-hashes below, not the scores. Otherwise, it lists each problem; send them with
+It must print `rescore output complete: 3 runs`. Run it from the same checkout,
+at the commit in `commit.txt`. It checks:
+- every reply file holds each frozen benchmark item exactly once, as JSON;
+- the reports have their fields, totals, checkpoint hashes, size and context;
+- `code.sha256` matches this checkout;
+- the null checks give the exact reference counts below.
+It does not check the scores. Otherwise, it lists each problem; send them with
 the results.
 
 ```text

@@ -11,8 +11,8 @@ CK, TK = "a" * 64, "b" * 64
 
 
 def build(out, runs=rc.RUNS, params=rc.PARAMETERS):
-    (out / "commit.txt").write_text("c" * 40 + "\n")
-    (out / "code.sha256").write_text("d  model/train.py\ne  model/generate.py\n")
+    (out / "commit.txt").write_text(rc._head() + "\n")
+    (out / "code.sha256").write_text("".join(f"{rc._sha256(rc.HERE / n)}  model/{n}\n" for n in rc.CODE))
     (out / "v1-null-check.json").write_text(json.dumps({"reference answers (must be full marks)":
                                                         {"eval": "240/240", "seen": "72/72"}}))
     (out / "v2-null-check.json").write_text(json.dumps({f"{l}: reference replies": {"eval": "160/160", "seen": "20/20"}
@@ -26,15 +26,17 @@ def build(out, runs=rc.RUNS, params=rc.PARAMETERS):
         for sub in ("v1", "v2", "v3"):
             (d / sub).mkdir(parents=True)
         (d / "files.sha256").write_text(f"{CK}  ck/{run}/aidal-best.pt\n{TK}  ck/{run}/tokenizer.model\n")
-        for name in ("v1.json", "tokenizer.json", "v1/report.json"):
-            (d / name).write_text("{}")
+        v1 = {"checkpoint": ckpt, "eval": {"passed": 0, "total": 240}, "seen": {"passed": 0, "total": 72}}
+        (d / "v1.json").write_text(json.dumps(v1))
+        (d / "v1/report.json").write_text(json.dumps(v1))
+        (d / "tokenizer.json").write_text(json.dumps({"tokenizer": TK, "by_language": {}}))
         for lang in ("en", "he"):
             (d / f"v2/report-{lang}.json").write_text(json.dumps({"checkpoint": ckpt, "strict": {"eval": {
                 "decisions": {"pairs": {"passed": 0, "total": 40}}, "numeric": {"passed": 0, "total": 80}}}}))
             (d / f"v3/report-{lang}.json").write_text(json.dumps({"checkpoint": ckpt, "numeric": {
                 "pairs": {"passed": 0, "total": 48}, "items": {"passed": 0, "total": 96}}}))
-        for rel, n in rc.LINES.items():
-            (d / rel).write_text("{}\n" * n)
+        for rel in rc.LINES:
+            (d / rel).write_text("".join(json.dumps({"id": i, "reply": ""}) + "\n" for i in rc.expected_ids(rel)))
     for lang in ("en", "he"):
         (out / f"grading-{lang}").mkdir()
         (out / f"grading-{lang}" / "key.json").write_text("{}")
@@ -60,6 +62,23 @@ class RescoreCheckTests(unittest.TestCase):
     def test_each_kind_of_problem_is_reported(self):
         cases = [
             (lambda: (self.out / "v8-b/v3/numeric-he.replies.jsonl").write_text("{}\n" * 95), "95 replies"),
+            (lambda: (self.out / "v8-b/v3/report-en.json").write_text("{}"), "v3/report-en.json"),
+            (lambda: (self.out / "v8-a/v1/report.json").write_text("{}"), "v1/report.json"),
+            (lambda: (self.out / "v8-a/tokenizer.json").write_text("{}"), "tokenizer.json"),
+            (lambda: (self.out / "v8-b/v2/strict-en.replies.jsonl").write_text(
+                (self.out / "v8-b/v2/strict-en.replies.jsonl").read_text().replace('"id": "', '"id": "x', 1)), "ids"),
+            (lambda: (self.out / "v8-b/v2/strict-he.replies.jsonl").write_text(
+                "not json\n" + "".join((self.out / "v8-b/v2/strict-he.replies.jsonl").read_text().splitlines(True)[1:])),
+             "not valid JSON"),
+            (lambda: (self.out / "v8-b/v3/numeric-en.replies.jsonl").write_text(
+                "".join([(self.out / "v8-b/v3/numeric-en.replies.jsonl").read_text().splitlines(True)[0]] * 96)), "ids"),
+            (lambda: (self.out / "code.sha256").write_text(f"{'0' * 64}  model/train.py\n{'0' * 64}  model/generate.py\n"),
+             "model/train.py"),
+            (lambda: (self.out / "commit.txt").write_text("c" * 40 + "\n"), "commit"),
+            (lambda: (self.out / "v2-null-check.json").write_text(json.dumps({"en: reference replies": {},
+                                                                              "he: reference replies": {}})), "v2-null"),
+            (lambda: (self.out / "v1-null-check.json").write_text(json.dumps(
+                {"reference answers (must be full marks)": {"eval": "1/1"}})), "v1-null"),
             (lambda: (self.out / "v8-a/v2/report-en.json").unlink(), "missing"),
             (lambda: (self.out / "v7-c-sft/files.sha256").write_text(f"{'f' * 64}  x/aidal-best.pt\n{TK}  x/tokenizer.model\n"),
              "hash differs"),

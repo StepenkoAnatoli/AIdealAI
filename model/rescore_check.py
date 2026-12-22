@@ -4,16 +4,54 @@
   python3 model/rescore_check.py model/build/rescore-YYYYMMDD
   python3 model/rescore_check.py OUT --runs v8-b --params 0      # a partial run; 0 skips the size check
 
-It checks files, line counts, hashes and the null checks, not scores: any score
-is a valid result. It prints "rescore output complete" and exits 0, or lists
+It checks files, replies against the frozen benchmark items, report contents,
+hashes (of the checkpoint, and of model/train.py and model/generate.py against
+this checkout at the commit the run used) and the null checks, not scores: any
+score is a valid result. Run it from a checkout of the commit in commit.txt. It prints "rescore output complete" and exits 0, or lists
 every problem and exits 1. Standard library only.
 """
 import argparse
 import csv
+import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+CODE = ("train.py", "generate.py")
+FROZEN = {"v1/replies.jsonl": "eval/aidal-business-eval-v1.jsonl",
+          **{f"v2/strict-{l}.replies.jsonl": f"eval/v2/strict-{l}.jsonl" for l in ("en", "he")},
+          **{f"v2/freetext-{l}.replies.jsonl": f"eval/v2/freetext-{l}.jsonl" for l in ("en", "he")},
+          **{f"v3/numeric-{l}.replies.jsonl": f"eval/v3/numeric-{l}.jsonl" for l in ("en", "he")}}
+REFERENCES = {"v1": {"eval": "240/240", "seen": "72/72"}, "v2": {"eval": "160/160", "seen": "20/20"}}
+
+
+def _sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _head():
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=HERE, capture_output=True, text=True,
+                              check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def expected_ids(rel):
+    """The question ids a reply file must answer, each once, from the frozen benchmark file."""
+    lines = (HERE / FROZEN[rel]).read_text(encoding="utf-8").splitlines()
+    return [json.loads(line)["id"] for line in lines if line.strip()]
+
+
+def _get(d, *keys):
+    for k in keys:
+        if not isinstance(d, dict) or k not in d:
+            return None
+        d = d[k]
+    return d
 
 RUNS = ("v7-c-sft", "v8-a", "v8-b")
 PARAMETERS = 12_575_680  # 320 wide, 8 layers, vocabulary 6,000, tied embeddings (model/README.md, option C)
@@ -24,6 +62,14 @@ LINES = {"v1/replies.jsonl": 312,  # 240 held-out + 72 seen
          "v3/numeric-en.replies.jsonl": 96, "v3/numeric-he.replies.jsonl": 96}
 JSON_FILES = ("v1.json", "tokenizer.json", "v1/report.json", "v2/report-en.json", "v2/report-he.json",
               "v3/report-en.json", "v3/report-he.json")
+_CK = [("checkpoint", "sha256"), ("checkpoint", "tokenizer_sha256"), ("checkpoint", "parameters"), ("checkpoint", "ctx")]
+REQUIRED = {"v1.json": _CK + [("eval", "total"), ("seen", "total")],
+            "v1/report.json": [("eval", "total"), ("seen", "total")],
+            "tokenizer.json": [("tokenizer",), ("by_language",)],
+            **{f"v2/report-{l}.json": _CK + [("strict", "eval", "decisions", "pairs", "total"),
+                                            ("strict", "eval", "numeric", "total")] for l in ("en", "he")},
+            **{f"v3/report-{l}.json": _CK + [("numeric", "pairs", "total"), ("numeric", "items", "total")]
+               for l in ("en", "he")}}
 
 
 def _json(path, problems):
@@ -50,23 +96,34 @@ def check(out, runs=RUNS, parameters=PARAMETERS):
     if not out.is_dir():
         return [f"no such folder: {out}"]
     commit = (out / "commit.txt").read_text().strip() if (out / "commit.txt").exists() else ""
+    head = _head()
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         problems.append("commit.txt must hold the 40-character commit the run used")
-    code = (out / "code.sha256").read_text().split("\n") if (out / "code.sha256").exists() else []
-    if sum(bool(line.strip()) for line in code) != 2:
-        problems.append("code.sha256 must list model/train.py and model/generate.py")
+    elif commit != head:
+        problems.append(f"commit.txt is {commit[:12]} but this checkout is {head[:12] or 'not a Git checkout'}; "
+                        "check out the run's commit and run the checker again")
+    code = {}
+    if (out / "code.sha256").exists():
+        for line in (out / "code.sha256").read_text().splitlines():
+            if line.strip():
+                digest, name = line.split(maxsplit=1)
+                code[name.strip()] = digest
+    for name in CODE:
+        got = code.get(f"model/{name}")
+        if got is None:
+            problems.append(f"code.sha256 must list model/{name}")
+        elif got != _sha256(HERE / name):
+            problems.append(f"code.sha256: model/{name} does not match this checkout")
 
     v1 = _json(out / "v1-null-check.json", problems)
     if v1 is not None:
-        ref = v1.get("reference answers (must be full marks)", {})
-        if not ref or any(a != b for a, b in (v.split("/") for v in ref.values())):
-            problems.append("v1-null-check.json: reference answers must score full marks")
+        if v1.get("reference answers (must be full marks)") != REFERENCES["v1"]:
+            problems.append(f"v1-null-check.json: reference answers must be {REFERENCES['v1']}")
     v2 = _json(out / "v2-null-check.json", problems)
     if v2 is not None:
         for lang in ("en", "he"):
-            ref = v2.get(f"{lang}: reference replies")
-            if not isinstance(ref, dict) or any(a != b for a, b in (str(v).split("/") for v in ref.values())):
-                problems.append(f"v2-null-check.json: {lang} reference replies must score full marks")
+            if v2.get(f"{lang}: reference replies") != REFERENCES["v2"]:
+                problems.append(f"v2-null-check.json: {lang} reference replies must be {REFERENCES['v2']}")
     v3 = _json(out / "v3-null-check.json", problems)
     if v3 is not None:
         for lang in ("en", "he"):
@@ -91,11 +148,33 @@ def check(out, runs=RUNS, parameters=PARAMETERS):
             path = d / rel
             if not path.exists():
                 problems.append(f"missing: {path}")
-            elif _lines(path) != n:
+                continue
+            if _lines(path) != n:
                 problems.append(f"{path}: {_lines(path)} replies, expected {n}")
-        for name in ("v2/report-en.json", "v2/report-he.json", "v3/report-en.json", "v3/report-he.json"):
+            ids = []
+            for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    problems.append(f"{path} line {i}: not valid JSON")
+                    continue
+                if not isinstance(row, dict) or not isinstance(row.get("reply"), str):
+                    problems.append(f"{path} line {i}: no reply text")
+                ids.append(row.get("id") if isinstance(row, dict) else None)
+            want = expected_ids(rel)
+            if sorted(map(str, ids)) != sorted(want):
+                problems.append(f"{path}: the ids are not each frozen item of {FROZEN[rel]} exactly once")
+        for name in JSON_FILES:
+            if reports.get(name) is None:
+                continue
+            for keys in REQUIRED[name]:
+                if _get(reports[name], *keys) is None:
+                    problems.append(f"{run}/{name}: missing {'.'.join(keys)}")
+        for name in ("v1.json", "v2/report-en.json", "v2/report-he.json", "v3/report-en.json", "v3/report-he.json"):
             r = reports.get(name)
-            if not r:
+            if not isinstance(r, dict) or "checkpoint" not in r:
                 continue
             ck = r.get("checkpoint", {})
             if hashes and (ck.get("sha256"), ck.get("tokenizer_sha256")) != (hashes.get("aidal-best.pt"),
@@ -108,12 +187,15 @@ def check(out, runs=RUNS, parameters=PARAMETERS):
                 problems.append(f"{run}/{name}: context {ck.get('ctx')}, expected {CTX}")
         for lang in ("en", "he"):
             r3 = reports.get(f"v3/report-{lang}.json")
-            if r3 and (r3["numeric"]["pairs"]["total"], r3["numeric"]["items"]["total"]) != (48, 96):
+            if (_get(r3, "numeric", "pairs", "total"), _get(r3, "numeric", "items", "total")) != (48, 96):
                 problems.append(f"{run}/v3/report-{lang}.json: expected 48 pairs and 96 items")
             r2 = reports.get(f"v2/report-{lang}.json")
-            if r2 and (r2["strict"]["eval"]["decisions"]["pairs"]["total"],
-                       r2["strict"]["eval"]["numeric"]["total"]) != (40, 80):
+            if (_get(r2, "strict", "eval", "decisions", "pairs", "total"),
+                    _get(r2, "strict", "eval", "numeric", "total")) != (40, 80):
                 problems.append(f"{run}/v2/report-{lang}.json: expected 40 decision pairs and 80 numeric items")
+        for name in ("v1.json", "v1/report.json"):
+            if (_get(reports.get(name), "eval", "total"), _get(reports.get(name), "seen", "total")) != (240, 72):
+                problems.append(f"{run}/{name}: expected 240 held-out and 72 seen items")
 
     for lang in ("en", "he"):
         sheet = out / f"grading-{lang}" / "sheet.csv"
