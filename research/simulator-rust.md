@@ -139,8 +139,10 @@ the end, as read on 2026-12-22. Versions move, so re-check them before any build
     redistribution must keep its notices.
 - **UniFFI is MPL-2.0.** That is file-level copyleft: modified MPL files must be
   published, while the rest of the application stays closed. It is acceptable,
-  but it needs a third-party notice. The repository has no notices file yet, so
-  adding a Rust library means adding one (for example `THIRD_PARTY_NOTICES.md`).
+  but its licence text must ship with the app. `android/build.sh` already copies
+  `llama-license.txt` and `json-license.txt` into the APK's assets, and
+  `android/test_apk.py` checks the llama one is there. UniFFI's MPL-2.0 text
+  and the Rust crates' MIT and Apache-2.0 notices would go the same way.
 - **Enforcement:** add `cargo-deny` (Apache-2.0 or MIT) in CI. Its licences
   check verifies "that every crate you use has license terms you find
   acceptable". Allow Apache-2.0, MIT, BSD-2/3, ISC, Zlib and Unicode-3.0. Allow

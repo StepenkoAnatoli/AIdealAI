@@ -44,9 +44,12 @@ food was created or lost.
    `seed,rule,drought,loss;d1 d2 … dD;valley hill;total`. Drought and loss are
    written as the literal strings from `bench/workloads.json` (`0`, `0.5`,
    `0.9`, `0.1`, `0.3`), and every other field is a base-10 integer. For
-   example, seed 17 with rule 7, drought 0.5 and loss 0.1 gives
-   `17,7,0.5,0.1;0 0 0 … 0;70 0;70` in the reference, with all 60 daily
-   counts written out where `…` stands.
+   example, seed 17 with rule 7, drought 0.5 and loss 0.1 gives this line in
+   the reference:
+
+   ```text
+   17,7,0.5,0.1;0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 7 3 8 6 2 7 5 4 11 1 6 5 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0;70 0;70
+   ```
 3. **Digests:** SHA-256 over the lines of a workload in world order, plus one
    SHA-256 per block of 1,000 worlds. A mismatch is narrowed to its first
    differing block, whose lines the run then writes out for a diff.
@@ -82,9 +85,9 @@ tuned; W3 measures speed, not policy quality.
 | W1 | One world: seed 1–10,000 in turn, drought 0.5, loss 0.1, rule 7 | 10,000 | Latency per world (median, p95), after in-process warm-up |
 | W2 | Evaluation sweep: seeds 1–10,000 × rules 0–7 × drought {0, 0.5, 0.9} × loss {0, 0.1, 0.3}, one thread | 720,000 | Worlds per second, peak memory |
 | W3 | Scale: 2,000 and 20,000 residents, 365 days, seeds 1–100, rule 7, drought 0.5, loss 0.1, with the parameters below | 100 each | Seconds per world-year; shows the per-tick and sorting cost |
-| W4 | W2 in parallel: Rust + Rayon, and JS with `worker_threads` over seed ranges, for 1, 2, 4 and 8 workers | 720,000 | Throughput and scaling efficiency; the digest must equal W2's |
+| W4 | W2 in parallel: Rust + Rayon, and JS with `worker_threads` over seed ranges, for 1, 2, 4 and 8 workers | 720,000 for the digest; the first tenth is timed | Throughput and scaling efficiency; the digest must equal W2's |
 | W5 | Browser: W1 and the first tenth of W2 (seeds 1–1,000), JS in the page versus Rust → wasm (single-threaded), headless Chromium | 10,000 / 72,000 | Same as W1/W2 plus module start-up time |
-| W6 | Android phone (arm64): W1 and the first tenth of W2. Rust through JNI, versus JS in the app's WebView (or QuickJS, if that is what the app would ship) | 10,000 / 72,000 | Latency, throughput, energy if the device reports it |
+| W6 | Android phone (arm64): W1, the first tenth of W2, and W3 at 2,000 residents. Rust through JNI, versus JS in the app's WebView (or QuickJS, if that is what the app would ship) | 10,000 / 72,000 / 100 | Latency, throughput, seconds per 2,000-resident year, energy if the device reports it |
 
 **How long the JavaScript side takes.** The JS reference took 2.3 to 2.6 ms
 per world in three runs of 4,000 worlds each, after 500 worlds of warm-up.
@@ -105,20 +108,28 @@ digest once.
   - Record the CPU, memory, OS, Node, Rust and Chromium versions in the
     results file.
 - **Timing:**
-  - **Full W2, once per implementation:** for the digest, the total time and
-    peak memory. It is not repeated.
-  - **Timed runs:** five runs of the first tenth of W2, plus W1 and W3, with
-    the implementations in random order each time. Each run is a fresh process,
+  - **Full W2 and W4, once per implementation and worker count:** for the
+    digest, the total time and peak memory. They are not repeated.
+  - **Timed runs:** five runs of each workload below, with the
+    implementations in random order each time. Each run is a fresh process,
     because `hyperfine --warmup` repeats whole processes and does not warm a
-    JIT inside one.
-  - **Warm-up inside each process:** each process first simulates 1,000 worlds
-    that are not timed, then times every block of 1,000 worlds with an
-    in-process clock. Start-up and the cold first block are reported
-    separately.
+    JIT inside one. Start-up and untimed warm-up are reported separately.
+    - **W2 (first tenth) and W4 (first tenth, at each worker count):** the
+      process first simulates 1,000 worlds without timing, then times every
+      block of 1,000 worlds with an in-process clock.
+    - **W1:** the process first simulates 1,000 worlds without timing, then
+      times each of the 10,000 worlds on its own, for the per-world median and
+      p95.
+    - **W3:** the process first simulates one world of the same size without
+      timing, then times each of the 100 worlds on its own. A verification run
+      of a JavaScript engine built from the table above took 0.31 s for one
+      2,000-resident year and 4.2 s for one 20,000-resident year (Node 22, this
+      workspace). So five JavaScript runs at 20,000 residents take about 35
+      minutes.
   - **Peak RSS** comes from `/usr/bin/time -v`.
   - **Reporting:** the median and interquartile range of the block times, and
     the JS/Rust ratio with a bootstrap 95% confidence interval. The interval
-    resamples whole runs, then blocks within them.
+    resamples whole runs, then blocks or worlds within them.
 - **Builds:**
   - The main rows use portable builds (no `-C target-cpu=native`); a native
     build is one extra row.
@@ -142,8 +153,8 @@ Port the simulator core to Rust only if all of these hold:
    - or enough on W6 to meet an interactive target, for example one 2,000-
      resident year (the W3 parameters) in under 100 ms on the phone.
 3. Its build and licence cost is acceptable (see simulator-rust.md: the
-   nightly toolchain for wasm threads, the 16 KB page flag on Android, a
-   third-party notice for UniFFI's MPL-2.0).
+   nightly toolchain for wasm threads, the 16 KB page flag on Android, shipping UniFFI's MPL-2.0
+   text with the APK's other licence files).
 
 Otherwise keep the optimised JavaScript and re-run the comparison when the
 simulator grows (more agents, longer horizons). A null result is a valid outcome.
