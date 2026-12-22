@@ -36,16 +36,35 @@ benchmarks v1, v2 and v3, **before any further GPU training**.
    ```
 
 5. Authenticate the Modal CLI to the owner's workspace (`modal token new`). Only
-   read access to these volumes is needed:
+   read access to these volumes is needed. Never write to them.
 
-   | Run | Volume | Files |
-   | --- | --- | --- |
-   | v7-C (SFT) | `aidal-v7-c` | `v7-c-sft/aidal-best.pt`, `v7-c-sft/tokenizer.model` |
-   | v8-A | `aidal-v8-a` | `v8-a/aidal-best.pt`, `v8-a/tokenizer.model` |
-   | v8-B | `aidal-v8-b` | `v8-b/aidal-best.pt`, `v8-b/tokenizer.model` |
+## Checkpoint locations
 
-   Check they exist with `modal volume ls aidal-v8-b v8-b`. Never write to these
-   volumes.
+All three checkpoints are on Modal volumes in the owner's workspace.
+
+| Run | What it is | Modal volume | Files on the volume | Downloaded to | Written by |
+| --- | --- | --- | --- | --- | --- |
+| v7-C (SFT) | From scratch: 24,000 steps of pre-training, then 1,500 of dialogue | `aidal-v7-c` | `v7-c-sft/aidal-best.pt`, `v7-c-sft/tokenizer.model` | `model/build/checkpoints/v7-c-sft/` | `model/modal_v7.py` → `v7.py` |
+| v8-A | v7-C + 1,500 steps of business and arithmetic data | `aidal-v8-a` | `v8-a/aidal-best.pt`, `v8-a/tokenizer.model` | `model/build/checkpoints/v8-a/` | `model/modal_v8.py` → `v8.py` |
+| v8-B | v7-C + 1,500 steps of JSON tool calls | `aidal-v8-b` | `v8-b/aidal-best.pt`, `v8-b/tokenizer.model` | `model/build/checkpoints/v8-b/` | `model/modal_v8b.py` → `v8b.py` |
+
+- **Same architecture for all three:** 12,575,680 parameters (320 wide, 8
+  layers, 8 heads), context 256, a SentencePiece vocabulary of 6,000. Every
+  report records these, and `rescore_check.py` checks them.
+- **Use `aidal-best.pt`, not `aidal.pt`.** `aidal.pt` is the latest weights,
+  kept for resuming training.
+- **Check the files exist** before running:
+
+  ```sh
+  modal volume ls aidal-v7-c v7-c-sft
+  modal volume ls aidal-v8-a v8-a
+  modal volume ls aidal-v8-b v8-b
+  ```
+
+  Each listing must include `aidal-best.pt` and `tokenizer.model`.
+- **Other checkpoints are not part of this re-scoring.** Earlier runs (v2, v4,
+  v5, v6) are recorded in `model/README.md` with Google Drive folders under
+  `MyDrive/Aidal/`. Their presence was not checked from here.
 
 ## 2. Run
 
@@ -73,13 +92,66 @@ bash model/rescore.sh
 | What you see | What to do |
 | --- | --- |
 | "does not match MANIFEST.json" or a null check fails | Stop. The checkout is not the reviewed head; check out the PR #19 head again. Do not edit benchmark files |
-| "install CPU torch…" or "install and authenticate the Modal CLI…" | Do step 1.2 or 1.3 |
+| "install CPU torch…" or "install and authenticate the Modal CLI…" | Do step 3 or 5 of section 1 |
 | A download is cut off | The script stops and leaves only a `.part` file. Run the same command again |
 | "has grading keys from an earlier run" | That folder's grading sheets may already be with graders. Set `OUT=model/build/rescore-YYYYMMDD-2` and run again, then use that folder name below |
 | A checkpoint fails to load (tokenizer hash) | Stop and report: the volume holds a tokenizer that does not belong to that checkpoint |
 | Anything else after 3 attempts | Stop and report the command, the last 20 lines of output and the step |
 
-## 3. What to send back
+## 3. Expected output
+
+The script ends by printing a table with one row per run and language:
+
+```text
+run        lang  v3 pairs  v3 items  v2 dec. pairs  v2 numeric  v1 numeric  v1 written*
+v7-c-sft   en        ?/48      ?/96           ?/40        ?/80        ?/80         ?/40
+v7-c-sft   he        ?/48      ?/96           ?/40        ?/80        ?/80         ?/40
+...                  (the same two rows for v8-a and v8-b)
+```
+
+`?` is the score. Any score is a valid result; none is expected in advance. Then
+it prints the results folder. Check that the folder is complete:
+
+```sh
+python3 model/rescore_check.py model/build/rescore-YYYYMMDD
+```
+
+It must print `rescore output complete: 3 runs`. It checks the files, counts and
+hashes below, not the scores. Otherwise, it lists each problem; send them with
+the results.
+
+```text
+model/build/rescore-YYYYMMDD/
+  commit.txt                 the commit the run used
+  code.sha256                hashes of model/train.py and model/generate.py
+  v1-null-check.json         v1: reference answers 240/240 and 72/72
+  v2-null-check.json         v2: reference replies 160/160 and 20/20, per language
+  v3-null-check.json         v3: reference answers 96/96, every null 0/48 pairs
+  label-sample-en.csv        60 v2 replies for a person to label
+  label-sample-v3-en.csv     60 v3 replies for a person to label
+  grading-en/sheet.csv       90 free-text replies (30 per run), shuffled, blind
+  grading-en/key.json        PRIVATE: which run wrote each reply
+  grading-he/...             the same in Hebrew
+  v7-c-sft/                  one folder per run, the same for v8-a and v8-b:
+    files.sha256             hashes of aidal-best.pt and tokenizer.model
+    tokenizer.json           tokens per prompt, by language
+    v1.json, v1/             v1 report and 312 replies (240 held out + 72 seen)
+    v2/report-en.json        v2 report; checkpoint hash, 12,575,680 parameters, context 256
+    v2/strict-en.replies.jsonl     180 replies, each with its score and reason
+    v2/freetext-en.replies.jsonl   PRIVATE: 30 replies that would unblind the grading sheet
+    v3/report-en.json        v3 report: pairs out of 48, items out of 96
+    v3/numeric-en.replies.jsonl    96 replies, each with its score and reason
+    ... and the same files with -he for Hebrew
+```
+
+**Measured on a stand-in (2026-12-22):** the whole script ran for one run,
+with a stand-in `modal` serving a tiny model (99,380 parameters). It finished
+with exit 0 in 8 minutes 48 seconds on 2 CPU cores, and
+`rescore_check.py --runs v8-b --params 0` printed `rescore output complete: 1
+runs`. The real checkpoints are about 126 times larger, so expect each run to
+take much longer.
+
+## 4. What to send back
 
 From `model/build/rescore-YYYYMMDD/`, everything except weights:
 
@@ -118,7 +190,7 @@ git add -f model/build/rescore-YYYYMMDD ':(exclude)model/build/rescore-YYYYMMDD/
   with the replies file.
 - The reports hold only the number of free-text replies, not their flags.
 
-## 4. Reading the results
+## 5. Reading the results
 
 - **Headlines:** v3 numeric pairs and v2 decision pairs. Report both languages
   separately.

@@ -2,6 +2,8 @@
 
 **22 December 2026 · Before any further training, re-score v7-C, v8-A and v8-B on CPU with `bash model/rescore.sh`; follow [model/RESCORE.md](model/RESCORE.md) step by step. Use benchmark v3 for numeric results and v2's decision and free-text tracks for the rest; v1 and v2 are frozen.**
 
+**22 December 2026 · Do not train until the re-scoring results are in. The next training phase is designed, not approved: [research/v9-training-design.md](research/v9-training-design.md).**
+
 **21 December 2026 · GPU run complete: 5,000/5,000 steps on free Colab T4, final/best val 3.882, Drive persistence verified. See model/README.md.**
 
 Work on [PR #19](https://github.com/StepenkoAnatoli/Aidal/pull/19), branch `research/model-ab`. Keep [PR #17](https://github.com/StepenkoAnatoli/Aidal/pull/17) for research. This handoff describes revision `78049fc496f0112bdc0e3c116ada228d5e18c4d4`. Check the live branch before editing. Leave merging to the owner.

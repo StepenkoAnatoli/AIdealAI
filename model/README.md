@@ -421,3 +421,7 @@ Details in [EVALUATION.md](EVALUATION.md#business-benchmark-v2-2026-12-22-frozen
   at English's current cost) and
   [simulator evaluation design](../research/business-simulator-evaluation.md).
   Nothing was trained.
+- **Next training phase:** [v9 design](../research/v9-training-design.md):
+  a bilingual tokenizer, multi-step tool use and business capabilities, as runs
+  that change one thing at a time. Design only; which change comes first waits
+  for the re-scoring results.
