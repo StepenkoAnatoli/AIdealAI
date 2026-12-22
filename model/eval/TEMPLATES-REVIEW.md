@@ -244,7 +244,7 @@ Source: model/business_tasks.py v1; templates Claude-authored 2026-12-22, unrevi
 
 ## capacity_break (eval)
 
-1. EN Q: {shop} has {workers} technicians on a {shift}-hour shift. Each takes a {brk}-minute break, and a repair needs {job} uninterrupted hours of one technician. How many repairs can be completed in the shift?
+1. EN Q: {shop} has {workers} technicians on a shift of {shift} hours. Each takes a {brk}-minute break, and a repair needs {job} uninterrupted hours of one technician. How many repairs can be completed in the shift?
    EN A: Each technician has {avail} working hours, which fit {per} repairs, so {workers} × {per} = {jobs}.
    HE Q: ב{shop} עובדים {workers} טכנאים במשמרת של {shift} שעות. כל טכנאי יוצא להפסקה של {brk} דקות, וכל תיקון דורש {job} שעות רצופות של טכנאי אחד. כמה תיקונים אפשר להשלים במשמרת?
    HE A: לכל טכנאי נשארות {avail} שעות עבודה, שמספיקות ל־{per} תיקונים, ולכן {workers} × {per} = {jobs}.

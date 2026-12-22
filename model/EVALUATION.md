@@ -55,7 +55,14 @@ of reply with no skill (repeating the question, "I do not know", every
 number, a keyword soup, another task's answer, …): each scores 0/240 and
 0/72, the reference answers score 240/240 and 72/72, and the command exits
 with an error otherwise. Each report records the SHA-256 of the eval file and
-of the scoring code; compare only reports whose hashes all match.
+of the scoring and decoding code; compare only reports whose hashes all match.
+
+Each split is also reported by kind. **Numeric** items (160 held out, 40
+seen) are checked exactly; this is the strict score. **Written** items (80
+held out, 32 seen) pass a phrase-matching screen that can be fooled in both
+directions (see Limits); treat that number as a pointer to replies worth
+reading, not as a measure, and grade written replies blind with the rubric
+below before claiming anything about them.
 
 **Run it.** On CPU, with PyTorch and SentencePiece:
 
@@ -87,8 +94,9 @@ checkpoint and tokenizer SHA-256.
 - Text answers must write numbers in digits. Working that uses a number the
   item does not list fails even when correct; listed steps are the quote's
   parts, labour, subtotal and VAT, VAT back-calculation's VAT amount, and for
-  capacity the whole jobs and hours used per worker (and hours after the
-  break).
+  capacity the whole jobs, hours used and hours left per worker (and hours
+  after the break). A product or model code such as "WW90T534" counts as
+  numbers and fails.
 - The written-task rubrics match phrases. They cannot judge tone or
   quality and may reject a good reply worded unusually. My probing and an
   independent review found correct replies the earlier versions rejected and
@@ -96,10 +104,19 @@ checkpoint and tokenizer SHA-256.
   gas…", "thank you for paying… everything is settled"); those cases are now
   tests (`NATURAL` and `NUMERIC` in `test_business_eval.py`), but others surely
   remain.
-- A numeric text reply that states a given number as if it were the answer
-  and then the right one, without hedging, still passes ("Order 10 units.
-  Order 7 units."). A stricter rule would also reject natural restatements of
-  the question's facts.
+- A numeric text reply that states a given number as if it were the answer,
+  before or after the right one and without hedging, still passes ("Order 10
+  units. Order 7 units.", "12 units are missing, so order 22."). A stricter
+  rule would also reject natural restatements of the question's facts. A sign
+  written straight after a letter is not read ("is-370").
+- Written replies, after three rounds of probing and two review passes, are
+  still misjudged in ways found and left open: a reply naming two of the
+  three hazards passes both ("Do not use the gas or the cable…"); a refund
+  "only if" the customer asks passes; a negation does not carry across "or",
+  "and" or commas, so "Do not, under any circumstances, keep using the oven"
+  and "do not wait until tomorrow" are rejected; Hebrew stems match inside
+  other words. Every case found is a test in `test_business_eval.py`
+  (`NATURAL`, `NUMERIC`).
 - Each held-out written family has three scenarios, so for example 8 of the
   20 held-out safety items are about a gas smell.
 - Read a sample of replies before drawing conclusions.

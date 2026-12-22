@@ -315,7 +315,9 @@ Arithmetic tool calls generalise; quote list-copying does not yet.
   checked the gold as a substring of the tool result after renaming aliases.
 - quote_tool 1/20 and 0/20: the training template with part prices and labour
   rates that never occur in v8-B training (0 of 20 are training rows); the
-  only partly held-out section, and its pass rule was exact.
+  only partly held-out section. The total had to match to 0.01, but the
+  scorer first repaired the call: it extracted JSON from surrounding text,
+  accepted flat arguments and a `rate` alias, and filled in a missing VAT.
 - identity_principles 2/2: prompts taught word for word.
 
 Re-score both checkpoints with benchmark v1 (next section) before drawing
@@ -340,7 +342,8 @@ in [EVALUATION.md](EVALUATION.md#business-benchmark-v1-2026-12-22).
   corpora; do not train on it again.
 - **New:** `business_tasks.py` (task generator, separate from any future
   business simulator), `business_eval.py` (strict scoring),
-  `benchmark.py` v1, strict `tools.py` (no defaults or repairs, new
+  `benchmark.py` v1 (strict numeric score and a written-task screen, reported
+  apart), strict `tools.py` (no defaults or repairs, new
   `jobs_capacity` tool), `tokenizer_report.py` and regression tests that run
   in CI.
 - **Not yet done:** v7-C SFT, v8-A and v8-B have not been scored on v1. Do this

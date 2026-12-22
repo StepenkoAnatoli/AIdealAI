@@ -368,7 +368,7 @@ TEMPLATES = {
     },
     "capacity_break": {
         "eval": {
-            "en": [("{shop} has {workers} technicians on a {shift}-hour shift. Each takes a {brk}-minute break, and a repair needs {job} uninterrupted hours of one technician. How many repairs can be completed in the shift?",
+            "en": [("{shop} has {workers} technicians on a shift of {shift} hours. Each takes a {brk}-minute break, and a repair needs {job} uninterrupted hours of one technician. How many repairs can be completed in the shift?",
                     "Each technician has {avail} working hours, which fit {per} repairs, so {workers} × {per} = {jobs}."),
                    ("Each of the {workers} technicians at {shop} is on site for {shift} hours, including one {brk}-minute break. A job takes {job} hours of one technician's continuous work. How many jobs can the team finish?",
                     "{shift} hours minus the break leaves {avail} hours, enough for {per} jobs each, so {workers} × {per} = {jobs} jobs.")],

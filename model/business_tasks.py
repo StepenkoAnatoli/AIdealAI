@@ -136,7 +136,8 @@ def solve(family, f, cfg):
         tool = {"tool": "jobs_capacity", "args": {"workers": f["workers"], "hours_each": f["hours_each"],
                                                   "job_hours": f["job"]}}
         per = int(Decimal(str(f["hours_each"])) // Decimal(str(f["job"])))
-        steps = [str(per), str(per * Decimal(str(f["job"])))]  # jobs and hours used per worker
+        used = per * Decimal(str(f["job"]))
+        steps = [str(per), str(used), str(Decimal(str(f["hours_each"])) - used)]  # per worker: jobs, hours used, left
         view = dict(workers=f["workers"], hours_each=show(f["hours_each"]), job=show(f["job"]), per=per)
     elif family == "capacity_break":
         avail = Decimal(f["shift"]) - Decimal(f["brk"]) / 60
@@ -144,7 +145,8 @@ def solve(family, f, cfg):
         tool = {"tool": "jobs_capacity", "args": {"workers": f["workers"], "hours_each": hours,
                                                   "job_hours": f["job"]}}
         per = int(avail // Decimal(str(f["job"])))
-        steps = [str(avail), str(Decimal(f["brk"]) / 60), str(per), str(per * Decimal(str(f["job"])))]
+        used = per * Decimal(str(f["job"]))
+        steps = [str(avail), str(Decimal(f["brk"]) / 60), str(per), str(used), str(avail - used)]
         view = dict(workers=f["workers"], shift=f["shift"], brk=f["brk"], job=show(f["job"]),
                     avail=show(avail), per=per)
     elif family == "arithmetic":

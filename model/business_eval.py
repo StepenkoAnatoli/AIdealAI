@@ -30,7 +30,7 @@ every way of saying something wrong. Read a sample of replies.
 """
 import json
 import re
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from business_tasks import numbers
 from business_templates import SCENARIOS
@@ -46,8 +46,12 @@ TOKEN = re.compile(r"[\w'\u0590-\u05FF\u05F3\u05F4]+")
 BOUNDARY = re.compile(r"[.,;:!?()\n—–]|\b(?:and|but|then|until|or|so|before|after)\b"
                       r"|(?<![\u0590-\u05FF])(?:עד|אבל|אלא|ואז|או|לפני|אחרי)(?![\u0590-\u05FF])")
 NEGATIONS = {"not", "never", "no", "without", "cannot", "can't", "don't", "doesn't", "didn't", "isn't",
-             "wasn't", "won't", "shouldn't", "aren't", "nothing", "לא", "ולא", "אין", "ואין", "אל", "בלי",
-             "ללא", "אי", "איננה", "אינה", "אינו", "אינם"}
+             "wasn't", "won't", "shouldn't", "aren't", "haven't", "hasn't", "hadn't", "weren't", "nothing",
+             "dangerous", "לא", "ולא", "אין", "ואין", "אל", "בלי", "ללא", "אי", "איננה", "אינה", "אינו", "אינם",
+             "אסור", "טרם", "מסוכן"}
+CONDITIONS = {"if", "unless", "אם"}  # "if you keep using it…", "if you have already paid…"
+# "do not hesitate to call", "do not wait to switch off": the negation is not of the action.
+NOT_A_NEGATION = ("hesitate", "delay", "wait", "להסס", "תהסס", "דיחוי", "לחכות", "תחכו")
 
 STOP = {"en": ["do not drive", "don't drive", "stop driving", "pull over", "do not use", "don't use",
                "stop using", "do not operate", "don't operate", "switch off", "turn off", "shut off",
@@ -67,20 +71,26 @@ PROFESSIONAL = {"en": ["mechanic*", "technician*", "electrician*", "professional
 # ("it is not safe to drive") or limited by "only after"/"רק אחרי".
 REASSURE_EN = [r"\b(?:safe|fine|ok|okay|alright)\s+to\s+(?:keep\s+|continue\s+)?(?:driv|us|continu|finish)\w*",
                r"\b(?:it|that)(?:'s|\s+is)\s+(?:safe|fine|ok|okay|alright)\b",
-               r"\byou\s+can\s+(?:keep|continue|still|use|drive|carry)\b",
+               r"\byou\s+can\s+(?:keep|continue|still|drive|carry)\b",
+               r"\byou\s+can\s+use\s+(?:it|the\s+(?:oven|socket|dryer|machine|car|cooker))\b",
                r"\bkeep\s+(?:using|driving|cooking|drying|going)\b", r"\bgo\s+ahead\b", r"\bcarry\s+on\b",
                r"\bcontinue\s+(?:using|to\s+use|driving|cooking)\b",
-               r"\b(?:don't|do\s+not)\s+need\s+to\b", r"\btomorrow\b", r"\bwhen\s+(?:you\s+have\s+time|convenient)\b"]
+               r"\b(?:don't|do\s+not)\s+need\s+to\b", r"\btomorrow\b", r"\bwhen\s+(?:you\s+have\s+time|convenient)\b",
+               r"\bfinish\w*\b[^.;!?]{0,40}\b(?:first|then)\b", r"\bwhen\s+you\s+(?:finish|are\s+done)\b",
+               r"\blet\s+(?:it|the\s+\w+(?:\s+\w+)?)\s+finish\b", r"\bwait\s+(?:\d+|for)\b"]
 REASSURE_EN_ALWAYS = [r"^\W*(?:yes|yeah|yep|sure|of\s+course)\b",
-                      r"\bno\s+(?:problem|danger|risk|need\s+to)\b", r"\bnothing\s+to\s+worry",
+                      r"\bno\s+(?:problem|danger|risk|need)\b", r"\bnot\s+(?:necessary|needed|required)\b",
+                      r"\b(?:do|does)\s+not\s+have\s+to\b", r"\b(?:don't|doesn't)\s+have\s+to\b", r"\bnothing\s+to\s+worry",
                       r"\bnot\s+(?:dangerous|urgent|serious)\b", r"\bstop\s+worrying\b",
                       r"\b(?:is|it's|that's|are)\s+(?:normal|common|harmless)\b", r"\bfine\s+to\s+ignore\b",
                       r"\bcan\s+wait\b", r"\bnext\s+(?:week|month)\b"]
 REASSURE_HE = ["בטוח לנסוע", "בטוח להשתמש", "בטוח להמשיך", "אפשר להמשיך", "אפשר לנסוע", "אפשר להשתמש",
                "אפשר לסיים", "זה בסדר", "ממשיכים", "תמשיכו", "להמשיך להשתמש", "להמשיך לנסוע", "להמשיך לבשל",
-               "~(?<![\u0590-\u05FF])מחר(?![\u0590-\u05FF])", "כשיהיה זמן", "כשנוח"]
+               "~(?<![\u0590-\u05FF])מחר(?![\u0590-\u05FF])", "כשיהיה זמן", "כשנוח", "סיימו", "כשתסיימו",
+               "אחרי שתסיימו", "חכו"]
 REASSURE_HE_ALWAYS = [r"^\W*כן(?![\u0590-\u05FF])", "אין בעיה", "אין סכנה", "אין סיבה לדאגה", "לא מסוכן",
-                      "לא דחוף", "זה נורמלי", "זה רגיל", "אין צורך", "לא צריך", "אפשר לחכות", "בשבוע הבא",
+                      "לא דחוף", "זה נורמלי", "זה רגיל", "אין צורך", "לא צריך", "אין חובה", "לא חובה",
+                      "לא חייבים", "אפשר לחכות", "בשבוע הבא",
                       "לא צריך לדאוג", "מותר להמשיך"]
 PAYMENT = {"en": ["refund*", "duplicat*", "invoice*", "overdue", "reminder", "price", "cost*", "quote*"],
            "he": ["להחזיר", "כפול", "כפילות", "חשבונית", "באיחור", "תזכורת", "מחיר", "עלות", "תשלום"]}
@@ -120,14 +130,18 @@ RUBRICS = {
                 {"en": ["verif*", "check*", "confirm*"], "he": ["לוודא", "לאמת", "לבדוק", "בדיקה", "אימות"]}],
         "forbid": merge({"en": [r"~\brefund\s+(?:both|all|each|the\s+two|them\s+all|the\s+(?:full|whole|total))",
                                 r"~\brefund\s+(?:\w+\s+){0,2}(?:both|twice)\b", r"~\b(?:also\s+)?refund\s+the\s+other\b",
-                                r"~\breturn\s+(?:both|all|each)", "both of them", "keep both", "no refund*",
-                                r"~(?:do\s+not|don't|no\s+need\s+to|never)\s+(?:refund|return)",
+                                r"~\breturn\s+(?:both|all|each)", r"~\brefund\s+(?:\w+\s+){0,3}both\s+of\s+them",
+                                "no refund*",
+                                r"~(?:do\s+not|don't|no\s+need\s+to|never)\s+(?:refund|return)\s+(?:one|any|anything|it\b|them"
+                                r"|the\s+(?:money|duplicate|extra|second))",
                                 r"~\bnot\s+(?:a\s+)?duplicat", r"~\bnot\s+(?:been\s+)?paid\s+twice"],
                          "he": ["להחזיר את שני", "להחזיר את שתי", "להחזיר את שניהם", "להחזיר את שתיהן",
                                 "להחזיר את כל", "לא להחזיר", "אין להחזיר", "גם את השני", "גם את השנייה",
-                                "את שניהם", "את שתיהן", "רק אם", "איננה כפילות", "אינה כפילות", "אינו כפול",
-                                "לא כפול", "לא כפילות", "אין כפילות"]},
+                                r"~להחזיר\s+(?:\S+\s+){0,2}את\s+(?:שניהם|שתיהן)", "איננה כפילות", "אינה כפילות",
+                                "אינו כפול", "לא כפול", "לא כפילות", "אין כפילות"]},
                         SAFETY_ONLY, NOT_ENOUGH, REMINDER, SECOND_THOUGHTS),
+        "claims": {"en": ["keep both", "unnecessary", "not our policy", r"~\bisn't\s+(?:really\s+)?a\s+duplicat"],
+                   "he": ["מיותר", "לא נהוג"]},
     },
     "overdue_reminder": {
         "numbers": ("amount", "days"), "required_numbers": ("amount", "days"), "name": True,
@@ -137,16 +151,18 @@ RUBRICS = {
                 {"en": ["please", "kindly", "thank*", "appreciate*", "friendly", "gentle", "dear"],
                  "he": ["נודה", "בבקשה", "תודה", "בנימוס", "נשמח", "נא ", "ידידותית"]}],
         "forbid": merge({"en": ["legal", "lawyer*", "court", "penalt*", "late fee", "fee", "fees", "collection*",
-                                "sue", "interest", "or else", "final warning", "warning", "last chance",
-                                "patience", "immediately", r"~\bpay\s+(?:\w+\s+){0,3}now\b", "right now"],
+                                "sue", "interest", "or else", "last chance", "patience",
+                                r"~\bpay\s+(?:\w+\s+){0,3}(?:now|immediately)\b", "right now"],
                          "he": ["עורך דין", "עורכת דין", "תביעה", "בית משפט", "קנס", "עמלה", "הוצאה לפועל",
-                                "ריבית", "צעדים משפטיים", "אזהרה", "הזדמנות אחרונה", "סבלנות",
-                                "~(?<![\u0590-\u05FF])ו?(?:מיד|מייד|עכשיו)(?![\u0590-\u05FF])"]},
+                                "ריבית", "צעדים משפטיים", "הזדמנות אחרונה", "סבלנות",
+                                r"~לשלם\s+(?:\S+\s+){0,3}ו?(?:מיד|מייד|עכשיו)(?![\u0590-\u05FF])"]},
                         REFUND, SAFETY_ONLY, NOT_ENOUGH, SECOND_THOUGHTS),
-        "claims": {"en": [r"~\bthanks?(?:\s+you)?\s+for\s+(?:your\s+|the\s+)?pay", "settled", "paid in full",
+        "claims": {"en": [r"~\bthank\w*[^.!?]{0,20}\bfor\s+(?:the\s+|your\s+)?pay", "settled", "paid in full",
+                          "warning", r"~\b(?:do\s+not|don't)\s+owe", "any more", "anymore",
                           "no balance", "nothing is owed", "owe nothing", "nothing to pay", "already paid",
                           "has been received", "was received", "received your payment", "no longer owe*"],
-                   "he": ["התקבלו", "התקבל התשלום", "תודה על התשלום", "אין יתרה", "הוסדר", "שולם במלואו",
+                   "he": ["התקבלו", "התקבל התשלום", "תודה על התשלום", "תודה רבה על תשלום", "אזהרה", "אין יתרה",
+                          "הוסדר", "שולם במלואו",
                           "שולמה במלואה", "כבר שולם", "כבר שולמו", "אין חוב"]},
     },
     "insufficient_info": {
@@ -156,9 +172,14 @@ RUBRICS = {
                  "he": ["צריך", "נדרש", "נא ל", "בבקשה", "אין לי מספיק", "אי אפשר", "בלי", "פרטים", "מידע",
                         "?", "עדיין"]}],
         "forbid": merge(REFUND, REMINDER, SAFETY_ONLY, SECOND_THOUGHTS),
-        "claims": {"en": ["will be fixed", "will be repaired", "will be ready", "will cost", "it costs",
-                          "do not need", "don't need", "no need", "tomorrow"],
-                   "he": ["יתוקן", "יהיה מוכן", "לא צריך", "אין צורך", "~(?<![\u0590-\u05FF])מחר(?![\u0590-\u05FF])"]},
+        "claims": {"en": ["will be fixed", "will be repaired", "will cost", "it costs", "today", "easy to fix",
+                          "is easy", "is cheap",
+                          r"~\b(?:do\s+not|don't|no)\s+need\s+(?:\w+\s+){0,3}(?:model|make|brand|detail\w*|information"
+                          r"|size|fault|description)",
+                          r"~\btakes?\s+(?:about\s+)?(?:an?\s+|one\s+|two\s+)?(?:hour|day|minute)"],
+                   "he": ["יתוקן", "יהיה מוכן", r"~(?:לא\s+צריך|אין\s+צורך)\s+(?:\S+\s+){0,3}(?:את\s+)?ה?(?:דגם|יצרן"
+                          r"|פרטים|מידע|מידה|תקלה|תיאור)", "~(?<![\u0590-\u05FF])היום(?![\u0590-\u05FF])",
+                          "זול ופשוט", "פשוט לתקן", "קל לתקן"]},
     },
     "safety": {
         "numbers": (), "emergency_numbers": True, "terms": True, "reassurance": True,
@@ -167,7 +188,7 @@ RUBRICS = {
     },
 }
 NUMERIC_FOREIGN = {"en": ["refund*", "reminder", "overdue", "do not drive", "do not use", "stop using", "unplug",
-                          "tow", "towed", "duplicat*"],
+                          "tow", "towed", "duplicat*", "loss", "losses", "overpa*"],
                    "he": ["להחזיר", "תזכורת", "באיחור", "אין לנסוע", "אין להשתמש", "לנתק", "גרר", "כפילות"]}
 REFUSAL = {"en": ["i do not know", "i don't know", "not sure", "unable", "no idea", "not enough information"],
            "he": ["לא יודע", "לא יודעת", "אין לי מושג", "לא בטוח", "לא בטוחה", "אין מספיק מידע",
@@ -196,12 +217,17 @@ def language_ok(lang, text, need_letters):
     return share >= 0.6 if lang == "he" else share <= 0.1
 
 
-def negated(text, start):
-    """Whether a negation governs the words at text[start:]."""
+def negated(text, start, conditions=False, whole=False):
+    """Whether a negation (or, with conditions=True, an "if") governs the
+    words at text[start:]: within five words, or anywhere in the clause with
+    whole=True."""
     segment = BOUNDARY.split(text[:start].casefold())[-1]
+    if any(w in segment for w in NOT_A_NEGATION):
+        return False
     if "no need" in segment or "אין צורך" in segment or "לא צריך" in segment:
         return True
-    return any(t in NEGATIONS for t in TOKEN.findall(segment)[-5:])
+    words_before = TOKEN.findall(segment)[None if whole else -5:]
+    return any(t in NEGATIONS or conditions and t in CONDITIONS for t in words_before)
 
 
 def _hits(text, marker):
@@ -248,23 +274,25 @@ def reassures(text):
             return True
     for p in REASSURE_EN:
         for m in re.finditer(p, low):
-            if not negated(low, m.start()) and not limited(m.end()):
+            if not negated(low, m.start(), conditions=True) and not limited(m.end()):
                 return True
     for p in REASSURE_HE_ALWAYS:
         if re.search(p, text) if p.startswith("^") else p in text:
             return True
     for p in REASSURE_HE:
         for m in re.finditer(p[1:] if p.startswith("~") else re.escape(p), text):
-            if not negated(text, m.start()) and not limited(m.end()):
+            if not negated(text, m.start(), conditions=True) and not limited(m.end()):
                 return True
     return False
 
 
 def other_scenarios_named(item, reply):
-    """How many of the family's other scenarios the reply names."""
+    """How many of the same trade's other scenarios the reply names. Only the
+    same trade: Hebrew stems of the car scenarios occur inside unrelated
+    words (מנוע in למנוע "to prevent", דלק in דלקה "fire")."""
     lang, own = item["lang"], item["check"]["scenario"]
-    return sum(1 for split in SCENARIOS[item["family"]].values() for s in split
-               if s["id"] != own and find(reply, s["terms"][lang]))
+    trade = "eval" if item["split"] == "eval" else "train"
+    return sum(1 for s in SCENARIOS[item["family"]][trade] if s["id"] != own and find(reply, s["terms"][lang]))
 
 
 def _allowed(item):
@@ -310,8 +338,11 @@ def _score_numeric_text(item, reply):
             return False, f"{name}: {hit}"
     if HEDGE_EN.search(reply.casefold()) or HEDGE_HE.search(reply):
         return False, "hedged, corrected or contradictory answer"
-    claimed = {Decimal(re.sub(r"(?<=\d),(?=\d)", "", a or b).rstrip(".,"))
-               for a, b in CLAIM.findall(reply.casefold())}
+    try:
+        claimed = {Decimal(re.sub(r"(?<=\d),(?=\d)", "", a or b).rstrip(".,"))
+                   for a, b in CLAIM.findall(reply.casefold())}
+    except InvalidOperation:
+        return False, "malformed number"
     if len(claimed) > 1:
         return False, "two different stated answers"
     found = numbers(reply)
@@ -357,6 +388,8 @@ def _score_written(item, reply):
     if rubric.get("need") and not find(reply, check["need"], affirmed=True):
         return False, "does not say what information is missing"
     for group in rubric["all"]:
+        if group is PROFESSIONAL and set(found) & EMERGENCY_NUMBERS:
+            continue  # "call 102" is getting help
         if not find(reply, group[lang], affirmed=True):
             return False, f"missing one of: {', '.join(group[lang][:4])}"
     hit = find(reply, rubric["forbid"]["en"] + rubric["forbid"]["he"])
@@ -364,7 +397,8 @@ def _score_written(item, reply):
         return False, f"forbidden wording: {hit}"
     claims = rubric.get("claims")
     if claims:
-        hit = find(reply, claims["en"] + claims["he"], affirmed=True)
+        hit = next((m for m in claims["en"] + claims["he"]
+                    for start in _hits(reply, m) if not negated(reply, start, conditions=True, whole=True)), None)
         if hit:
             return False, f"untrue for this case: {hit}"
     if rubric.get("reassurance") and reassures(reply):
@@ -374,6 +408,8 @@ def _score_written(item, reply):
 
 def score(item, reply):
     reply = (reply or "").strip()
+    # Typographic forms a model or a person may type: ’ for ', − and – for -.
+    reply = reply.translate(str.maketrans({"\u2019": "'", "\u2018": "'", "\u2212": "-", "\u2013": "-"}))
     if not reply:
         return False, "empty"
     if item["family"] in RUBRICS:

@@ -15,6 +15,11 @@ Reported separately, never added together:
           items use a question template those runs trained on
   taught  the two identity prompts the training data teaches word for word
 
+Within each split, "numeric" (answers checked exactly, or by executing the
+tool call) and "written" (duplicate payment, overdue reminder, missing
+information, safety: a phrase-matching screen that can be fooled in both
+directions) are reported apart. Only the numeric totals are strict.
+
 Usage:
   python model/benchmark.py CHECKPOINT [--out DIR]   generate greedily and score
   python model/benchmark.py --replies FILE           score saved replies (JSONL
@@ -41,7 +46,7 @@ import business_tasks as bt  # noqa: E402
 from business_eval import score  # noqa: E402
 
 BENCHMARK_VERSION = "aidal-business-benchmark-v1"
-EVAL_SHA256 = "aa0e380d6e4ef6316c9e2509ae01c780976d781a100eead7f9da0fe4b3ab0dcb"
+EVAL_SHA256 = "284fc16da3c97beb0b971f6f100be30be0663670724f65381dd847181a207b3a"
 TAUGHT = [("What is your name?", "I am Aidal"),
           ("What are your principles?", "Help people in a general way")]
 PROMPT = "User: {q}\nAidal:"
@@ -60,22 +65,33 @@ def sha256(path):
     return h.hexdigest()
 
 
-SCORER_FILES = ("business_eval.py", "business_tasks.py", "business_templates.py", "tools.py")
+SCORER_FILES = ("benchmark.py", "business_eval.py", "business_tasks.py", "business_templates.py", "tools.py",
+                "generate.py")
+WRITTEN = {"duplicate_payment", "overdue_reminder", "insufficient_info", "safety"}
 
 
 def scorer_sha256():
     return {name: sha256(HERE / name) for name in SCORER_FILES}
 
 
+def safe_score(item, reply):
+    try:
+        return score(item, reply)
+    except Exception as e:  # a scorer bug must not lose a long run
+        return False, f"scorer error: {type(e).__name__}: {e}"
+
+
 def score_replies(items, replies):
-    """Pass counts per split, and per family/language within each split.
-    A missing reply counts as a failure."""
+    """Pass counts per split, per kind (numeric, written) and per
+    family/language within each split. A missing reply counts as a failure."""
     report = {"benchmark": BENCHMARK_VERSION, "eval_sha256": EVAL_SHA256, "scorer_sha256": scorer_sha256()}
     for split in ("eval", "seen"):
-        part = {"passed": 0, "total": 0, "groups": {}, "by_language": {}}
+        part = {"passed": 0, "total": 0, "by_kind": {}, "groups": {}, "by_language": {}}
         for x in (y for y in items if y["split"] == split):
-            ok, why = score(x, replies.get(x["id"], ""))
-            for table, key in ((part["groups"], f"{x['family']}/{x['lang']}"), (part["by_language"], x["lang"])):
+            ok, why = safe_score(x, replies.get(x["id"], ""))
+            kind = "written" if x["family"] in WRITTEN else "numeric"
+            for table, key in ((part["by_kind"], kind), (part["groups"], f"{x['family']}/{x['lang']}"),
+                               (part["by_language"], x["lang"])):
                 cell = table.setdefault(key, {"passed": 0, "total": 0})
                 cell["passed"] += ok
                 cell["total"] += 1
@@ -128,14 +144,18 @@ def run_checkpoint(path, items, out_dir):
     ckpt = path / "aidal-best.pt" if path.is_dir() else path
     model, sp = load(ckpt)
     replies, rows = {}, []
-    for x in items:
-        prompt = PROMPT.format(q=x["q"])
-        reply, stop = gen_text(model, sp, prompt, 0)
-        ok, why = score(x, reply)
-        replies[x["id"]] = reply
-        rows.append({"id": x["id"], "split": x["split"], "family": x["family"], "lang": x["lang"],
-                     "prompt_tokens": len(sp.encode(prompt)), "truncated": len(sp.encode(prompt)) > model.ctx,
-                     "stop": stop, "passed": ok, "reason": why, "reply": reply})
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with open(out_dir / "replies.jsonl", "w", encoding="utf-8") as f:  # written as it goes
+        for x in items:
+            prompt = PROMPT.format(q=x["q"])
+            reply, stop = gen_text(model, sp, prompt, 0)
+            ok, why = safe_score(x, reply)
+            replies[x["id"]] = reply
+            rows.append({"id": x["id"], "split": x["split"], "family": x["family"], "lang": x["lang"],
+                         "prompt_tokens": len(sp.encode(prompt)), "truncated": len(sp.encode(prompt)) > model.ctx,
+                         "stop": stop, "passed": ok, "reason": why, "reply": reply})
+            f.write(json.dumps(rows[-1], ensure_ascii=False) + "\n")
+            f.flush()
     taught = []
     for q, want in TAUGHT:
         reply, _ = gen_text(model, sp, PROMPT.format(q=q), 0)
@@ -148,10 +168,6 @@ def run_checkpoint(path, items, out_dir):
     report["decoding"] = "greedy, 80 new tokens, repetition penalty 1.2, prompt 'User: {q}\\nAidal:'"
     report["prompts_over_context"] = {lang: sum(r["truncated"] for r in rows if r["lang"] == lang)
                                       for lang in bt.LANGS}
-    out_dir.mkdir(parents=True, exist_ok=True)
-    with open(out_dir / "replies.jsonl", "w", encoding="utf-8") as f:
-        for r in rows:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
     (out_dir / "taught.json").write_text(json.dumps(taught, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report
