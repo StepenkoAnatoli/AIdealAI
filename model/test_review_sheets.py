@@ -278,16 +278,23 @@ class LanguageSheetTests(unittest.TestCase):
 
     def test_an_invisible_reviewer_is_not_a_name(self):
         key = next(r["key"] for r in review._rows() if r["he"].strip())
-        for name in ("\u200b", "\u200e\u200f", "\ufeff", "\u00a0", "\u2060 \u200b", "--", "\u200bA"[:1]):
+        for name in ("\u200b", "\u200e\u200f", "\ufeff", "\u00a0", "\u2060 \u200b", "--", "\u200bA"[:1],
+                     "\u3164", "\u115f", "\u1160", "\uffa0", "\u2800", "\u3164\u200b\u3164"):
             review.split(self.tmp)
             self.fill("en", key, status="approved", reviewer=name, date="2026-12-22")
             self.fill("he", key, status="approved", reviewer=name, date="2026-12-22")
             self.assertTrue(review.merge(self.tmp, self.sheet), repr(name))
             self.assertFalse(review.approved_for_training([key], self.sheet), repr(name))
         rows = review.read_sheet(self.sheet)  # the merged record is held to the same rule
-        rows[0].update(status="needs_change", reviewer="\u200b", date="2026-12-22", notes="x")
+        rows[0].update(status="needs_change", reviewer="en: \u3164; he: \u3164", date="2026-12-22", notes="x")
         write(self.sheet, rows, review.COLUMNS)
         self.assertTrue(any("reviewer" in p for p in review.check(self.sheet)[0]))
+
+    def test_real_names_are_names(self):
+        for name in ("Alice", "J. Smith 2", "José Núñez", "אבי כהן", "Ø", "7"):
+            self.assertTrue(review._named(name), name)
+        for name in ("\u3164", "\u115f\u1160", "\uffa0", "\u2800", "", "  ", "\u3164A"[:1]):
+            self.assertFalse(review._named(name), repr(name))
 
     def test_placeholder_descriptions_follow_their_template(self):
         rows = self.rows("en")

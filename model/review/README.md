@@ -50,7 +50,7 @@ approve its current text with a named reviewer and a real date (YYYY-MM-DD),
 and `templates.csv` holds exactly what `merge` writes from them. A CSV file
 cannot prove which program wrote it; who approved what is recorded by the
 language sheets' Git history. A reviewer name is self-declared, not
-authenticated; it must contain a visible letter or digit. A
+authenticated; it must contain a Latin or Hebrew letter or a digit. A
 Hebrew review counts only against the English it was shown
 (`english_for_reference`); a returned sheet whose English differs is skipped.
 

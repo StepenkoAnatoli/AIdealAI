@@ -223,7 +223,8 @@ def check(path=SHEET):
         if _text_hash(r) != r["text_sha256"]:  # an approval covers the exported text only
             problems.append(f"{r['key']}: the en or he cell was edited in the sheet; put changes in "
                             "corrected_en or corrected_he and mark the row needs_change")
-        if status != "pending" and not (_named(r.get("reviewer")) and r.get("date", "").strip()):
+        names = [n.split(": ", 1)[-1] for n in (r.get("reviewer") or "").split("; ")]
+        if status != "pending" and not (all(map(_named, names)) and r.get("date", "").strip()):
             problems.append(f"{r['key']}: a {status} row needs a reviewer name and a date")
         if status == "needs_change" and not (r.get("corrected_en") or r.get("corrected_he") or r.get("notes")):
             problems.append(f"{r['key']}: needs_change without a correction or note")
@@ -286,10 +287,15 @@ def _describe(key, name):
 
 
 def _named(text):
-    """A reviewer name must have a letter or digit once invisible and formatting characters are taken out."""
+    """A reviewer name must contain a Latin or Hebrew letter or a digit. An allow-list, because some
+    characters Unicode counts as letters show nothing (Hangul fillers, U+3164); names are self-declared."""
     import unicodedata
-    visible = "".join(c for c in (text or "") if unicodedata.category(c)[0] not in ("C", "Z"))
-    return any(unicodedata.category(c)[0] in ("L", "N") for c in visible)
+    for c in unicodedata.normalize("NFKC", text or ""):
+        if c.isascii() and c.isalnum() or "\u05d0" <= c <= "\u05ea":
+            return True
+        if unicodedata.category(c).startswith(("L", "N")) and unicodedata.name(c, "").startswith("LATIN "):
+            return True
+    return False
 
 
 _POOLS = ("eval/aidal-business-eval-v1.jsonl", "eval/v2/strict-{lang}.jsonl", "eval/v2/freetext-{lang}.jsonl",
