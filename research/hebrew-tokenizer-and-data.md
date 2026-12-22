@@ -20,9 +20,11 @@ its vocabulary contains Hebrew pieces. Two routes:
 1. **A new bilingual tokenizer and a new pretraining run** (v9). Clean, and every
    later run inherits it. It costs a full pretraining run.
 2. **Extend the current vocabulary and continue training.** This is how DictaLM 2.0
-   adapted Mistral-7B: it added 1,000 Hebrew tokens and raised compression from 5.78
-   to 2.76 tokens per Hebrew word, then continued pretraining with embedding
-   distillation ([Shmidman et al., 2024](https://arxiv.org/abs/2407.07080)). For
+   adapted Mistral-7B: it added 1,000 Hebrew tokens and continued pretraining with
+   embedding distillation ([Shmidman et al., 2024](https://arxiv.org/abs/2407.07080)).
+   Its [model card](https://huggingface.co/dicta-il/dictalm2.0) reports compression
+   going from 5.78 to 2.76 tokens per Hebrew word (the paper gives 5.81 for Mistral's
+   original tokenizer). For
    Aidal it means keeping every existing piece id, appending Hebrew pieces,
    initialising their embeddings (for example from the byte pieces they replace) and
    continuing training on mixed data. It is cheaper, but riskier at 12.58M parameters
@@ -86,7 +88,7 @@ the real v9 corpus before deciding.
 | [Hebrew Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia) | not measured here | CC BY-SA and GFDL | Hold | Share-alike. Commercial use is allowed with attribution, but whether trained weights count as adapted material is unsettled. Decide with legal advice. |
 | [HeQ](https://huggingface.co/datasets/Etelis/HeQ_v1) | 30,147 questions | CC BY 4.0 | Evaluation; training after checking sources | The card says the passages come from Hebrew Wikipedia (share-alike) and Geektime. |
 | [OASST2](https://huggingface.co/datasets/OpenAssistant/oasst2) | **24 Hebrew messages** (counted in the ready file) | Apache 2.0 | Yes, but negligible | Already used by v7, English only. |
-| [Aya Dataset](https://huggingface.co/datasets/CohereLabs/aya_dataset) | **none**: 71 languages, no Hebrew (dataset statistics) | Apache 2.0 | — | |
+| [Aya Dataset](https://huggingface.co/datasets/CohereLabs/aya_dataset) | **none**: 65 languages on the card, 71 language values in the data, no Hebrew | Apache 2.0 | — | |
 | [Aya Collection](https://huggingface.co/datasets/CohereLabs/aya_collection_language_split) `hebrew` | machine-translated instruction data | Apache 2.0 | Hold | The card says the translations were made with NLLB 3.3B, whose model card licence is CC BY-NC 4.0. Settle whether outputs of a non-commercial model may train a commercial one before using it. |
 | [FLORES-200](https://huggingface.co/datasets/facebook/flores), [Belebele](https://huggingface.co/datasets/facebook/belebele) | parallel and reading-comprehension test sets | CC BY-SA 4.0 | **Evaluation only** | Standard multilingual tests; FLORES is gated. |
 | CulturaX, OSCAR-2301 | Hebrew subsets | gated cards | Not checked | Access requires accepting terms. Not reviewed. |

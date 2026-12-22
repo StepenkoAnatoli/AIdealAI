@@ -21,6 +21,7 @@ import csv
 import json
 import random
 import re
+import secrets
 import sys
 from pathlib import Path
 
@@ -117,8 +118,13 @@ def generate_replies(model, sp, generate, lang, path, max_new):
 DIMENSIONS = list(WEIGHTS)
 
 
-def sheet(lang, runs, out_dir, seed=2026):
-    """runs: {checkpoint name: replies path}. Writes sheet.csv and key.json."""
+def sheet(lang, runs, out_dir, seed=None):
+    """runs: {checkpoint name: replies path}. Writes sheet.csv and key.json.
+
+    The shuffle seed is random and kept only in key.json, so the order cannot
+    be replayed from the code to recover which checkpoint wrote a reply."""
+    if seed is None:
+        seed = secrets.randbits(64)
     cases = {c["id"]: c for c in load(lang)}
     rows = []
     for name, path in runs.items():
@@ -141,7 +147,8 @@ def sheet(lang, runs, out_dir, seed=2026):
             w.writerow([rid, r["id"], c["category"], c["prompt"], " | ".join(c["checks"]),
                         " | ".join(c["red_flags"]), r["reply"], " | ".join(r.get("flags", []))]
                        + [""] * (2 * len(DIMENSIONS)) + ["", ""])
-    (out_dir / "key.json").write_text(json.dumps({"lang": lang, "responses": key}, indent=2), encoding="utf-8")
+    (out_dir / "key.json").write_text(json.dumps({"lang": lang, "seed": seed, "responses": key}, indent=2),
+                                      encoding="utf-8")
     return len(rows)
 
 

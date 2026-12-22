@@ -63,7 +63,9 @@ From `model/build/rescore-YYYYMMDD/`, everything except weights:
 - `label-sample-en.csv`: 60 real strict replies for a person to label, to
   measure scorer error on real output
 
-Commit these to a new branch or attach them to PR #19 as the owner prefers.
+`model/build/` is ignored by Git, so add the results folder explicitly, for example
+`git add -f model/build/rescore-YYYYMMDD` (the weights are in `model/build/checkpoints/`, a
+different folder, and are not included), on a new branch or on PR #19 as the owner prefers.
 
 ## Reading the results
 

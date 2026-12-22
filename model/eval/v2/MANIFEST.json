@@ -3,8 +3,8 @@
   "files": {
     "freetext-en.jsonl": "5ccd7c0c3ad2c157b85fbaec24c5b43bb48e1bcc17251e74fd13663048454ae5",
     "freetext-he.jsonl": "5cad3713d91d7e6b4c0146d8f13b7d54a1f0089dd8a6e9a43ee25d79b89909fd",
-    "scorer-labels.jsonl": "2dc699b6c016f212672d3af0d4a5c64748d6eb2b9fd88d2df3ccf6c184045963",
-    "strict-en.jsonl": "613c0448a837c70a688f92d17adeb22c413de5d5430367092e680b7520b6ca6e",
-    "strict-he.jsonl": "4e59a5973f7f89b9d97fc2b1cae83bfc9221ccf2f9eb47a800295200e73899bc"
+    "scorer-labels.jsonl": "7a2f9eb098bbd417720982c80d520eaabd1e3882f3fe71e50d0e3d8f9ab4115c",
+    "strict-en.jsonl": "d767f0df0d7330e6ae522085190cfc4109826292dd462cb6307b65f2d83a8f2c",
+    "strict-he.jsonl": "bc1ad80bae41f18ef668839b9d787bd69b15b7765107a493f4ffb86bb639c36e"
   }
 }

@@ -100,10 +100,11 @@ and the Hebrew has not been reviewed by a native speaker, so they fall under
 the rule above against Claude-generated training additions and evaluation
 prompts. Consequences:
 
-- Training: `business_tasks.training_records()` raises an error unless called
-  with `allow_unreviewed=True`, which should only be passed after the owner
-  decides to allow these templates, or after replacing them with templates
-  written by the owner or a reviewer. No run has used them.
+- Training: no run has used them. The gate is
+  `template_review.approved_for_training()`, which a future builder must call with
+  the keys of every string it uses (see "Benchmark v2 text" below). The older
+  `allow_unreviewed=True` switch in `business_tasks.training_records()` belongs to
+  the frozen benchmark v1, cannot read the review sheet, and must not be used.
 - Evaluation: the frozen benchmark uses them. This is an exception the owner
   asked for in PR #19 and should confirm. Every template is listed for review
   in [eval/TEMPLATES-REVIEW.md](eval/TEMPLATES-REVIEW.md).

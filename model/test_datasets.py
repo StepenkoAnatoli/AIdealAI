@@ -78,18 +78,26 @@ class DatasetTests(unittest.TestCase):
             self.assertLessEqual(imports(HERE / name), allowed, name)
 
     def test_no_training_script_uses_unreviewed_benchmark_text(self):
-        """Claude-written templates stay out of training until approved in review/."""
+        """Claude-written templates stay out of training until approved in review/.
+
+        Every script that is not a benchmark, review or test module counts as a
+        possible training entry point, so a new v9.py is checked too. One may use
+        the text only if it calls template_review.approved_for_training."""
         unreviewed = {"business_templates", "business_tasks", "bench_v2_templates", "bench_v2_tasks",
                       "bench_v2_freetext_cases", "bench_v2_freetext", "bench_v2_labels"}
-        training = ["train.py", "v7.py", "v8.py", "v8b.py", "corpus_split.py", "build-instruction-data.py",
-                    "fetch-fineweb.py", "modal_v7.py", "modal_v8.py", "modal_v8b.py"]
-        for name in training:
-            self.assertFalse(unreviewed & imports(HERE / name), name)
-        for name in training + ["build-corpus.cjs"]:
-            text = (HERE / name).read_text(encoding="utf-8")
-            self.assertNotIn("allow_unreviewed", text, name)
-            self.assertNotIn("training_records", text, name)
-            self.assertNotIn("eval/v2", text, name)
+        benchmark_side = {"benchmark.py", "benchmark_v2.py", "template_review.py", "tokenizer_report.py",
+                          "audit_v8_benchmark.py"}
+        others = [p for p in sorted(HERE.glob("*.py")) + sorted(HERE.glob("*.cjs"))
+                  if p.name not in benchmark_side and not p.name.startswith(("test_", "bench_v2_", "business_"))]
+        self.assertIn("train.py", {p.name for p in others})
+        for path in others:
+            text = path.read_text(encoding="utf-8")
+            if "approved_for_training" in text:
+                continue
+            if path.suffix == ".py":
+                self.assertFalse(unreviewed & imports(path), path.name)
+            for marker in ("allow_unreviewed", "training_records", "eval/v2", "review/templates"):
+                self.assertNotIn(marker, text, path.name)
 
     def test_golden_set_has_no_duplicate_questions(self):
         golden = json.loads((ROOT / "general/golden.json").read_text(encoding="utf-8"))["questions"]

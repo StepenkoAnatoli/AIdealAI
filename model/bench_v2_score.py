@@ -27,9 +27,10 @@ def _num(x):
 
 
 def _plain(x):
-    """Decimal to int or float for tools.py, which accepts only those."""
-    if isinstance(x, Decimal):
-        return int(x) if x == x.to_integral_value() and "." not in str(x) else float(x)
+    """Decimal to int or float for tools.py, which accepts only those. A whole
+    number written as 22.0 becomes 22, as decisions accept it."""
+    if isinstance(x, Decimal):  # parse() has already refused absurd magnitudes
+        return int(x) if x == x.to_integral_value() else float(x)
     if isinstance(x, list):
         return [_plain(v) for v in x]
     if isinstance(x, dict):

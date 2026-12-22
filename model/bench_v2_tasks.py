@@ -3,7 +3,10 @@
 
 Numeric items are benchmark v1's frozen numeric questions (same facts, same
 held-out appliance trade, plus v1's "seen" car-trade questions), now with a
-format instruction and a JSON answer. Decision items are minimal pairs built
+format instruction and a JSON answer. The exception is capacity and
+capacity_break: in v1 a wrong method (pooling everyone's hours, or ignoring
+the break) often gives the right number, so v2 draws new facts with v1's own
+templates and keeps only facts where those mistakes give a different answer. Decision items are minimal pairs built
 from bench_v2_templates.py: a positive and a negative item that differ in
 one detail that flips the right decision. English and Hebrew are written to
 separate files and are never scored together.
@@ -42,23 +45,67 @@ def dumps(obj):
     return json.dumps(obj, ensure_ascii=False)
 
 
+REGENERATED = ("capacity", "capacity_break")
+CAPACITY_COUNTS = {"eval": 10, "seen": 4}  # per language, as in v1
+
+
+def wrong_methods(family, args, facts):
+    """Answers that the usual mistakes give, as Decimals."""
+    from decimal import Decimal as D
+    w, h, j = D(str(args["workers"])), D(str(args["hours_each"])), D(str(args["job_hours"]))
+    out = {(w * h) // j}  # pooling every worker's hours
+    if family == "capacity_break":
+        out.add(w * (D(facts["shift"]) // j))  # ignoring the break
+        out.add((w * D(facts["shift"])) // j)
+    return out
+
+
+def capacity_items():
+    """capacity and capacity_break items whose wrong methods give wrong answers."""
+    from decimal import Decimal as D
+    import business_tasks as bt
+    rng = random.Random(SEED + 1)
+    out = []
+    for split, n in CAPACITY_COUNTS.items():
+        families = REGENERATED if split == "eval" else ("capacity",)
+        for family in families:
+            seen, i = set(), 0
+            while i < n:
+                f = bt.sample(family, split, rng)
+                pair = [bt.render(family, f, lang, split, i) for lang in LANGS]
+                if any(x is None for x in pair) or pair[0]["q"] in seen:
+                    continue
+                gold = D(pair[0]["gold"])
+                if gold in wrong_methods(family, pair[0]["tool"]["args"], f):
+                    continue
+                seen.add(pair[0]["q"])
+                for x in pair:
+                    x["id"] = f"{split}:{family}:{x['lang']}:{i}"
+                    x["v2_facts"] = {"shift": f["shift"]} if family == "capacity_break" else {}
+                    out.append(x)
+                i += 1
+    return out
+
+
 def numeric_items():
-    """v1's numeric items in the v2 answer format."""
+    """v1's numeric items in the v2 answer format; capacity items regenerated."""
     out = []
     with open(V1_EVAL, encoding="utf-8") as f:
         v1 = [json.loads(line) for line in f]
-    for x in v1:
+    regenerated = capacity_items()
+    for x in [y for y in v1 if y["family"] not in REGENERATED] + regenerated:
         if x["family"] not in NUMERIC_UNITS:
             continue
         unit = NUMERIC_UNITS[x["family"]]
         n = x["id"].rsplit(":", 1)[1]
         fmt = T.NUMERIC_FORMAT[x["lang"]]
         reference = '{"answer": {"value": %s, "unit": %s}}' % (x["gold"], json.dumps(unit))
-        out.append({"id": f"v2:{x['split']}:{x['family']}:{x['lang']}:{n}", "v1_id": x["id"],
+        out.append({"id": f"v2:{x['split']}:{x['family']}:{x['lang']}:{n}",
+                    "v1_id": None if x["family"] in REGENERATED else x["id"],
                     "split": x["split"], "family": x["family"], "kind": "numeric", "lang": x["lang"],
                     "pair": None, "polarity": None, "q": x["q"], "prompt": prompt_text(x["q"], fmt),
                     "gold": {"value": x["gold"], "unit": unit}, "tool": x["tool"], "steps": x["steps"],
-                    "facts": {}, "reference": reference, "references": [reference, json.dumps(x["tool"])],
+                    "facts": x.get("v2_facts", {}), "reference": reference, "references": [reference, json.dumps(x["tool"])],
                     "shop": x["shop"], "customer": x["customer"], "source": PROVENANCE})
     return out
 

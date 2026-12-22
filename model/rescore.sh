@@ -54,15 +54,24 @@ python3 - "$OUT" "${names[@]}" <<'EOF'
 import json, sys
 from pathlib import Path
 out, names = Path(sys.argv[1]), sys.argv[2:]
+WRITTEN = ("duplicate_payment", "overdue_reminder", "insufficient_info", "safety")
 cell = lambda c: f"{c['passed']}/{c['total']}"
-print(f"\n{'run':10} {'lang':4} {'v2 numeric (held out)':>22} {'v2 decision pairs':>18} {'v2 numeric (seen)':>18} {'v1 held out':>12}")
+
+
+def v1_part(v1, lang, written):
+    groups = v1["eval"]["groups"]
+    keys = [k for k in groups if k.endswith("/" + lang) and (k.split("/")[0] in WRITTEN) == written]
+    return {"passed": sum(groups[k]["passed"] for k in keys), "total": sum(groups[k]["total"] for k in keys)}
+
+
+print(f"\n{'run':10} {'lang':4} {'v2 numeric':>11} {'v2 pairs':>9} {'v2 seen':>8} {'v1 numeric':>11} {'v1 written*':>12}")
 for name in names:
     v1 = json.loads((out / name / "v1.json").read_text())
     for lang in ("en", "he"):
         r = json.loads((out / name / "v2" / f"report-{lang}.json").read_text())["strict"]
-        v1_lang = v1["eval"]["by_language"][lang]
-        print(f"{name:10} {lang:4} {cell(r['eval']['numeric']):>22} {cell(r['eval']['decisions']['pairs']):>18} "
-              f"{cell(r['seen']['numeric']):>18} {cell(v1_lang):>12}")
-print("\nv1 and v2 are different benchmarks; do not compare their numbers. English and Hebrew are separate.")
+        print(f"{name:10} {lang:4} {cell(r['eval']['numeric']):>11} {cell(r['eval']['decisions']['pairs']):>9} "
+              f"{cell(r['seen']['numeric']):>8} {cell(v1_part(v1, lang, False)):>11} {cell(v1_part(v1, lang, True)):>12}")
+print("\nAll held out except 'v2 seen'. *v1 written is a phrase screen (11% false acceptance on fresh replies),"
+      "\nnot a score. v1 and v2 are different benchmarks; English and Hebrew are separate.")
 EOF
 echo "results in $OUT (no weights there); grading sheets in $OUT/grading-en and $OUT/grading-he"

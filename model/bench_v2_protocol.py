@@ -67,10 +67,28 @@ def _no_constants(name):
     raise ReplyError("malformed", f"{name} is not a number")
 
 
+MAX_DIGITS = 15
+
+
+def _decimal(text):
+    """Numbers stay exact; absurd magnitudes are refused before any arithmetic,
+    so a reply like 1e999999999 cannot stall the scorer."""
+    d = Decimal(text)
+    if d and abs(d.adjusted()) > MAX_DIGITS:
+        raise ReplyError("schema", "number out of range")
+    return d
+
+
+def _integer(text):
+    if len(text.lstrip("-")) > MAX_DIGITS:
+        raise ReplyError("schema", "number out of range")
+    return int(text)
+
+
 def loads(text):
     """Strict JSON: one object, no duplicate keys, Decimal numbers."""
     try:
-        return json.loads(text, object_pairs_hook=_no_duplicates, parse_float=Decimal,
+        return json.loads(text, object_pairs_hook=_no_duplicates, parse_float=_decimal, parse_int=_integer,
                           parse_constant=_no_constants)
     except ReplyError:
         raise
@@ -93,10 +111,11 @@ def _check_field(name, kind, value):
     elif kind in ("count", "number"):
         if not is_number(value) or value < 0:
             raise ReplyError("schema", f"{name} must be a number of at least 0")
-        if kind == "count" and value != int(value):
+        if kind == "count" and isinstance(value, Decimal) and value != value.to_integral_value():
             raise ReplyError("schema", f"{name} must be a whole number")
     elif kind == "invoice":
-        if value is not None and (not is_number(value) or value != int(value) or value <= 0):
+        if value is not None and (not is_number(value) or value <= 0 or
+                                  (isinstance(value, Decimal) and value != value.to_integral_value())):
             raise ReplyError("schema", f"{name} must be an invoice number or null")
     elif kind[0] == "enum":
         if not isinstance(value, str) or value not in kind[1]:

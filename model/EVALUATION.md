@@ -25,8 +25,13 @@ Hashes are in `eval/v2/MANIFEST.json`; every report also records the hashes of t
 scoring and decoding code, the checkpoint and the tokenizer.
 
 **Strict track.** The numeric items are v1's held-out and seen questions, with an
-instruction to reply in JSON. The decision items are new **minimal pairs**: two
-questions identical except for one detail that flips the right decision.
+instruction to reply in JSON, except the capacity items. In v1, in each language, 6 of
+the 10 held-out "capacity with a break" items could be answered by ignoring the
+break, and 2 of the 14 capacity items by pooling hours across workers. v2 draws new facts for those two
+families with v1's own held-out templates and keeps only facts where both wrong
+methods give a wrong answer (24 items per language). The decision items are new
+**minimal pairs**: two questions identical except for one detail that flips the
+right decision.
 
 | Family | Positive | Negative |
 | --- | --- | --- |
@@ -46,7 +51,10 @@ Rules ([bench_v2_protocol.py](bench_v2_protocol.py),
   "not a duplicate" with a refund, "can answer" while asking for more, or a reminder
   for an invoice that is not overdue.
 - A tool call passes only with the item's own tool and the item's own arguments,
-  or with `calculate` on numbers from the question.
+  or with `calculate` on numbers from the question, the item's correct intermediate
+  steps or the constants 18, 0.18, 1.18 and 100.
+- Numbers beyond 15 digits or exponents are refused before any arithmetic. Whole
+  numbers may be written as 12.0, in decisions and in tool calls alike.
 
 `python model/benchmark_v2.py null-check` scores 11 kinds of no-skill reply,
 including constant decisions, the pair partner's answer and random valid
@@ -59,7 +67,7 @@ correct, incorrect, ambiguous or contradictory; only correct should pass):
 
 | Labelled set | Rows | False acceptance | False rejection |
 | --- | ---: | --- | --- |
-| v2 strict, constructed variants of the reference replies | 3,032 | 0/2,468 | 0/564 |
+| v2 strict, constructed variants of the reference replies | 3,034 | 0/2,468 | 0/566 |
 | v1 text rules, fresh hand-written replies (held out from v1's tuning) | 84 | 6/55 = 11% (95% CI 5–22%) | 3/29 = 10% (95% CI 4–26%) |
 | v1 text rules, the replies v1 was tuned on | 68 | 0/43 | 0/25 |
 
@@ -98,7 +106,7 @@ python model/benchmark_v2.py score REPLIES.jsonl --lang en      # saved strict r
 - **Hebrew results measure the tokenizer.** With an English-only stand-in
   tokenizer, only 14 of the 180 Hebrew strict items fit the 256-token context with
   their reference reply (`research/hebrew-tokenizer-and-data.md`). With the same
-  stand-in, every English item fits, the longest with 7 tokens to spare, but some
+  stand-in, every English item fits, the longest with 12 tokens to spare, but some
   leave less than a full 80-token reply. Each run records the prompt length per item.
 - **Decision choices cover the appliance trade only.** Safety advice is
   simplified to a few actions and contacts, chosen to be clearly right for each
@@ -198,6 +206,10 @@ checkpoint and tokenizer SHA-256.
   `python model/tokenizer_report.py run-folder/tokenizer.model`.
 - No current checkpoint knows the `jobs_capacity` tool, and v8-A never saw
   tool calls, so they can only pass capacity items in text.
+- Some capacity items can be passed with the wrong method (found after the
+  freeze, kept for reproducibility): in each language, 6 of the 10 "capacity with
+  a break" items give the right answer when the break is ignored, and 2 of the 14
+  capacity items when hours are pooled across workers. v2 replaces them.
 - Text answers must write numbers in digits. Working that uses a number the
   item does not list fails even when correct; listed steps are the quote's
   parts, labour, subtotal and VAT, VAT back-calculation's VAT amount, and for

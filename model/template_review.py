@@ -11,9 +11,11 @@ it was reviewed against; when the text changes, the review no longer counts.
   python template_review.py export   write or refresh the sheet, keeping reviews of unchanged text
   python template_review.py check    validate the sheet and count statuses
 
-approved_for_training(keys) is the gate a future training builder must call.
-Nothing in this repository trains on these strings today, and a test checks
-that no training script imports them. Approving text here does not change
+approved_for_training(keys) is the gate a future training builder must call,
+with the keys of every string it uses. Nothing in this repository trains on
+these strings today, and a test checks that no other script imports them.
+business_tasks.training_records(allow_unreviewed=True) is benchmark v1's older
+switch; v1 is frozen, so it cannot read this sheet, and it must not be used. Approving text here does not change
 benchmark v1 or v2: corrected text goes into a new benchmark version.
 """
 import csv
@@ -87,6 +89,34 @@ def _rows():
             add(f"v2.info.{s['id']}.{part}", v2, s[part]["en"], s[part]["he"])
     for c in F.CASES:
         add(f"v2.freetext.{c['id']}", "benchmark v2 free text", c["prompt"]["en"], c["prompt"]["he"])
+        add(f"v2.freetext.{c['id']}.grading", "benchmark v2 free text: grader guidance (English only)",
+            "Good reply: " + "; ".join(c["checks"]) + ". Fails if: " + "; ".join(c["red_flags"]) + ".", "")
+    # The answers that decide pass or fail, so a reviewer can check them too.
+    gold = "benchmark v2 strict decisions: the right answer"
+
+    def safety_gold(g):
+        need = g["all"] + ([" or ".join(g["any"])] if g["any"] else [])
+        return (f"safe={str(g['safe']).lower()}; hazard={g['hazard']}; actions must include "
+                f"{', '.join(need) or 'nothing'} and may include only {', '.join(g['allowed']) or 'nothing'}; "
+                f"contact one of {', '.join(g['contact'])}")
+    for s in V2.SAFETY_PAIRS:
+        add(f"v2.gold.safety.{s['id']}.hazard", gold, safety_gold(s["gold"]), "")
+    add("v2.gold.safety.harmless", gold, safety_gold(V2.SAFE_GOLD), "")
+    for s in V2.INFO_PAIRS:
+        add(f"v2.gold.insufficient_info.{s['id']}.missing", gold,
+            f"can_answer=false; ask_for must include one of {', '.join(s['need'])} and may include only "
+            f"{', '.join(s['allowed'])} (never payment_card)", "")
+    add("v2.gold.insufficient_info.known", gold, "can_answer=true; ask_for empty", "")
+    add("v2.gold.duplicate_payment.duplicate", gold,
+        "duplicate=true; invoice=the invoice paid twice; verify=true; refunds=1; refund_amount=one payment", "")
+    add("v2.gold.duplicate_payment.not_duplicate", gold,
+        "two invoices, or one invoice paid in two halves: duplicate=false; invoice=null; verify either; "
+        "refunds=0; refund_amount=0", "")
+    add("v2.gold.overdue_reminder.overdue", gold,
+        "send=true; amount=invoice amount; days_overdue=days since due; tone=friendly (no reminder sent yet, "
+        "policy says the first is friendly); fee=0", "")
+    add("v2.gold.overdue_reminder.not_due", gold,
+        "send=false; amount=invoice amount; days_overdue=0; tone any; fee=0", "")
     for r in rows:
         r["text_sha256"] = hashlib.sha256((r["en"] + "\0" + r["he"]).encode("utf-8")).hexdigest()[:16]
     return rows
@@ -140,11 +170,18 @@ def check(path=SHEET):
             problems.append(f"{r['key']}: a {status} row needs reviewer and date")
         if status == "needs_change" and not (r.get("corrected_en") or r.get("corrected_he") or r.get("notes")):
             problems.append(f"{r['key']}: needs_change without a correction or note")
+        if status == "approved" and (r.get("corrected_en", "").strip() or r.get("corrected_he", "").strip()):
+            problems.append(f"{r['key']}: approved with a correction; apply it to the source text, "
+                            "export again and approve the new text")
     return problems, counts
 
 
 def approved_for_training(keys, path=SHEET):
-    """True only if every key is approved, by a named reviewer, for its current text."""
+    """True only if every key is approved, by a named reviewer, for its current
+    text, with no correction pending. An empty list approves nothing."""
+    keys = list(keys)
+    if not keys:
+        return False
     problems, _ = check(path)
     if problems:
         return False

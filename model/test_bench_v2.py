@@ -142,9 +142,12 @@ class ScoringTests(unittest.TestCase):
         v1 = {json.loads(line)["id"]: json.loads(line) for line in
               (HERE / "eval/aidal-business-eval-v1.jsonl").read_text(encoding="utf-8").splitlines()}
         for x in items("en") + items("he"):
-            if x["kind"] == "numeric":
+            if x["kind"] == "numeric" and x["family"] not in tasks.REGENERATED:
                 self.assertEqual(v1[x["v1_id"]]["q"], x["q"])
                 self.assertEqual(v1[x["v1_id"]]["split"], x["split"])
+            elif x["kind"] == "numeric":  # new facts with v1's templates; see bench_v2_tasks
+                self.assertIsNone(x["v1_id"])
+                self.assertEqual({y["split"] for y in v1.values() if y["q"] == x["q"]} - {x["split"]}, set(), x["id"])
 
 
 def tasks_numbers(text):
