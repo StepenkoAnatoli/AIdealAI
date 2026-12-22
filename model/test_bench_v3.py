@@ -215,7 +215,7 @@ class LabelTests(unittest.TestCase):
         import bench_v3_labels as labels
         r = labels.measure(labels.load())["v3_constructed"]
         self.assertEqual((r["rows"], r["false_acceptance"]["count"], r["false_rejection"]["count"]),
-                         (5132, "0/2750", "0/2382"))
+                         (4528, "0/2556", "0/1972"))
 
 
 if __name__ == "__main__":
@@ -301,3 +301,49 @@ class AdversarialReviewTests(unittest.TestCase):
         b = first("balance", "credit")
         self.assertTrue(score(b, '{"answer": {"value": %s000000, "unit": "ILS"}}' % (
             b["gold"]["value"] + ("" if "." in b["gold"]["value"] else ".")))[0])
+
+
+class AdversarialRoundThreeTests(unittest.TestCase):
+    """Blind adversarial review, round 3 (2026-12-22)."""
+
+    def test_the_answer_cannot_be_carried_through_a_scaling(self):
+        x = first("instalments", "deposit", role="base")
+        g = Decimal(x["gold"]["value"])
+        self.assertFalse(score(x, calc(g / 118, 118, "*"))[0])
+        self.assertFalse(score(x, calc(g * 100, 100, "/"))[0])
+
+    def test_scalings_must_fit_what_a_quantity_is(self):
+        q = first("quote", "discount")
+        lp = value(q, "labour_paid")
+        call = {"tool": "quote_total", "args": {"parts": [float(value(q, "parts"))], "labour_hours": float(lp / 100),
+                                                "labour_rate": 100, "vat_rate": 0.18}}
+        self.assertFalse(score(q, json.dumps(call))[0])  # hours as money / 100
+        c = first("capacity", "absent", role="base")
+        w, per = value(c, "workers"), value(c, "per")
+        self.assertFalse(score(c, calc(tasks.fmt(w / 18), tasks.fmt(per * 18), "*"))[0])  # workers / 18
+
+    def test_tool_arguments_take_quantities_of_their_kind(self):
+        q = first("quote", "callout", role="base")
+        call = {"tool": "quote_total", "args": {"parts": [float(value(q, "parts"))], "labour_hours": float(value(q, "rate")),
+                                                "labour_rate": float(value(q, "hours")), "vat_rate": 0.18}}
+        self.assertFalse(score(q, json.dumps(call))[0])  # hours and rate swapped
+
+    def test_full_capacity_minus_the_absent_technicians_jobs(self):
+        c = first("capacity", "absent")
+        self.assertTrue(score(c, calc(value(c, "workers") * value(c, "per"), value(c, "per"), "-"))[0])
+
+    def test_counts_are_whole_numbers_at_the_random_points(self):
+        c = first("capacity", "absent")
+        task = M.Task(c)
+        workers = next(vec for name, vec in task.atomic[value(c, "workers")] if name == "workers")
+        self.assertTrue(all(v.denominator == 1 for v in workers))
+
+
+class MinutesTests(unittest.TestCase):
+    def test_both_times_in_minutes_is_the_same_calculation(self):
+        c = first("capacity", "pairs", role="base")
+        a = c["tool"]["args"]
+        call = dict(a, hours_each=a["hours_each"] * 60, job_hours=a["job_hours"] * 60)
+        self.assertTrue(score(c, json.dumps({"tool": "jobs_capacity", "args": call}))[0])
+        mixed = dict(a, hours_each=a["hours_each"] * 60)
+        self.assertFalse(score(c, json.dumps({"tool": "jobs_capacity", "args": mixed}))[0])

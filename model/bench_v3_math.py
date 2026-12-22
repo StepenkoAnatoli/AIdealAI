@@ -29,8 +29,14 @@ A number in the call may stand for (its "readings"):
   (each item lists them in math.quantities: the shortfall before stock set
   aside, the payment before VAT, the subtotal before a call-out fee...), or a
   constant used in such tasks (18, 0.18, 1.18, 100, 118, 60);
-- one of those multiplied or divided by a constant, such as subtotal * 118 or
-  price / 1.18.
+- one of those multiplied or divided by a constant that fits what it is
+  (SCALINGS): money by the VAT factors, 100 or 118; minutes by 60; a
+  percentage by 100; hours by 60 (to minutes); never a count. So subtotal * 118 or price / 1.18,
+  but not workers / 18 or hours * 1.18.
+The answer itself, or a quantity that is the same function as the answer, is
+never a reading: a call must compute the answer, not carry it (10 * 118 where
+10 is "each payment / 118"). Tool arguments take only readings of their kind
+(TOOL_KINDS): labour_hours takes hours, need and have take counts.
 Nothing else. Free combinations of two quantities are not readings: they let
 contrived pieces cancel (need - reserved with available - reserved), as the
 blind adversarial review showed. A number that equals a quantity or a constant
@@ -46,6 +52,19 @@ from fractions import Fraction
 
 SAMPLES = 8
 CONSTANTS = ("18", "0.18", "1.18", "100", "118", "60")
+# (kind, operator) -> constants that may scale a quantity of that kind, and the kind of the result
+SCALINGS = {("money", "*"): ("1.18", "0.18", "118", "100", "18"), ("money", "/"): ("1.18", "118", "100"),
+            ("rate", "*"): ("1.18", "0.18", "118", "100", "18"), ("rate", "/"): ("1.18", "118", "100"),
+            ("minutes", "/"): ("60",), ("hours", "*"): ("60",), ("percent", "/"): ("100",)}
+SCALED_KIND = {("money", "*"): "money", ("money", "/"): "money", ("rate", "*"): "rate", ("rate", "/"): "rate",
+               ("minutes", "/"): "hours", ("hours", "*"): "minutes", ("percent", "/"): "factor"}
+CONSTANT_KIND = {"0.18": "factor", "1.18": "factor"}  # the others are plain numbers
+TOOL_KINDS = {"quote_total": {"parts": {"money"}, "labour_hours": {"hours"}, "labour_rate": {"rate"},
+                              "vat_rate": {"factor"}},
+              "gross_profit": {"price": {"money"}, "cost": {"money"}},
+              "order_needed": {"need": {"count"}, "have": {"count"}},
+              "jobs_capacity": {"workers": {"count"}, "hours_each": {"hours", "minutes"},
+                                "job_hours": {"hours", "minutes"}}}  # both in hours or both in minutes
 _OPS = ("+", "-", "*", "/")
 
 
@@ -122,8 +141,10 @@ def _points(item):
         if tries > 5000:
             raise RuntimeError(f"{item['id']}: cannot sample its region")
         den = rng.choice((7, 11, 13, 17, 19, 23))
-        env = {k: Fraction(rng.randint(int(v * den / 2), int(v * den * 3 / 2) + 1), den) if v > 0 else v
-               for k, v in base.items()}
+        kinds = item["math"].get("kinds", {})
+        env = {k: (Fraction(rng.randint(max(1, int(v / 2)), int(v * 3 / 2) + 1)) if kinds.get(k) == "count"
+                   else Fraction(rng.randint(int(v * den / 2), int(v * den * 3 / 2) + 1), den)) if v > 0 else v
+               for k, v in base.items()}  # counts stay whole numbers, so floor(count) = count
         seed = f"{item['id']}#{len(points)}"
         if all((evaluate(c, _with_quantities(item, env, seed), seed) or 0) > 0 for c in item["math"]["region"]):
             points.append((env, seed))
@@ -137,12 +158,12 @@ def _with_quantities(item, env, seed):
     return env
 
 
-def combinations(atoms, consts):
-    """Pairs a reading may combine: a quantity and a constant, in either order
-    (for * and / only)."""
-    for x, c in itertools.product(atoms.items(), consts.items()):
-        yield x, c
-        yield c, x
+def combinations(atoms, consts, kinds):
+    """(quantity, operator, constant) for the scalings that fit each quantity's kind."""
+    for (x, vx), (c, vc) in itertools.product(atoms.items(), consts.items()):
+        for op in ("*", "/"):
+            if c in SCALINGS.get((kinds[x], op), ()):
+                yield (x, vx), op, (c, vc)
 
 
 class Task:
@@ -160,6 +181,9 @@ class Task:
             if gold.startswith("max(0,") and gold.endswith(")") else None
         names = list(item["math"]["facts"]) + [name for name, _ in item["math"]["quantities"]]
         atoms = {n: tuple(e[n] for e in envs) for n in names}
+        atoms = {n: v for n, v in atoms.items() if v != self.gold}  # the answer is never a reading
+        kinds = item["math"]["kinds"]
+        self.kind = {**{n: kinds[n] for n in atoms}, **{c: CONSTANT_KIND.get(c, "number") for c in CONSTANTS}}
         consts = {c: tuple(frac(c) for _ in envs) for c in CONSTANTS}
         self.atomic, self.derived = {}, {}  # true value -> list of (description, vector)
 
@@ -168,9 +192,10 @@ class Task:
                 table.setdefault(vec[0], []).append((desc, vec))
         for n, v in itertools.chain(atoms.items(), consts.items()):
             add(self.atomic, n, v)
-        for (x, vx), (y, vy) in combinations(atoms, consts):
-            for op in (_OPS if x in atoms and y in atoms else ("*", "/")):
-                add(self.derived, f"({x} {op} {y})", tuple(_apply(op, a, b) for a, b in zip(vx, vy)))
+        for (x, vx), op, (c, vc) in combinations(atoms, consts, kinds):
+            desc = f"({x} {op} {c})"
+            self.kind[desc] = SCALED_KIND[(kinds[x], op)]
+            add(self.derived, desc, tuple(_apply(op, a, b) for a, b in zip(vx, vc)))
 
     def readings(self, value):
         """The task quantities a number in a call can stand for: itself if it is a
@@ -182,11 +207,15 @@ class Task:
         """A reading of the call's numbers under which it computes the gold
         function, or None."""
         names = TOOL_ARGS[tool]
+        want = TOOL_KINDS.get(tool, {})
         options = []
+
+        def typed(name, readings):
+            return [r for r in readings if name not in want or self.kind[r[0]] in want[name]]
         for name in names:
             v = args[name]
             if isinstance(v, list):  # quote_total parts: one reading per price, summed
-                per = [self.readings(p) for p in v]
+                per = [typed(name, self.readings(p)) for p in v]
                 options.append([("+".join(d for d, _ in combo),
                                  tuple(sum(xs) if None not in xs else None
                                        for xs in zip(*(vec for _, vec in combo))))
@@ -194,7 +223,7 @@ class Task:
             elif name == "op":
                 options.append([(v, v)])
             else:
-                options.append(self.readings(v))
+                options.append(typed(name, self.readings(v)))
         for combo in itertools.product(*options):
             vecs = [vec for n, (_, vec) in zip(names, combo) if n != "op"]
             if len(set(vecs)) != len(vecs):  # two numbers that are the same function

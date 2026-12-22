@@ -186,7 +186,8 @@ def _capacity(vtype):
             return dict(fill=base, facts=base, quantities=[("teams", "floor(workers / 2)")] + per, gold="teams * per",
                         region=[], tool=("jobs_capacity", {"workers": "teams", "hours_each": "hours", "job_hours": "job"}))
         if vtype == "absent":
-            return dict(fill=base, facts=base, quantities=[("present", "workers - 1")] + per, gold="present * per",
+            return dict(fill=base, facts=base, quantities=[("present", "workers - 1")] + per
+                        + [("full_capacity", "workers * per")], gold="present * per",
                         region=["workers - 1"],
                         tool=("jobs_capacity", {"workers": "present", "hours_each": "hours", "job_hours": "job"}))
         facts = dict(base, booked=f["booked"])  # booked
@@ -271,6 +272,26 @@ def _instalments(vtype):
     return sample, build
 
 
+# What each quantity is, per family: it decides which constants may scale it and
+# which tool arguments it may fill (bench_v3_math.SCALINGS, TOOL_KINDS).
+_KINDS = {
+    "inventory": dict.fromkeys(["have", "need", "reserved", "incoming", "jobs", "per", "available", "stock",
+                                "shortfall_before", "need_after_delivery", "surplus", "total"], "count"),
+    "balance": dict.fromkeys(["invoice", "paid", "paid2", "credit", "owed_before", "invoice_after_credit",
+                              "overpaid_by", "paid_total", "owed_after_first", "with_vat", "owed_before_vat"], "money"),
+    "profit": {**dict.fromkeys(["price", "cost", "cost2", "refund", "net", "vat_in_price", "profit_with_vat", "costs",
+                                "profit_before_labour", "charged", "discount_amount", "profit_before_discount", "kept",
+                                "profit_before_refund"], "money"), "discount": "percent"},
+    "capacity": {**dict.fromkeys(["workers", "booked", "per", "teams", "present", "total", "full_capacity"], "count"),
+                 **dict.fromkeys(["hours", "job", "used", "all_used", "left"], "hours"), "minutes": "minutes"},
+    "quote": {**dict.fromkeys(["parts", "fee", "deposit", "labour", "subtotal", "labour_paid", "labour_discount",
+                               "subtotal_before_discount", "subtotal_before_fee", "labour_vat", "subtotal_all", "total"],
+                              "money"), "hours": "hours", "rate": "rate", "rate_paid": "rate", "discount": "percent"},
+    "instalments": {**dict.fromkeys(["total", "deposit", "fee", "each", "paid", "rest", "with_vat", "each_net", "due",
+                                     "fee_each"], "money"), **dict.fromkeys(["months", "made", "payments_left"], "count")},
+}
+
+
 FAMILIES = {"inventory": _inventory, "balance": _balance, "profit": _profit, "capacity": _capacity,
             "quote": _quote, "instalments": _instalments}
 
@@ -319,7 +340,8 @@ def _item(family, vtype, n, role, lang, comp, names, distract):
             "q": q, "prompt": q + " " + T.NUMERIC_FORMAT[lang],
             "math": {"facts": {k: fmt(v) for k, v in comp["facts"].items()},
                      "quantities": [list(q) for q in comp["quantities"]], "gold": comp["gold"],
-                     "region": comp["region"]},
+                     "region": comp["region"],
+                     "kinds": {k: _KINDS[family][k] for k in list(comp["facts"]) + [n for n, _ in comp["quantities"]]}},
             "shop": names[lang]["shop"], "customer": names[lang]["customer"], "source": PROVENANCE}
     env = {k: Fraction(v) for k, v in comp["facts"].items()}
     for name, expr in comp["quantities"]:

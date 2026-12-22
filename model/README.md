@@ -371,9 +371,16 @@ and v1 and v2 are frozen for reproducibility. Details in
   checked exactly at random points. Equivalent forms pass (subtotal × 118 ÷
   100); a lucky result, a distractor, a contrived reading or an ignored break
   fails.
-- **Scorer error, on 5,132 replies labelled independently** (by re-running each
-  call on fresh facts for the same question): 0 of 2,750 that should fail
-  accepted, 0 of 2,382 correct ones rejected.
+- **Scorer error, on 4,528 replies labelled independently** (by re-running each
+  call on fresh facts for the same question): 0 of 2,556 that should fail
+  accepted, 0 of 1,972 correct ones rejected.
+- **Blind adversarial review:** an agent without access to the scorer wrote
+  2,038 cases in its third round. On the 1,337 clear-cut ones for unchanged
+  items, the scorer rejected no correct reply (0/356). It accepted 8 of 981
+  that the reviewer labelled wrong, all one natural route I had left off the
+  reviewer's list.
+- **A parser written from the templates still scores every pair** (48/48), so
+  the templates must stay out of training (they do, behind the review gate).
 
 ## Benchmark v2 (2026-12-22, frozen)
 

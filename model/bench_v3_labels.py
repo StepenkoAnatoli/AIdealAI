@@ -136,21 +136,18 @@ def correct_method(item, tool, args):
     return all(_run(tool, args, env) == gold for env, gold in fresh)
 
 
-def _readings(atoms, consts, noise):
+def _readings(atoms, consts, noise, kinds):
     """Every reading a number may have (the SPEC's rule, as in bench_v3_math), with
-    its value; distractors count as plain numbers only. A value that is itself a
-    quantity, constant or distractor is read only as that (the natural reading)."""
+    its value and kind; distractors count as plain numbers only. A value that is
+    itself a quantity, constant or distractor is read only as that."""
     plain = {**atoms, **consts, **noise}
-    out = dict(plain)
+    out = {k: (v, kinds.get(k) or M.CONSTANT_KIND.get(k, "number")) for k, v in plain.items()}
     taken = set(plain.values())
-    for (x, vx), (y, vy) in M.combinations(atoms, consts):
-        for op in ("+-*/" if x in atoms and y in atoms else "*/"):
-            if op == "/" and vy == 0:
-                continue
-            v = {"+": vx + vy, "-": vx - vy, "*": vx * vy, "/": vx / vy if vy else 0}[op]
-            if v not in taken:
-                out[f"({x} {op} {y})"] = v
-    return {k: v for k, v in out.items() if _num(v) is not None}
+    for (x, vx), op, (c, vc) in M.combinations(atoms, consts, kinds):
+        v = vx * vc if op == "*" else vx / vc
+        if v not in taken:
+            out[f"({x} {op} {c})"] = (v, M.SCALED_KIND[(kinds[x], op)])
+    return {k: kv for k, kv in out.items() if _num(kv[0]) is not None}
 
 
 def _search(item):
@@ -163,7 +160,11 @@ def _search(item):
                       "gold": item["math"]["gold"]})
     consts = {c: Fraction(c) for c in CONSTS}
     noise = {d: Fraction(d) for d in item["distractors"]}
-    readings = _readings(env, consts, noise)
+    own = item["math"]["gold"].strip()
+    atoms = {k: v for k, v in env.items() if k != own}  # the answer is never a reading (SPEC)
+    readings = _readings(atoms, consts, noise, item["math"]["kinds"])
+    kind = {k: kv[1] for k, kv in readings.items()}
+    readings = {k: kv[0] for k, kv in readings.items()}
     by_value = collections.defaultdict(list)
     for name, v in readings.items():
         by_value[v].append(name)
@@ -175,11 +176,13 @@ def _search(item):
             for b in by_value.get(vb, []) if vb is not None else []:
                 concrete = {"a": _num(va), "b": _num(vb), "op": op}
                 groups[("calculate", json.dumps(concrete))].append({"a": a, "b": b, "op": op})
-    own = item["tool"]["tool"] if item["tool"] else None
-    if own and own != "calculate":
-        singles = list(env) + list(consts) + list(noise)
-        names = [n for n in tasks.M.TOOL_ARGS[own] if n != "vat_rate"]
-        for combo in itertools.product(singles, repeat=len(names)):
+    tool_name = item["tool"]["tool"] if item["tool"] else None
+    if tool_name and tool_name != "calculate":
+        names = [n for n in tasks.M.TOOL_ARGS[tool_name] if n != "vat_rate"]
+        want = M.TOOL_KINDS[tool_name]
+        pools = [[r for r in readings if kind[r] in want[n] or r in noise] for n in names]
+        own = tool_name
+        for combo in itertools.product(*pools):
             args = dict(zip(names, combo))
             if own == "quote_total":
                 args = {"parts": [args["parts"]], "labour_hours": args["labour_hours"],

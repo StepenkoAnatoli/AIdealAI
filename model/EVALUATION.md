@@ -74,10 +74,17 @@ eight random points near them. Three rules keep it strict:
     stock set aside, the payment before VAT, the subtotal before a call-out
     fee, all technician-hours used;
   - a constant (18, 0.18, 1.18, 100, 118, 60);
-  - one of those multiplied or divided by a constant.
+  - one of those multiplied or divided by a constant that fits what it is:
+    money by the VAT factors, 100 or 118; minutes by 60; hours by 60; a
+    percentage by 100; never a count.
 
-  So subtotal × 118 ÷ 100, parts × 1.18 + labour × 1.18, total × 100 ÷ 118,
-  shortfall + stock set aside, and all technician-hours ÷ job length all pass.
+  The answer itself is never a reading, so 10 × 118 with 10 as "each payment
+  ÷ 118" fails. Tool arguments take readings of their kind: hours for
+  `labour_hours`, counts for `need` and `workers`, both times in hours or both
+  in minutes for `jobs_capacity`. So subtotal × 118 ÷ 100, parts × 1.18 +
+  labour × 1.18, total × 100 ÷ 118, shortfall + stock set aside, full capacity
+  minus the absent technician's jobs, and all technician-hours ÷ job length all
+  pass.
   Free combinations of two quantities are not readings: they let contrived
   pieces cancel, such as `order_needed(need − reserved, available − reserved)`,
   which the blind review found.
@@ -100,7 +107,9 @@ eight random points near them. Three rules keep it strict:
 
 | Labelled set | Rows | False acceptance | False rejection |
 | --- | ---: | --- | --- |
-| Constructed, labelled by a metamorphic test | 5,132 | 0/2,750 (95% CI 0–0.1%) | 0/2,382 (95% CI 0–0.2%) |
+| Constructed, labelled by a metamorphic test | 4,528 | 0/2,556 (95% CI 0–0.2%) | 0/1,972 (95% CI 0–0.2%) |
+| Blind adversarial cases (round 3), clear-cut, on the 144 items unchanged since | 1,337 | 8/981 (see below) | 0/356 |
+| The same, borderline (the reviewer marked them as depending on how the SPEC is read) | 41 | 1/7 | 20/34 |
 
 **How the constructed rows are labelled.** The labels do not come from the
 scorer. Answer rows are labelled by rule. For tool calls, the labeler searches
@@ -110,7 +119,36 @@ from the same quantities on eight fresh sets of facts for the same question,
 and it counts as correct only if it gives the new answer every time. That test
 shares only the plain arithmetic evaluator with the scorer's identity check,
 plus the SPEC rule for what a number may stand for. So the table checks the
-scorer against the SPEC, not the SPEC itself; the blind review below does that.
+scorer against the SPEC, not the SPEC itself; the blind review does that.
+
+**Blind adversarial review.** An independent agent worked from a written SPEC,
+the questions with their answers, and `tools.py`, without seeing any scorer or
+generator code. It wrote cases (2,038 in round 3), labelled them by exact
+arithmetic, and searched each item for tool calls that reach the answer by a
+wrong route. Three rounds found real problems, all fixed with a failing test
+first:
+
+- Readings that let contrived pieces cancel, which led to named intermediates
+  instead of free combinations.
+- Meaningless constant scalings and wrong argument kinds.
+- The answer carried through a scaling.
+- A tool used outside its family.
+- No-break spaces around the object, and `0e400`.
+- Ambiguous wording: reserved stock, the break, VAT on costs, the refund.
+- Leaks: an answer equal to a stated number or a constant.
+- Grammar.
+
+What remains:
+- All 8 clear-cut false acceptances are one route: profit as if there were no
+  VAT, minus the VAT in the price. It is a named natural step in the scorer,
+  which I left out of the list I gave the reviewer. So it is a labelling
+  disagreement, not a scorer bug.
+- The borderline rejections are deliberate: hours and rate swapped, rounded
+  intermediates and odd scalings fail.
+- The borderline acceptance is 22 written with 16 digits, which is still
+  exactly 22.
+- Cases for the 48 items regenerated after round 3 were not re-run by the
+  reviewer. The constructed set covers them.
 
 **Run it** (CPU; [RESCORE.md](RESCORE.md) does all three existing checkpoints):
 
@@ -128,7 +166,8 @@ python model/bench_v3_labels.py sample REPLIES.jsonl --n 60 --out sheet.csv   # 
   fixed phrasing, numbers come in a fixed order, and the five distractor
   sentences are fixed. So a parser written from these templates scores every
   pair: the blind reviewer's `rule_template_keywords` scored 48 of 48 in both
-  languages. v3 measures reasoning only for a model that has not seen these
+  languages in all three rounds, and a rule that uses family keywords and the
+  number of numbers scored 31 to 32. v3 measures reasoning only for a model that has not seen these
   templates. They are kept out of training by the review gate
   (`template_review.approved_for_training`, enforced by `test_datasets.py`).
   More phrasings, or human-written paraphrases of each question, would make
@@ -136,10 +175,14 @@ python model/bench_v3_labels.py sample REPLIES.jsonl --n 60 --out sheet.csv   # 
 - **Clamped answers.** The two pairs where stock exceeds need, and the two
   where the customer overpaid, test whether a model clamps at 0. A model that
   always clamps answers both items correctly, as it should.
+- **Overpaid balances have no tool route.** Balances allow only `calculate`,
+  which cannot clamp, so only an answer reply can pass them. "Still owed" is 0
+  there; a reviewer noted that a negative balance is also a natural reading.
+- **The prompt does not name the tools.** As in v1 and v2, a model must know
+  them from training.
 - **Hebrew measures the tokenizer.** With the English-only stand-in tokenizer,
-  no Hebrew item fits the 256-token context with its reference reply (the
-  longest needs 670 tokens). Every English item fits, the longest with 16
-  tokens to spare.
+  no Hebrew item fits the 256-token context with its reference reply. Every
+  English item fits.
 - **All v3 text is Claude-written and its Hebrew unreviewed.** It is listed for
   review in `review/templates.csv`, with each variant type's formula.
 
