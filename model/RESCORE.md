@@ -78,8 +78,13 @@ git add -f model/build/rescore-YYYYMMDD ':(exclude)model/build/rescore-YYYYMMDD/
 ```
 
 If a download is cut off, the script stops and leaves only a `.part` file; run it
-again. The script refuses a results folder that already has files, so a re-run
-never reshuffles sheets that graders already hold: set `OUT` to a new folder.
+again with the same command. Once a run has written grading sheets, the script
+refuses that results folder, so a re-run never reshuffles sheets that graders
+already hold: set `OUT` to a new folder, and commit with that folder's name.
+Graders can save `sheet.csv` from Excel or Google Sheets; if a spreadsheet changed
+a reply's text, `unblind` names the rows and stops, and
+`unblind --allow-reply-changes` accepts them after you have compared them with the
+replies file. The reports hold only the number of free-text replies, not their flags.
 
 ## Reading the results
 

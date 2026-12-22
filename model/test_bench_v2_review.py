@@ -304,12 +304,12 @@ class UnblindMatchesTheKeyTests(unittest.TestCase):
         ft.sheet("en", self.runs, self.tmp / "one")
         ft.sheet("en", self.runs, self.tmp / "two")
         shutil.copy(self.tmp / "one" / "key.json", self.tmp / "two" / "key.json")  # the wrong key
-        with open(self.tmp / "two" / "sheet.csv", newline="", encoding="utf-8") as f:
+        with open(self.tmp / "two" / "sheet.csv", newline="", encoding="utf-8-sig") as f:
             rows = list(csv.DictReader(f))
         for r in rows:
             for d in ft.DIMENSIONS:
                 r[f"{d}_score"], r[f"{d}_evidence"] = "3", "seen in the reply"
-        with open(self.tmp / "two" / "sheet.csv", "w", newline="", encoding="utf-8") as f:
+        with open(self.tmp / "two" / "sheet.csv", "w", newline="", encoding="utf-8-sig") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
             w.writeheader()
             w.writerows(rows)
@@ -331,6 +331,11 @@ class GoldsFollowFromThePromptTests(unittest.TestCase):
         self.assertRegex(T.NUMERIC_FORMAT["en"], r'null \(')
 
 
+def _has_torch():
+    import importlib.util
+    return importlib.util.find_spec("torch") is not None and importlib.util.find_spec("sentencepiece") is not None
+
+
 class RescoreScriptTests(unittest.TestCase):
     """Second review, findings 5 and 8: downloads and results folders."""
 
@@ -344,22 +349,26 @@ class RescoreScriptTests(unittest.TestCase):
         r = subprocess.run(["bash", str(HERE / "rescore.sh")], env=env, capture_output=True, text=True, timeout=600)
         return tmp, r
 
+    @unittest.skipUnless(_has_torch(), "rescore.sh stops before downloading without torch")
     def test_an_interrupted_download_leaves_no_file(self):
-        tmp, r = self.run_script('printf partial > "$5"; exit 1\n', None)
+        tmp, r = self.run_script('echo called >> "$(dirname "$0")/calls"; printf partial > "$5"; exit 1\n', None)
         try:
             self.assertNotEqual(r.returncode, 0)
+            self.assertTrue((tmp / "bin" / "calls").exists(), r.stdout + r.stderr)  # the download was tried
             self.assertFalse((tmp / "ckpt" / "v8-b" / "aidal-best.pt").exists())
         finally:
             shutil.rmtree(tmp)
 
-    def test_an_existing_results_folder_is_refused(self):
+    def test_a_folder_with_grading_keys_is_refused(self):
         out = Path(tempfile.mkdtemp())
-        (out / "old.txt").write_text("x")
+        (out / "grading-en").mkdir()
+        (out / "grading-en" / "key.json").write_text("{}")
         tmp, r = self.run_script('echo called >> "$(dirname "$0")/calls"; exit 1\n', out)
         try:
             self.assertNotEqual(r.returncode, 0)
+            self.assertIn("grading keys", r.stdout + r.stderr)
             self.assertFalse((tmp / "bin" / "calls").exists())
-            self.assertEqual(sorted(p.name for p in out.iterdir()), ["old.txt"])
+            self.assertEqual(sorted(p.name for p in out.iterdir()), ["grading-en"])
         finally:
             shutil.rmtree(tmp)
             shutil.rmtree(out)
@@ -408,3 +417,120 @@ class DistinctCapacityFactsTests(unittest.TestCase):
                     args = [json.dumps(x["tool"]["args"], sort_keys=True) for x in tasks.load(lang)
                             if x["family"] == family and x["split"] == split]
                     self.assertEqual(len(args), len(set(args)), (lang, family, split))
+
+
+# ---------------------------------------------------------------------------
+# Third check (2026-12-22), of the second-review fixes.
+# ---------------------------------------------------------------------------
+
+class ExportKeepsCorrectionsTests(unittest.TestCase):
+    """Third check, finding 1: export must not turn an in-cell edit into an approval."""
+
+    def test_export_after_an_in_cell_edit_keeps_the_edit_and_drops_the_approval(self):
+        tmp = Path(tempfile.mkdtemp()) / "sheet.csv"
+        try:
+            review.export(tmp)
+            rows = review.read_sheet(tmp)
+            row = next(r for r in rows if r["he"])
+            edited = row["he"] + " (תוקן)"
+            row.update(he=edited, status="approved", reviewer="A. Reviewer", date="2026-12-30")
+            with open(tmp, "w", newline="", encoding="utf-8-sig") as f:
+                w = csv.DictWriter(f, fieldnames=review.COLUMNS)
+                w.writeheader()
+                w.writerows(rows)
+            review.export(tmp)
+            after = {r["key"]: r for r in review.read_sheet(tmp)}[row["key"]]
+            self.assertNotEqual(after["status"], "approved")
+            self.assertEqual(after["corrected_he"], edited)
+            self.assertFalse(review.approved_for_training([row["key"]], tmp))
+        finally:
+            shutil.rmtree(tmp.parent)
+
+
+class SpreadsheetSavedSheetTests(unittest.TestCase):
+    """Third check, finding 2: a sheet saved by a spreadsheet still unblinds."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        p = self.tmp / "a.jsonl"
+        p.write_text("".join(json.dumps({"id": c["id"], "reply": f"Total 731.60 ILS\nfor {c['id']}", "flags": []}) + "\n"
+                             for c in ft.load("he")), encoding="utf-8")
+        ft.sheet("he", {"a": p, "b": p}, self.tmp / "g")
+        sheet = self.tmp / "g" / "sheet.csv"
+        with open(sheet, newline="", encoding="utf-8-sig") as f:
+            self.rows = list(csv.DictReader(f))
+        for r in self.rows:
+            for d in ft.DIMENSIONS:
+                r[f"{d}_score"], r[f"{d}_evidence"] = "3", "seen in the reply"
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def save(self, rows):
+        with open(self.tmp / "g" / "sheet.csv", "w", newline="", encoding="utf-8-sig") as f:  # BOM, CRLF
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+
+    def test_the_sheet_is_written_with_a_bom_for_hebrew(self):
+        self.assertTrue((self.tmp / "g" / "sheet.csv").read_bytes().startswith(b"\xef\xbb\xbf"))
+
+    def test_a_bom_and_crlf_sheet_unblinds(self):
+        self.save(self.rows)
+        self.assertEqual(set(ft.unblind(self.tmp / "g", "he")), {"a", "b"})
+
+    def test_a_rewritten_reply_cell_is_named_and_can_be_accepted(self):
+        self.rows[0]["reply"] = self.rows[0]["reply"].replace("731.60", "731.6")
+        self.save(self.rows)
+        with self.assertRaises(SystemExit) as e:
+            ft.unblind(self.tmp / "g", "he")
+        self.assertIn(self.rows[0]["response"], str(e.exception.code))
+        self.assertIn("reply text", str(e.exception.code))
+        self.assertEqual(set(ft.unblind(self.tmp / "g", "he", allow_reply_changes=True)), {"a", "b"})
+
+
+class OtherFinalStepsTests(unittest.TestCase):
+    """Third check, finding 4: other correct final steps pass too."""
+
+    def first(self, family, split="eval"):
+        return next(x for x in tasks.load("en") if x["family"] == family and x["split"] == split)
+
+    def test_other_routes_to_the_answer_pass(self):
+        q = self.first("quote")
+        parts, labour, subtotal = (Decimal(s) for s in q["steps"][:3])
+        self.assertTrue(score(q, _calc(subtotal * 118, 100, "/"))[0])
+        self.assertTrue(score(q, _calc(parts * Decimal("1.18"), labour * Decimal("1.18"), "+"))[0])
+        v = self.first("vat_inclusive")
+        self.assertTrue(score(v, _calc(Decimal(str(v["tool"]["args"]["a"])) * 100, 118, "/"))[0])
+        for family in ("capacity", "capacity_break"):
+            c = self.first(family)
+            a = c["tool"]["args"]
+            per = Decimal(str(a["hours_each"])) // Decimal(str(a["job_hours"]))
+            used = per * Decimal(str(a["job_hours"]))
+            self.assertTrue(score(c, _calc(Decimal(a["workers"]) * used, a["job_hours"], "/"))[0], family)
+
+    def test_a_list_argument_to_calculate_is_a_schema_error(self):
+        q = self.first("quote")
+        self.assertEqual(score(q, '{"tool": "calculate", "args": {"a": [620], "b": 111.6, "op": "+"}}')[1], "schema")
+
+    def test_the_scorer_itself_refuses_extra_arguments(self):
+        x = self.first("inventory")
+        a = x["tool"]["args"]
+        self.assertEqual(score(x, json.dumps({"tool": "order_needed", "args": dict(a, extra=a["have"])}))[1], "wrong")
+
+
+class RerunTests(unittest.TestCase):
+    """Third check, finding 3: a folder without grading keys can be re-run."""
+
+    def test_the_guard_looks_for_grading_keys(self):
+        script = (HERE / "rescore.sh").read_text(encoding="utf-8")
+        self.assertIn("grading-*/key.json", script)
+
+
+class ReportsDoNotUnblindTests(unittest.TestCase):
+    """Third check, finding 8: committed reports carry no per-checkpoint free-text flag counts."""
+
+    def test_generate_replies_returns_only_a_count(self):
+        import inspect
+        src = inspect.getsource(ft.generate_replies)
+        self.assertNotIn('counts["flags"]', src)

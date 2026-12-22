@@ -129,7 +129,10 @@ owner's request; the Hebrew is not reviewed by a native speaker. Like the v1
 templates, they are an evaluation-only exception to the rule above, for the owner
 to confirm. Every string is listed for review in `review/templates.csv`;
 `template_review.approved_for_training()` is the gate any future training builder
-must pass, and `test_datasets.py` checks that no training script imports this text.
+must pass, and `test_datasets.py` checks that no training script imports this text
+unless it calls that gate. Nothing yet maps a generated training record to the
+review keys of the text it uses, so a builder that calls the gate must pass those
+keys itself.
 The labelled replies in `eval/v2/scorer-labels.jsonl` are Claude-written too and
 are used only to measure the scorers.
 

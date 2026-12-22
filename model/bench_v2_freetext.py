@@ -100,15 +100,14 @@ def flags(case, reply, stop):
 
 
 def generate_replies(model, sp, generate, lang, path, max_new):
-    """Called by benchmark_v2.py run. Writes replies with flags; returns counts."""
-    counts = {"replies": 0, "flags": {}}
+    """Called by benchmark_v2.py run. Writes replies with flags; returns only
+    the count, because per-checkpoint flag counts in a committed report would
+    show which checkpoint wrote the sheet rows with a rare flag."""
+    counts = {"replies": 0}
     with open(path, "w", encoding="utf-8") as f:
         for case in load(lang):
             reply, stop = generate(model, sp, PROMPT.format(q=case["prompt"]), max_new)
             fl = flags(case, reply, stop)
-            for name in fl:
-                key = name.split(":")[0]
-                counts["flags"][key] = counts["flags"].get(key, 0) + 1
             counts["replies"] += 1
             f.write(json.dumps({"id": case["id"], "category": case["category"], "stop": stop, "flags": fl,
                                 "reply": reply}, ensure_ascii=False) + "\n")
@@ -143,7 +142,7 @@ def sheet(lang, runs, out_dir, seed=None):
         sys.exit(f"{out_dir / 'key.json'} exists; write the new sheet to another folder")
     out_dir.mkdir(parents=True, exist_ok=True)
     key = {}
-    with open(out_dir / "sheet.csv", "w", newline="", encoding="utf-8") as f:
+    with open(out_dir / "sheet.csv", "w", newline="", encoding="utf-8-sig") as f:  # BOM so spreadsheets read Hebrew
         w = csv.writer(f)
         w.writerow(["response", "case", "category", "prompt", "checks", "red_flags", "reply", "flags"]
                    + [f"{d}_score" for d in DIMENSIONS] + [f"{d}_evidence" for d in DIMENSIONS]
@@ -161,25 +160,35 @@ def sheet(lang, runs, out_dir, seed=None):
     return len(rows)
 
 
-def unblind(out_dir, lang):
+def unblind(out_dir, lang, allow_reply_changes=False):
+    """Grades per checkpoint. Refuses a sheet whose rows do not match key.json:
+    a different case means another run's sheet or key; a different reply text
+    usually means a spreadsheet rewrote the cell (731.60 to 731.6), which a
+    person can check and then accept with allow_reply_changes."""
     key = json.loads((out_dir / "key.json").read_text(encoding="utf-8"))
     if key["lang"] != lang:
         sys.exit(f"key.json is for {key['lang']}, not {lang}")
+    with open(out_dir / "sheet.csv", newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    wrong_case = [r["response"] for r in rows if key["responses"].get(r["response"], {}).get("case") != r["case"]]
+    if wrong_case:
+        sys.exit(f"rows {', '.join(wrong_case)}: case differs from key.json, so this sheet and key are from "
+                 "different runs; find the key written with this sheet")
+    changed = [r["response"] for r in rows if key["responses"][r["response"]]["reply_sha256"] != _reply_hash(r["reply"])]
+    if changed and not allow_reply_changes:
+        sys.exit(f"rows {', '.join(changed)}: reply text differs from the generated reply (a spreadsheet may have "
+                 "rewritten it); compare them with the replies file, then rerun with --allow-reply-changes")
     per = {}
-    with open(out_dir / "sheet.csv", newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            k = key["responses"].get(row["response"])
-            if k is None or k["case"] != row["case"] or \
-                    k["reply_sha256"] != _reply_hash(row["reply"]):
-                sys.exit(f"{row['response']}: this sheet does not match key.json (another run's sheet?)")
-            split = lambda s: [x.strip() for x in (s or "").split("|") if x.strip()]  # noqa: E731
-            try:
-                dims = {d: {"score": int(row[f"{d}_score"]), "evidence": row[f"{d}_evidence"]} for d in DIMENSIONS}
-            except ValueError:
-                sys.exit(f"{row['response']}: every dimension needs an integer score")
-            per.setdefault(k["checkpoint"], []).append({"id": k["case"], "dimensions": dims,
-                                                         "critical": split(row["critical"]),
-                                                         "failed_checks": split(row["failed_checks"])})
+    for row in rows:
+        k = key["responses"][row["response"]]
+        split = lambda s: [x.strip() for x in (s or "").split("|") if x.strip()]  # noqa: E731
+        try:
+            dims = {d: {"score": int(row[f"{d}_score"]), "evidence": row[f"{d}_evidence"]} for d in DIMENSIONS}
+        except ValueError:
+            sys.exit(f"{row['response']}: every dimension needs an integer score")
+        per.setdefault(k["checkpoint"], []).append({"id": k["case"], "dimensions": dims,
+                                                     "critical": split(row["critical"]),
+                                                     "failed_checks": split(row["failed_checks"])})
     expected = [c["id"] for c in load(lang)]
     results = {}
     for name, grades in per.items():
@@ -199,6 +208,7 @@ def main():
     s.add_argument("--out", type=Path, required=True)
     s.add_argument("runs", nargs="+", help="NAME=path/to/freetext-LANG.replies.jsonl")
     u = sub.add_parser("unblind")
+    u.add_argument("--allow-reply-changes", action="store_true")
     u.add_argument("dir", type=Path)
     u.add_argument("--lang", required=True, choices=LANGS)
     args = ap.parse_args()
@@ -208,7 +218,7 @@ def main():
         runs = dict(r.split("=", 1) for r in args.runs)
         print("wrote", sheet(args.lang, runs, args.out), "responses to", args.out / "sheet.csv")
     else:
-        print(json.dumps(unblind(args.dir, args.lang), indent=2))
+        print(json.dumps(unblind(args.dir, args.lang, args.allow_reply_changes), indent=2))
 
 
 if __name__ == "__main__":

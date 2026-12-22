@@ -142,6 +142,13 @@ def export(path=SHEET):
         review["status"] = "pending"
         if prev and prev["text_sha256"] == r["text_sha256"]:
             review = {c: prev.get(c, "") for c in REVIEW_COLUMNS}
+            if _text_hash(prev) != prev["text_sha256"]:  # en/he edited in the sheet: keep it as a correction
+                for lang in ("en", "he"):
+                    if prev[lang] != r[lang]:
+                        review[f"corrected_{lang}"] = prev[lang]
+                review["status"] = "needs_change"
+                review["notes"] = ((review.get("notes") or "") + " [text edited in the sheet; moved to corrected_*; "
+                                   "apply it to the source and review again]").strip()
         elif prev and prev.get("status") not in ("", "pending"):
             review["notes"] = f"text changed after review ({prev.get('status')} by {prev.get('reviewer')})"
         rows.append({**r, **review})

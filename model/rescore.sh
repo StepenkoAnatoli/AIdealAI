@@ -13,8 +13,8 @@ RUNS=${RUNS:-"aidal-v7-c:v7-c-sft aidal-v8-a:v8-a aidal-v8-b:v8-b"}
 OUT=${OUT:-model/build/rescore-$(date -u +%Y%m%d)}
 CKPT=${CKPT:-model/build/checkpoints}
 # A re-run must not reshuffle grading sheets that graders may already hold.
-if [ -d "$OUT" ] && [ -n "$(ls -A "$OUT")" ]; then
-  echo "$OUT already has results; set OUT to a new folder (e.g. OUT=$OUT-2)"; exit 1
+if ls "$OUT"/grading-*/key.json >/dev/null 2>&1; then
+  echo "$OUT has grading keys from an earlier run; set OUT to a new folder (e.g. OUT=$OUT-2)"; exit 1
 fi
 mkdir -p "$OUT" "$CKPT"
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }

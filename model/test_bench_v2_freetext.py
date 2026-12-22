@@ -61,14 +61,14 @@ class FreeTextTests(unittest.TestCase):
                     for c in ft.load("en")), encoding="utf-8")
             n = ft.sheet("en", {n: tmp / f"{n}.jsonl" for n in ("ckpt-a", "ckpt-b")}, tmp / "grading")
             self.assertEqual(n, 2 * len(ft.load("en")))
-            sheet = (tmp / "grading/sheet.csv").read_text(encoding="utf-8")
+            sheet = (tmp / "grading/sheet.csv").read_text(encoding="utf-8-sig")
             self.assertNotIn("ckpt-a", sheet.replace("reply from ckpt-a", ""))
-            rows = list(csv.DictReader(open(tmp / "grading/sheet.csv", newline="", encoding="utf-8")))
+            rows = list(csv.DictReader(open(tmp / "grading/sheet.csv", newline="", encoding="utf-8-sig")))
             for r in rows:
                 for d in ft.DIMENSIONS:
                     r[f"{d}_score"] = "3"
                     r[f"{d}_evidence"] = "checked by hand"
-            with open(tmp / "grading/sheet.csv", "w", newline="", encoding="utf-8") as f:
+            with open(tmp / "grading/sheet.csv", "w", newline="", encoding="utf-8-sig") as f:
                 w = csv.DictWriter(f, fieldnames=list(rows[0]))
                 w.writeheader()
                 w.writerows(rows)

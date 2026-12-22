@@ -84,6 +84,8 @@ def _tool(item, call):
     if call["tool"] == "calculate":
         if set(call["args"]) != {"a", "b", "op"}:
             return False, "schema", "calculate needs exactly a, b and op"
+        if not (is_number(call["args"]["a"]) and is_number(call["args"]["b"])):
+            return False, "schema", "calculate needs one number for a and one for b"
         if not _listed(item, call["args"]):
             return False, "wrong", "not a final step of this task"
     elif _canonical(call["args"]) != _canonical(item["tool"]["args"]):

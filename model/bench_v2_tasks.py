@@ -98,17 +98,21 @@ def final_steps(family, tool, steps):
     a = tool["args"]
     if tool["tool"] == "calculate":
         out = [[str(a["a"]), str(a["b"]), a["op"]]]
-        if family == "vat_inclusive":  # the total minus the VAT it includes
-            out.append([str(a["a"]), steps[0], "-"])
+        if family == "vat_inclusive":  # the total minus the VAT it includes, or total * 100 / 118
+            out += [[str(a["a"]), steps[0], "-"], [str(D(str(a["a"])) * 100), "118", "/"]]
         return out
     if family == "quote":  # steps: parts, labour, subtotal, VAT
-        return [[steps[2], steps[3], "+"], [steps[2], "1.18", "*"]]
+        parts, labour, subtotal = (D(s) for s in steps[:3])
+        return [[steps[2], steps[3], "+"], [steps[2], "1.18", "*"], [str(subtotal * 118), "100", "/"],
+                [str(parts * D("1.18")), str(labour * D("1.18")), "+"]]
     if family == "profit":
         return [[str(a["price"]), str(a["cost"]), "-"]]
     if family == "inventory":
         return [[str(a["need"]), str(a["have"]), "-"]]
-    if family in ("capacity", "capacity_break"):  # workers times whole jobs per worker
-        return [[str(a["workers"]), str(D(str(a["hours_each"])) // D(str(a["job_hours"]))), "*"]]
+    if family in ("capacity", "capacity_break"):  # workers times whole jobs per worker, or hours used / job
+        job = D(str(a["job_hours"]))
+        per = D(str(a["hours_each"])) // job
+        return [[str(a["workers"]), str(per), "*"], [str(D(str(a["workers"])) * per * job), str(a["job_hours"]), "/"]]
     raise ValueError(f"no final steps for {family}")
 
 

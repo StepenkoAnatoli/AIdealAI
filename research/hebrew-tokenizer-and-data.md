@@ -46,16 +46,17 @@ the repository's 858 Hebrew-free lesson files mixed with FineWeb-2 Hebrew, the
 same total size each time, with Hebrew at 0%, 25% or 50% of the characters. Cost is
 measured on held-out text: 80 lesson files for English and 1,500 FineWeb-2 documents
 for Hebrew. "Fit" means prompt plus reference reply fits in 256 tokens on the v2
-strict items. Results are in `hebrew-tokenizer/results.json`.
+strict items as frozen now (re-measured on 2026-12-22 after the prompts gained
+unit and bank-check wording). Results are in `hebrew-tokenizer/results.json`.
 
 | Pieces | Hebrew share | EN tokens/word | HE tokens/word | HE byte fallback | v2 EN fit | v2 HE fit | Embedding parameters |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 6,000 | 0% | 1.81 | 9.95 | 87.8% | 180/180 | 14/180 | 1.92M |
-| 6,000 | 25% | 1.93 | 2.29 | 0.9% | 180/180 | 180/180 | 1.92M |
-| 6,000 | 50% | 2.07 | 2.10 | 0.7% | 163/180 | 180/180 | 1.92M |
-| 8,000 | 0% | 1.72 | 9.95 | 87.8% | 180/180 | 15/180 | 2.56M |
+| 6,000 | 25% | 1.93 | 2.29 | 0.9% | 172/180 | 180/180 | 1.92M |
+| 6,000 | 50% | 2.07 | 2.10 | 0.7% | 154/180 | 180/180 | 1.92M |
+| 8,000 | 0% | 1.72 | 9.95 | 87.8% | 180/180 | 14/180 | 2.56M |
 | 8,000 | 25% | 1.83 | 2.16 | 1.0% | 180/180 | 180/180 | 2.56M |
-| 8,000 | 50% | 1.96 | 1.99 | 0.8% | 180/180 | 180/180 | 2.56M |
+| 8,000 | 50% | 1.96 | 1.99 | 0.8% | 160/180 | 180/180 | 2.56M |
 | 12,000 | 25% | 1.71 | 2.00 | 1.1% | 180/180 | 180/180 | 3.84M |
 | 16,000 | 25% | 1.65 | 1.89 | 1.1% | 180/180 | 180/180 | 5.12M |
 
@@ -68,8 +69,9 @@ What it shows:
   word against 1.81 for today's English-only 6,000-piece recipe. It adds 0.64M
   embedding parameters (d = 320, tied), taking the model from 12.58M to about 13.2M.
   This is the configuration I would start from.
-- **At 6,000 pieces, 50% Hebrew starts to crowd English** (163/180 English items
-  fit).
+- **At 6,000 pieces, Hebrew starts to crowd English**: 172/180 English items fit
+  at 25% Hebrew and 154/180 at 50%. At 8,000 pieces, 50% Hebrew leaves 160/180;
+  25% leaves all 180.
 
 Limits: the English sample is the lesson library, not v7's FineWeb-Edu and SmolTalk
 mix, and the Hebrew is one FineWeb-2 shard of 26,089 documents. Words are split on

@@ -53,9 +53,13 @@ Rules ([bench_v2_protocol.py](bench_v2_protocol.py),
   for an invoice that is not overdue.
 - A tool call passes only with the item's own tool and exactly the item's own
   arguments, or with a `calculate` call that is one of the item's listed final
-  steps (`calculate` in each item): for example subtotal × 1.18 or subtotal + VAT
-  for a quote, and workers × whole jobs per worker for capacity. Any other call
-  fails, even when its result equals the answer.
+  steps (`calculate` in each item; operands may be swapped for + and ×): for a
+  quote, subtotal × 1.18, subtotal + VAT, subtotal × 118 ÷ 100 or parts × 1.18 +
+  labour × 1.18; for VAT back-calculation, total ÷ 1.18, total − VAT or total ×
+  100 ÷ 118; for capacity, workers × whole jobs per worker or hours used ÷ job
+  length; otherwise the question's own subtraction or arithmetic. Any other call
+  fails, even when its result equals the answer, and so would a correct route not
+  on this list.
 - Every field a gold depends on is defined in the prompt: the units (money, stock,
   jobs or visits or repairs, plain number), and for duplicate payments the rule
   that a refund waits for the bank to confirm both payments.
@@ -77,10 +81,10 @@ Each is the formula of some family, so they are not required to score 0:
 | --- | --- |
 | larger number minus smaller | 34 of 80: every profit, inventory and balance-due item, 4 of 10 arithmetic |
 | largest number divided by 1.18 | 10 of 80: every VAT back-calculation |
-| first × (second // last) | 10 of 80: every capacity item |
+| first × (second // last) | 10 of 80: every plain capacity item (none with a break) |
 
-So 34 of 80 is reachable without reading the question; the multi-step families
-(quote, VAT back-calculation, both capacity families) are the harder test. The
+So 34 of 80 is reachable without reading the question. Only two families have no
+item that any of these rules passes: quotes and capacity with a break. The
 same 34 items are in v1.
 
 **Measured scorer error** (`python model/bench_v2_labels.py measure`; labels are
@@ -88,7 +92,7 @@ correct, incorrect, ambiguous or contradictory; only correct should pass):
 
 | Labelled set | Rows | False acceptance | False rejection |
 | --- | ---: | --- | --- |
-| v2 strict, constructed variants of the reference replies | 3,292 | 0/2,618 (95% CI 0–0.1%) | 0/674 (95% CI 0–0.6%) |
+| v2 strict, constructed variants of the reference replies | 3,336 | 0/2,618 (95% CI 0–0.1%) | 0/718 (95% CI 0–0.5%) |
 | v1 text rules, fresh hand-written replies (held out from v1's tuning) | 84 | 6/55 = 11% (95% CI 5–22%) | 3/29 = 10% (95% CI 4–26%) |
 | v1 text rules, the replies v1 was tuned on | 68 | 0/43 | 0/25 |
 

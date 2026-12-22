@@ -361,11 +361,12 @@ Details in [EVALUATION.md](EVALUATION.md#business-benchmark-v2-2026-12-22).
   with units or tool calls, and decisions as minimal pairs (the headline is pairs
   with both items right, so constant replies score 0). On replies built as
   variants of the references, it accepts 0 of 2,618 that should fail and rejects
-  0 of 674 correct ones. By construction, that checks the protocol, not real
+  0 of 718 correct ones. By construction, that checks the protocol, not real
   output.
 - **Numeric floor:** a rule that ignores the wording ("larger number minus
   smaller") passes 34 of 80 held-out numeric items in each language, so read
-  numeric scores by family; the multi-step families are the harder test.
+  numeric scores by family; no such rule passes the quote or capacity-with-a-break
+  items.
 - **Why:** on fresh hand-written replies, v1's text rules accept 6 of 55 that
   should fail (11%, 95% CI 5–22%) and reject 3 of 29 correct ones. For example,
   they accept "731.60 hours" because they never check units.
