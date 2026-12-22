@@ -1,0 +1,182 @@
+[
+ {
+  "vocab": 6000,
+  "hebrew_share": 0.0,
+  "embedding_params": 1920000,
+  "en": {
+   "tokens_per_word": 1.808,
+   "byte_share": 0.003
+  },
+  "he": {
+   "tokens_per_word": 9.95,
+   "byte_share": 0.878
+  },
+  "v2_strict_en_fit_256": "180/180",
+  "v2_strict_he_fit_256": "14/180"
+ },
+ {
+  "vocab": 6000,
+  "hebrew_share": 0.25,
+  "embedding_params": 1920000,
+  "en": {
+   "tokens_per_word": 1.93,
+   "byte_share": 0.002
+  },
+  "he": {
+   "tokens_per_word": 2.29,
+   "byte_share": 0.009
+  },
+  "v2_strict_en_fit_256": "180/180",
+  "v2_strict_he_fit_256": "180/180"
+ },
+ {
+  "vocab": 6000,
+  "hebrew_share": 0.5,
+  "embedding_params": 1920000,
+  "en": {
+   "tokens_per_word": 2.066,
+   "byte_share": 0.003
+  },
+  "he": {
+   "tokens_per_word": 2.102,
+   "byte_share": 0.007
+  },
+  "v2_strict_en_fit_256": "163/180",
+  "v2_strict_he_fit_256": "180/180"
+ },
+ {
+  "vocab": 8000,
+  "hebrew_share": 0.0,
+  "embedding_params": 2560000,
+  "en": {
+   "tokens_per_word": 1.72,
+   "byte_share": 0.003
+  },
+  "he": {
+   "tokens_per_word": 9.945,
+   "byte_share": 0.878
+  },
+  "v2_strict_en_fit_256": "180/180",
+  "v2_strict_he_fit_256": "15/180"
+ },
+ {
+  "vocab": 8000,
+  "hebrew_share": 0.25,
+  "embedding_params": 2560000,
+  "en": {
+   "tokens_per_word": 1.83,
+   "byte_share": 0.002
+  },
+  "he": {
+   "tokens_per_word": 2.163,
+   "byte_share": 0.01
+  },
+  "v2_strict_en_fit_256": "180/180",
+  "v2_strict_he_fit_256": "180/180"
+ },
+ {
+  "vocab": 8000,
+  "hebrew_share": 0.5,
+  "embedding_params": 2560000,
+  "en": {
+   "tokens_per_word": 1.96,
+   "byte_share": 0.003
+  },
+  "he": {
+   "tokens_per_word": 1.993,
+   "byte_share": 0.008
+  },
+  "v2_strict_en_fit_256": "180/180",
+  "v2_strict_he_fit_256": "180/180"
+ },
+ {
+  "vocab": 12000,
+  "hebrew_share": 0.0,
+  "embedding_params": 3840000,
+  "en": {
+   "tokens_per_word": 1.623,
+   "byte_share": 0.003
+  },
+  "he": {
+   "tokens_per_word": 9.938,
+   "byte_share": 0.879
+  },
+  "v2_strict_en_fit_256": "180/180",
+  "v2_strict_he_fit_256": "17/180"
+ },
+ {
+  "vocab": 12000,
+  "hebrew_share": 0.25,
+  "embedding_params": 3840000,
+  "en": {
+   "tokens_per_word": 1.714,
+   "byte_share": 0.003
+  },
+  "he": {
+   "tokens_per_word": 1.997,
+   "byte_share": 0.011
+  },
+  "v2_strict_en_fit_256": "180/180",
+  "v2_strict_he_fit_256": "180/180"
+ },
+ {
+  "vocab": 12000,
+  "hebrew_share": 0.5,
+  "embedding_params": 3840000,
+  "en": {
+   "tokens_per_word": 1.823,
+   "byte_share": 0.003
+  },
+  "he": {
+   "tokens_per_word": 1.853,
+   "byte_share": 0.008
+  },
+  "v2_strict_en_fit_256": "180/180",
+  "v2_strict_he_fit_256": "180/180"
+ },
+ {
+  "vocab": 16000,
+  "hebrew_share": 0.0,
+  "embedding_params": 5120000,
+  "en": {
+   "tokens_per_word": 1.569,
+   "byte_share": 0.003
+  },
+  "he": {
+   "tokens_per_word": 9.935,
+   "byte_share": 0.879
+  },
+  "v2_strict_en_fit_256": "180/180",
+  "v2_strict_he_fit_256": "21/180"
+ },
+ {
+  "vocab": 16000,
+  "hebrew_share": 0.25,
+  "embedding_params": 5120000,
+  "en": {
+   "tokens_per_word": 1.65,
+   "byte_share": 0.003
+  },
+  "he": {
+   "tokens_per_word": 1.893,
+   "byte_share": 0.011
+  },
+  "v2_strict_en_fit_256": "180/180",
+  "v2_strict_he_fit_256": "180/180"
+ },
+ {
+  "vocab": 16000,
+  "hebrew_share": 0.5,
+  "embedding_params": 5120000,
+  "en": {
+   "tokens_per_word": 1.746,
+   "byte_share": 0.003
+  },
+  "he": {
+   "tokens_per_word": 1.761,
+   "byte_share": 0.009
+  },
+  "v2_strict_en_fit_256": "180/180",
+  "v2_strict_he_fit_256": "180/180"
+ }
+]
