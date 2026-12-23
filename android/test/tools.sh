@@ -12,3 +12,5 @@ if [[ -n "${APK:-}" ]]; then
   java -cp build/check io.github.stepenkoanatoli.aidealai.EvidenceChecks "$APK"
   java -Xmx32m -cp build/check io.github.stepenkoanatoli.aidealai.Packaged "$APK"
 fi
+bash test/signer.sh
+node --test test/package_library.test.cjs

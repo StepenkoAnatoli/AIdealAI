@@ -93,8 +93,16 @@ class CoverageTests(unittest.TestCase):
                 self.assertEqual(data[key], json.loads((ROOT / (key + ".json")).read_text()))
 
 
+def _pinned():
+    """The saved reports were fitted with NumPy 2.3.5 and scikit-learn 1.8.0 (REACH.md); other versions
+    can refit to slightly different numbers, so exact reproduction is only checked on those."""
+    import sklearn
+    return np.__version__ == "2.3.5" and sklearn.__version__ == "1.8.0"
+
+
 @unittest.skipUnless(find_spec("sklearn"), "Optional scikit-learn")
 class RefitTests(unittest.TestCase):
+    @unittest.skipUnless(find_spec("sklearn") and _pinned(), "exact refit needs numpy 2.3.5 and scikit-learn 1.8.0")
     def test_reproduce_all_reports(self):
         self.assertEqual(reach.run(), json.loads((ROOT / "reach.json").read_text()))
         actual = questions.train()

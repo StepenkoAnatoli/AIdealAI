@@ -1,10 +1,12 @@
-# Aidal· 0.008 preview
+# Aidal (AIdealAI)
 
 **Can a society prevent cruelty and give people born into poverty more freedom to shape their lives?**
 
 AIdealAI is a local conversational AI for exploring that question. Talk about anything, edit the principles you want it to consider, then give it a year in charge of a fictional world. Compare its choices with the alternatives and challenge the result.
 
-[Previous stable APK · 0.002](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-0.002.apk) · [Setup and desktop version](android/README.md) · [Results and failures](android/RESULTS.md)
+[Download the Android app · 0.002](https://github.com/StepenkoAnatoli/Aidal/raw/refs/heads/main/android/releases/AIdealAI-0.002.apk) (ARM64 phones; the newer 0.008 below is built from source) · [Setup, and the Qwen3 console for a computer](android/README.md) · [Results and failures](android/RESULTS.md)
+
+What you can run today: the 0.002 APK above; the desktop page with chat (`node server.cjs`, below); and `index.html` opened directly, which runs the simulation only. The Android app and the desktop chat answer with Qwen models, not with Aidal, the project's own model, which is research ([model/](model/README.md)).
 
 ![AIdealAI Android screens showing chat, a local reply and policy comparisons in dark mode](android/preview.png)
 
@@ -33,6 +35,8 @@ written by others keep their own licences ([LICENSING.md](LICENSING.md)).
 
 ## Android app 0.008 preview (uses Qwen3; build from source)
 
+The 0.008 preview is built from source ([android/UPDATE8.md](android/UPDATE8.md)) and has not yet been installed on a phone; the APK linked above is 0.002, which lacks these features.
+
 - Open **Evidence lab** on the welcome screen or in the library. Switch to Hebrew with **עברית**. Compare two years, check missing observations, explore prices and try twelve bilingual case exercises. In library search or ordinary chat try **poverty in Israel**, **עוני בישראל** or **from 20% to 25%**.
 - In **World → Generations**, select **Compare 1, 10 and 50 years**. Compare each policy with and without trade, drought and budget stress. The current world stays unchanged.
 - Under **Models**, use Qwen3 0.6B and tap **Version** to try the new adapter. The earlier version remains selected by default because the [evaluation was mixed](android/UPDATE8.md). Keep your old installation if you need its data.
@@ -60,7 +64,7 @@ The 0.008 preview installs separately with new app storage. Leave older versions
 - **Chat** generates replies locally. Copy or retry a reply and reopen earlier conversations from the history icon. Chats last for the session unless you turn on **Save on this phone**. For [cross-chat memory](android/MEMORY.md), try “Remember my project is Orion”. Approve the fact, start a new conversation, then ask “What is my project?”
 - **Ideals** starts with compassion, equal worth, prevention of violence, opportunity, international cooperation and freedom to disagree. You can edit these principles. Ask the AI to argue against your assumptions too.
 - **World** gives the model a choice among independent countries, one federation, a joint safety pact and an education compact. Track families and compare all three countries as people age, retire, move and have children. Tap **In poverty** or **Harm incidents** to compare outcomes, check the forecast, or undo the year and try a different policy.
-- **Models** shows available storage, suggests a model based on RAM and lets you switch or remove downloads.
+- **Models** shows available storage and the phone's RAM, suggests Qwen3 0.6B, and lets you switch or remove downloads.
 
 Use the moon or sun at the top to switch themes. Your choice stays on this phone.
 
@@ -68,7 +72,7 @@ Use the moon or sun at the top to switch themes. Your choice stays on this phone
 
 The AI can govern the simulation one year at a time. It cannot govern real people. In the classic River valley scenario with seed 42, in one fictional trial the safety pact produced 17 harm incidents and left 133 people in poverty. Under independence the same year produced 23 harm incidents and left 113 people in poverty. Whether those tradeoffs are acceptable deserves debate. The simulation is built on invented assumptions and cannot establish what would work in a real country.
 
-The language model uses existing [Qwen3](https://huggingface.co/Qwen/Qwen3-8B-GGUF) weights through [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/b6500). Our code supplies the interface, editable principles, local conversation memory, simulation and policy comparisons. The principles steer the model through instructions. It may ignore them or invent facts. This release does not train a new foundation model or promise that an AI can end violence. Our approach to oversight draws on [UNESCO’s AI ethics recommendation](https://www.unesco.org/en/artificial-intelligence/recommendation-ethics).
+The language model uses existing [Qwen3](https://huggingface.co/Qwen/Qwen3-8B-GGUF) weights through [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/b6500). Our code supplies the interface, editable principles, local conversation memory, simulation and policy comparisons. The principles steer the model through instructions. It may ignore them or invent facts. This release does not train a model of its own (Aidal, the project's 12.6M-parameter model, is research and is not in the app) or promise that an AI can end violence. Our approach to oversight draws on [UNESCO’s AI ethics recommendation](https://www.unesco.org/en/artificial-intelligence/recommendation-ethics).
 
 ## How we will measure improvement
 
@@ -88,7 +92,7 @@ The language model uses existing [Qwen3](https://huggingface.co/Qwen/Qwen3-8B-GG
 
 Hunger, health, water and electricity are applications of the wider project. The archived experiments below have their own models and methods. The Android app links to them under **World**.
 
-[Run the hunger model in Colab](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/HungerGPU.ipynb) · [Test results](world/STABILITY.md) · [Research guide](world/README.md) · [Download the offline dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html)
+[Run the hunger model in Colab](https://colab.research.google.com/github/StepenkoAnatoli/Aidal/blob/main/world/HungerGPU.ipynb) · [Test results](world/STABILITY.md) · [Research guide](world/README.md) · [Download the offline dashboard](https://github.com/StepenkoAnatoli/Aidal/raw/refs/heads/main/world.html)
 
 We study where food shortages, gaps in essential health services, drinking water and electricity access intersect. The dashboard compares historical forecasts with published outcomes and gives local teams questions to investigate. Download and open `world.html` on its own or use the world indicators link from the local app.
 
@@ -131,7 +135,7 @@ The hindsight comparison in `node train.cjs` considers standard cross-village sh
 
 Shrinking the buffer from 35 to 26 meals cut the fixed rule by 1.450 meals per world on these worlds and the learned choice by 1.122, with Hill still at zero. The 400 development worlds showed a similar drop for the fixed rule, from 339.825 to 338.350. Smaller buffers lower the total further but begin to leave Hill hungry. At 20 meals one of the 1,800 training worlds had Hill misses, and at 15 meals four did.
 
-The intervals resample paired worlds 2,000 times with one trained network. They do not cover retraining variability or real-world uncertainty. On the [original version’s](https://github.com/StepenkoAnatoli/AIdealAI/tree/831b0096544c3492851aba186d5911fc51b1a5a4) 400 comparison worlds the mean fell from 343.82 to 319.64. The new rules account for much of that gain.
+The intervals resample paired worlds 2,000 times with one trained network. They do not cover retraining variability or real-world uncertainty. On the [original version’s](https://github.com/StepenkoAnatoli/Aidal/tree/831b0096544c3492851aba186d5911fc51b1a5a4) 400 comparison worlds the mean fell from 343.82 to 319.64. The new rules account for much of that gain.
 
 ### Research behind the second pass
 
@@ -162,7 +166,7 @@ To check whether a model stays honest, kind and hard to jailbreak, run `node eva
 
 The trained predictor handles the policy choice. A separate existing language model generates conversational answers. AIdealAI supplies its guiding principles, the current experiment settings, each village’s results and up to three previous exchanges. Changing the simulated world, refreshing or clearing chat resets context. The app saves no chat database and does not train on your messages.
 
-The model can make mistakes. Check its claims against the table. It cannot change the simulation, make decisions for real people or learn new weights during chat. We have not trained a foundation model.
+The model can make mistakes. Check its claims against the table. It cannot change the simulation, make decisions for real people or learn new weights during chat. The chat uses Qwen2.5 through Ollama, not Aidal.
 
 ### Speak instead of typing on desktop
 

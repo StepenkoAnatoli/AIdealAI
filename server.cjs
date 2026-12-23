@@ -14,7 +14,7 @@ Use current data for numbers. Distinguish measured results from guesses. Never c
 
 // Ask the local model for one reply. Returns the trimmed text or throws an Error whose
 // message is safe to show the person.
-async function chat(messages,{endpoint,kind=api,name=model,timeout=180000}={}) {
+async function chat(messages,{endpoint,kind=api,name=model,timeout=180000,signal}={}) {
   endpoint=endpoint||process.env.AIDEAL_ENDPOINT||defaults[kind];
   const body = kind==='openai'
     ? {model:name,messages,stream:false,temperature:0.3,max_tokens:512}
@@ -22,7 +22,8 @@ async function chat(messages,{endpoint,kind=api,name=model,timeout=180000}={}) {
   let reply;
   try {
     reply=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(body),signal:AbortSignal.timeout(timeout)});
+      body:JSON.stringify(body),
+      signal:signal?AbortSignal.any([AbortSignal.timeout(timeout),signal]):AbortSignal.timeout(timeout)});
   } catch {reply=null;}
   const fail = kind==='openai'
     ? 'No model reply. Check that your OpenAI-compatible server is running at '+endpoint+' with model '+name
@@ -104,7 +105,9 @@ function createServer(endpoint,kind=api,options={}) {
     if(req.method==='POST' && req.url.split('?')[0]==='/transcribe')
       return require('./speech/whisper.cjs').handle(req,send,res);
     if(req.method!=='POST'||req.url!=='/chat') return send(404,'Unknown route');
-    if(req.headers['content-type']!=='application/json') return send(415,'Expected JSON');
+    // "application/json", with or without parameters such as "; charset=utf-8"
+    if((req.headers['content-type']||'').split(';')[0].trim().toLowerCase()!=='application/json')
+      return send(415,'Expected JSON');
     let messages;
     try {
       let body='';
@@ -130,12 +133,22 @@ function createServer(endpoint,kind=api,options={}) {
       messages=[{role:'system',content:system},
         ...history.map(({role,content})=>({role,content}))];
     } catch {return send(400,'Invalid conversation');}
+    // A browser that leaves cancels its model request, so abandoned chats stop using the machine.
+    // (chat is wrapped here, not given the signal at the call, so the reply line stays as it is elsewhere.)
+    const gone=new AbortController();
+    res.on('close',()=>{ if(!res.writableEnded) gone.abort(); });
+    const chat=(list,options)=>askModel(list,{...options,signal:gone.signal});
     try {
       send(200,JSON.stringify({answer:await chat(messages,{endpoint,kind}),sources}),'application/json');
     } catch(error) {send(503,error.message);}
   });
 }
+const askModel=chat;  // the request handler's chat() adds its cancel signal
 module.exports={createServer,chat,instruction};
-if(require.main===module) createServer().listen(8787,'127.0.0.1',()=>{
+if(require.main===module) createServer().on('error',error=>{
+  if(error.code!=='EADDRINUSE') throw error;
+  console.error('Port 8787 is already in use: stop the other AIdealAI server (or the program using that port), then start again.');
+  process.exit(1);
+}).listen(8787,'127.0.0.1',()=>{
   console.log('AIdealAI · '+model+' via '+api+' · http://127.0.0.1:8787');
 });

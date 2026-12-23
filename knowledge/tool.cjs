@@ -147,6 +147,7 @@ function check(lib) {
   const seen = new Set();
   for (const s of lib.sources.sources) {
     if (seen.has(s.id)) err(`sources.json: duplicate id ${s.id}`);
+    if (!SAFE_ID.test(s.id || '')) err(`sources.json: ${s.id} is not a safe id (lowercase letters, digits, . _ -)`);
     seen.add(s.id);
     for (const k of ['id', 'name', 'home', 'licence', 'class', 'kind', 'checked_at']) if (!s[k]) err(`sources.json: ${s.id} lacks ${k}`);
     if (!classes.includes(s.class)) err(`sources.json: ${s.id} has unknown class ${s.class}`);
@@ -256,25 +257,77 @@ function plan(lib, opts = {}) {
     && (!opts.source || opts.source === s.id));
 }
 
-function download(url, dest, hops = 0) {
+const SAFE_ID = /^[a-z0-9][a-z0-9._-]*$/;
+
+// The cache file name for a URL: its last path segment, decoded. Refused if it could leave the
+// source's folder (a percent-encoded ../, a slash or backslash, or a leading dot).
+function cacheName(url) {
+  const name = decodeURIComponent(new URL(url).pathname.split('/').pop()) || 'file';
+  if (/[\\/]/.test(name) || name.startsWith('.') || name !== path.basename(name)) {
+    throw new Error(`${url}: unsafe file name ${JSON.stringify(name)}`);
+  }
+  return name;
+}
+
+// A redirect may go from http to https or stay on https, never from https to anything else.
+function redirectAllowed(from, to) {
+  const a = new URL(from).protocol, b = new URL(to).protocol;
+  return a === 'https:' ? b === 'https:' : (b === 'http:' || b === 'https:');
+}
+
+// Downloads to dest + '.part' and resolves with its size and hash; the caller checks them and renames.
+// Checked while it arrives: never more than maxBytes, no more than timeoutMs without data, the whole transfer
+// within deadline, and the full length the server announced. On any failure the .part file is removed.
+function download(url, dest, o = {}) {
+  const { hops = 0, timeoutMs = 60000, maxBytes = Infinity, deadline = Date.now() + 15 * 60000 } = o;
+  const tmp = `${dest}.part`;
   return new Promise((resolve, reject) => {
+    let done = false, out = null, timer = null;
+    const finish = () => { done = true; clearTimeout(timer); };
+    const fail = (e) => {
+      if (done) return;
+      finish();
+      const error = e.message.includes(url) ? e : new Error(`${url}: ${e.message}`);
+      // The stream opens its file asynchronously, so remove the .part only once the stream has closed:
+      // removed earlier, a late open would create it again.
+      const clean = () => { fs.rmSync(tmp, { force: true }); reject(error); };
+      if (out && !out.closed) { out.once('close', clean); out.destroy(); } else clean();
+    };
     const mod = url.startsWith('http://') ? require('http') : require('https');
-    mod.get(url, { headers: { 'user-agent': 'AIdealAI-knowledge-fetch/1' } }, (res) => {
+    const req = mod.get(url, { headers: { 'user-agent': 'AIdealAI-knowledge-fetch/1' } }, (res) => {
       if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && hops < 5) {
         res.resume();
-        return resolve(download(new URL(res.headers.location, url).toString(), dest, hops + 1));
+        const next = new URL(res.headers.location, url).toString();
+        if (!redirectAllowed(url, next)) return fail(new Error(`redirect to ${next} leaves https`));
+        finish();
+        return resolve(download(next, dest, { ...o, hops: hops + 1, deadline }));
       }
-      if (res.statusCode !== 200) { res.resume(); return reject(new Error(`${url}: HTTP ${res.statusCode}`)); }
+      if (res.statusCode !== 200) { res.resume(); return fail(new Error(`HTTP ${res.statusCode}`)); }
+      const length = Number(res.headers['content-length']);
+      if (Number.isFinite(length) && length > maxBytes) { res.resume(); return fail(new Error(`announces ${length} bytes, more than ${maxBytes}`)); }
       const hash = crypto.createHash('sha256');
       let bytes = 0;
-      const tmp = `${dest}.part`;
-      const out = fs.createWriteStream(tmp);
-      res.on('data', (c) => { hash.update(c); bytes += c.length; });
+      out = fs.createWriteStream(tmp);
+      res.on('data', (c) => {
+        hash.update(c); bytes += c.length;
+        if (bytes > maxBytes) abort(new Error(`sent more than ${maxBytes} bytes`));
+      });
       res.pipe(out);
-      out.on('finish', () => { fs.renameSync(tmp, dest); resolve({ bytes, sha256: hash.digest('hex') }); });
-      res.on('error', reject);
-      out.on('error', reject);
-    }).on('error', reject);
+      out.on('finish', () => {
+        if (done) return;
+        if (!res.complete || (Number.isFinite(length) && bytes !== length)) return fail(new Error(`cut off after ${bytes} bytes`));
+        finish();
+        resolve({ bytes, sha256: hash.digest('hex'), tmp });
+      });
+      res.on('error', fail);
+      res.on('aborted', () => fail(new Error(`cut off after ${bytes} bytes`)));
+      out.on('error', fail);
+    });
+    // fail first, then close without an error, so nothing is left unhandled
+    const abort = (e) => { fail(e); req.destroy(); };
+    req.setTimeout(timeoutMs, () => abort(new Error(`timed out after ${timeoutMs / 1000} s with no data`)));
+    timer = setTimeout(() => abort(new Error(`took longer than the time allowed for the whole download`)), Math.max(0, deadline - Date.now()));
+    req.on('error', fail);
   });
 }
 
@@ -283,26 +336,50 @@ async function fetchAll(lib, opts = {}, log = console.log) {
   const todo = plan(lib, opts);
   const manifestPath = path.join(cache, 'manifest.json');
   const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : {};
+  const owner = new Map();  // cache file -> the URL that writes it
+  for (const s of todo) {
+    if (!SAFE_ID.test(s.id || '')) throw new Error(`${s.id}: unsafe source id`);
+    for (const f of s.files) {
+      const dest = path.join(s.id, cacheName(f.url));
+      if (owner.has(dest) && owner.get(dest) !== f.url) throw new Error(`${owner.get(dest)} and ${f.url} would write the same cache file ${dest}`);
+      owner.set(dest, f.url);
+    }
+  }
   for (const s of todo) {
     for (const f of s.files) {
-      const name = decodeURIComponent(new URL(f.url).pathname.split('/').pop()) || 'file';
+      if (!SAFE_ID.test(s.id || '')) throw new Error(`${s.id}: unsafe source id`);
+      const name = cacheName(f.url);
       const dest = path.join(cache, s.id, name);
       const size = f.bytes || f.bytes_approx;
       if (opts.dryRun) { log(`would fetch ${s.id}: ${f.url} (${size ? `${(size / 1e6).toFixed(1)} MB` : 'size unknown'})`); continue; }
-      if (manifest[f.url] && fs.existsSync(dest)) { log(`have ${s.id}/${name}`); continue; }
+      if (manifest[f.url] && fs.existsSync(dest)) {
+        const have = crypto.createHash('sha256').update(fs.readFileSync(dest)).digest('hex');
+        // the file must match what was fetched and what the source list asks for now
+        if (have === manifest[f.url].sha256 && (!f.sha256 || have === f.sha256) && (!f.bytes || fs.statSync(dest).size === f.bytes)) {
+          log(`have ${s.id}/${name}`); continue;
+        }
+        log(`${s.id}/${name} changed on disk, or no longer matches sources.json; fetching it again`);
+      }
       fs.mkdirSync(path.dirname(dest), { recursive: true });
-      const got = await download(f.url, dest);
-      if (f.bytes && got.bytes !== f.bytes) throw new Error(`${f.url}: expected ${f.bytes} bytes, got ${got.bytes}`);
-      if (f.sha256 && got.sha256 !== f.sha256) throw new Error(`${f.url}: sha256 mismatch`);
+      // the exact size if the list gives one; otherwise at most twice the approximate size
+      const maxBytes = f.bytes || (f.bytes_approx ? 2 * f.bytes_approx : 4e9);
+      const got = await download(f.url, dest, { timeoutMs: opts.timeoutMs || 60000, maxBytes,
+        deadline: Date.now() + (opts.deadlineMs || 15 * 60000) });
+      const wrong = f.bytes && got.bytes !== f.bytes ? `expected ${f.bytes} bytes, got ${got.bytes}`
+        : !f.bytes && f.bytes_approx && got.bytes < f.bytes_approx / 2 ? `${got.bytes} bytes is much smaller than the about ${f.bytes_approx} expected`
+        : f.sha256 && got.sha256 !== f.sha256 ? 'sha256 mismatch' : '';
+      if (wrong) { fs.rmSync(got.tmp, { force: true }); throw new Error(`${f.url}: ${wrong}`); }
+      fs.renameSync(got.tmp, dest);
       manifest[f.url] = { source: s.id, licence: s.licence, file: path.relative(cache, dest), bytes: got.bytes, sha256: got.sha256, fetched: new Date().toISOString() };
-      fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 1));
+      fs.writeFileSync(manifestPath + '.part', JSON.stringify(manifest, null, 1));
+      fs.renameSync(manifestPath + '.part', manifestPath);  // a cut-off write leaves the old manifest
       log(`fetched ${s.id}/${name} ${got.bytes} bytes sha256 ${got.sha256}`);
     }
   }
   return { sources: todo.map((s) => s.id), manifest };
 }
 
-module.exports = { slug, load, frontMatter, sections, lessons, build, check, corpus, stats, plan, fetchAll };
+module.exports = { slug, load, frontMatter, sections, lessons, build, check, corpus, stats, plan, fetchAll, redirectAllowed };
 
 if (require.main === module) {
   const [cmd, ...args] = process.argv.slice(2);

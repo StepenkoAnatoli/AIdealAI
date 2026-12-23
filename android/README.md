@@ -6,11 +6,11 @@
 
 ## Previous stable release 0.002
 
-[Download the Android app](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-0.002.apk) · [Checksums](releases/SHA256SUMS) · [Test results](RESULTS.md)
+[Download the Android app](https://github.com/StepenkoAnatoli/Aidal/raw/refs/heads/main/android/releases/AIdealAI-0.002.apk) · [Checksums](releases/SHA256SUMS) · [Test results](RESULTS.md)
 
 ## On your phone
 
-1. Open the APK on an ARM64, ARMv7 or x86-64 device with Android 8 or newer. Tap **Install**. See [Android’s installation guide](https://support.google.com/android/answer/9457058) if prompted about the source.
+1. Open the APK on an ARM64, ARMv7 or x86-64 device with Android 8 or newer. That is the 0.008 APK, which you build from source (`android/build.sh`); the published 0.002 APK runs on ARM64 only (below). Tap **Install**. See [Android’s installation guide](https://support.google.com/android/answer/9457058) if prompted about the source.
 2. This preview installs separately and starts with empty storage. Keep earlier separate installations to retain their data. Use Wi-Fi and choose **Qwen3 0.6B** for both trained adapters. Tap **Download** for the suggested model or choose **Models** to change it. Keep the app open. The first download is large. You only need one model.
 3. Try **Chat** with a question of your own. A useful starting point is “If people are born with very different resources, what can society change without taking away their freedom?”
 4. Edit **Ideals** and save. That starts a fresh conversation. Open **World**. Tap **Compare five years** without a download. With Qwen3 0.6B on a connected world, tap **Interpret my goal** and review the goal. Other models offer **Let AI choose**. You can also tap **Choose a policy myself** with or without a model.
@@ -35,7 +35,7 @@
 | [Qwen3 4B Instruct 2507](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF) | 4,022,468,096 | 2.50 GB | Try first for policy questions on a phone with enough memory |
 | [Qwen3 8B](https://huggingface.co/Qwen/Qwen3-8B-GGUF) | 8,190,735,360 | 5.03 GB | Largest tested, may be slow or exceed phone memory |
 
-Sizes use decimal GB. The APK contains the engine. Models are separate Q4_K_M GGUF files. The app suggests 4B from 7 GB of reported physical RAM, 1.7B from 3.3 GB, and 0.6B below that. These are estimates. Android and other apps use RAM too. If the app closes while loading, reopen **Models** and choose a smaller file. Model loading happens only when you send a message or request a vote.
+Sizes use decimal GB. The APK contains the engine. Models are separate Q4_K_M GGUF files. The app suggests 0.6B on every phone and shows the phone's reported physical RAM. As a rough guide, 4B needs about 7 GB and 1.7B about 3.3 GB; these are estimates. Android and other apps use RAM too. If the app closes while loading, reopen **Models** and choose a smaller file. Model loading happens only when you send a message or request a vote.
 
 The app requests internet access for model downloads from Hugging Face and its file hosts. These services can see the download request, including your network address. The downloader checks the size and SHA-256 of the file, attempts to resume interrupted downloads and starts over if the server ignores a range request. Remove a model in **Models** to free storage. Model names, checksums and source URLs are listed in [Weights.java](src/Weights.java). The APK contains no model service key.
 

@@ -3,6 +3,23 @@
 const fs=require('node:fs');
 const {tokenize, STOP, passageText, BM25, LSA, lessonOf}=require('../search/search.cjs');
 const lib=require('../knowledge/tool.cjs');
+
+// A fixed-size buffer that refuses any write that does not fit. Buffer.copy would otherwise write only what
+// fits and say nothing, leaving a string shorter than the length written before it.
+function writer(size){
+  const data=Buffer.alloc(size);
+  let pos=0;
+  function room(n){if(pos+n>data.length)throw Error('Index too large: '+(pos+n)+' bytes needed, '+data.length+' available')}
+  const w={
+    int(n){room(4);pos=data.writeInt32BE(n,pos)},
+    float(n){room(4);pos=data.writeFloatBE(n,pos)},
+    string(s){const b=Buffer.from(s);w.int(b.length);room(b.length);pos+=b.copy(data,pos)},
+    bytes(){return data.subarray(0,pos)},
+  };
+  return w;
+}
+
+function main(outPath){
 const rows=lib.corpus(lib.load());
 const docs=rows.map(r=>tokenize(passageText(r)));
 const bm=new BM25(docs),lsa=new LSA(docs,{dims:64});
@@ -13,11 +30,7 @@ bm.tf.forEach((tf,i)=>{
     postings.get(term).push([i,bm.idf.get(term)*f*2.5/(f+1.5*(.25+.75*bm.len[i]/bm.avgdl))]);
   }
 });
-const data=Buffer.alloc(32*1024*1024);
-let pos=0;
-function int(n){pos=data.writeInt32BE(n,pos)}
-function float(n){pos=data.writeFloatBE(n,pos)}
-function string(s){const b=Buffer.from(s);int(b.length);pos+=b.copy(data,pos)}
+const {int,float,string,bytes}=writer(32*1024*1024);
 int(8);int(lsa.dims);int(rows.length);
 rows.forEach((r,i)=>{
   [lessonOf(r),r.subject,r.lesson,r.section,r.text,r.sources.join(', ')].forEach(string);
@@ -39,6 +52,10 @@ for (const id of ids) {
     throw Error('Refresh related lessons for '+id);
   links.forEach(string);
 }
-if(pos>data.length)throw Error('Index too large');
-fs.writeFileSync(process.argv[2],data.subarray(0,pos));
-console.log(rows.length,'sections',postings.size,'terms',pos,'bytes');
+const out=bytes();
+fs.writeFileSync(outPath+'.part',out);
+fs.renameSync(outPath+'.part',outPath);  // a cut-off write leaves the old file whole
+console.log(rows.length,'sections',postings.size,'terms',out.length,'bytes');
+}
+module.exports={writer,main};
+if(require.main===module)main(process.argv[2]);

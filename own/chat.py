@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def load():
-    blob = torch.load(HERE / "model.pt", map_location="cpu", weights_only=False)
+    blob = torch.load(HERE / "model.pt", map_location="cpu", weights_only=True)
     model = Net(len(blob["vocab"]), blob["dim"], blob["hidden"])
     model.load_state_dict(blob["state"])
     model.eval()

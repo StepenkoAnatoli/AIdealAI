@@ -1,6 +1,6 @@
 # Who gets missed when hunger data are missing?
 
-[Download the dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html) and open **Review gaps**. Choose a method, budget and minimum rise. Try asking “How many false alarms in 2022?” or “Who was left out?” The dashboard works offline.
+[Download the dashboard](https://github.com/StepenkoAnatoli/Aidal/raw/refs/heads/main/world.html) and open **Review gaps**. Choose a method, budget and minimum rise. Try asking “How many false alarms in 2022?” or “Who was left out?” The dashboard works offline.
 
 ## What changed
 
