@@ -3,7 +3,8 @@ title: Physics in Medicine
 subject: 0533/medical-physics
 order: 1
 levels: [6]
-sources: [openstax-university-physics, light-and-matter, nist-codata, medlineplus, who-publications, wikipedia-en]
+sources: [light-and-matter, medlineplus, wikipedia-en]
+further_reading: [openstax-university-physics, nist-codata, who-publications]
 ---
 # Physics in Medicine
 

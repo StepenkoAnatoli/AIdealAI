@@ -3,7 +3,8 @@ title: Plumbing and Water
 subject: 0732/building-trades
 order: 4
 levels: [3, 4, 5]
-sources: [osha-1926, icc-codes, otl-essential-mechanics, wikipedia-en]
+sources: [osha-1926, otl-essential-mechanics, wikipedia-en]
+further_reading: [icc-codes]
 ---
 # Plumbing and Water
 

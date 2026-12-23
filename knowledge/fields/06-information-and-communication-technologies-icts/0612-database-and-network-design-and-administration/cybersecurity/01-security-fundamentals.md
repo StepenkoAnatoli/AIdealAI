@@ -3,7 +3,8 @@ title: Security fundamentals
 subject: 0612/cybersecurity
 order: 1
 levels: [3, 6]
-sources: [wikipedia-en, mdn, python-docs, mit-ocw, wikibooks]
+sources: [wikipedia-en, mdn, python-docs, wikibooks]
+further_reading: [mit-ocw]
 ---
 # Security fundamentals
 

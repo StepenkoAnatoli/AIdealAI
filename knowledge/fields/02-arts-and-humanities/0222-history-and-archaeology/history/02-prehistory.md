@@ -3,7 +3,8 @@ title: Prehistory
 subject: 0222/history
 order: 2
 levels: [2, 3, 6]
-sources: [openstax-world-history-1, openstax-anthropology, smarthistory, wikipedia-en]
+sources: [wikipedia-en]
+further_reading: [openstax-world-history-1, openstax-anthropology, smarthistory]
 ---
 # Prehistory
 

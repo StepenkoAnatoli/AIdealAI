@@ -3,7 +3,8 @@ title: Fluids
 subject: 0533/fluid-dynamics
 order: 1
 levels: [3, 6]
-sources: [openstax-university-physics, nasa, mit-ocw, feynman-lectures, wikipedia-en]
+sources: [nasa, wikipedia-en]
+further_reading: [openstax-university-physics, mit-ocw, feynman-lectures]
 ---
 # Fluids
 

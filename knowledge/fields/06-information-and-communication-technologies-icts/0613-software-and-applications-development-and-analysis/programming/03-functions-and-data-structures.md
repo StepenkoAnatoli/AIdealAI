@@ -3,7 +3,8 @@ title: Functions and data structures
 subject: 0613/programming
 order: 3
 levels: [3, 6]
-sources: [python-docs, think-python-2e, sicp, mit-ocw, wikipedia-en]
+sources: [python-docs, wikipedia-en]
+further_reading: [think-python-2e, sicp, mit-ocw]
 ---
 # Functions and data structures
 

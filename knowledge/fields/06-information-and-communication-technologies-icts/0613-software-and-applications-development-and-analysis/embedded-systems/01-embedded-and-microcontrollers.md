@@ -3,7 +3,8 @@ title: Embedded systems and microcontrollers
 subject: 0613/embedded-systems
 order: 1
 levels: [3, 6]
-sources: [wikipedia-en, wikibooks, mit-ocw, python-docs]
+sources: [wikipedia-en, wikibooks, python-docs]
+further_reading: [mit-ocw]
 ---
 # Embedded systems and microcontrollers
 

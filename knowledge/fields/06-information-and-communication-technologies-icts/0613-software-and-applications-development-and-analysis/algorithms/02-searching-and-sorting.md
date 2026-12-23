@@ -3,7 +3,8 @@ title: Searching, sorting and graph algorithms
 subject: 0613/algorithms
 order: 2
 levels: [6]
-sources: [open-data-structures, mit-ocw, python-docs, wikipedia-en]
+sources: [open-data-structures, python-docs, wikipedia-en]
+further_reading: [mit-ocw]
 ---
 # Searching, sorting and graph algorithms
 

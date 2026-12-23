@@ -3,7 +3,8 @@ title: Nuclei and Particles
 subject: 0533/nuclear-and-particle-physics
 order: 1
 levels: [6, 7]
-sources: [light-and-matter, openstax-university-physics, mit-ocw, nist-codata, wikipedia-en]
+sources: [light-and-matter, wikipedia-en]
+further_reading: [openstax-university-physics, mit-ocw, nist-codata]
 ---
 # Nuclei and Particles
 

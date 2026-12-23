@@ -3,7 +3,8 @@ title: Personality Science
 subject: 0313/personality
 order: 2
 levels: [7, 8]
-sources: [wikipedia-en, sep, openintro-statistics, libretexts]
+sources: [wikipedia-en, openintro-statistics, libretexts]
+further_reading: [sep]
 ---
 # Personality Science
 

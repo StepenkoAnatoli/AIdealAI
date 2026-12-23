@@ -3,7 +3,8 @@ title: The linguistics of humour
 subject: 0232/humour-and-comedy
 order: 5
 levels: [6, 7]
-sources: [wikipedia-en, sep, wiktionary, universal-dependencies, arxiv]
+sources: [wikipedia-en, wiktionary, universal-dependencies, arxiv]
+further_reading: [sep]
 ---
 # The linguistics of humour
 

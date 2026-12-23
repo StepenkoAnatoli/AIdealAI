@@ -3,7 +3,8 @@ title: Concurrency
 subject: 0613/operating-systems
 order: 2
 levels: [6, 7]
-sources: [wikipedia-en, python-docs, wikibooks, mit-ocw]
+sources: [wikipedia-en, python-docs, wikibooks]
+further_reading: [mit-ocw]
 ---
 # Concurrency
 

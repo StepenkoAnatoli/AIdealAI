@@ -3,7 +3,8 @@ title: Metaethics
 subject: 0223/ethics
 order: 6
 levels: [7, 8]
-sources: [sep, iep, arxiv, wikipedia-en]
+sources: [arxiv, wikipedia-en]
+further_reading: [sep, iep]
 ---
 # Metaethics
 

@@ -3,7 +3,8 @@ title: Neural networks and deep learning
 subject: 0613/artificial-intelligence
 order: 3
 levels: [6, 7]
-sources: [d2l, udl, deeplearningbook, mit-ocw, arxiv]
+sources: [d2l, arxiv]
+further_reading: [udl, deeplearningbook, mit-ocw]
 ---
 # Neural networks and deep learning
 

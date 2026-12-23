@@ -3,7 +3,8 @@ title: Psychopathology and Assessment
 subject: 0313/clinical-psychology
 order: 2
 levels: [6, 7]
-sources: [wikipedia-en, statpearls, sep, openintro-statistics, who-data]
+sources: [wikipedia-en, openintro-statistics, who-data]
+further_reading: [statpearls, sep]
 ---
 # Psychopathology and Assessment
 

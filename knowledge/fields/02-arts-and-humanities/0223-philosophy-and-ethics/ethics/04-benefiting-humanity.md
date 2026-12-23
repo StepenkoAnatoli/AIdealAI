@@ -3,7 +3,8 @@ title: Benefiting humanity
 subject: 0223/ethics
 order: 4
 levels: [3, 6, 7]
-sources: [sep, iep, udhr, wikipedia-en, arxiv]
+sources: [wikipedia-en, arxiv]
+further_reading: [sep, iep, udhr]
 ---
 # Benefiting humanity
 

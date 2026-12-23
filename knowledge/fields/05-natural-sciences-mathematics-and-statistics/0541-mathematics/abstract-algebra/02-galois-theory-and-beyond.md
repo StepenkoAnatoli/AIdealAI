@@ -3,7 +3,8 @@ title: Galois theory and beyond
 subject: 0541/abstract-algebra
 order: 2
 levels: [7, 8]
-sources: [proofwiki, wikipedia-en, wikibooks, arxiv, nlab]
+sources: [proofwiki, wikipedia-en, wikibooks, arxiv]
+further_reading: [nlab]
 ---
 # Galois theory and beyond
 

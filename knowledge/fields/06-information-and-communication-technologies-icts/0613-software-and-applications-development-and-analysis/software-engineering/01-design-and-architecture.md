@@ -3,7 +3,8 @@ title: Software design and architecture
 subject: 0613/software-engineering
 order: 1
 levels: [6, 7]
-sources: [wikipedia-en, mit-ocw, python-docs, wikibooks]
+sources: [wikipedia-en, python-docs, wikibooks]
+further_reading: [mit-ocw]
 ---
 # Software design and architecture
 

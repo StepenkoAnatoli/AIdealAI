@@ -3,7 +3,8 @@ title: AI alignment research
 subject: 0223/ethics-of-technology-and-ai
 order: 3
 levels: [7, 8]
-sources: [arxiv, sep, wikipedia-en, iep]
+sources: [arxiv, wikipedia-en]
+further_reading: [sep, iep]
 ---
 # AI alignment research
 

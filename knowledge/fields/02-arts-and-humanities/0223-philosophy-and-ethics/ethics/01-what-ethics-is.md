@@ -3,7 +3,8 @@ title: What ethics is
 subject: 0223/ethics
 order: 1
 levels: [3, 6]
-sources: [sep, iep, perseus, wikisource, wikipedia-en]
+sources: [perseus, wikisource, wikipedia-en]
+further_reading: [sep, iep]
 ---
 # What ethics is
 

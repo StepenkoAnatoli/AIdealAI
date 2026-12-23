@@ -3,7 +3,8 @@ title: Black Holes and Gravitational Waves
 subject: 0533/relativity
 order: 3
 levels: [7, 8]
-sources: [arxiv, nasa, wikipedia-en, light-and-matter, nist-codata]
+sources: [arxiv, nasa, wikipedia-en, light-and-matter]
+further_reading: [nist-codata]
 ---
 # Black Holes and Gravitational Waves
 

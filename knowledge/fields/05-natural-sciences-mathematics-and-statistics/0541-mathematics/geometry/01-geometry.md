@@ -3,7 +3,8 @@ title: Geometry
 subject: 0541/geometry
 order: 1
 levels: [2, 3]
-sources: [wikibooks, proofwiki, wikipedia-en, mit-ocw]
+sources: [wikibooks, proofwiki, wikipedia-en]
+further_reading: [mit-ocw]
 ---
 # Geometry
 

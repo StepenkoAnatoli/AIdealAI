@@ -3,7 +3,8 @@ title: Graphs
 subject: 0541/graph-theory
 order: 1
 levels: [6]
-sources: [mit-ocw, proofwiki, book-of-proof, wikipedia-en, wikibooks]
+sources: [proofwiki, wikipedia-en, wikibooks]
+further_reading: [mit-ocw, book-of-proof]
 ---
 # Graphs
 

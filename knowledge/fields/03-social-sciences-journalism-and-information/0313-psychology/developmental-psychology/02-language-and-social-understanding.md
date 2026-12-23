@@ -3,7 +3,8 @@ title: Language and Social Understanding in Development
 subject: 0313/developmental-psychology
 order: 2
 levels: [6, 7]
-sources: [wikipedia-en, sep, iep, arxiv]
+sources: [wikipedia-en, arxiv]
+further_reading: [sep, iep]
 ---
 # Language and Social Understanding in Development
 

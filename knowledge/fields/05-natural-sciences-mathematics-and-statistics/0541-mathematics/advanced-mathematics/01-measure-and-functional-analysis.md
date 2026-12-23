@@ -3,7 +3,8 @@ title: Measure theory and functional analysis
 subject: 0541/advanced-mathematics
 order: 1
 levels: [7, 8]
-sources: [proofwiki, wikipedia-en, wikibooks, arxiv, nlab]
+sources: [proofwiki, wikipedia-en, wikibooks, arxiv]
+further_reading: [nlab]
 ---
 # Measure theory and functional analysis
 

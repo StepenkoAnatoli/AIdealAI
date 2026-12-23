@@ -3,7 +3,8 @@ title: Analytic and algebraic number theory
 subject: 0541/number-theory
 order: 2
 levels: [7, 8]
-sources: [proofwiki, wikipedia-en, arxiv, wikibooks, nlab]
+sources: [proofwiki, wikipedia-en, arxiv, wikibooks]
+further_reading: [nlab]
 ---
 # Analytic and algebraic number theory
 

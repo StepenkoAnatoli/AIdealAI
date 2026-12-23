@@ -3,7 +3,8 @@ title: Personality
 subject: 0313/personality
 order: 1
 levels: [3, 6]
-sources: [openstax-psychology, mit-ocw, wikipedia-en]
+sources: [wikipedia-en]
+further_reading: [openstax-psychology, mit-ocw]
 ---
 # Personality
 

@@ -3,7 +3,8 @@ title: Atoms and the Periodic Table
 subject: 0531/chemistry
 order: 1
 levels: [2, 3]
-sources: [libretexts, pubchem, wikipedia-en, mit-ocw]
+sources: [libretexts, wikipedia-en]
+further_reading: [pubchem, mit-ocw]
 ---
 # Atoms and the Periodic Table
 

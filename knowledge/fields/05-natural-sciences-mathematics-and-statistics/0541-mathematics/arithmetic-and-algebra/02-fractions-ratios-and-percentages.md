@@ -3,7 +3,8 @@ title: Fractions, Ratios and Percentages
 subject: 0541/arithmetic-and-algebra
 order: 2
 levels: [1, 2]
-sources: [wikibooks, wikipedia-en, openintro-statistics, mit-ocw]
+sources: [wikibooks, wikipedia-en, openintro-statistics]
+further_reading: [mit-ocw]
 ---
 # Fractions, Ratios and Percentages
 

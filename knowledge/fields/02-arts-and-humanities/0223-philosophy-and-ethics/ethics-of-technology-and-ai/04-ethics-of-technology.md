@@ -3,7 +3,8 @@ title: Ethics of technology
 subject: 0223/ethics-of-technology-and-ai
 order: 4
 levels: [6, 7, 8]
-sources: [sep, iep, arxiv, eur-lex, wikipedia-en]
+sources: [arxiv, eur-lex, wikipedia-en]
+further_reading: [sep, iep]
 ---
 # Ethics of technology
 

@@ -3,7 +3,8 @@ title: Energy and Momentum
 subject: 0533/physics
 order: 3
 levels: [2, 3, 6]
-sources: [light-and-matter, openstax-university-physics, feynman-lectures, mit-ocw]
+sources: [light-and-matter]
+further_reading: [openstax-university-physics, feynman-lectures, mit-ocw]
 ---
 # Energy and Momentum
 

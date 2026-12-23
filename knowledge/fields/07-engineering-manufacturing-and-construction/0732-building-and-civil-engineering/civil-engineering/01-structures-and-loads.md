@@ -3,7 +3,8 @@ title: Structures and Loads
 subject: 0732/civil-engineering
 order: 1
 levels: [3, 6]
-sources: [otl-engineering-statics, otl-essential-mechanics, mit-ocw, icc-codes, wikipedia-en]
+sources: [otl-essential-mechanics, wikipedia-en]
+further_reading: [otl-engineering-statics, mit-ocw, icc-codes]
 ---
 # Structures and Loads
 

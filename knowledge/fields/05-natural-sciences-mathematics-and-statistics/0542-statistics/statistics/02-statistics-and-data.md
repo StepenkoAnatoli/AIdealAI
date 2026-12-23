@@ -3,7 +3,8 @@ title: Statistics and data
 subject: 0542/statistics
 order: 2
 levels: [3, 6]
-sources: [openintro-statistics, mit-ocw, wikipedia-en]
+sources: [openintro-statistics, wikipedia-en]
+further_reading: [mit-ocw]
 ---
 # Statistics and data
 

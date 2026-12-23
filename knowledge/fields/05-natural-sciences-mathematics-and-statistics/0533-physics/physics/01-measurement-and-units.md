@@ -3,7 +3,8 @@ title: Measurement and Units
 subject: 0533/physics
 order: 1
 levels: [2, 3]
-sources: [nist-codata, light-and-matter, openstax-university-physics, wikipedia-en]
+sources: [light-and-matter, wikipedia-en]
+further_reading: [nist-codata, openstax-university-physics]
 ---
 # Measurement and Units
 

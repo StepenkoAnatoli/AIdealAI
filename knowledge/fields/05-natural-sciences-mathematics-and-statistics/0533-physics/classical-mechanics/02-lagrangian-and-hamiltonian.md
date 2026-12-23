@@ -3,7 +3,8 @@ title: Lagrangian and Hamiltonian Mechanics
 subject: 0533/classical-mechanics
 order: 2
 levels: [6, 7]
-sources: [light-and-matter, mit-ocw, feynman-lectures, wikipedia-en]
+sources: [light-and-matter, wikipedia-en]
+further_reading: [mit-ocw, feynman-lectures]
 ---
 # Lagrangian and Hamiltonian Mechanics
 

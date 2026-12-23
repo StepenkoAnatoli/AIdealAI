@@ -3,7 +3,8 @@ title: Logic and proof
 subject: 0541/proof-and-discrete-maths
 order: 1
 levels: [6]
-sources: [book-of-proof, proofwiki, mit-ocw, wikipedia-en]
+sources: [proofwiki, wikipedia-en]
+further_reading: [book-of-proof, mit-ocw]
 ---
 # Logic and proof
 

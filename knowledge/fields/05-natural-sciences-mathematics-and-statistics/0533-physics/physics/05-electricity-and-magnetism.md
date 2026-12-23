@@ -3,7 +3,8 @@ title: Electricity and Magnetism
 subject: 0533/physics
 order: 5
 levels: [2, 3, 6]
-sources: [light-and-matter, openstax-university-physics, feynman-lectures, mit-ocw, nist-codata]
+sources: [light-and-matter]
+further_reading: [openstax-university-physics, feynman-lectures, mit-ocw, nist-codata]
 ---
 # Electricity and Magnetism
 

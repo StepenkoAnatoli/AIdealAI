@@ -3,7 +3,8 @@ title: Carpentry and Timber
 subject: 0732/building-trades
 order: 2
 levels: [3, 4, 5]
-sources: [otl-essential-mechanics, osha-1926, icc-codes, wikipedia-en]
+sources: [otl-essential-mechanics, osha-1926, wikipedia-en]
+further_reading: [icc-codes]
 ---
 # Carpentry and Timber
 

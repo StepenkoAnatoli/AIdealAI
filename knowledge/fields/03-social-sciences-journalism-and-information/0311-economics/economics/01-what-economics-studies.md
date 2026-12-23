@@ -3,7 +3,8 @@ title: What Economics Studies
 subject: 0311/economics
 order: 1
 levels: [3, 6]
-sources: [openstax-economics, core-econ, otl-mcafee, yale-oyc]
+sources: []
+further_reading: [openstax-economics, core-econ, otl-mcafee, yale-oyc]
 ---
 # What Economics Studies
 

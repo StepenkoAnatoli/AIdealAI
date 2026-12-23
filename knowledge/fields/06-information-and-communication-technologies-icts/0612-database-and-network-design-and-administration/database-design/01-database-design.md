@@ -3,7 +3,8 @@ title: Database design
 subject: 0612/database-design
 order: 1
 levels: [6]
-sources: [wikibooks, mit-ocw, wikipedia-en, python-docs]
+sources: [wikibooks, wikipedia-en, python-docs]
+further_reading: [mit-ocw]
 ---
 # Database design
 
