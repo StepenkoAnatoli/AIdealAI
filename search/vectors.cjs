@@ -38,23 +38,35 @@ function writeVectors(file, vectors) {
 }
 
 // A short fingerprint of a model's files where they are on disk (a local models folder, or Transformers.js's
-// download cache): every file's path, size and modification time. Part of the cache key, so vectors made by
-// other weights under the same model name are not reused. Empty if the files are not found on disk.
+// download cache): every file's path and contents. Part of the cache key, so vectors made by other weights under
+// the same model name are not reused, even weights of the same size and date. Empty if no files are found: then
+// the caller must not cache at all, since it cannot tell which weights made the vectors.
 function modelFingerprint(model, dirs) {
-  const parts = [];
+  const hash = crypto.createHash('sha256');
+  const buf = Buffer.alloc(1 << 20);
+  let found = false;
   for (const base of dirs.filter(Boolean)) {
     const root = path.join(base, model);
     if (!fs.existsSync(root)) continue;
     const walk = (dir) => {
       for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
         const p = path.join(dir, e.name);
-        if (e.isDirectory()) walk(p);
-        else if (e.isFile()) { const st = fs.statSync(p); parts.push(`${path.relative(root, p)}:${st.size}:${st.mtimeMs}`); }
+        if (e.isDirectory()) { walk(p); continue; }
+        if (!e.isFile()) continue;
+        found = true;
+        hash.update(`${path.relative(root, p)}\0`);
+        const fd = fs.openSync(p, 'r');
+        try {
+          for (let n; (n = fs.readSync(fd, buf, 0, buf.length, null)) > 0;) hash.update(buf.subarray(0, n));
+        } finally {
+          fs.closeSync(fd);
+        }
+        hash.update('\0');
       }
     };
     walk(root);
   }
-  return parts.length ? crypto.createHash('sha256').update(parts.join('\n')).digest('hex').slice(0, 16) : '';
+  return found ? hash.digest('hex').slice(0, 16) : '';
 }
 
 module.exports = { readVectors, writeVectors, modelFingerprint };

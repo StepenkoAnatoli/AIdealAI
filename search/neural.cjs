@@ -125,10 +125,11 @@ async function embeddingModel({ models, model, dtype = 'q8', batch = 4, cache = 
       // v2: a header, a check for NaN and an atomic write (search/vectors.cjs); older files are not read
       const file = path.join(cache, `vectors-${key}.v2.f32`);
       const width = (await embed([prefixed[0] || ' ']))[0].length;  // the model's own width, from one short probe
-      const cached = readVectors(file, texts.length, width);
+      // without a fingerprint the weights are unknown, so nothing is read from or written to the cache
+      const cached = weights ? readVectors(file, texts.length, width) : null;
       if (cached) return cached;
       const vectors = await embed(prefixed);
-      writeVectors(file, vectors);
+      if (weights) writeVectors(file, vectors);
       return vectors;
     },
     embedQuery: async (text) => (await embed([query(text)]))[0],

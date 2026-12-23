@@ -56,7 +56,8 @@ async function embedder(model, dtype = 'q8') {
       const file = path.join(dir, `vectors-${key}.v2.f32`);
       const probe = await embed([texts[0]]);
       const dims = probe[0].length;  // the model's own width: a cache of another width is recomputed
-      const cached = readVectors(file, texts.length, dims);
+      // without a fingerprint the weights are unknown, so nothing is read from or written to the cache
+      const cached = weights ? readVectors(file, texts.length, dims) : null;
       if (cached) return { vectors: cached, cached: true, ms: 0 };
       const t0 = Date.now();
       // Checkpoint every 160 passages so an OOM/restart resumes instead of restarting.
@@ -65,17 +66,19 @@ async function embedder(model, dtype = 'q8') {
       // The checkpoint has the same header; its count says how many vectors it holds.
       const head = fs.existsSync(part) ? fs.readFileSync(part).subarray(0, 8) : Buffer.alloc(0);
       const held = head.length === 8 ? head.readUInt32LE(4) : 0;
-      const resumed = held && held <= texts.length ? readVectors(part, held, dims) : null;
+      const resumed = weights && held && held <= texts.length ? readVectors(part, held, dims) : null;
       if (resumed) {
         vectors = resumed;
         console.error(`  resuming from checkpoint: ${vectors.length}/${texts.length}`);
       }
       for (let i = vectors.length; i < texts.length; i += 160) {
         vectors.push(...await embed(texts.slice(i, i + 160)));
-        writeVectors(part, vectors);
-        console.error(`  checkpoint ${vectors.length}/${texts.length}`);
+        if (weights) {
+          writeVectors(part, vectors);
+          console.error(`  checkpoint ${vectors.length}/${texts.length}`);
+        }
       }
-      writeVectors(file, vectors);
+      if (weights) writeVectors(file, vectors);
       fs.rmSync(part, { force: true });
       return { vectors, cached: false, ms: Date.now() - t0 };
     },

@@ -48,7 +48,11 @@ test('embeddingModel recomputes a cut-off or corrupt vector cache', async () => 
     const stub = require(path.join(dir, 'node_modules/@huggingface/transformers'));
     const { embeddingModel } = require(path.join(dir, 'search/neural.cjs'));
     const cache = path.join(dir, 'cache');
-    const e = await embeddingModel({ model: 'intfloat/multilingual-e5-small', cache });
+    const models = path.join(dir, 'models');
+    const weights = path.join(models, 'intfloat/multilingual-e5-small/onnx/model.onnx');
+    fs.mkdirSync(path.dirname(weights), { recursive: true });
+    fs.writeFileSync(weights, 'first weights');
+    const e = await embeddingModel({ model: 'intfloat/multilingual-e5-small', models, cache });
     const texts = ['alpha one', 'beta two', 'gamma three', 'delta four'];
     const good = (await e.embedDocs(texts)).map((v) => [...v]);
     const file = path.join(cache, fs.readdirSync(cache).find((n) => n.endsWith('.f32')));
@@ -70,17 +74,20 @@ test('embeddingModel recomputes a cut-off or corrupt vector cache', async () => 
     await e.embedDocs(texts);
     assert.ok(stub.calls() - before <= 1, 'a whole cache is read, not recomputed (one short probe for the width)');
     // GPT's review of e2058af: the key was the model's name, so other weights under that name reused old vectors
-    const models = path.join(dir, 'models');
-    const weights = path.join(models, 'intfloat/multilingual-e5-small/onnx/model.onnx');
-    fs.mkdirSync(path.dirname(weights), { recursive: true });
-    fs.writeFileSync(weights, 'first weights');
     const local = await embeddingModel({ model: 'intfloat/multilingual-e5-small', models, cache });
     await local.embedDocs(texts);
     let n = stub.calls(); await local.embedDocs(texts);
     assert.equal(stub.calls() - n, 1, 'same weights: read from the cache (one probe)');
-    fs.writeFileSync(weights, 'other, newer weights');
+    // GPT's review of c45372b: same size and the same modification time, different contents
+    const when = fs.statSync(weights).mtime;
+    fs.writeFileSync(weights, 'other weights');
+    fs.utimesSync(weights, when, when);
     n = stub.calls(); await local.embedDocs(texts);
-    assert.equal(stub.calls() - n, 2, 'new weights: embedded again');
+    assert.equal(stub.calls() - n, 2, 'new weights of the same size and date: embedded again');
+    // without model files to fingerprint, nothing is cached: a cache of unknown weights could be wrong
+    const bare = path.join(dir, 'bare-cache');
+    await (await embeddingModel({ model: 'intfloat/multilingual-e5-small', cache: bare })).embedDocs(texts);
+    assert.ok(!fs.existsSync(bare) || fs.readdirSync(bare).length === 0, 'no cache without a fingerprint');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -91,13 +98,23 @@ test('the bake-off recomputes a cut-off vector cache instead of crashing or read
   try {
     standIn(dir);
     fs.symlinkSync(path.join(__dirname, '..', 'knowledge'), path.join(dir, 'knowledge'));
+    const build = path.join(dir, 'general/build');
+    // GPT's review of c45372b: with no model files to fingerprint, the bake-off cached anyway
+    const bare = () => JSON.parse(execFileSync(process.execPath, [path.join(dir, 'general/bakeoff.cjs'), 'embed', 'Xenova/multilingual-e5-small'],
+      { cwd: dir, stdio: 'pipe' }).toString().trim().split('\n')[0]);
+    assert.equal(bare().cached, false);
+    assert.equal(bare().cached, false, 'no fingerprint: embedded again, not read from a cache');
+    assert.ok(!fs.existsSync(build) || !fs.readdirSync(build).some((n) => n.endsWith('.f32')), 'no fingerprint: nothing cached');
+    const hub = path.join(dir, 'hub');
+    const weights = path.join(hub, 'Xenova/multilingual-e5-small/onnx/model.onnx');
+    fs.mkdirSync(path.dirname(weights), { recursive: true });
+    fs.writeFileSync(weights, 'first weights');
     // the results without their timings; "cached" stays, so a recomputed run must say false
     const run = () => execFileSync(process.execPath, [path.join(dir, 'general/bakeoff.cjs'), 'embed', 'Xenova/multilingual-e5-small'],
-      { cwd: dir, stdio: 'pipe' }).toString().trim().split('\n').map((l) => {
+      { cwd: dir, stdio: 'pipe', env: { ...process.env, STUB_CACHE_DIR: hub } }).toString().trim().split('\n').map((l) => {
       const r = JSON.parse(l); delete r.embedDocsMs; delete r.queryMsPerQuestion; return r;
     });
     const first = run();
-    const build = path.join(dir, 'general/build');
     const file = path.join(build, fs.readdirSync(build).find((n) => n.endsWith('.f32')));
     const whole = fs.readFileSync(file);
     for (const cut of [whole.length - 3, whole.length >> 1]) {
@@ -105,17 +122,15 @@ test('the bake-off recomputes a cut-off vector cache instead of crashing or read
       assert.deepEqual(run(), first, `cut to ${cut} bytes`);
       assert.deepEqual(fs.readFileSync(file), whole, `cut to ${cut} bytes: the cache is whole again`);
     }
-    // GPT's review of e2058af: new weights in the download cache under the same name are embedded again
-    const hub = path.join(dir, 'hub');
-    const weights = path.join(hub, 'Xenova/multilingual-e5-small/onnx/model.onnx');
-    fs.mkdirSync(path.dirname(weights), { recursive: true });
+    // GPT's reviews of e2058af and c45372b: new weights under the same name, even of the same size and date
+    assert.equal(run()[0].cached, true, 'same weights: cached');
+    const when = fs.statSync(weights).mtime;
+    fs.writeFileSync(weights, 'other weights');
+    fs.utimesSync(weights, when, when);
+    assert.equal(run()[0].cached, false, 'new weights of the same size and date: embedded again');
     fs.writeFileSync(weights, 'first weights');
-    const runHub = () => execFileSync(process.execPath, [path.join(dir, 'general/bakeoff.cjs'), 'embed', 'Xenova/multilingual-e5-small'],
-      { cwd: dir, stdio: 'pipe', env: { ...process.env, STUB_CACHE_DIR: hub } }).toString().trim().split('\n').map((l) => JSON.parse(l));
-    assert.equal(runHub()[0].cached, false);
-    assert.equal(runHub()[0].cached, true, 'same weights: cached');
-    fs.writeFileSync(weights, 'other, newer weights');
-    assert.equal(runHub()[0].cached, false, 'new weights: embedded again');
+    fs.utimesSync(weights, when, when);
+    assert.equal(run()[0].cached, true, 'the first weights again: their cache is read');
     // a valid cache of another width (4 instead of the stand-in's 8) is recomputed too
     const count = whole.readUInt32LE(4), narrow = Buffer.alloc(8 + 16 * count);
     narrow.writeUInt32LE(4, 0); narrow.writeUInt32LE(count, 4);
