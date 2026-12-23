@@ -31,7 +31,7 @@ jobs:
         run: |
           node test.cjs
           node android/test_questions.cjs
-          node --test chat.test.cjs
+          node --test chat.test.cjs evals/evals.test.cjs general/ground.test.cjs
       - name: Check Aidal business tasks, tools and benchmarks v1, v2 and v3 (standard library only)
         working-directory: model
         run: |

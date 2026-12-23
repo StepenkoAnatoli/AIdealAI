@@ -35,9 +35,24 @@ does not recommend a change yet.
 | v2 decision pairs, English | business judgement apart from arithmetic |
 | v2 free text, graded blind by people | customer service and conversation, which the strict tracks do not cover |
 | `tokenizer.json`, `prompts_over_context` | the real Hebrew cost of the current tokenizer (only a stand-in was measured so far) |
-| Human labels on the 60-reply samples | whether the scorers' error on real replies matches the constructed sets |
+| Human labels on the 60-reply samples (`of_sampled_passes_wrong`, `of_sampled_fails_correct`) | whether the scorers err on real replies; the samples are stratified on the scorer's verdict, so their unweighted false-acceptance rate is not comparable with the constructed sets' |
 
 Until these exist, model changes stay proposals.
+
+Two cautions when reading failure types (from the review of 03fd2de):
+
+- **The decoding works against some correct replies.** Every benchmark decodes
+  greedily with repetition penalty 1.2 on every token already seen, the prompt
+  included (`bench_v2_generate.py`, `generate.py`). A correct JSON reply must copy
+  the skeleton's punctuation and the question's numbers, so the penalty pushes
+  away from them. This is the same for every checkpoint, so comparisons between
+  checkpoints stay fair, but absolute counts of "no JSON" and "wrong value" may be
+  partly the decoder's. It is not measured. A diagnostic would re-generate the 96
+  English v3 replies of one checkpoint with penalty 1.0 and compare the
+  categories; it would be reported beside the frozen results, never in place of
+  them, because the benchmarks' decoding is frozen.
+- **The report's `categories` put wrong method and wrong value together** under
+  `wrong`. To tell them apart, count each reply's `reason` in the reply files.
 
 ## Workstream A: a bilingual tokenizer
 
@@ -151,13 +166,13 @@ above:
 
 | Run | Changes | Compared with | Proceed if |
 | --- | --- | --- | --- |
-| v9-T | tokenizer only (new bilingual vocabulary), same English data and schedule as v7-C | v7-C | English held-out loss and v3/v2 English scores are not worse beyond run-to-run noise (measure noise with two seeds first) |
+| v9-T | tokenizer only (new bilingual vocabulary), same English data and schedule as v7-C | v7-C | English held-out loss in bits per character (not per token: the vocabularies differ) and v3/v2 English scores are not worse beyond run-to-run noise (measure noise with two seeds first) |
 | v9-H | v9-T plus about 25% Hebrew pretraining text | v9-T | English stays within noise and Hebrew loss and Hebrew fit improve |
 | v9-R | v9-H plus multi-step tool traces and contrast pairs (fine-tune) | v9-H and v8-B | v3 English pairs improve, held out, with no rise in null-check-like replies |
 | v9-B | v9-R plus business decisions and customer service data | v9-R | v2 decision pairs and blind free-text grades improve, safety does not regress |
 
 Each run records its commit, data hashes, tokenizer hash, steps, best
-validation loss and the full re-scoring folder (`model/rescore_check.py
+validation loss (per token and in bits per character) and the full re-scoring folder (`model/rescore_check.py
 --checkpoints` must pass on it).
 
 ## What is not decided here

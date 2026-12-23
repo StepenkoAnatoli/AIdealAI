@@ -680,6 +680,14 @@ def write_xlsx(folder=REVIEW_DIR, out=None):
     return paths
 
 
+def held_out(key):
+    """Text of a held-out benchmark: every v2 and v3 template, and v1's eval templates and eval names.
+    A template parser scores 48 of 48 v3 pairs, so training on any of it would fake the results. The
+    review checks wording; it never makes this text trainable."""
+    parts = key.split(".")
+    return parts[0] in ("v2", "v3") or (parts[0] == "v1" and "eval" in parts)
+
+
 def gate_problems(keys, path=SHEET):
     """Why the keys are not approved for training; empty only if each one is. The gate trusts no review field
     of templates.csv on its own: it re-derives each row from the language sheets beside it (folder of path),
@@ -696,6 +704,9 @@ def gate_problems(keys, path=SHEET):
     sheet = {r["key"]: r for r in read_sheet(path)}
     by_lang = {lang: {r["key"]: r for r in read_sheet(folder / f"{lang}.csv")} for lang in LANGS}
     for k in keys:
+        if held_out(k):
+            problems.append(f"{k}: held-out benchmark text; no review approves it for training")
+            continue
         row = sheet.get(k)
         if row is None:
             problems.append(f"{k}: not in templates.csv")
@@ -713,8 +724,9 @@ def gate_problems(keys, path=SHEET):
 
 
 def approved_for_training(keys, path=SHEET):
-    """True only if every key is approved in every language it has, by a named reviewer, for its current
-    text, through merge (gate_problems). An empty list approves nothing."""
+    """True only if no key is held-out benchmark text (held_out) and every key is approved in every language
+    it has, by a named reviewer, for its current text, through merge (gate_problems). An empty list approves
+    nothing."""
     return not gate_problems(keys, path)
 
 

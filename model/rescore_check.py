@@ -674,6 +674,7 @@ def _replay_problems(out, runs):
     does: the sheets with the shuffle seed in their key, the samples with the samplers' fixed seeds.
     The files must be byte for byte the same, so no row was moved, renumbered, swapped or picked."""
     import tempfile
+    import freetext_sheet
     import bench_v2_freetext as ft
     import bench_v2_labels
     import bench_v3_labels
@@ -686,11 +687,11 @@ def _replay_problems(out, runs):
                 problems.append(f"grading-{lang}/key.json: must hold lang, the shuffle seed (a whole number) and "
                                 "responses, as bench_v2_freetext.py writes it")
                 continue
-            ft.sheet(lang, {run: out / run / f"v2/freetext-{lang}.replies.jsonl" for run in runs},
+            freetext_sheet.sheet(lang, {run: out / run / f"v2/freetext-{lang}.replies.jsonl" for run in runs},
                      tmp / f"grading-{lang}", key["seed"])
             for name in ("sheet.csv", "key.json"):
                 if (tmp / f"grading-{lang}" / name).read_bytes() != (out / f"grading-{lang}" / name).read_bytes():
-                    problems.append(f"grading-{lang}/{name} is not what bench_v2_freetext.py writes from the runs' "
+                    problems.append(f"grading-{lang}/{name} is not what freetext_sheet.py writes from the runs' "
                                     "replies with the key's shuffle seed (rows moved, renumbered or changed; "
                                     "--runs must list the runs in RUNS order)")
         last = out / runs[-1]

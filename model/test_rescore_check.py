@@ -465,6 +465,59 @@ class RescoreCheckTests(unittest.TestCase):
             problems = rc.check(self.out)
             self.assertTrue(any("v1/report.json" in p and key in p for p in problems), (key, problems))
 
+    def test_line_separators_in_replies_survive_every_reader(self):
+        # Fable's review of 03fd2de: U+2028 in a free-text reply and U+0085 in a v3 reply, written as the
+        # benchmarks write them, crashed the grading sheet, the v3 label sampler and benchmark_v3.py score
+        import subprocess
+        import sys
+        import bench_v2_freetext as ft
+        import bench_v2_labels
+        import bench_v3_labels
+        import benchmark_v3 as b3
+        shutil.rmtree(self.out)
+        self.out.mkdir()
+        build(self.out)
+        free, v3 = "v2/freetext-he.replies.jsonl", "v3/numeric-en.replies.jsonl"
+        cases = {c["id"]: c for c in ft.load("he")}
+        items = {x["id"]: x for x in b3.tasks.load("en")}
+        for run in rc.RUNS:
+            def nel_free(r):
+                r["reply"] += "\u2028second line"
+                r["flags"] = ft.flags(cases[r["id"]], r["reply"], r["stop"])
+            def nel_v3(r):
+                r["reply"] += "\u0085\u2029"
+                r["passed"], r["category"], r["reason"] = b3.safe_score(items[r["id"]], r["reply"])
+            for rel, fn in ((free, nel_free), (v3, nel_v3)):
+                path = self.out / run / rel
+                rows = [json.loads(l) for l in path.read_text(encoding="utf-8").split("\n") if l]
+                fn(rows[0])
+                _write(path, rows)
+            replies = {r["id"]: r["reply"] for r in map(json.loads, (self.out / run / v3).read_text(
+                encoding="utf-8").split("\n")[:-1])}
+            for lang in ("en",):
+                self.edit_json(f"{run}/v3/report-{lang}.json", ("numeric",),
+                               rc._plain(b3.score_replies(b3.tasks.load(lang), replies)))
+        import freetext_sheet
+        frozen = Path(tempfile.mkdtemp())
+        try:  # the frozen bench_v2_freetext.sheet still splits on U+2028; freetext_sheet.py reads it correctly
+            with self.assertRaises(json.JSONDecodeError):
+                ft.sheet("he", {run: self.out / run / free for run in rc.RUNS}, frozen / "g")
+        finally:
+            shutil.rmtree(frozen)
+        for lang in ("en", "he"):  # written again from the edited replies, as rescore.sh does
+            shutil.rmtree(self.out / f"grading-{lang}")
+            freetext_sheet.sheet(lang, {run: self.out / run / f"v2/freetext-{lang}.replies.jsonl" for run in rc.RUNS},
+                                 self.out / f"grading-{lang}")
+        last = self.out / rc.RUNS[-1]
+        (self.out / "label-sample-en.csv").unlink()
+        (self.out / "label-sample-v3-en.csv").unlink()
+        bench_v2_labels.sample(last / "v2/strict-en.replies.jsonl", "en", 60, self.out / "label-sample-en.csv")
+        bench_v3_labels.sample(last / v3, 60, self.out / "label-sample-v3-en.csv")
+        r = subprocess.run([sys.executable, str(rc.HERE / "benchmark_v3.py"), "score", str(last / v3), "--lang", "en"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr[-300:])
+        self.assertEqual(rc.check(self.out), [])
+
     def test_a_run_named_twice_is_refused(self):
         # Fable's input: --runs v8-b v8-b v8-b on a one-run folder
         shutil.rmtree(self.out)

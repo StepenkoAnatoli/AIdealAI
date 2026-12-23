@@ -69,7 +69,7 @@ class LanguageSheetTests(unittest.TestCase):
         return problems, {r["key"]: r for r in review.read_sheet(self.sheet)}[key]
 
     def test_a_row_is_approved_only_when_both_languages_are(self):
-        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        key = self.trainable_key()
         self.fill("en", key, status="approved", reviewer="E. Reviewer", date="2026-12-30")
         problems, row = self.merged(key)
         self.assertEqual(problems, [])
@@ -91,10 +91,12 @@ class LanguageSheetTests(unittest.TestCase):
         problems, row = self.merged(key)
         self.assertEqual(problems, [])
         self.assertEqual(row["status"], "approved")
-        self.assertTrue(review.approved_for_training([key], self.sheet))
+        # every English-only row is v2 free-text grading text, which is held out: merged, never trainable
+        self.assertTrue(review.held_out(key))
+        self.assertFalse(review.approved_for_training([key], self.sheet))
 
     def test_a_hebrew_correction_makes_the_row_need_a_change(self):
-        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        key = self.trainable_key()
         self.fill("en", key, status="approved", reviewer="E. Reviewer", date="2026-12-30")
         self.fill("he", key, status="needs_change", reviewer="H. Reviewer", date="2026-12-31", corrected="תיקון")
         problems, row = self.merged(key)
@@ -103,7 +105,7 @@ class LanguageSheetTests(unittest.TestCase):
         self.assertFalse(review.approved_for_training([key], self.sheet))
 
     def test_bad_language_rows_are_refused_and_change_nothing(self):
-        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        key = self.trainable_key()
         before = (self.sheet).read_bytes()
         for values in ({"status": "approved"},  # no reviewer or date
                        {"status": "needs_change", "reviewer": "H", "date": "2026-12-31"},  # no correction or note
@@ -118,14 +120,14 @@ class LanguageSheetTests(unittest.TestCase):
             self.assertEqual(self.sheet.read_bytes(), before, values)
 
     def test_split_keeps_reviews_of_unchanged_text(self):
-        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        key = self.trainable_key()
         self.fill("he", key, status="needs_change", reviewer="H. Reviewer", date="2026-12-31", notes="awkward")
         review.split(self.tmp)
         row = {r["key"]: r for r in self.rows("he")}[key]
         self.assertEqual((row["status"], row["notes"]), ("needs_change", "awkward"))
 
     def test_import_copies_reviews_from_a_returned_csv(self):
-        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        key = self.trainable_key()
         returned = self.tmp / "returned.csv"
         rows = self.rows("he")
         for r in rows:
@@ -138,7 +140,7 @@ class LanguageSheetTests(unittest.TestCase):
 
     def test_an_english_change_sends_the_hebrew_back_to_review(self):
         from unittest import mock
-        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        key = self.trainable_key()
         self.fill("en", key, status="approved", reviewer="E", date="2026-12-30")
         self.fill("he", key, status="approved", reviewer="H", date="2026-12-30")
         self.assertEqual(review.merge(self.tmp, self.sheet), [])
@@ -176,7 +178,7 @@ class LanguageSheetTests(unittest.TestCase):
         self.assertEqual(result["kept_reviews_the_file_left_pending"], 1)
 
     def test_merge_does_not_overwrite_a_review_made_in_templates_csv(self):
-        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        key = self.trainable_key()
         rows = review.read_sheet(self.sheet)
         for r in rows:
             if r["key"] == key:
@@ -199,7 +201,7 @@ class LanguageSheetTests(unittest.TestCase):
         self.assertTrue(any(key in p for p in review.check(self.sheet)[0]))
 
     def test_a_hebrew_review_against_other_english_is_not_imported(self):
-        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        key = self.trainable_key()
         returned = self.tmp / "returned.csv"
         rows = self.rows("he")
         for r in rows:
@@ -244,12 +246,35 @@ class LanguageSheetTests(unittest.TestCase):
     def test_gross_is_the_amount_including_vat(self):
         self.assertIn("including VAT", review.PLACEHOLDERS["gross"])
 
+    def trainable_key(self):
+        """A key with Hebrew text that is not held-out benchmark text, so a review can approve it."""
+        return next(r["key"] for r in review._rows() if r["he"].strip() and not review.held_out(r["key"]))
+
+    def test_held_out_benchmark_text_is_never_approved_for_training(self):
+        # Fable's review of 03fd2de: approving the wording of the v3 templates opened them for training
+        held = [r["key"] for r in review._rows() if r["he"].strip() and review.held_out(r["key"])]
+        self.assertTrue(any(k.startswith("v3.") for k in held) and any(".eval." in k for k in held))
+        for key in held:
+            self.approve_both(key, he_date="2026-12-23")
+        self.assertEqual(review.merge(self.tmp, self.sheet), [])
+        for key in held:
+            self.assertFalse(review.approved_for_training([key], self.sheet), key)
+            self.assertTrue(any("held-out" in p for p in review.gate_problems([key], self.sheet)), key)
+
+    def test_which_keys_are_held_out(self):
+        for key in ("v3.distractor.0", "v3.gold.quote.0", "v2.freetext.x", "v2.safety.oven.0",
+                    "v1.quote.eval.0.question", "v1.names.eval.parts.0", "v1.scenario.safety.eval.gas-smell.ask"):
+            self.assertTrue(review.held_out(key), key)
+        for key in ("v1.quote.train.0.question", "v1.names.train.customers.0", "v1.days.0", "v1.opwords.+",
+                    "v1.scenario.safety.train.brake-leak.ask"):
+            self.assertFalse(review.held_out(key), key)
+
     def approve_both(self, key, he_date="2026-12-31"):
         self.fill("en", key, status="approved", reviewer="Alice", date="2026-12-22")
         self.fill("he", key, status="approved", reviewer="Bob", date=he_date)
 
     def test_a_typed_merged_record_that_merge_would_not_write_is_refused(self):
-        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        key = self.trainable_key()
         self.approve_both(key)
         rows = review.read_sheet(self.sheet)
         for r in rows:
@@ -261,7 +286,7 @@ class LanguageSheetTests(unittest.TestCase):
         self.assertTrue(any(key in p for p in review.gate_problems([key], self.sheet)))
 
     def test_the_gate_checks_the_language_sheets_itself(self):
-        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        key = self.trainable_key()
         self.approve_both(key)
         self.assertEqual(review.merge(self.tmp, self.sheet), [])
         self.assertTrue(review.approved_for_training([key], self.sheet))
@@ -269,7 +294,7 @@ class LanguageSheetTests(unittest.TestCase):
         self.assertFalse(review.approved_for_training([key], self.sheet))
 
     def test_a_language_review_needs_a_real_date(self):
-        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        key = self.trainable_key()
         self.approve_both(key, he_date="2026-13-40")
         self.assertTrue(any("date" in p for p in review.merge(self.tmp, self.sheet)))
 
@@ -277,7 +302,7 @@ class LanguageSheetTests(unittest.TestCase):
         self.assertEqual(review.PLACEHOLDERS["parts"], "the price of that one part in ILS")
 
     def test_an_invisible_reviewer_is_not_a_name(self):
-        key = next(r["key"] for r in review._rows() if r["he"].strip())
+        key = self.trainable_key()
         for name in ("\u200b", "\u200e\u200f", "\ufeff", "\u00a0", "\u2060 \u200b", "--", "\u200bA"[:1],
                      "\u3164", "\u115f", "\u1160", "\uffa0", "\u2800", "\u3164\u200b\u3164"):
             review.split(self.tmp)

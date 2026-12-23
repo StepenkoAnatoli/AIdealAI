@@ -340,6 +340,37 @@ def _has_torch():
     return importlib.util.find_spec("torch") is not None and importlib.util.find_spec("sentencepiece") is not None
 
 
+class HumanLabelTests(unittest.TestCase):
+    """Fable's review of 03fd2de: a v2 label sheet saved by Excel ("CSV UTF-8" adds a byte-order mark)
+    crashed measure --human, and its rates were unweighted for the stratified sample."""
+
+    def test_a_sheet_with_a_byte_order_mark_and_the_stratified_rates(self):
+        import bench_v2_labels as L
+        import bench_v2_tasks
+        items = bench_v2_tasks.load("en")[:2]
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            path = tmp / "label-sample-en.csv"
+            with open(path, "w", newline="", encoding="utf-8-sig") as f:
+                w = csv.writer(f)
+                w.writerow(["item", "question", "reference", "reply", "label", "labeller", "note"])
+                w.writerow([items[0]["id"], items[0]["prompt"], items[0]["reference"], items[0]["references"][0],
+                            "incorrect", "Dana", ""])
+                w.writerow([items[1]["id"], items[1]["prompt"], items[1]["reference"], "no JSON here",
+                            "correct", "Dana", ""])
+            import human_labels
+            with self.assertRaises(KeyError):  # the frozen reader, kept as it is
+                L.human_rows(path, "en")
+            rows = human_labels.v2_rows(path, "en")
+            self.assertEqual([r["item"] for r in rows], [items[0]["id"], items[1]["id"]])
+            out = human_labels.v2(path, "en")["human_real"]
+            self.assertEqual(out["of_sampled_passes_wrong"]["count"], "1/1")
+            self.assertEqual(out["of_sampled_fails_correct"]["count"], "1/1")
+            self.assertIn("stratified", out["note"])
+        finally:
+            shutil.rmtree(tmp)
+
+
 class RescoreScriptTests(unittest.TestCase):
     """Second review, findings 5 and 8: downloads and results folders."""
 

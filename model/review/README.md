@@ -1,9 +1,11 @@
 # Reviewing the benchmark text
 
 `templates.csv` lists every English and Hebrew string Claude wrote for the
-business benchmarks, side by side. None of it is used for training. It stays
-out of training until a person approves it here; `template_review.py`'s
-`approved_for_training()` is the gate.
+business benchmarks, side by side. None of it is used for training. Reviewing
+it here checks its wording. Held-out benchmark text (every v2 and v3 string, and
+v1's eval templates and names) never becomes trainable, whatever its review says;
+other text stays out of training until a person approves it here.
+`template_review.py`'s `approved_for_training()` is the gate.
 
 ## How to review: one language at a time
 

@@ -533,5 +533,32 @@ class RoundFourTests(unittest.TestCase):
             self.assertEqual(Fraction(str(value)), Fraction(all_items[c["item"]]["gold"]["value"]))
 
 
+
+class HumanLabelTests(unittest.TestCase):
+    """Fable's review of 03fd2de: the 60-reply samples are stratified on the scorer's pass or fail,
+    so the human false-acceptance rate is unweighted. measure reports the rates the design estimates."""
+
+    def test_human_labels_give_the_rates_a_stratified_sample_estimates(self):
+        import csv
+        import tempfile
+        import bench_v3_labels as L
+        items = tasks.load("en")[:4]
+        rows = [(items[0], items[0]["references"][0], "incorrect"),   # scorer passes, person says wrong
+                (items[1], items[1]["references"][0], "correct"),     # scorer passes, person agrees
+                (items[2], "no JSON here", "correct"),                # scorer fails, person says right
+                (items[3], "no JSON here", "incorrect")]              # scorer fails, person agrees
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "labels.csv"
+            with open(path, "w", newline="", encoding="utf-8-sig") as f:
+                w = csv.writer(f)
+                w.writerow(["item", "question", "right answer", "reply", "label", "notes"])
+                for x, reply, label in rows:
+                    w.writerow([x["id"], x["q"], "", reply, label, ""])
+            out = L.measure(L.human(path))["human"]
+        self.assertEqual(out["of_sampled_passes_wrong"]["count"], "1/2")
+        self.assertEqual(out["of_sampled_fails_correct"]["count"], "1/2")
+        self.assertIn("stratified", out["note"])
+
+
 if __name__ == "__main__":
     unittest.main()

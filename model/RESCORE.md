@@ -83,10 +83,12 @@ bash model/rescore.sh
   4. At the end it prints a summary table.
 - **Tokenizer check:** `generate.load` refuses a checkpoint whose recorded
   tokenizer hash differs from the tokenizer beside it.
-- **Time:** about 30 minutes per checkpoint on 2 CPU cores for v1 and v2. An
-  untrained model of the same size took 12 minutes for v1. v3 adds about half
-  of v2's strict-track work (96 items per language against 180), an estimate
-  from item counts, not timed. More cores are faster.
+- **Time:** only v1 was timed: an untrained model of the same size took 12
+  minutes for v1 on 2 CPU cores. The rest is an estimate, not a run: about 30
+  minutes per checkpoint for v1 and v2, and v3 adds about half of v2's strict-track
+  work (96 items per language against 180). v2 and v3 prompts are two to four
+  times longer than v1's and generation re-reads the whole sequence for each
+  token, so the estimate may be low. More cores are faster.
 
 **If something goes wrong:**
 
@@ -318,5 +320,12 @@ git add -f model/build/rescore-YYYYMMDD ':(exclude)model/build/rescore-YYYYMMDD/
   `python3 model/bench_v2_freetext.py unblind DIR --lang en`.
 - **Scorer error on real replies:** after a person fills in the `label` column,
   run:
-  - v2: `python3 model/bench_v2_labels.py measure --human model/build/rescore-YYYYMMDD/label-sample-en.csv --lang en`
+  - v2: `python3 model/human_labels.py v2 model/build/rescore-YYYYMMDD/label-sample-en.csv --lang en`
   - v3: `python3 model/bench_v3_labels.py measure --human model/build/rescore-YYYYMMDD/label-sample-v3-en.csv`
+
+  The samples take the scorer's passes and fails in turn, so read
+  `of_sampled_passes_wrong` (of the replies the scorer passed, how many a person
+  marks not correct) and `of_sampled_fails_correct`. The output's
+  `false_acceptance` and `false_rejection` are unweighted for that design and
+  cannot be set beside the constructed sets' rates. A sheet saved by Excel as
+  "CSV UTF-8" can be measured as it is.

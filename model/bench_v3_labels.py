@@ -287,6 +287,13 @@ def measure(rows, items=None):
                      "errors": collections.Counter(s[1] for _, s in res if s[1] == "scorer_error"),
                      "falsely_accepted": [(r["item"], r["variant"], r["reply"]) for r in bad][:20],
                      "falsely_rejected": [(r["item"], r["variant"], r["reply"]) for r in neg][:20]}
+        if name == "human":
+            yes = [r for r, s in res if s[0]]
+            no = [r for r, s in res if not s[0]]
+            k, m = sum(r["label"] != "correct" for r in yes), sum(r["label"] == "correct" for r in no)
+            out[name].update(of_sampled_passes_wrong={"count": f"{k}/{len(yes)}", "ci95": wilson(k, len(yes))},
+                             of_sampled_fails_correct={"count": f"{m}/{len(no)}", "ci95": wilson(m, len(no))},
+                             note="the sample is stratified on the scorer's pass or fail, so false_acceptance and false_rejection here are unweighted and not comparable with the constructed sets; of_sampled_passes_wrong and of_sampled_fails_correct are the rates it estimates")
     return out
 
 
@@ -354,7 +361,8 @@ def sample(replies_path, n, out, seed=11):
     """A sheet of real replies for a person to label, without the scorer's verdict.
     Stratified: passed and failed replies, each family, base and variant. The seed is fixed,
     not taken from the path, so rescore_check.py can draw the same sample again."""
-    rows = [json.loads(line) for line in Path(replies_path).read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = [json.loads(line) for line in Path(replies_path).read_text(encoding="utf-8").split("\n")  # replies may
+            if line.strip()]                                                                       # hold U+2028
     items = {x["id"]: x for lang in tasks.LANGS for x in tasks.load(lang)}
     groups = collections.defaultdict(list)
     for r in rows:

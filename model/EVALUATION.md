@@ -221,8 +221,12 @@ python model/bench_v3_labels.py sample REPLIES.jsonl --n 60 --out sheet.csv   # 
   languages in round 3 (the committed cases), and round 4's reviewer's own
   keyword rule scored 12 of 12 on its pairs (its extra-number rule 6 of 12). A rule that uses family keywords
   and the number of numbers scores 30 of 48 on the frozen items. v3 measures reasoning only for a model that has not seen these
-  templates. They are kept out of training by the review gate
-  (`template_review.approved_for_training`, enforced by `test_datasets.py`).
+  templates. They are kept out of training by the review gate, which refuses all
+  v2 and v3 templates and v1's eval templates and names as held-out benchmark text
+  even after their wording is approved (`template_review.held_out`;
+  `test_datasets.py` makes training scripts go through the gate). The frozen v3
+  items' `source` field still says "not for training until approved"; it is part
+  of the frozen files, and the gate's rule replaces it.
   More phrasings, or human-written paraphrases of each question, would make
   such a parser harder to write.
 - **Clamped answers.** The two pairs where stock exceeds need, and the two
@@ -350,7 +354,10 @@ and given flags only (empty, cut off, wrong language, copies the prompt, repeats
 itself, contains JSON, numbers not in the prompt). `bench_v2_freetext.py sheet`
 makes a shuffled sheet with checkpoint names hidden, people grade it with the
 eight-dimension rubric below, and `bench_v2_freetext.py unblind` runs
-`eval_rubric.py` per checkpoint.
+`eval_rubric.py` per checkpoint. `rescore.sh` writes the sheet with
+`freetext_sheet.py`, which gives the frozen `sheet` the same replies with
+U+0085, U+2028 and U+2029 written as JSON escapes, because the frozen reader
+splits lines on them; the sheet is otherwise identical.
 
 **Run it** (CPU; [RESCORE.md](RESCORE.md) does all three existing checkpoints):
 

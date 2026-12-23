@@ -63,7 +63,7 @@ done
 for lang in en he; do
   args=()
   for dir in "${names[@]}"; do args+=("$dir=$OUT/$dir/v2/freetext-$lang.replies.jsonl"); done
-  python3 model/bench_v2_freetext.py sheet --lang "$lang" --out "$OUT/grading-$lang" "${args[@]}"
+  python3 model/freetext_sheet.py --lang "$lang" --out "$OUT/grading-$lang" "${args[@]}"
 done
 # A sample of real strict replies for a person to label, to measure scorer error.
 last=${names[${#names[@]}-1]}

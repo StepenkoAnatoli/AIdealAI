@@ -228,7 +228,8 @@ def main():
         if failed:
             sys.exit("null check failed: " + "; ".join(failed))
     elif args.command == "score":
-        rows = [json.loads(line) for line in args.replies.read_text(encoding="utf-8").splitlines() if line.strip()]
+        rows = [json.loads(line) for line in args.replies.read_text(encoding="utf-8").split("\n")  # not splitlines:
+                if line.strip()]                                                                  # replies may hold U+2028
         print(json.dumps(score_replies(tasks.load(args.lang), {r["id"]: r["reply"] for r in rows}), indent=2))
     else:
         reports = run_checkpoint(args.checkpoint, args.out, args.lang)

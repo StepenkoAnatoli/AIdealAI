@@ -397,7 +397,10 @@ and v1 and v2 are frozen for reproducibility. Details in
   missed:** they add two stated amounts first, such as need plus stock set
   aside. They now pass.
 - **A parser written from the templates still scores every pair** (48/48), so
-  the templates must stay out of training (they do, behind the review gate).
+  the templates must stay out of training. The review gate refuses every v2 and
+  v3 template, and v1's eval templates and names, as held-out benchmark text
+  (`template_review.held_out`), whatever their review says: a review checks
+  wording only.
 
 ## Benchmark v2 (2026-12-22, frozen)
 
