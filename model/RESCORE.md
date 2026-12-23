@@ -153,7 +153,8 @@ It checks:
 - the folder holds exactly the files `rescore.sh` writes (the tree below):
   nothing extra, such as a summary, another language's report or an empty
   folder, and no symbolic links, to files or folders, the results folder itself
-  included, checked before any file is read;
+  included, checked before any file is read. Hard links, permissions and
+  timestamps are not checked: only what each file holds counts;
 - every reply file holds each frozen benchmark item exactly once, as JSON lines
   (split on line feeds only, so a reply may contain any character). Each line
   has exactly the fields its benchmark writes, and the fields copied from the
@@ -179,7 +180,8 @@ It checks:
   checkout's frozen scorer and must have the same `passed`, `category` and
   `reason`; each free-text reply must have the flags the flag rules give it;
   each `truncated` flag must match its `prompt_tokens`; and every report's
-  score sections (v1 `eval`, `seen` and `prompts_over_context`, v2 `strict`
+  score sections (v1 `benchmark`, `eval_sha256`, `scorer_sha256`, `eval`,
+  `seen` and `prompts_over_context`, v2 `strict`
   and `freetext`, v3 `numeric`) are rebuilt from the replies and must be
   identical. `v1.json` must equal `v1/report.json`;
 - the report's `taught` line agrees with `v1/taught.json`'s pass marks. Only

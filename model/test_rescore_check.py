@@ -452,6 +452,19 @@ class RescoreCheckTests(unittest.TestCase):
                 self.out.unlink()
             real.rename(self.out)
 
+    def test_v1_benchmark_and_scorer_identity_is_checked(self):
+        # GPT's input on 661964c: each v1 provenance field changed in both v1 files (it was caught already:
+        # v1's score_replies returns these fields, and re-scoring compares them)
+        for key, value in (("benchmark", "fabricated-benchmark"), ("eval_sha256", "0" * 64),
+                           ("scorer_sha256", "f" * 64)):
+            shutil.rmtree(self.out)
+            self.out.mkdir()
+            build(self.out)
+            for rel in ("v8-b/v1/report.json", "v8-b/v1.json"):
+                self.edit_json(rel, (key,), value)
+            problems = rc.check(self.out)
+            self.assertTrue(any("v1/report.json" in p and key in p for p in problems), (key, problems))
+
     def test_a_run_named_twice_is_refused(self):
         # Fable's input: --runs v8-b v8-b v8-b on a one-run folder
         shutil.rmtree(self.out)
