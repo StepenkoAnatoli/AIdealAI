@@ -5,13 +5,13 @@ but not the dashboard spend limit or the grant, and only those stop a charge. So
 closed: it refuses unless the owner has checked the dashboard today (spend limit $0, at least $8 of
 the $30 grant left) and recorded that by setting AIDAL_MODAL_DASHBOARD_CHECKED to today's UTC date
 (YYYY-MM-DD). That is the owner's statement, not a check by this code. It also needs nothing billed
-and a metered cost that is a real number within the grant less an $8 margin; NaN and negative
+and a metered cost that is a finite number (modal 1.7.1 reports Decimal) within the grant less an $8 margin; NaN and negative
 values fail. Training is stopped by POLICY.md: run a launcher only with the owner's approval.
 Standard library only.
 """
 import datetime
-import math
 import os
+from decimal import Decimal
 
 
 def _today():
@@ -23,7 +23,15 @@ def check_usage(summary):
         raise SystemExit("Stop: the Modal SDK cannot show the spend limit or the grant. Check both on the Modal "
                          "dashboard (spend limit $0, at least $8 of the $30 grant left), then set "
                          f"AIDAL_MODAL_DASHBOARD_CHECKED={_today()} and run again.")
-    billed, metered = summary.billed_cost, summary.metered_cost
-    if not (isinstance(billed, (int, float)) and isinstance(metered, (int, float))
-            and math.isfinite(billed) and math.isfinite(metered) and billed == 0 and 0 <= metered <= 22):
+    billed, metered = _cost(summary.billed_cost), _cost(summary.metered_cost)
+    if billed is None or metered is None or billed != 0 or not 0 <= metered <= 22:
         raise SystemExit("Stop: expected zero billed and at least $8 of a $30 grant unused.")
+
+
+def _cost(value):
+    """A finite cost as a Decimal, or None. modal 1.7.1 reports Decimal; int and float are accepted
+    too. type(), not isinstance, so True and False are refused (bool is an int to isinstance)."""
+    if type(value) not in (int, float, Decimal):
+        return None
+    d = value if type(value) is Decimal else Decimal(str(value))
+    return d if d.is_finite() else None

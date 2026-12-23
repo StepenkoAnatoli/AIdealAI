@@ -4,6 +4,7 @@ Fable's engineering review of afcceff: modal_v8.py and modal_v8b.py had their ow
 which a metered cost of -1 or NaN passed. Standard library only (no modal needed)."""
 import ast
 import os
+from decimal import Decimal
 import unittest
 from unittest.mock import patch
 from pathlib import Path
@@ -43,9 +44,14 @@ class ModalGuardTests(unittest.TestCase):
         modal_guard.check_usage(usage)
 
     def test_only_zero_billed_and_a_sane_metered_cost_pass(self):
-        for billed, metered in ((0, 0), (0, 12.5), (0, 22)):
+        # modal 1.7.1's WorkspaceBillingSummary holds Decimal costs (modal/types.py); the guard refused them all
+        for billed, metered in ((0, 0), (0, 12.5), (0, 22), (Decimal(0), Decimal("12.5")), (Decimal("0.00"), Decimal(22))):
             modal_guard.check_usage(SimpleNamespace(billed_cost=billed, metered_cost=metered))
-        for billed, metered in ((0.01, 0), (0, 22.01), (0, -1), (0, float("nan")), (float("nan"), 0)):
+        # GPT's review of d5efa09: True and False are ints to isinstance, so a summary of booleans passed
+        for billed, metered in ((0.01, 0), (0, 22.01), (0, -1), (0, float("nan")), (float("nan"), 0),
+                                (False, True), (False, 0), (0, False), ("0", 0), (None, 0),
+                                (Decimal("NaN"), 0), (0, Decimal("NaN")), (0, Decimal("-1")), (0, Decimal("Infinity")),
+                                (Decimal("0.01"), 0), (0, Decimal("22.01"))):
             with self.assertRaises(SystemExit, msg=(billed, metered)):
                 modal_guard.check_usage(SimpleNamespace(billed_cost=billed, metered_cost=metered))
 
