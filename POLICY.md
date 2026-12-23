@@ -12,8 +12,21 @@ at no cost: no training is approved, and the next run (v9) is a new
 pretraining run.
 
 This policy takes precedence over older plans. Documents that say otherwise
-(`research/OWN-MODEL.md`, `research/DECISIONS.md` sections 2, 3 and 8) are
-kept for history and are marked superseded.
+(`research/OWN-MODEL.md`, `research/DECISIONS.md` sections 2, 3 and 8,
+`research/models-inference-training.md`, `research/external-research-v8.md`,
+`research/hebrew-tokenizer-and-data.md`, `research/products-data-simulation.md`,
+`general/MODEL-AB.md` and the Run section of `model/README.md`) are kept for
+history and are marked superseded.
+
+**How it is enforced:** every way to train refuses to start without the owner's
+written approval in `AIDAL_TRAINING_APPROVED` (`model/policy_gate.py`):
+`model/train.py`, the Modal launchers (locally and again inside the job), the
+two notebooks and `model/vast_v7.sh`. A full corpus build needs the same
+approval, and the knowledge library comes in only with `--include-library`
+(`model/build-corpus.cjs`). The review sheets check template wording and never
+make model-written templates trainable (`model/template_review.py`). The
+approval is the owner's statement, not a check of the data: the run's record
+should quote it.
 
 ## 1. Aidal's parameters are its own
 
@@ -42,12 +55,25 @@ accessible does not make text eligible.
 
 ## 4. Existing checkpoints
 
-v7-C trained on Smol-Magpie-Ultra, which Llama 3.1 405B Instruct generated (the
-Llama 3.1 licence's section 1.b.i puts naming conditions on distributed models
-trained on Llama output). v8-A and v8-B are fine-tuned from v7-C. All three are
-kept, and re-scored as **research baselines only, not for distribution**.
-Every checkpoint records its parent, data and configuration
-(`model/DATA_MANIFEST.md`).
+**Every checkpoint trained so far, v0 to v8-B, is a research baseline only, not
+for distribution.** None meets section 2 or section 5. The first checkpoint that
+could is v9.
+
+- v0 trained on the knowledge library and the core dialogues (section 5).
+- v2 to v6 added the knowledge library and Smol-Magpie-Ultra, which Llama 3.1
+  405B Instruct generated. The Llama 3.1 licence's section 1.b.i puts naming
+  conditions on distributed models trained on Llama output.
+- v6 also used SmolTalk's smol-rewrite and smol-summarize. The SmolLM2 paper
+  says Qwen2.5-72B-Instruct generated them, and the Qwen licence's section 5(b)
+  requires "Built with Qwen" or "Improved using Qwen" on a distributed model
+  trained on its outputs.
+- v7-C trained on Smol-Magpie-Ultra, OASST2, FineWeb-Edu and the core
+  dialogues. v8-A and v8-B are fine-tuned from v7-C.
+
+v7-C, v8-A and v8-B are kept and re-scored as baselines. Every checkpoint
+should record its parent, data and configuration (`model/DATA_MANIFEST.md`).
+For v7-C the dataset revisions and the run record are on the owner's Modal
+volume, not in this repository.
 
 ## 5. Text written with AI assistants
 
@@ -75,9 +101,36 @@ change what Aidal is requires the owner to revise the founding rule instead.
 
 ## Open, for the owner
 
+Found by the whole-repo reviews of 23 December 2026; each needs the owner, and
+some a lawyer.
+
 - Whether this strict default becomes the permanent rule, or a temporary one
   (parameter independence with permitted external data).
 - A repository licence: none is added until it is decided who owns what. Code,
   model weights, datasets and the knowledge library may need different licences.
-- Legal review is needed only before distributing a checkpoint, choosing a
-  repository licence or publishing the knowledge library for reuse.
+- Legal review is needed before distributing a checkpoint, choosing a
+  repository licence, publishing the knowledge library for reuse or selling
+  any part. Questions for it:
+  - Web-crawl text (FineWeb-Edu, and FineWeb-2 planned for v9). ODC-By covers
+    the dataset, not the pages in it, and Common Crawl's terms leave the pages'
+    copyright to the user. v9 needs a written legal basis or a section 7
+    exception before it uses either; a crawl can also hold model-written pages.
+  - The AI vendors' terms on using their services or outputs to build
+    competing models. They may reach beyond training data, to the knowledge
+    library, the benchmark text and the code written with Claude or GPT. Which
+    terms apply depends on the account used.
+  - Who owns code and lessons written with AI assistants.
+- Who wrote the 31 core dialogues, the v8 templates and the Android adapter
+  text (`android/dialogue/`, `android/adapter/`). If a model drafted them,
+  section 2 applies to the adapters too.
+- The knowledge library's "open" class mixes share-alike licences (27 of its 56
+  sources are CC BY-SA or GFDL) with permissive ones. Lessons also list
+  noncommercial and link-only sources as references. Split the class, separate
+  further reading from sources used, and run a similarity check before selling
+  the library.
+- A THIRD-PARTY-NOTICES file, and a licences screen in the Android app (the
+  llama.cpp and JSON library licences are in the APK but are not shown).
+- 11 commits on the branches `agent-profile-v0` and `archive/pr-15-agent-profile-v0`
+  (not `main`) carry a personal e-mail address as author, and they are already on
+  GitHub. Removing it means deleting or rewriting those branches, which only the
+  owner should decide.

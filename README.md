@@ -20,6 +20,17 @@ AIdealAI is a local conversational AI for exploring that question. Talk about an
 - **`own/`** is an earlier experiment (a 1.2M-parameter recurrent network), not
   Aidal.
 
+| Part | State (23 December 2026) |
+| --- | --- |
+| Android app | Source and offline checks pass at 0.008; it has not run on a phone yet, and only 0.002 can be downloaded. It runs Qwen3, not Aidal. |
+| Desktop page (`node server.cjs`) | Works: the village simulation, chat through Ollama, and optional library citations (English questions only). |
+| Knowledge library | Works: 188 lessons covering 87 of 580 planned subjects, English only. |
+| Aidal | Research. Pipeline, tests and benchmarks v1 to v3 work; no checkpoint is usable or meets [POLICY.md](POLICY.md); training is stopped until the existing checkpoints are re-scored ([model/RESCORE.md](model/RESCORE.md)). |
+| Business Simulator | A plan only (`research/simulator-implementation-plan.md`, in PR #17); no simulator code exists yet. |
+
+There is no LICENSE file yet, so all rights are reserved until the owner decides
+who owns what ([POLICY.md](POLICY.md), "Open, for the owner").
+
 ## Try the 0.008 preview
 
 - Open **Evidence lab** on the welcome screen or in the library. Switch to Hebrew with **עברית**. Compare two years, check missing observations, explore prices and try twelve bilingual case exercises. In library search or ordinary chat try **poverty in Israel**, **עוני בישראל** or **from 20% to 25%**.

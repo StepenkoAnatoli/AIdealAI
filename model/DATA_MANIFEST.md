@@ -1,5 +1,12 @@
 # Aidal training data manifest
 
+**Status (23 December 2026):** [POLICY.md](../POLICY.md) approves none of the
+sources below for new training, and every checkpoint they produced (v0 to v8-B)
+is a research baseline, not for distribution. This file is the record of what
+those runs used. A full corpus build now needs the owner's approval
+(`AIDAL_TRAINING_APPROVED`), and the knowledge library comes in only with
+`--include-library` (`build-corpus.cjs`).
+
 Every source trained on, with licence. Rule: commercial-use licences only.
 
 | Source | Licence | What we take | Filter |
@@ -36,7 +43,27 @@ Source of the adapted approach:
 
 ## v7-c training allowlist and attribution
 
-This run starts with fresh weights and a fresh tokenizer. It uses only:
+**Corrected 23 December 2026 from `v7.py`** (Fable's whole-repo reviews): the
+owner's amendment in [README.md](README.md) ("v7-C owner amendment") added
+OASST2 and FineWeb-Edu, and this section was not updated. What `v7.py` builds:
+
+- the 31 core dialogues (below);
+- all six Smol-Magpie-Ultra shards (below);
+- OASST2 `2023-11-05_oasst2_ready.messages.jsonl.gz`, English assistant replies of
+  rank 0 that pass the identity filter (`oasst_pairs`);
+- 20,000 FineWeb-Edu documents from `sample/10BT/000_00000.parquet`: English,
+  `int_score` at least 3, 200 to 1,500 tokens, cut at 6,000 characters
+  (`fineweb_docs`). The dialogue phase leaves FineWeb out.
+
+`v7.py` downloads OASST2 and FineWeb-Edu with no pinned revision, so which
+revision v7-C read is recorded only, if at all, in `sources.json` on the
+`aidal-v7-c` Modal volume. Copy it, with `split-manifest.json`, into the
+re-scoring results. The run record (steps reached, losses) is not in this
+repository either: 24,000 and 1,500 steps are each phase's maximum, and
+`train.py` stops a phase early after 10 evaluations without improvement.
+
+The original allowlist, as first written, follows. It starts with fresh weights
+and a fresh tokenizer, and listed only:
 
 - The 31 project handwritten dialogue records declared in
   [build-corpus.cjs](build-corpus.cjs), including repeated questions, forced
@@ -51,6 +78,10 @@ This run starts with fresh weights and a fresh tokenizer. It uses only:
   notices and this modification history with redistributed data. Before any
   external model release review upstream [Llama output and naming terms](https://www.llama.com/llama3_1/license/)
   for applicability. This private experiment does not clear a product release.
+  The v6 run also used smol-rewrite and smol-summarize: the [SmolLM2 paper](https://arxiv.org/html/2502.02737v1)
+  says Qwen2.5-72B-Instruct generated them, and the [Qwen licence](https://huggingface.co/Qwen/Qwen2.5-72B-Instruct/blob/main/LICENSE)'s
+  section 5(b) requires "Built with Qwen" or "Improved using Qwen" on a distributed
+  model trained on its outputs.
 
 On first preparation freeze the dataset revision and six LFS SHA-256 values
 in Drive sources.json. Verify bytes before extraction. Record one-based row

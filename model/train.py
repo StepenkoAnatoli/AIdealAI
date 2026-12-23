@@ -14,6 +14,7 @@ import argparse, json, math, os, random, re, time
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+import policy_gate
 from corpus_split import prepare, tokenizer_metadata, verify_tokenizer, file_sha256
 
 TOKEN = re.compile(r"[A-Za-z]+|[\u0590-\u05FF]+|[0-9]+|[^\sA-Za-z\u0590-\u05FF0-9]")
@@ -124,6 +125,7 @@ def cuda_rng_to_restore(ckpt, device):
 
 
 def main():
+    policy_gate.require_training_approval()  # POLICY.md: no run without the owner's written approval
     ap = argparse.ArgumentParser()
     ap.add_argument("--steps", type=int, default=1500, help="additional steps this invocation")
     ap.add_argument("--schedule-steps", type=int, help="total LR schedule length, defaults to first run's --steps. "

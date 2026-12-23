@@ -1,4 +1,4 @@
-# AIdeal's own model
+# own/: an early recurrent-network experiment (not Aidal)
 
 > An earlier experiment, not Aidal. Aidal is the TinyLM in `model/` ([POLICY.md](../POLICY.md)).
 

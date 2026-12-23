@@ -15,6 +15,21 @@ except ModuleNotFoundError as exc:
     raise unittest.SkipTest("resume integration requires torch and sentencepiece") from exc
 
 
+# train.py refuses to run without the owner's approval (POLICY.md); these tests train toy models only
+_approval = None
+
+
+def setUpModule():
+    global _approval
+    import os
+    _approval = patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": "test only: toy model"})
+    _approval.start()
+
+
+def tearDownModule():
+    _approval.stop()
+
+
 class ResumeTest(unittest.TestCase):
     def test_resume(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -137,4 +152,14 @@ class CudaRngTests(unittest.TestCase):
         self.assertIsNone(train.cuda_rng_to_restore({"device": "cpu"}, "cuda"))
         self.assertIsNone(train.cuda_rng_to_restore({}, "cuda"))
         self.assertIsNone(train.cuda_rng_to_restore({"device": "cuda"}, "cpu"))
+
+    def test_train_py_refuses_without_the_owners_approval(self):
+        import os
+        try:
+            import train
+        except ImportError:
+            self.skipTest("torch is not installed")
+        with patch.dict(os.environ, {}, clear=True), patch.object(sys, "argv", ["train.py", "--steps", "1"]):
+            with self.assertRaisesRegex(SystemExit, "POLICY.md"):
+                train.main()
 

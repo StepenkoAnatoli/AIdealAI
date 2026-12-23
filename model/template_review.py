@@ -688,6 +688,15 @@ def held_out(key):
     return parts[0] in ("v2", "v3") or (parts[0] == "v1" and "eval" in parts)
 
 
+def model_drafted(key):
+    """Text a model wrote: every template on these sheets (v1 in business_templates.py, v2 and v3 in their
+    bench files) was written by Claude. POLICY.md section 5 keeps it out of training even when a reviewer
+    approves or corrects its wording, so the review checks wording and never makes it trainable. Fable's
+    ML review of 05cd184: the gate refused only v2, v3 and v1 eval keys, so an approved v1 train template
+    passed, and one of them is the frame v3's profit items reuse."""
+    return key.split(".")[0] in ("v1", "v2", "v3")
+
+
 def gate_problems(keys, path=SHEET):
     """Why the keys are not approved for training; empty only if each one is. The gate trusts no review field
     of templates.csv on its own: it re-derives each row from the language sheets beside it (folder of path),
@@ -697,6 +706,10 @@ def gate_problems(keys, path=SHEET):
     keys = list(keys)
     if not keys:
         return ["no keys"]
+    drafted = [k for k in keys if model_drafted(k)]
+    if drafted:
+        return [f"{k}: written by a model; POLICY.md section 5 keeps it out of training even when reviewed"
+                for k in drafted]
     folder = Path(path).parent
     problems = check(path)[0] + _language_problems(folder)
     if problems:
@@ -724,7 +737,8 @@ def gate_problems(keys, path=SHEET):
 
 
 def approved_for_training(keys, path=SHEET):
-    """True only if no key is held-out benchmark text (held_out) and every key is approved in every language
+    """Never true for the templates on these sheets, which a model wrote (model_drafted). For any other key: true
+    only if no key is held-out benchmark text (held_out) and every key is approved in every language
     it has, by a named reviewer, for its current text, through merge (gate_problems). An empty list approves
     nothing."""
     return not gate_problems(keys, path)

@@ -60,9 +60,9 @@ All three checkpoints are on Modal volumes in the owner's workspace.
 
 | Run | What it is | Modal volume | Files on the volume | Downloaded to | Written by |
 | --- | --- | --- | --- | --- | --- |
-| v7-C (SFT) | From scratch: 24,000 steps of pre-training, then 1,500 of dialogue | `aidal-v7-c` | `v7-c-sft/aidal-best.pt`, `v7-c-sft/tokenizer.model` | `model/build/checkpoints/v7-c-sft/` | `model/modal_v7.py` → `v7.py` |
-| v8-A | v7-C + 1,500 steps of business and arithmetic data | `aidal-v8-a` | `v8-a/aidal-best.pt`, `v8-a/tokenizer.model` | `model/build/checkpoints/v8-a/` | `model/modal_v8.py` → `v8.py` |
-| v8-B | v7-C + 1,500 steps of JSON tool calls | `aidal-v8-b` | `v8-b/aidal-best.pt`, `v8-b/tokenizer.model` | `model/build/checkpoints/v8-b/` | `model/modal_v8b.py` → `v8b.py` |
+| v7-C (SFT) | From scratch: up to 24,000 steps of pre-training, then up to 1,500 of dialogue (early stopping; the run record is on the volume) | `aidal-v7-c` | `v7-c-sft/aidal-best.pt`, `v7-c-sft/tokenizer.model` | `model/build/checkpoints/v7-c-sft/` | `model/modal_v7.py` → `v7.py` |
+| v8-A | v7-C + up to 1,500 steps of business and arithmetic data | `aidal-v8-a` | `v8-a/aidal-best.pt`, `v8-a/tokenizer.model` | `model/build/checkpoints/v8-a/` | `model/modal_v8.py` → `v8.py` |
+| v8-B | v7-C + up to 1,500 steps of JSON tool calls | `aidal-v8-b` | `v8-b/aidal-best.pt`, `v8-b/tokenizer.model` | `model/build/checkpoints/v8-b/` | `model/modal_v8b.py` → `v8b.py` |
 
 - **Same architecture for all three:** 12,575,680 parameters (320 wide, 8
   layers, 8 heads), context 256, a SentencePiece vocabulary of 6,000. The v2

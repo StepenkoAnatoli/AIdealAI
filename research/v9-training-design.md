@@ -31,7 +31,7 @@ does not recommend a change yet.
 
 | Measurement (from the re-scoring) | Why it decides something |
 | --- | --- |
-| v3 numeric pairs, English, per checkpoint, and the failure categories (no JSON, wrong method, wrong value) | whether numeric work fails on format, on tool use or on reading the question. A model that only copies stated numbers into one reply can pass at most 4 of 48 pairs (`model/audit_v3_ceiling.py`), so expect pairs near zero for all three checkpoints and read the base items (`by_role`) as the signal; report the profit family apart for v8-A and v8-B, which trained on its frame (`model/EVALUATION.md`) |
+| v3 numeric pairs, English, per checkpoint, and the failure categories (no JSON, wrong method, wrong value) | whether numeric work fails on format, on tool use or on reading the question. A model that only copies stated numbers into one reply can pass at most 4 of 48 pairs (`model/audit_v3_ceiling.py`), so expect pairs near zero for all three checkpoints and read the base items (`by_role`) as the signal; report the profit family apart for v8-A and v8-B, which trained on its frame (`model/EVALUATION.md`). Base items have a no-skill floor: always answering the larger stated number minus the smaller (as an answer or as `calculate(larger, smaller, "-")`) passes 11 of 48 base items (23%) and no variants, in English and in Hebrew (inventory 3, balance 4, profit 4; reproduced on 23 December). Read base scores against 11/48, by family, and with and without distractors |
 | v3 pairs by variant type and with or without distractors | which reasoning skills are missing: extra steps, ignoring numbers, details that change the method |
 | v8-B against v7-C on v3 tool calls | whether tool-call training transfers beyond its training form. It mixes new wording with new values (v8-B's quote rows used 8 part prices, 5 hour values and 3 rates, all outside v3's) and tools v8-B never saw, so a failure does not say which of these is to blame |
 | v2 decision pairs, English | business judgement apart from arithmetic |
@@ -52,16 +52,19 @@ Cautions when reading the results (from the reviews of 03fd2de and afcceff):
   does not, so it narrows the gap between v8-B and v7-C, and absolute counts of
   "no JSON" and "wrong value" are partly the decoder's. A stand-in experiment in
   the 23 December review (a 1.4M-parameter model trained on v8-B's tool-call rows)
-  showed this direction; it is not measured on the real checkpoints. A diagnostic would re-generate the 96
-  English v3 replies of one checkpoint with penalty 1.0 and compare the
-  categories; it would be reported beside the frozen results, never in place of
-  them, because the benchmarks' decoding is frozen.
+  pointed this way, but its code and logs are not in this repository, so it is a
+  lead, not a measurement. Nothing has been scored with the frozen decoder yet, so
+  a second decoding (penalty 1.0) for English v2 strict and v3 could still be
+  declared before any result exists, as a column beside the frozen one, never in
+  place of it. That changes `rescore.sh` and its checker, so it is the owner's
+  decision; it costs CPU minutes.
 - **The report's `categories` put wrong method and wrong value together** under
   `wrong`. To tell them apart, count each reply's `reason` in the reply files.
 - **The human-label samples come from v8-B only** (`rescore.sh` samples the last
   run). If v8-B passes few items, `of_sampled_passes_wrong` has almost no
   denominator (0 of 5 leaves an upper bound of 43%), so say how many passes were
-  sampled.
+  sampled. The v3 sample now gives passes up to half of its 60 rows (all of them
+  when fewer); v2's sampler is frozen and still draws equally per stratum.
 - **v8-A's and v8-B's "best" checkpoints were chosen on validation rows from the
   same templates as their training rows,** so validation loss fell as templates
   were memorised and the best step is in effect the last; their forgetting of
@@ -202,23 +205,34 @@ above:
 
 | Run | Changes | Compared with | Proceed if |
 | --- | --- | --- | --- |
-| v9-T | tokenizer only (new bilingual vocabulary), same English data and schedule as v7-C | v7-C | English loss in bits per byte (`train.py`'s "bpc"; not per token, since the vocabularies differ) on a fixed English text, and v3/v2 English scores, are not worse beyond run-to-run noise (measured with five seeds, `train.py --seed`). At 8,000 pieces and 25% Hebrew the English cost is the same as today's (1.83 against 1.81 tokens per word), so a null result is the expected outcome |
+| v9-C | the control: v7-C's tokenizer recipe and schedule on the new English data POLICY.md allows (v7-C's own data includes Smol-Magpie-Ultra and the core dialogues, which it does not) | v7-C, for information only | none; it is the base the other runs are compared with |
+| v9-T | tokenizer only (new bilingual vocabulary), v9-C's data and schedule | v9-C | English loss in bits per byte (`train.py`'s "bpc"; not per token, since the vocabularies differ) on a fixed English text, and v3/v2 English scores, are not worse beyond run-to-run noise (measured with five seeds, `train.py --seed`). At 8,000 pieces and 25% Hebrew the English cost is the same as today's (1.83 against 1.81 tokens per word), so a null result is the expected outcome |
 | v9-H | v9-T plus about 25% Hebrew pretraining text, with as many English tokens as v9-T (so v9-H trains longer) | v9-T | English loss on the same fixed English text stays within noise, and Hebrew loss on a fixed Hebrew text improves (Hebrew fit cannot change: v9-H keeps v9-T's tokenizer) |
-| v9-R1 | v7-C plus contrast pairs as single tool calls (fine-tune; the control arm) | v7-C and v8-B | base and variant items on v3, scored as one reply, against v8-B |
+| v9-R1 | v9-C plus contrast pairs as single tool calls (fine-tune; the control arm) | v9-C, and v8-B for information | base and variant items on v3, scored as one reply, against v8-B |
 | v9-R2 | v9-R1's data plus multi-step tool traces | v9-R1 | v3 pairs through the frozen loop harness improve over R1 and over the baselines in the same harness, with no rise in null-check-like replies |
 | v9-B | the better R arm plus business decisions and customer service data | that R arm | v2 decision pairs and blind free-text grades improve, safety does not regress |
 
-The R and B arms are fine-tunes of about 137 seconds each on the current base, so
-they run before any new pretraining; v9-T and v9-H follow only if the re-scoring
-makes Hebrew the next priority. A v9-T or v9-H result moves the R and B arms onto
-the new base afterwards.
+POLICY.md makes the next run a new pretraining run, so the R and B arms are
+fine-tunes of v9-C, not of v7-C: anything fine-tuned from v7-C is research-only
+under POLICY.md section 4. A fine-tune of v7-C to try an idea cheaply first is
+possible only as research, with a written section 7 exception, and its result is
+never shipped. v9-T and v9-H follow v9-C only if the re-scoring makes Hebrew the
+next priority. The contrast pairs and business data must themselves be
+human-written or generated by code from human-written rules (POLICY.md sections 2
+and 5); the v8 templates do not qualify until their author is recorded.
 
 **How "improve", "not worse" and "does not regress" are decided.** As paired
 tests on the same items, with the smallest change each can detect stated
 beside it:
 - On v3's 48 pairs, an exact McNemar test needs 6 wins and 0 losses (or 8 and 1)
-  for p < 0.05; with 48 pairs it detects a fall from 50% to 35% only about a
-  third of the time.
+  for p < 0.05. Two cautions: the 48 pairs come two per template (24 variant
+  types), so they are not independent and the test is too generous; and with
+  greedy decoding it measures item noise, while the noise that decides between
+  two checkpoints is the training seed's. So each arm runs with at least three
+  seeds, the arms are compared by their seed distributions, and the paired test
+  is run per variant type. How often 48 pairs would catch a fall from 50% to 35%
+  depends on how much the two runs' errors overlap, which nothing has measured
+  yet; the five-seed run below is the first measurement.
 - Safety has 10 pairs per language: a clean 10 of 10 still leaves a 95% upper
   bound of 27.8% failure.
 - So a result too small to detect is reported as "not detected", never as "no
@@ -229,8 +243,13 @@ beside it:
 **The cheapest, most informative run, if the owner approves one:** re-run v8-B's
 137-second fine-tune with five seeds and score each on v1, v2 and v3. It measures
 the run-to-run noise that every rule above depends on, for about 11 GPU-minutes
-(about $0.35 at the recorded $0.07 a run). It needs no new data, and `--seed` now
-exists.
+(about $0.35 at the recorded $0.07 a run). It reuses v8-B's data, which includes
+the core dialogues and v8 templates that POLICY.md bars from new training, and
+it is a child of v7-C, so it needs a written section 7 exception and its results
+are research-only. It also needs its own launcher: `v8b.py` never passes
+`--seed` and writes to one fixed folder, so a second seed would find the first
+seed's run finished and skip. (Its resume step failed too; that is fixed: it now
+keeps `--finetune-from` and `--tokenizer-from`, as `v7.py` does.)
 
 Each run records its commit, data hashes, tokenizer hash, steps, best
 validation loss (per token and in bits per byte), its seed, and the full re-scoring folder (`model/rescore_check.py

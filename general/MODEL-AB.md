@@ -1,5 +1,7 @@
 # Phone model A/B (reference) + Aidal v0/v2 · December 2026
 
+> **Superseded for Aidal's training (23 December 2026).** [POLICY.md](../POLICY.md) keeps model-written, synthetic, distilled and machine-translated text out of Aidal's training, and Aidal takes no adapters or base weights. Its plan pointed to research/OWN-MODEL.md, which is superseded too; the phone comparison stays as a reference. It is kept as history and authorises no training.
+
 Owner decision: create our own model (**Aidal**, see `model/README.md` and
 `research/OWN-MODEL.md`), learning/taking/adapting open-source code and ideas.
 This comparison is kept as reference: it sets the bar Aidal must beat, category by

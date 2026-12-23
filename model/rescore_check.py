@@ -554,7 +554,10 @@ def _run_checkpoint(checkpoints, run, d, problems, load_model):
             if where.resolve() != path.resolve():
                 problems.append(f"{run}/files.sha256 records {recorded}, which is not {path} in the checkpoints folder")
                 ok = False
-        if not path.exists():
+        if path.is_symlink() or (path.exists() and not path.is_file()):  # lstat-based: a pipe would block the hash
+            problems.append(f"{path}: the run's {name} must be an ordinary file, not a link, pipe or device")
+            ok = False
+        elif not path.exists():
             problems.append(f"missing: {path} (the run's {name}, to check the results against)")
             ok = False
         elif _sha256(path) != digest:
@@ -861,11 +864,15 @@ def check(out, runs=RUNS, parameters=PARAMETERS, checkpoints=None, regenerate=0,
         return [f"symbolic links are not results rescore.sh writes; replace them with the files: {', '.join(links)}"]
     if len(set(runs)) != len(runs):
         return ["--runs names a run twice: " + " ".join(runs)]
+    bad = [r for r in runs if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", r) or ".." in r]
+    if bad:  # a path such as ../elsewhere would read outside the folder, past the link scan
+        return [f"--runs: not a run name (lowercase letters, digits, . _ -; no / or ..): {', '.join(map(repr, bad))}"]
     dirty = _dirty()
     if dirty:
         problems.append("this checkout has uncommitted changes in model/, so it is not the commit in commit.txt: "
                         + "; ".join(dirty[:5]) + ("; ..." if len(dirty) > 5 else "") + ". Check in a clean checkout")
-    commit = (out / "commit.txt").read_text().strip() if (out / "commit.txt").exists() else ""
+    commit = _guarded(problems, "commit.txt", lambda f: f.read_text(encoding="utf-8").strip() if f.is_file() else "",
+                      out / "commit.txt") or ""
     head = _head()
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         problems.append("commit.txt must hold the 40-character commit the run used")

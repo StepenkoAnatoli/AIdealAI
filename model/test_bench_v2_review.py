@@ -21,6 +21,20 @@ import bench_v2_templates as T
 import template_review as review
 from bench_v2_score import score
 
+
+def _in_git_checkout():
+    import subprocess
+    try:
+        return subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=Path(__file__).resolve().parent,
+                              capture_output=True, text=True).stdout.strip() == "true"
+    except OSError:
+        return False
+
+
+# These tests check results against the checkout's commit (commit.txt, the clean-tree check), so they need
+# Git. A ZIP download has none: download with `git clone` to run them (Fable's owner review of 05cd184).
+needs_git = unittest.skipUnless(_in_git_checkout(), "needs a Git checkout: download with git clone, not as a ZIP")
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -386,6 +400,7 @@ class RescoreScriptTests(unittest.TestCase):
         return tmp, r
 
     @unittest.skipUnless(_has_torch(), "rescore.sh stops before downloading without torch")
+    @needs_git
     def test_an_interrupted_download_leaves_no_file(self):
         tmp, r = self.run_script('echo called >> "$(dirname "$0")/calls"; printf partial > "$5"; exit 1\n', None)
         try:
@@ -395,6 +410,7 @@ class RescoreScriptTests(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
+    @needs_git
     def test_it_runs_from_any_folder_and_checks_library_versions(self):
         # Fable's engineering review of afcceff: rescore.sh changed to the caller's Git root, not its own, and
         # accepted any torch and sentencepiece, though the results are compared on the versions the runs used

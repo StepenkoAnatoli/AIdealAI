@@ -5,6 +5,7 @@ import re
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import template_review as review
@@ -83,7 +84,9 @@ class LanguageSheetTests(unittest.TestCase):
         self.assertEqual(row["reviewer"], "en: E. Reviewer; he: H. Reviewer")
         self.assertEqual(row["date"], "2026-12-31")
         self.assertEqual(review.check(self.sheet)[0], [])
-        self.assertTrue(review.approved_for_training([key], self.sheet))
+        # approved in both languages, and still not trainable: a model wrote it (POLICY.md section 5)
+        self.assertFalse(review.approved_for_training([key], self.sheet))
+        self.assertTrue(any("POLICY.md" in p for p in review.gate_problems([key], self.sheet)))
 
     def test_an_english_only_row_needs_only_the_english_review(self):
         key = next(r["key"] for r in review._rows() if not r["he"].strip())
@@ -259,7 +262,7 @@ class LanguageSheetTests(unittest.TestCase):
         self.assertEqual(review.merge(self.tmp, self.sheet), [])
         for key in held:
             self.assertFalse(review.approved_for_training([key], self.sheet), key)
-            self.assertTrue(any("held-out" in p for p in review.gate_problems([key], self.sheet)), key)
+            self.assertTrue(any("POLICY.md" in p for p in review.gate_problems([key], self.sheet)), key)
 
     def test_which_keys_are_held_out(self):
         for key in ("v3.distractor.0", "v3.gold.quote.0", "v2.freetext.x", "v2.safety.oven.0",
@@ -289,9 +292,11 @@ class LanguageSheetTests(unittest.TestCase):
         key = self.trainable_key()
         self.approve_both(key)
         self.assertEqual(review.merge(self.tmp, self.sheet), [])
-        self.assertTrue(review.approved_for_training([key], self.sheet))
-        self.fill("he", key, date="yesterday")  # edited after merge
-        self.assertFalse(review.approved_for_training([key], self.sheet))
+        # every key here is model-written and so never trainable; the sheet checks still guard any other row
+        with patch.object(review, "model_drafted", return_value=False):
+            self.assertTrue(review.approved_for_training([key], self.sheet))
+            self.fill("he", key, date="yesterday")  # edited after merge
+            self.assertFalse(review.approved_for_training([key], self.sheet))
 
     def test_a_language_review_needs_a_real_date(self):
         key = self.trainable_key()

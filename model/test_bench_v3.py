@@ -606,6 +606,24 @@ class HumanLabelTests(unittest.TestCase):
     """Fable's review of 03fd2de: the 60-reply samples are stratified on the scorer's pass or fail,
     so the human false-acceptance rate is unweighted. measure reports the rates the design estimates."""
 
+    def test_the_sample_takes_every_pass_when_passes_are_scarce(self):
+        # Fable's ML review of 05cd184: equal draws per stratum left most passes out, and passes are what
+        # of_sampled_passes_wrong is estimated from
+        import json
+        import tempfile
+        import bench_v3_labels as L
+        items = tasks.load("en")
+        rows = [{"id": x["id"], "family": x["family"], "role": x["role"], "reply": "{}",
+                 "passed": i < 20} for i, x in enumerate(items)]
+        with tempfile.TemporaryDirectory() as tmp:
+            src, out = Path(tmp) / "r.jsonl", Path(tmp) / "s.csv"
+            src.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+            self.assertEqual(L.sample(src, 60, out), 60)
+            import csv
+            with open(out, newline="", encoding="utf-8-sig") as f:
+                picked = {r["item"] for r in csv.DictReader(f)}
+        self.assertEqual(len(picked & {r["id"] for r in rows if r["passed"]}), 20)
+
     def test_human_labels_give_the_rates_a_stratified_sample_estimates(self):
         import csv
         import tempfile

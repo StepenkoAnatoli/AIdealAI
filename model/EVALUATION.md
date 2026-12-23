@@ -235,16 +235,19 @@ python model/bench_v3_labels.py sample REPLIES.jsonl --n 60 --out sheet.csv   # 
     44 variants need a number the question does not state (14 − 9 = 5 in
     `order_needed(36, 5)`), which takes a step one reply has no room for. So
     v7-C, v8-A and v8-B will score near zero pairs whatever they understand;
-    read their base items (`by_role`) instead. A multi-step model needs its own
-    loop harness and scoring rule, frozen before it is trained.
+    read their base items (`by_role`) instead, against a no-skill floor: always
+    answering the larger stated number minus the smaller passes 11 of 48 base
+    items (23%) and no variants, in both languages (inventory 3, balance 4,
+    profit 4). A multi-step model needs its own loop harness and scoring rule,
+    frozen before it is trained.
   - **The profit family is not held out from v1's training templates.** Its
     base question is a v1 training template with a new ending: masked for names
     and numbers, profit items share runs of 8 to 17 words with the training text
     of `business_tasks.py` and the v8 generator, against 7 or fewer for every
     other family. v8-A and v8-B trained on that frame, so report their profit
-    pairs (8 of 48) apart. They are kept out of training by the review gate, which refuses all
-  v2 and v3 templates and v1's eval templates and names as held-out benchmark text
-  even after their wording is approved (`template_review.held_out`;
+    pairs (8 of 48) apart. They are kept out of training by the review gate, which refuses every
+  template on the review sheets, since a model wrote them all, even after their wording is
+  approved (`template_review.model_drafted`; it also marks v2, v3 and v1's eval text as held out, `template_review.held_out`;
   `test_datasets.py` makes training scripts go through the gate). The frozen v3
   items' `source` field still says "not for training until approved"; it is part
   of the frozen files, and the gate's rule replaces it.

@@ -357,22 +357,34 @@ def adversarial(round_name="round3"):
     return out
 
 
+def _stratified(rows, k, rng):
+    """k rows, one at a time from each (family, role) group in turn."""
+    groups = collections.defaultdict(list)
+    for r in rows:
+        groups[(r["family"], r["role"])].append(r)
+    picked = []
+    while len(picked) < k:
+        for key in sorted(groups, key=str):
+            if groups[key] and len(picked) < k:
+                picked.append(groups[key].pop(rng.randrange(len(groups[key]))))
+    return picked
+
+
 def sample(replies_path, n, out, seed=11):
     """A sheet of real replies for a person to label, without the scorer's verdict.
-    Stratified: passed and failed replies, each family, base and variant. The seed is fixed,
+    Passes take up to half the sample (all of them if fewer); within passes and within fails it is
+    stratified by family, base and variant. The seed is fixed,
     not taken from the path, so rescore_check.py can draw the same sample again."""
     rows = [json.loads(line) for line in Path(replies_path).read_text(encoding="utf-8").split("\n")  # replies may
             if line.strip()]                                                                       # hold U+2028
     items = {x["id"]: x for lang in tasks.LANGS for x in tasks.load(lang)}
-    groups = collections.defaultdict(list)
-    for r in rows:
-        groups[(r["passed"], r["family"], r["role"])].append(r)
     rng = random.Random(seed)
-    picked = []
-    while len(picked) < min(n, len(rows)):
-        for key in sorted(groups, key=str):
-            if groups[key] and len(picked) < n:
-                picked.append(groups[key].pop(rng.randrange(len(groups[key]))))
+    n = min(n, len(rows))
+    # Passes get up to half the sample, all of them when fewer: they are what of_sampled_passes_wrong is
+    # estimated from, and an equal draw per stratum left most of them out when they were scarce.
+    passes, fails = [r for r in rows if r["passed"]], [r for r in rows if not r["passed"]]
+    want_pass = max(min(len(passes), n // 2), n - len(fails))
+    picked = _stratified(passes, want_pass, rng) + _stratified(fails, n - want_pass, rng)
     rng.shuffle(picked)
     with open(out, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)

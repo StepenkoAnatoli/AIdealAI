@@ -91,9 +91,9 @@ if __name__ == "__main__":
         step = torch.load(latest, map_location="cpu", weights_only=True)["step"]
     target = 1500
     if step < target:
-        flags = (["--resume"] if step else
-                 ["--finetune-from", str(parent / "aidal-best.pt"),
-                  "--tokenizer-from", str(parent)])
+        # train.py checks the parent and tokenizer on resume too, so both flags stay (as in v7.py)
+        flags = ["--finetune-from", str(parent / "aidal-best.pt"), "--tokenizer-from", str(parent),
+                 *(["--resume"] if step else [])]
         subprocess.run([sys.executable, str(HERE / "train.py"),
                         "--device", "cuda", "--out", str(out),
                         "--corpus", str(corpus), "--dim", "320", "--layers", "8",

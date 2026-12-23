@@ -1,5 +1,7 @@
 # Aidal v8 external research — commercially usable resources
 
+> **Superseded for Aidal's training (23 December 2026).** [POLICY.md](../POLICY.md) keeps model-written, synthetic, distilled and machine-translated text out of Aidal's training, and Aidal takes no adapters or base weights. Its training-data suggestions that are model-generated (for example Hermes and Glaive tool-call sets) do not apply. It is kept as history and authorises no training.
+
 Date: 2026-12-22. Scope: 12.58M-param from-scratch LM, own SentencePiece
 vocab 6,000, ctx 256, English now / Hebrew next, commercial sale intended,
 free compute only (Modal L4 credits). Licence verdicts checked 2026-12-22

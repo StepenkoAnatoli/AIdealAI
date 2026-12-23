@@ -28,6 +28,13 @@ so the launchers refuse to start until you record that you checked both
 today: `export AIDAL_MODAL_DASHBOARD_CHECKED=YYYY-MM-DD` (today's UTC date).
 That and the confirmation are manual checks, not a billing guarantee.
 
+Training also needs the owner's written approval (POLICY.md):
+`export AIDAL_TRAINING_APPROVED="who, when, which run, which exception"`.
+Start a job only with `python model/modal_v*.py`, never `modal run` or
+`modal deploy`: those call the job directly and skip both checks, so the job
+refuses to start unless `launch()` passed it today's dashboard check and the
+approval.
+
 One L4 with four CPU cores and 32 GiB RAM runs for up to three hours per
 invocation. The $8 margin is conservative at current rates. Interruptions
 can restart work. Once submitted, a detached run can continue after local

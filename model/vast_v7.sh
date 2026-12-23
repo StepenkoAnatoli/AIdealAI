@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run inside an existing Linux PyTorch instance. Does not rent a GPU.
 set -euo pipefail
+: "${AIDAL_TRAINING_APPROVED:?POLICY.md stops training until the owner approves a run in writing; set it to that approval}"
 cd "$(dirname "$0")/.."
 root=${1:-/workspace/Aidal-runs}
 python - <<'PY'

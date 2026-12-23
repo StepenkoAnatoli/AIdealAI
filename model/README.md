@@ -1,5 +1,13 @@
 # Aidal — AIdealAI's own model
 
+**Do not train (23 December 2026).** [POLICY.md](../POLICY.md) stops training until
+the owner approves a run in writing, and every checkpoint so far (v0 to v8-B) is a
+research baseline, not for distribution: each learned from the knowledge library or
+from text another model wrote. `train.py`, the launchers and a full corpus build
+refuse to start without `AIDAL_TRAINING_APPROVED`. The next step is re-scoring the
+existing checkpoints ([RESCORE.md](RESCORE.md)); none of their weights are in this
+repository.
+
 **Aidal** (AI + aid, from AIdealAI), named by the owner 2026-12-21.
 Principles: general helping first, nothing illegal, keep people safe, best possible
 answers to anyone.
@@ -60,7 +68,12 @@ models.
   data relative to FineWeb and adds stop-token training, before further
   architecture changes.
 
-## Run
+## Run (historical: how v0 was trained)
+
+Kept as the record of the v0 run; it is not an instruction. POLICY.md does not
+approve this corpus (the knowledge library and the 31 core dialogues), and the
+commands below refuse to run without the owner's approval. A rerun of the record
+also needs `--include-library` on the first line.
 
 ```sh
 node model/build-corpus.cjs
@@ -107,6 +120,9 @@ The independent rubric and public starter smoke cases in [EVALUATION.md](EVALUAT
 adapt useful ideas from archived PR #15 without importing its training dataset,
 weights or Qwen training code. A benchmark score or lower loss alone is not proof
 of improved behavior.
+
+Run the tests in a Git clone: 13 of them check results against the checkout's
+commit and skip in a ZIP download.
 
 ```sh
 python -m unittest discover -s model -p 'test_*.py'

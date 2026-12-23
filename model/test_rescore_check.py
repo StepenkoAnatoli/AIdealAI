@@ -9,6 +9,20 @@ from pathlib import Path
 import rescore_check as rc
 
 CK, TK = "a" * 64, "b" * 64
+
+def _in_git_checkout():
+    import subprocess
+    try:
+        return subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=Path(__file__).resolve().parent,
+                              capture_output=True, text=True).stdout.strip() == "true"
+    except OSError:
+        return False
+
+
+# These tests check results against the checkout's commit (commit.txt, the clean-tree check), so they need
+# Git. A ZIP download has none: download with `git clone` to run them (Fable's owner review of 05cd184).
+needs_git = unittest.skipUnless(_in_git_checkout(), "needs a Git checkout: download with git clone, not as a ZIP")
+
 _DIRTY = getattr(rc, "_dirty", None)
 
 
@@ -250,6 +264,7 @@ class RescoreCheckTests(unittest.TestCase):
                 else:
                     w.writerow([x["id"], x["prompt"], x["reference"], replies[x["id"]], "", "", ""])
 
+    @needs_git
     def test_a_complete_folder_passes(self):
         self.assertEqual(rc.check(self.out), [])
 
@@ -393,6 +408,7 @@ class RescoreCheckTests(unittest.TestCase):
             problems = rc.check(self.out)
             self.assertTrue(any(words in p for p in problems), (words, problems))
 
+    @needs_git
     def test_a_different_model_size_is_reported_not_hidden(self):
         shutil.rmtree(self.out)
         self.out.mkdir()
@@ -437,6 +453,27 @@ class RescoreCheckTests(unittest.TestCase):
             problems = rc.check(self.out)
             self.assertTrue(any("unexpected folders" in p and extra.split("/")[0] in p for p in problems),
                             (extra, problems))
+
+    def test_a_bad_commit_file_is_a_problem_not_a_crash(self):
+        # Fable's security review of 05cd184: commit.txt as a folder, or not UTF-8, raised a traceback
+        for change in ("folder", "bytes"):
+            shutil.rmtree(self.out)
+            self.out.mkdir()
+            build(self.out)
+            (self.out / "commit.txt").unlink()
+            if change == "folder":
+                (self.out / "commit.txt").mkdir()
+            else:
+                (self.out / "commit.txt").write_bytes(b"\xff\xfe not utf-8")
+            problems = rc.check(self.out)
+            self.assertTrue(any("commit.txt" in p for p in problems), (change, problems))
+
+    def test_run_names_stay_inside_the_results_folder(self):
+        # Fable's security review of 05cd184: --runs ../elsewhere read outside the folder, past the link scan
+        for runs in (("../elsewhere",), ("v8-b/../../x",), ("/tmp",), ("",)):
+            problems = rc.check(self.out, runs=runs)
+            self.assertEqual(len(problems), 1, (runs, problems))
+            self.assertIn("run name", problems[0])
 
     def test_special_files_are_refused_before_anything_is_read(self):
         # Fable's engineering review of afcceff: a named pipe or socket was accepted, and a pipe in place of
@@ -511,6 +548,7 @@ class RescoreCheckTests(unittest.TestCase):
             problems = rc.check(self.out)
             self.assertTrue(any("v1/report.json" in p and key in p for p in problems), (key, problems))
 
+    @needs_git
     def test_line_separators_in_replies_survive_every_reader(self):
         # Fable's review of 03fd2de: U+2028 in a free-text reply and U+0085 in a v3 reply, written as the
         # benchmarks write them, crashed the grading sheet, the v3 label sampler and benchmark_v3.py score
@@ -600,6 +638,7 @@ class RescoreCheckTests(unittest.TestCase):
         finally:
             shutil.rmtree(root)
 
+    @needs_git
     def test_a_partial_run(self):
         shutil.rmtree(self.out)
         self.out.mkdir()
@@ -662,9 +701,32 @@ class TokenCountTests(unittest.TestCase):
             fn(data)
             path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
 
+    @needs_git
     def test_a_real_run_passes(self):
         self.assertEqual(self.check(), [])
 
+    def test_checkpoint_files_must_be_ordinary_files(self):
+        # Fable's security review of 05cd184: a named pipe as the checkpoint blocked the checker forever, and
+        # the file guards covered only the results folder
+        import os
+        import threading
+        weights = self.ck / "v8-b" / "aidal-best.pt"
+        real = self.ck / "real.pt"
+        weights.rename(real)
+        for change in ("pipe", "link"):
+            if change == "pipe":
+                os.mkfifo(weights)
+            else:
+                weights.symlink_to(real)
+            result = []
+            t = threading.Thread(target=lambda: result.append(self.check()), daemon=True)
+            t.start()
+            t.join(20)
+            self.assertFalse(t.is_alive(), f"{change}: the checker blocked")
+            self.assertTrue(any("aidal-best.pt" in p and "ordinary file" in p for p in result[0]), (change, result))
+            weights.unlink()
+
+    @needs_git
     def test_made_up_token_counts_that_agree_with_each_other(self):
         # GPT's input: every v1 prompt 0 tokens, and every count built on them changed to match
         self.edit("v8-b/v1/replies.jsonl", lambda r: r.update(prompt_tokens=0, truncated=False))
@@ -714,6 +776,7 @@ class TokenCountTests(unittest.TestCase):
         sums.write_text(sums.read_text().replace(f"{self.ck}/v8-b/tokenizer.model", "elsewhere/v8-b/tokenizer.model"))
         self.assertTrue(any("checkpoints folder" in p for p in self.check()))
 
+    @needs_git
     def test_a_checkpoints_folder_given_with_dot_and_slash(self):
         # Fable's genuine run: CKPT=./model/build/ckpt-b/ makes sha256sum record ./model/build/ckpt-b//v8-b/...
         import os
@@ -730,6 +793,7 @@ class TokenCountTests(unittest.TestCase):
         finally:
             os.chdir(cwd)
 
+    @needs_git
     def test_the_command_line_says_what_was_not_checked(self):
         import contextlib
         import io
@@ -816,6 +880,7 @@ class RegenerationTests(unittest.TestCase):
         rows = {r["id"]: r for r in map(json.loads, (self.out / "v8-b" / rel).read_text(encoding="utf-8").split("\n")[:-1])}
         return [rows[i] for i in rc.regeneration_sample("v8-b", rel, rc.expected_ids(rel), self.N, self.SEED)]
 
+    @needs_git
     def test_replies_the_checkpoint_wrote_pass(self):
         info = {}
         self.assertEqual(self.check(info), [])
@@ -847,6 +912,7 @@ class RegenerationTests(unittest.TestCase):
         _write(path, rows)
         self.assertTrue(any(rel in p and "regenerat" in p and target in p for p in self.check()))
 
+    @needs_git
     def test_the_last_line_says_a_given_seed_and_how_many_were_regenerated(self):
         # Fable's input: a seed known before the folder was made samples only the genuine replies
         import contextlib
@@ -866,6 +932,7 @@ class RegenerationTests(unittest.TestCase):
         self.assertIn("chosen with --seed", line)
         self.assertIn("--params 0", line)
 
+    @needs_git
     def test_made_up_taught_replies_are_caught(self):
         # GPT's input on 575066f: replies that start with the taught answers, and 2/2 in both reports
         import benchmark as b1

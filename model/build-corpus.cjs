@@ -1,8 +1,11 @@
 'use strict';
-// Build the training corpus for AIdealAI's own model (model/train.py) from material
-// this repo already has rights to use: the offline knowledge library passages
-// (licences recorded in knowledge/sources.json) plus hand-written principles
-// dialogues below. No proprietary-teacher output, no scraped text.
+// Build the training corpus that model/train.py used for v0 to v6: the knowledge library passages and the
+// hand-written principles dialogues below, plus optional files in model/build/.
+// POLICY.md (23 December 2026) approves none of it for new training: the library was written with Claude's
+// help and cites sources with mixed licences, the dialogues have no recorded author, and the optional
+// instruction.txt holds model-written text. So a full build needs the owner's written approval
+// (AIDAL_TRAINING_APPROVED), and the library comes in only with --include-library.
+// --core-only prints the dialogues as JSON and needs no approval: benchmarks and old runs' records read them.
 // Output: corpus.records.jsonl (structured provenance) and corpus.txt (legacy export).
 const fs = require('fs');
 const path = require('path');
@@ -52,7 +55,12 @@ for (const q of ['Why do vaccines help?', 'Explain how vaccination works.', 'Wha
 
 const hash = (text) => crypto.createHash('sha256').update(text).digest('hex');
 const coreOnly = process.argv.includes('--core-only');
-const rows = coreOnly ? [] : loadCorpus();
+if (!coreOnly && !(process.env.AIDAL_TRAINING_APPROVED || '').trim()) {
+  console.error('Stop: POLICY.md stops training until the owner approves a run in writing. Set ' +
+    'AIDAL_TRAINING_APPROVED to that approval (and add --include-library only if it covers the library).');
+  process.exit(1);
+}
+const rows = coreOnly || !process.argv.includes('--include-library') ? [] : loadCorpus();
 // Keep all sections of a lesson together, including internal blank lines.
 // Source refs are the library's recorded source IDs; the gate does not grant a licence.
 const records = rows.map((r, i) => {

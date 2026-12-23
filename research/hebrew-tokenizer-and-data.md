@@ -1,6 +1,14 @@
 # Hebrew for Aidal: a bilingual tokenizer and commercially usable data
 
-Research only, 2026-12-22. Nothing here was trained into a model. Licences were
+Research only, 2026-12-22. Nothing here was trained into a model.
+
+**Superseded in part by [POLICY.md](../POLICY.md) (23 December 2026):** no
+model-written or machine-translated text enters Aidal's training, so the
+translation and Aya options below are out, and web-crawl text (FineWeb-2,
+FinePDFs) needs a written legal basis or a section 7 exception first. The
+tokenizer table was made before `experiment.py` gained its long-line setting
+(23 December, commit 31921d5) and has not been re-measured with it; that needs a
+FineWeb-2 shard. Licences were
 read from each dataset's own card on Hugging Face on that date. This note is not
 legal advice; the licence column records what the publisher states.
 
@@ -84,7 +92,7 @@ the real v9 corpus before deciding.
 
 | Dataset | Hebrew content | Licence on the card | Training use | Notes |
 | --- | --- | --- | --- | --- |
-| [FineWeb-2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2) `heb_Hebr` | 14,491,748 documents, 8.46B words, 68.71 GB UTF-8 | ODC-By 1.0, plus Common Crawl terms of use | **Yes, with attribution** | Same terms as the FineWeb-Edu that v7 already uses. Web text; the publisher offers a PII and copyright opt-out form. The strongest candidate for Hebrew pretraining. |
+| [FineWeb-2](https://huggingface.co/datasets/HuggingFaceFW/fineweb-2) `heb_Hebr` | 14,491,748 documents, 8.46B words, 68.71 GB UTF-8 | ODC-By 1.0, plus Common Crawl terms of use | **Needs a legal basis first** (POLICY.md) | Same terms as the FineWeb-Edu that v7 already uses. ODC-By covers the dataset, not the pages' copyright. Web text; the publisher offers a PII and copyright opt-out form. The strongest candidate for Hebrew pretraining. |
 | [FinePDFs](https://huggingface.co/datasets/HuggingFaceFW/finepdfs) `heb_Hebr` | 827,347 documents, 8.64B tokens | ODC-By 1.0, plus Common Crawl terms of use | **Yes, with attribution** | Text extracted from PDFs; check quality and domains before use. |
 | [HPLT 2.0 cleaned](https://huggingface.co/datasets/HPLT/HPLT2.0_cleaned) `heb_Hebr` | 17.1M documents, 9.97B words | CC0, for the packaging only | Unclear | The card licenses the packaging, not the text, and leaves legal compliance to the user. Likely overlaps FineWeb-2. |
 | [Hebrew Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia) | not measured here | CC BY-SA and GFDL | Hold | Share-alike. Commercial use is allowed with attribution, but whether trained weights count as adapted material is unsettled. Decide with legal advice. |

@@ -4,7 +4,7 @@ from pathlib import Path
 import modal
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ("model/v7.py", "model/train.py", "model/corpus_split.py",
+FILES = ("model/policy_gate.py", "model/v7.py", "model/train.py", "model/corpus_split.py",
          "model/generate.py", "model/build-instruction-data.py",
          "model/build-corpus.cjs", "search/search.cjs")
 app = modal.App("aidal-v7-c")
@@ -20,9 +20,12 @@ for file in FILES:
 @app.function(image=image, gpu="L4", cpu=4, memory=32768, timeout=10800,
               retries=0, max_containers=1, volumes={"/runs": volume},
               include_source=True)
-def train_v7():
+def train_v7(dashboard_checked, training_approved):
     import subprocess
     import sys
+    sys.path.insert(0, "/aidal/model")
+    from policy_gate import check_remote
+    check_remote(dashboard_checked, training_approved)  # `modal run` would skip launch(); refuse here too
 
     try:
         subprocess.run([sys.executable, "-u", "/aidal/model/v7.py", "/runs"],
@@ -31,10 +34,11 @@ def train_v7():
         volume.commit()
 
 
-from modal_guard import check_usage  # noqa: E402  (shared with modal_v8.py and modal_v8b.py)
-
-
 def launch():
+    import os
+    from modal_guard import check_usage  # inside launch(): modal mounts only this file in the container
+    from policy_gate import require_training_approval
+    approval = require_training_approval()
     workspace = modal.Workspace.from_context()
     check_usage(workspace.billing.summary())
     print("Workspace:", workspace.name, flush=True)
@@ -44,7 +48,7 @@ def launch():
         raise SystemExit("Cancelled before starting Modal")
     check_usage(workspace.billing.summary())
     with modal.enable_output(), app.run(detach=True):
-        call = train_v7.spawn()
+        call = train_v7.spawn(os.environ["AIDAL_MODAL_DASHBOARD_CHECKED"], approval)
         print("Submitted", call.object_id, "Monitor the app in Modal.", flush=True)
         call.get()
 
