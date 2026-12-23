@@ -1,5 +1,7 @@
 # Local conversation training in 0.006
 
+> **Record of the Qwen3 versions.** Qwen, llama.cpp and the model code were removed from the app in 0.009 (owner's decision, 23 December 2026). Files this page names, such as `android/native/`, the weight and adapter classes and their tests, are in commit 4aa224f and earlier; commands that need them no longer run on a later checkout.
+
 [See the current 0.007 training run and reproduction instructions](NEW.md). Check out commit c15e3ee before using the historical commands below.
 
 Select **Models → Qwen3 0.6B**. The verified 397 MB download supplies the frozen base. Toggle **Chat adapter** to compare the original and tuned model. Other Qwen sizes do not use the adapter. The [World classifier](../adapter/README.md) and [memory](../MEMORY.md) are separate. Saved user data never enters training.

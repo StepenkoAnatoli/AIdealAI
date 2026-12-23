@@ -1,4 +1,6 @@
-# AIdealAI 0.005 goal adapter
+# Aidal 0.005 goal adapter
+
+> **Record of the Qwen3 versions.** Qwen, llama.cpp and the model code were removed from the app in 0.009 (owner's decision, 23 December 2026). Files this page names, such as `android/native/`, the weight and adapter classes and their tests, are in commit 4aa224f and earlier; commands that need them no longer run on a later checkout.
 
 In **Models**, select Qwen3 0.6B. In **World**, start Trading coast, Dry frontier Clinic surge or Rent squeeze. Write a priority in English and tap **Interpret my goal**. Use the goal selector to correct the label. The five-year comparison uses simulation results. Only a separate tap advances the year. **Compare five years** works without a language model.
 
@@ -6,7 +8,7 @@ In **Models**, select Qwen3 0.6B. In **World**, start Trading coast, Dry frontie
 
 The base is the [Unsloth quantization of Qwen3 0.6B](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF), Q4_K_M, SHA-256 `ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a`. The app verifies the file before opening it. The APK includes the trained factors and requires a separate 397 MB base download. Larger models and the three classic worlds retain direct votes.
 
-The [World goal adapter](../src/GoalAdapter.java) reads a final 1,024-dimensional hidden vector and the logits for A through H from the frozen model. [Training](fit5.py) adds a rank-eight correction to those eight scores using 300 full-batch Adam updates on 592 examples. Each of health and poverty has 98 examples, each other goal has 66. The earlier 400 training examples are included. A second ridge regression learns weights for whole words and character sequences of length three to five. Whole words get triple feature weight before normalization. The lexical correction is scaled by eight and its weights stored as signed bytes. Neither path uses personal chats. [Conversation training](../dialogue/README.md) is separate.
+The [World goal adapter](https://github.com/StepenkoAnatoli/Aidal/blob/4aa224f/android/src/GoalAdapter.java) reads a final 1,024-dimensional hidden vector and the logits for A through H from the frozen model. [Training](fit5.py) adds a rank-eight correction to those eight scores using 300 full-batch Adam updates on 592 examples. Each of health and poverty has 98 examples, each other goal has 66. The earlier 400 training examples are included. A second ridge regression learns weights for whole words and character sequences of length three to five. Whole words get triple feature weight before normalization. The lexical correction is scaled by eight and its weights stored as signed bytes. Neither path uses personal chats. [Conversation training](../dialogue/README.md) is separate.
 
 ## Evaluation
 
@@ -30,7 +32,7 @@ On the previously seen 80-item benchmark the same comparison gave 19, [62](old-t
 
 ## Offline option
 
-[PR #4](https://github.com/StepenkoAnatoli/AIdealAI/pull/4) contributed a [naive Bayes reader](../src/GoalWords.java). Tap **Read goal offline** in a connected world without a downloaded model. It uses words, adjacent word pairs and four-character fragments from 400 original training and 80 development examples. Run `python3 adapter/examples.py` from android/ to embed them. The reader is separate from both Qwen adapters. If the reader recognizes no words or fragments, the app suggests rephrasing or choosing a goal manually.
+[PR #4](https://github.com/StepenkoAnatoli/Aidal/pull/4) contributed a [naive Bayes reader](../src/GoalWords.java). Tap **Read goal offline** in a connected world without a downloaded model. It uses words, adjacent word pairs and four-character fragments from 400 original training and 80 development examples. Run `python3 adapter/examples.py` from android/ to embed them. The reader is separate from both Qwen adapters. If the reader recognizes no words or fragments, the app suggests rephrasing or choosing a goal manually.
 
 | Benchmark | Word reader only | 0.005 with proposed tie-break | 0.005 as shipped with Qwen |
 | --- | ---: | ---: | ---: |

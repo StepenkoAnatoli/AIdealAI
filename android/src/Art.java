@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 
 import android.content.Context;
 import android.graphics.*;
@@ -38,7 +38,6 @@ final class Art {
                 case "logo":s="M 2 8 Q 12 8 11 18 Q 2 17 2 8 Z M 22 8 Q 12 8 13 18 Q 22 17 22 8 Z M 5 22 Q 12 17 19 22";break;
                 case "chat":s="M 6 3 L 18 3 Q 22 3 22 8 L 22 14 Q 22 18 17 18 L 10 18 L 4 22 L 4 17 Q 2 16 2 13 L 2 7 Q 2 3 6 3 Z M 7 9 L 17 9 M 7 13 L 13 13";break;
                 case "earth":s="M 2 12 L 22 12 M 12 2 C 6 7 6 17 12 22 C 18 17 18 7 12 2 Z";break;
-                case "ideals":s="M 12 21 C 9 18 2 14 2 8 Q 2 3 7 3 Q 10 3 12 6 Q 14 3 17 3 Q 22 3 22 8 C 22 14 15 18 12 21 Z";break;
                 case "layers":s="M 2 7 L 12 2 L 22 7 L 12 12 Z M 2 12 L 12 17 L 22 12 M 2 17 L 12 22 L 22 17";break;
                 case "history":s="M 3 4 L 3 9 L 8 9 M 3 9 C 7 -3 24 2 21 15 C 19 23 8 24 4 17 M 12 7 L 12 12 L 16 14";break;
                 case "moon":s="M 21 14 C 17 26 0 21 3 10 Q 4 5 10 3 Q 7 9 12 13 Q 16 16 21 14 Z";break;
@@ -50,13 +49,10 @@ final class Art {
                 case "send":s="M 12 20 L 12 4 M 5 11 L 12 4 L 19 11";break;
                 case "stop":s="M 6 6 L 18 6 L 18 18 L 6 18 Z";break;
                 case "plus":s="M 12 4 L 12 20 M 4 12 L 20 12";break;
-                case "new":s="M 11 4 L 6 4 Q 3 4 3 7 L 3 18 Q 3 21 6 21 L 17 21 Q 20 21 20 18 L 20 13 M 9 15 L 10 11 L 19 2 L 22 5 L 13 14 Z";break;
-                case "download":s="M 12 2 L 12 15 M 7 10 L 12 15 L 17 10 M 3 15 L 3 18 Q 3 21 6 21 L 18 21 Q 21 21 21 18 L 21 15";break;
                 case "copy":s="M 8 8 L 21 8 L 21 21 L 8 21 Z M 4 16 L 3 16 L 3 3 L 16 3 L 16 4";break;
                 case "again":s="M 3 4 L 3 9 L 8 9 M 21 20 L 21 15 L 16 15 M 3 9 C 6 1 16 0 21 8 M 21 15 C 18 23 8 24 3 16";break;
                 case "delete":s="M 3 6 L 21 6 M 6 6 L 7 21 L 17 21 L 18 6 M 9 6 L 9 3 L 15 3 L 15 6 M 10 10 L 10 17 M 14 10 L 14 17";break;
                 case "check":s="M 4 12 L 10 18 L 20 6";break;
-                case "shield":s="M 12 2 L 21 6 L 20 13 Q 19 18 12 22 Q 5 18 4 13 L 3 6 Z M 8 12 L 11 15 L 16 9";break;
                 case "balance":s="M 12 3 L 12 20 M 8 21 L 16 21 M 3 6 L 21 6 M 5 6 L 1 14 Q 5 19 9 14 L 5 6 M 19 6 L 15 14 Q 19 19 23 14 L 19 6";break;
                 case "star":s="M 10 4 Q 11 12 18 13 Q 11 14 10 22 Q 9 14 2 13 Q 9 12 10 4 Z M 19 2 L 19 8 M 16 5 L 22 5";break;
                 case "trend":s="M 3 19 L 3 5 M 3 19 L 21 19 M 7 14 L 11 10 L 15 13 L 21 6";break;

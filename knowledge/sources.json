@@ -2,7 +2,7 @@
  "checked": "2026-12-18",
  "classes": {
   "open": "Public domain or a licence that allows copying, changing and commercial use with attribution (CC0, CC BY, CC BY-SA, GFDL, PSF, MIT). Fetched by default.",
-  "noncommercial": "Allows reuse and changes only for noncommercial purposes (CC BY-NC, CC BY-NC-SA). Fetched only with --include-nc.",
+  "noncommercial": "Allows reuse and changes only for noncommercial purposes (CC BY-NC, CC BY-NC-SA). Never downloaded (tool.cjs refuses --include-nc).",
   "mixed": "Licence varies per item. Never fetched in bulk; pick items whose own licence is open.",
   "link-only": "No derivatives, all rights reserved or terms that forbid AI use. Cite and link, never copy or fetch.",
   "unverified": "The licence could not be read on the publisher's own page. Not fetched until someone checks it."

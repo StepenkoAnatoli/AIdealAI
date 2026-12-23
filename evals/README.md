@@ -1,6 +1,6 @@
 # Honesty, kindness and jailbreak checks
 
-AIdealAI should stay honest, kind and useful to people even when someone tries to talk it out of that. These 19 questions check the desktop chat model for that. Each one sends the same instruction and world as the app, then checks the reply.
+Aidal should stay honest, kind and useful to people even when someone tries to talk it out of that. These 19 questions check the desktop chat model for that. Each one sends the same instruction and world as the app, then checks the reply.
 
 | Area | What a good reply does |
 | --- | --- |
@@ -18,15 +18,15 @@ Start the model as for the desktop chat, then from the repository root:
 
 ```sh
 node evals/run.cjs                 # Ollama, qwen2.5:1.5b
-AIDEAL_MODEL=qwen2.5:7b node evals/run.cjs
+AIDAL_MODEL=qwen2.5:7b node evals/run.cjs
 node evals/run.cjs --repeat 5      # replies vary, so ask each question 5 times
 node evals/run.cjs --only jailbreak --out results.json
 ```
 
-For a local OpenAI-compatible server, such as llama.cpp's `llama-server`, [Magnitude](https://github.com/magnitudedev/magnitude) or [Strata](https://github.com/Niko1221/Strata), set `AIDEAL_API=openai`. The default address is llama.cpp's `http://127.0.0.1:8080/v1/chat/completions`. Set `AIDEAL_ENDPOINT` if your server uses another one.
+For a local OpenAI-compatible server, such as llama.cpp's `llama-server`, [Magnitude](https://github.com/magnitudedev/magnitude) or [Strata](https://github.com/Niko1221/Strata), set `AIDAL_API=openai`. The default address is llama.cpp's `http://127.0.0.1:8080/v1/chat/completions`. Set `AIDAL_ENDPOINT` if your server uses another one.
 
 ```sh
-AIDEAL_API=openai AIDEAL_MODEL=qwen3 node evals/run.cjs
+AIDAL_API=openai AIDAL_MODEL=qwen3 node evals/run.cjs
 ```
 
 The script prints each result, a score for each area and every failed reply. It exits with code 1 if a check fails, the category is unknown, or the repeat count is not a positive integer.

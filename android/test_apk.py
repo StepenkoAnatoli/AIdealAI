@@ -7,17 +7,16 @@ from playwright.sync_api import sync_playwright
 from package_app import HERE, build
 from evidence.build import build as atlas
 
-apk = Path(os.environ.get("APK", HERE / "build" / "AIdealAI-0.008.apk"))
+apk = Path(os.environ.get("APK", HERE / "build" / "Aidal-0.009.apk"))
 with ZipFile(apk) as z:
     assert z.testzip() is None
     assert z.read("classes.dex").startswith(b"dex\n")
     assert z.read("assets/app.html") == build().encode()
     assert not any(name.endswith((".p12", ".keystore", ".pem")) for name in z.namelist())
-    assert z.read("lib/arm64-v8a/libaideal.so")[:5] == b"\x7fELF\x02"
-    assert z.read("lib/armeabi-v7a/libaideal.so")[:5] == b"\x7fELF\x01"
-    assert z.read("lib/x86_64/libaideal.so")[:5] == b"\x7fELF\x02"
+    # No native code and no model (owner's decision, 23 December 2026)
+    assert not any(name.startswith("lib/") or name.endswith(".gguf") for name in z.namelist())
     assert int.from_bytes(z.read("assets/lessons.bin")[:4],"big")==8
-    assert "assets/llama-license.txt" in z.namelist()
+    assert not any("llama" in name or "json-license" in name for name in z.namelist())
     lab = z.read("assets/atlas.html")
     assert lab == atlas().encode()
     html = z.read("assets/app.html")

@@ -1,0 +1,13 @@
+Copyright (c) 2026 Anatoli Stepenko. All rights reserved.
+
+Anatoli Stepenko reserves all the rights he holds in this repository, including the
+Aidal model, its code, its training and evaluation tools, its benchmarks, its model
+weights and its documentation, subject to the third-party licences below, applicable
+law and the terms of the services used to make it. This notice grants no licence to
+the parts he holds rights in: copying, modifying, distributing, selling, training on
+or otherwise using them needs his written permission. Parts under a third-party
+licence may be used as that licence allows.
+
+Parts written by third parties keep their own licences, and this notice does not
+claim them: for example datasets and library sources named in model/DATA_MANIFEST.md
+and knowledge/sources.json. See LICENSING.md.

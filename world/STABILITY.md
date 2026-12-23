@@ -1,6 +1,6 @@
-# How stable are AIdealAI’s hunger warnings?
+# How stable are Aidal’s hunger warnings?
 
-[Run in Colab](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/HungerGPU.ipynb) · [Notebook for Kaggle](HungerGPU.ipynb) · [Full results](stability.json) · [Original experiment](HUNGER.md)
+[Run in Colab](https://colab.research.google.com/github/StepenkoAnatoli/Aidal/blob/main/world/HungerGPU.ipynb) · [Notebook for Kaggle](HungerGPU.ipynb) · [Full results](stability.json) · [Original experiment](HUNGER.md)
 
 **Averaging 512 retrained models found 28 of 50 historical increases. The original model found 27.** With a different random seed the gain disappeared. We kept the original model as the default. Both approaches raised 90 confirmed false alarms in the main comparison. These warnings are for historical research only.
 
@@ -8,7 +8,7 @@
 
 1. Open the notebook. In [Colab](https://research.google.com/colaboratory/faq.html) choose **Runtime → Change runtime type → GPU** if a free session is available. In [Kaggle](https://www.kaggle.com/docs/notebooks) import the notebook, enable Internet and select a GPU accelerator. Availability varies. A CPU is enough for this experiment.
 2. Select **Run all**. The log identifies the device used for the batched fits. Choose `DEVICE = "gpu"` to stop if CUDA is unavailable. The default `auto` accepts CPU. No API keys, paid models or Drive access are needed.
-3. Check the final table. The notebook verifies 32 files from a [fixed version](https://github.com/StepenkoAnatoli/AIdealAI/tree/7821cd20412cd1fc938b0ef10b371b5b3876ad66/world) before running the code. To run offline, set `ARCHIVE` to a local copy of [that ZIP](https://codeload.github.com/StepenkoAnatoli/AIdealAI/zip/7821cd20412cd1fc938b0ef10b371b5b3876ad66).
+3. Check the final table. The notebook verifies 32 files from a [fixed version](https://github.com/StepenkoAnatoli/Aidal/tree/7821cd20412cd1fc938b0ef10b371b5b3876ad66/world) before running the code. To run offline, set `ARCHIVE` to a local copy of [that ZIP](https://codeload.github.com/StepenkoAnatoli/Aidal/zip/7821cd20412cd1fc938b0ef10b371b5b3876ad66).
 
 The notebook checks all nine aggregate results against the saved CPU report. By default NumPy independently checks 36 coefficient vectors. Set `VERIFY_ALL = True` for all 6,156. The published run used CPU with Python 3.12, PyTorch 2.16.0+cpu and NumPy 2.3.5. CUDA performance and hosted notebook execution remain unverified.
 

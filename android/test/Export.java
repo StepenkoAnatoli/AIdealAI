@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 
 /** Write only pre-decision forecasts for preference data preparation. */
 public final class Export {

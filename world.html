@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AIdealAI · World indicators</title>
+<title>Aidal · World indicators</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#173632;--muted:#49665e;--line:#d4ded7;--green:#026755;--warm:#a93d18}
@@ -76,7 +76,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;
 @media(max-width:530px){#access .card{padding:13px}#access .barTitle,#access .legend{font-size:13px}#access .legend{gap:7px}#access td,#access th{font-size:12px}#access th{max-width:98px}}
 </style>
 <main>
-<header><strong>AIdealAI</strong><span class="tag">World indicators • Lab 02</span></header>
+<header><strong>Aidal</strong><span class="tag">World indicators • Lab 02</span></header>
 <h1>Could we see a decline coming?</h1>
 <p>Replay historical forecasts using the public records available before each year. Compare the model with simple rules at the same review budget.</p>
 <nav><button id="warnings" aria-pressed="true">Hunger warnings</button><button id="reachTab" aria-pressed="false">Review gaps</button><button id="replay" aria-pressed="false">Archive test</button><button id="explore" aria-pressed="false">Explore a place</button><button id="test" aria-pressed="false">Original test</button></nav>
@@ -99,7 +99,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;
 <p class="small" id="repeatNote"></p>
 <h3>What if the published data change?</h3>
 <p class="small" id="revisionNote"></p>
-<p class="small">The 2024 outcome has only one release here. <a href="https://github.com/StepenkoAnatoli/AIdealAI/blob/main/world/STABILITY.md">Read the methods</a> · <a href="https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/HungerGPU.ipynb">Run the experiment</a></p>
+<p class="small">The 2024 outcome has only one release here. <a href="https://github.com/StepenkoAnatoli/Aidal/blob/main/world/STABILITY.md">Read the methods</a> · <a href="https://colab.research.google.com/github/StepenkoAnatoli/Aidal/blob/main/world/HungerGPU.ipynb">Run the experiment</a></p>
 </details>
 <details><summary>Compare every method</summary><div class="scroll"><table><thead><tr><th>Method</th><th>Found</th><th>False alarms</th><th>Unknown</th></tr></thead><tbody id="foodRows"></tbody></table></div>
 <p class="small">The previous model used four public indicators. The context model combines past hunger with economic, agricultural and displacement data. The blended model combines its ranking with a fixed pressure rule. That rule weighs the most recent hunger level at 65% and the other signals at 35%. Ties share slots equally.</p></details>
@@ -115,7 +115,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;
 <button id="openAccess">Compare all nine approaches →</button>
 <p class="small">We tried this after seeing the main results. Unconfirmed flags can hide misses or false alarms. These are historical comparisons only.</p>
 </aside>
-<p class="small">We looked for rises in chronic undernourishment. A flag calls for further research. It cannot identify a famine or determine who needs aid. <a href="https://github.com/StepenkoAnatoli/AIdealAI/blob/main/world/HUNGER.md">See evidence and limitations</a></p>
+<p class="small">We looked for rises in chronic undernourishment. A flag calls for further research. It cannot identify a famine or determine who needs aid. <a href="https://github.com/StepenkoAnatoli/Aidal/blob/main/world/HUNGER.md">See evidence and limitations</a></p>
 </section>
 <section id="access" hidden>
 <div class="row">
@@ -131,7 +131,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;
 <details><summary>How does this method work?</summary><p id="planNote"></p><p class="small" id="bounds"></p></details>
 </div>
 <aside>
-<h2>Ask AIdealAI about these results</h2>
+<h2>Ask Aidal about these results</h2>
 <p class="small">Short questions in English work offline. The model picks a topic and the saved experiment supplies the numbers.</p>
 <div class="quick">
 <button type="button">Who was left out?</button>
@@ -149,7 +149,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;
 <p class="small">Each method has the same annual number of reviews. The budget is a share of the original group, rounded up. A reserve is a share of those reviews. Ties share slots equally.</p>
 </details>
 <details><summary>See the comparison by year</summary><div class="scroll"><table><thead><tr><th>Year</th><th>Rises</th><th>Original hits</th><th>Selected hits</th><th>Unknown flags</th></tr></thead><tbody id="reachYears"></tbody></table></div></details>
-<p class="small">This historical study covers changes in reported chronic undernourishment. It cannot identify a famine or decide who receives aid. <a href="https://github.com/StepenkoAnatoli/AIdealAI/blob/main/world/REACH.md">Evidence and limits</a></p>
+<p class="small">This historical study covers changes in reported chronic undernourishment. It cannot identify a famine or decide who receives aid. <a href="https://github.com/StepenkoAnatoli/Aidal/blob/main/world/REACH.md">Evidence and limits</a></p>
 </section>
 <section id="archive" hidden>
 <div id="selectors" class="row">
@@ -164,7 +164,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;
 <small>Each method flags the same number of records. Fractional counts average ties. Burden prioritizes the worst available level. Last change prioritizes the worst recent change. One series uses only the selected indicator. Unseen economies are excluded from their model’s training.</small></article>
 <details open><summary>How much did hindsight help?</summary><div id="paired"></div></details>
 <details><summary>Year by year at 20% and one point</summary><div id="byyear" class="scroll"></div></details>
-<p class="small">The reviewer sees only aggregate results. Each record represents one economy and year. These tests use a research threshold, not a definition of crisis. <a href="https://github.com/StepenkoAnatoli/AIdealAI/blob/main/world/REPLAY.md">Data, method and limitations ↗</a></p>
+<p class="small">The reviewer sees only aggregate results. Each record represents one economy and year. These tests use a research threshold, not a definition of crisis. <a href="https://github.com/StepenkoAnatoli/Aidal/blob/main/world/REPLAY.md">Data, method and limitations ↗</a></p>
 </section>
 <section id="place" hidden>
 <p>These historical values and backfilled estimates use the 2026 release. Compare 2023, the last common year in this snapshot. This view uses the health service coverage index, separate from the archive test of DPT immunization.</p>

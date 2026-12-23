@@ -1,0 +1,134 @@
+[
+ {
+  "expect": [
+   "Fluids"
+  ],
+  "question": "How do planes stay up in the air?"
+ },
+ {
+  "expect": [
+   "Cells",
+   "How Living Things Work"
+  ],
+  "question": "How does photosynthesis work?"
+ },
+ {
+  "expect": [
+   "Functional programming",
+   "Functions and data structures"
+  ],
+  "question": "Explain recursion in programming"
+ },
+ {
+  "expect": [
+   "Macroeconomics",
+   "Money, Banking and Finance"
+  ],
+  "question": "What causes inflation?"
+ },
+ {
+  "expect": [
+   "Fractions, Ratios and Percentages",
+   "Money, Banking and Finance"
+  ],
+  "question": "What is compound interest?"
+ },
+ {
+  "expect": [
+   "How Living Things Work",
+   "Cells"
+  ],
+  "question": "How do vaccines work?"
+ },
+ {
+  "expect": [
+   "Memory, Attention and Thinking"
+  ],
+  "question": "Why do we forget things we just read?"
+ },
+ {
+  "expect": [
+   "Historical method",
+   "How Psychology Knows",
+   "Advanced Statistics for Psychology",
+   "Statistics and data"
+  ],
+  "question": "What is the difference between correlation and causation?"
+ },
+ {
+  "expect": [
+   "Electricity and Magnetism"
+  ],
+  "question": "How does electricity reach my home?"
+ },
+ {
+  "expect": [
+   "How humour works"
+  ],
+  "question": "What makes a joke funny?"
+ },
+ {
+  "expect": [
+   "Honesty",
+   "What ethics is",
+   "Right and wrong for children"
+  ],
+  "question": "Is it ever right to lie to protect someone?"
+ },
+ {
+  "expect": [
+   "Genetics and Evolution",
+   "Cells"
+  ],
+  "question": "How do genes pass traits to children?"
+ },
+ {
+  "expect": [
+   "The Universe",
+   "Planets and Exoplanets",
+   "Science for Young Explorers"
+  ],
+  "question": "Why does the Moon change shape in the sky?"
+ },
+ {
+  "expect": [
+   "Functions and data structures",
+   "Searching, sorting and graph algorithms",
+   "How computers run programs"
+  ],
+  "question": "How do computers store numbers in binary?"
+ },
+ {
+  "expect": [
+   "Microeconomics",
+   "What Economics Studies"
+  ],
+  "question": "What is supply and demand?"
+ },
+ {
+  "expect": [
+   "Justice and the state",
+   "Benefiting humanity",
+   "International Trade and Development"
+  ],
+  "question": "How can a society reduce poverty without cruelty?"
+ },
+ {
+  "expect": [
+   "Waves, Sound and Light"
+  ],
+  "question": "Why is the sky blue?"
+ },
+ {
+  "expect": [],
+  "question": "What is the capital of France?"
+ },
+ {
+  "expect": [],
+  "question": "Who wrote Hamlet?"
+ },
+ {
+  "expect": [],
+  "question": "How do I bake sourdough bread at home?"
+ }
+]

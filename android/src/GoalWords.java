@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 
 import java.util.*;
 import java.util.regex.*;
@@ -7,9 +7,10 @@ import java.util.regex.*;
  * Word-based goal reader. Multinomial naive Bayes over words, word pairs and
  * four-letter pieces of words, learned from the English examples in
  * adapter/train.tsv and adapter/dev.tsv (embedded in GoalExamples). It needs
- * no language model. The app uses it when there is no downloaded model.
+ * no language model, and is how the app reads a goal.
  */
 final class GoalWords {
+    static final String[] LABELS={"Poverty","Safety","Opportunity","Hunger","Jobs","Health","Education","Balance"};
     private static final double ALPHA=1;
     private static final Pattern WORD=Pattern.compile("[a-z']+");
     private static final Map<String,double[]> LOG=new HashMap<>();
@@ -56,5 +57,10 @@ final class GoalWords {
             for(int k=0;k<8;k++) s[k]+=log[k];
         }
         return known?s:null;
+    }
+    static int best(double[] scores) {
+        int best=0;
+        for(int k=1;k<8;k++) if(scores[k]>scores[best]) best=k;
+        return best;
     }
 }

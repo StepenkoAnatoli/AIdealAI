@@ -1,53 +1,93 @@
-# Aidal· 0.008 preview
+# Aidal
 
-**Can a society prevent cruelty and give people born into poverty more freedom to shape their lives?**
+*Aidal is a business assistant with its own language model, in Hebrew and English. The apps run no language model until the Aidal model is ready, so chat is off for now.*
 
-AIdealAI is a local conversational AI for exploring that question. Talk about anything, edit the principles you want it to consider, then give it a year in charge of a fictional world. Compare its choices with the alternatives and challenge the result.
+**Aidal is for business.** It is being built as an assistant for very small businesses in Israel: it should handle customer messages, quotes, bookings and payment follow-up in Hebrew and English, with the owner approving anything that leaves the business. The first target is the service desk of one repair shop ([business research and plan, PR #22](https://github.com/StepenkoAnatoli/Aidal/pull/22)). The **Aidal Business Simulator** would be a digital twin of a business that tests a decision before it is made ([plan](research/simulator-implementation-plan.md)). The **Aidal model** is the project's own, trained from scratch, and it is measured on business benchmarks: quotes, numbers, decisions and customer service, in English and Hebrew ([model/EVALUATION.md](model/EVALUATION.md)). None of these is ready yet: the business assistant and the Business Simulator are research and plans, and the model is research.
 
-[Previous stable APK · 0.002](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-0.002.apk) · [Setup and desktop version](android/README.md) · [Results and failures](android/RESULTS.md)
+What exists today came first: a fictional world to govern one year at a time (the starting point for the Business Simulator), an offline knowledge library and an evidence lab.
 
-![AIdealAI Android screens showing chat, a local reply and policy comparisons in dark mode](android/preview.png)
+[Download the Android app · 0.002](https://github.com/StepenkoAnatoli/Aidal/raw/refs/heads/main/android/releases/Aidal-0.002.apk) (ARM64 phones; an older version that installs as the AIdealAI app and still runs Qwen3; the 0.009 below, without Qwen, is built from source) · [Setup](android/README.md) · [Results and failures](android/RESULTS.md)
 
-## Try the 0.008 preview
+What you can run today: the Android app built from source (0.009, below), or the older 0.002 APK above; the desktop page (`node server.cjs`, below), whose chat is off unless you name a local model; and `index.html` opened directly, which runs the simulation only. The Aidal model, the project's own, is research ([model/](model/README.md)).
 
-- Open **Evidence lab** on the welcome screen or in the library. Switch to Hebrew with **עברית**. Compare two years, check missing observations, explore prices and try twelve bilingual case exercises. In library search or ordinary chat try **poverty in Israel**, **עוני בישראל** or **from 20% to 25%**.
+![Earlier Aidal Android screens (0.008, with Qwen3 chat) showing chat and policy comparisons in dark mode](android/preview.png)
+
+## What is what
+
+- **The business assistant** is the product direction (owner's decision, recorded in
+  [PR #22](https://github.com/StepenkoAnatoli/Aidal/pull/22)): business operations and
+  bilingual customer service, starting with a repair shop's inbox, quotes, bookings and
+  follow-up. Only research and a CPU pilot exist; no assistant code.
+- **The Aidal Business Simulator** is a plan only
+  ([research/simulator-implementation-plan.md](research/simulator-implementation-plan.md)):
+  a decision lab for one trade first, a full digital twin later.
+- **The Android app** runs no language model: chat is off until the Aidal model is
+  ready. The World, the knowledge library and the evidence lab work without one.
+  Versions up to 0.008 ran Qwen3; 0.009 removed it (owner's decision, 23 December 2026).
+- **The desktop page** has the same simulation. Its chat is off unless `AIDAL_MODEL`
+  names a local model to test with; it has no default model.
+- **The Aidal model** is the project's own language model, a 12.6M-parameter TinyLM trained
+  from scratch (`model/`, PR #19). It is research and is not shipped in any app
+  yet. The rules for what it may learn from are in [POLICY.md](POLICY.md); the
+  current work is in [HANDOFF.md](HANDOFF.md).
+- **`own/`** is an earlier experiment (a 1.2M-parameter recurrent network), not
+  the Aidal model.
+
+| Part | State (23 December 2026) |
+| --- | --- |
+| Android app | 0.009 builds, and its source, screen and APK checks pass; it has not run on a phone yet, and only 0.002 can be downloaded. It runs no language model; chat is off. |
+| Desktop page (`node server.cjs`) | Works: the village simulation. Chat is off unless `AIDAL_MODEL` names a local model; then it can add library citations (English questions only). |
+| Knowledge library | Works: 188 lessons covering 87 of 580 planned subjects, English only. |
+| Aidal | Research. Pipeline, tests and benchmarks v1 to v3 work; no checkpoint is usable or meets [POLICY.md](POLICY.md); training is stopped until the existing checkpoints are re-scored ([model/RESCORE.md](model/RESCORE.md)). |
+| Business assistant | Research, a ranked plan and a CPU pilot ([PR #22](https://github.com/StepenkoAnatoli/Aidal/pull/22), which reports 22 of 26 synthetic Hebrew and English messages routed as expected); no assistant code yet. |
+| Business Simulator | A plan only ([research/simulator-implementation-plan.md](research/simulator-implementation-plan.md)); no simulator code exists yet. |
+
+Copyright © 2026 Anatoli Stepenko. All rights reserved ([LICENSE](LICENSE)). Parts
+written by others keep their own licences ([LICENSING.md](LICENSING.md)).
+
+## Android app 0.009 (build from source)
+
+0.009 removes Qwen: the app downloads, loads and runs no language model, has no native code and asks for no internet access. Chat is off until the Aidal model is ready; earlier chats and saved memories stay readable. It is built from source ([android/README.md](android/README.md)) and has not yet been installed on a phone; the APK linked above is 0.002.
+
+- Open **Evidence lab** on the welcome screen or in the library. Switch to Hebrew with **עברית**. Compare two years, check missing observations, explore prices and try twelve bilingual case exercises. In library search try **poverty in Israel**, **עוני בישראל** or **from 20% to 25%**.
 - In **World → Generations**, select **Compare 1, 10 and 50 years**. Compare each policy with and without trade, drought and budget stress. The current world stays unchanged.
-- Under **Models**, use Qwen3 0.6B and tap **Version** to try the new adapter. The earlier version remains selected by default because the [evaluation was mixed](android/UPDATE8.md). Keep your old installation if you need its data.
 
-## Offline library and conversation
+## Offline library
 
 Open **Knowledge library** from the home screen or use the book beside a reply. Search in English or try a Hebrew topic such as אבטלה. The [library](knowledge/README.md) has 188 full English lessons in 87 subjects. Its wider curriculum lists 580 subjects. The Android app combines [Claude’s keyword and semantic search](search/README.md) into a local index of 2,039 sections. It shows the actual text separately from generated chat. Tap a match to read the section, navigate the lesson and see its source labels.
 
-Try **15% of 240**, **כמה זה 7 כפול 9?** or **Translate good night into Hebrew** in library search. These helpers also run in chat. In Chat history, approve facts for long-term recall or enable optional lookups across saved conversations. See [how recall works](android/MEMORY.md) and [the new adapter results](android/dialogue/NEW.md).
+Try **15% of 240**, **כמה זה 7 כפול 9?** or **Translate good night into Hebrew** in library search. Chat history keeps earlier conversations and the facts you approved ([how recall worked](android/MEMORY.md)).
 
 ## Try the new world
+
+The world started from one question: can a society prevent cruelty and give people born into poverty more freedom to shape their lives? It is also the starting point for the Business Simulator.
 
 Open **World → Generations** and tap **Run 25 years**. Choose one policy. See how many adults born into poverty are now above the line. Compare the percentage of childhood years spent in poverty under all four policies. **Undo last year** steps back one year at a time. All economic and demographic parameters are invented.
 
 For a shorter experiment, open **World → Compare five years**. Change the priority from Balance to Health, then to Poverty. Look at how often the leading policy beat the runner-up across the same 16 futures. You can leave without advancing the world or run one year and compare all four alternatives. In **Change scenario**, try **Rent squeeze** with food trade turned off. Watch who falls behind on bills. Undo, change trade to 100% and retry the same policy. You can also vary the clinic share of safety spending. [How the connected worlds work](android/WORLDS.md)
 
-Without a model download, enter one English priority in a connected world and tap **Read goal offline**. This word-based reader matched 83 of 120 test requests. It is easy to confuse, so check the goal and change it if necessary.
+Enter one English priority in a connected world and tap **Read goal offline**. This word-based reader, which needs no model, matched 83 of 120 test requests (`android/test/AdapterChecks.java`). It is easy to confuse (it reads “Reduce hunger” as Balance, but “End hunger” as Hunger), so check the goal and change it if necessary.
 
-For the [trained AIdealAI adapter](android/adapter/README.md), select **Models → Qwen3 0.6B** (397 MB), open a connected world, enter a priority in English and tap **Interpret my goal**. Review the label and change it if needed. On 120 synthetic requests, the 0.005 adapter matched 105 intended goals, compared with 84 for 0.004 and 36 for the frozen model. Some requests still confuse the model, especially competing priorities. A separate [chat adapter](android/dialogue/README.md) learns from short conversations. Switch it off under Models for a comparison. Model-free comparison stays available.
+The Qwen3 goal and chat adapters of 0.004 to 0.008 were removed with Qwen; their records stay in [android/adapter/](android/adapter/README.md) and [android/dialogue/](android/dialogue/README.md).
 
 ## Start on your phone
 
-The 0.008 preview installs separately with new app storage. Leave older versions installed to retain their data. Choose **Qwen3 0.6B** for both adapters. See [preview builds and tests](android/UPDATE8.md). For a fresh install, choose one language model on Wi-Fi or tap **Explore without a model** to try the simulation first. Try **4B** (2.50 GB) on a phone with enough RAM or **1.7B** (1.11 GB) for a smaller download. The largest option is **8B** (5.03 GB). Once the model is downloaded, chat and simulation work offline without an account, server or paid key. Requires Android 8 or later on ARM64, ARMv7 or x86-64.
+0.009 installs as Aidal, separately from the older AIdealAI app; leave that installed if you need its data. It needs no account, server, key or download after install. Requires Android 8 or later.
 
-- **Chat** generates replies locally. Copy or retry a reply and reopen earlier conversations from the history icon. Chats last for the session unless you turn on **Save on this phone**. For [cross-chat memory](android/MEMORY.md), try “Remember my project is Orion”. Approve the fact, start a new conversation, then ask “What is my project?”
-- **Ideals** starts with compassion, equal worth, prevention of violence, opportunity, international cooperation and freedom to disagree. You can edit these principles. Ask the AI to argue against your assumptions too.
-- **World** gives the model a choice among independent countries, one federation, a joint safety pact and an education compact. Track families and compare all three countries as people age, retire, move and have children. Tap **In poverty** or **Harm incidents** to compare outcomes, check the forecast, or undo the year and try a different policy.
-- **Models** shows available storage, suggests a model based on RAM and lets you switch or remove downloads.
+- **Chat** is off for now. The history icon reopens earlier conversations, and **Saved memories** keeps the facts you approved.
+- **World** lets you choose among independent countries, one federation, a joint safety pact and an education compact. Track families and compare all three countries as people age, retire, move and have children. Tap **In poverty** or **Harm incidents** to compare outcomes, check the forecast, or undo the year and try a different policy.
 
 Use the moon or sun at the top to switch themes. Your choice stays on this phone.
 
-## What the AI can decide
+## What the simulation can show
 
-The AI can govern the simulation one year at a time. It cannot govern real people. In the classic River valley scenario with seed 42, in one fictional trial the safety pact produced 17 harm incidents and left 133 people in poverty. Under independence the same year produced 23 harm incidents and left 113 people in poverty. Whether those tradeoffs are acceptable deserves debate. The simulation is built on invented assumptions and cannot establish what would work in a real country.
+You govern the simulation one year at a time; no AI decides in this version. In the classic River valley scenario with seed 42, in one fictional trial the safety pact produced 17 harm incidents and left 133 people in poverty. Under independence the same year produced 23 harm incidents and left 113 people in poverty. Whether those tradeoffs are acceptable deserves debate. The simulation is built on invented assumptions and cannot establish what would work in a real country.
 
-The language model uses existing [Qwen3](https://huggingface.co/Qwen/Qwen3-8B-GGUF) weights through [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/b6500). Our code supplies the interface, editable principles, local conversation memory, simulation and policy comparisons. The principles steer the model through instructions. It may ignore them or invent facts. This release does not train a new foundation model or promise that an AI can end violence. Our approach to oversight draws on [UNESCO’s AI ethics recommendation](https://www.unesco.org/en/artificial-intelligence/recommendation-ethics).
+Versions 0.001 to 0.008 used existing [Qwen3](https://huggingface.co/Qwen/Qwen3-8B-GGUF) weights through [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/b6500); 0.009 has neither. The app does not promise that an AI can end violence; Aidal, the project's 12.6M-parameter model, is research and is not in the app. Our approach to oversight draws on [UNESCO’s AI ethics recommendation](https://www.unesco.org/en/artificial-intelligence/recommendation-ethics).
 
 ## How we will measure improvement
+
+**0.009** removes Qwen, llama.cpp and the model screens (Models, Ideals, AI votes); chat is off until the Aidal model is ready.
 
 **0.007** adds a searchable offline library, bilingual chat training and opt-in recall across conversations. Families now face housing shortages, school limits, caregiving costs and repeat waits for health care.
 
@@ -65,7 +105,7 @@ The language model uses existing [Qwen3](https://huggingface.co/Qwen/Qwen3-8B-GG
 
 Hunger, health, water and electricity are applications of the wider project. The archived experiments below have their own models and methods. The Android app links to them under **World**.
 
-[Run the hunger model in Colab](https://colab.research.google.com/github/StepenkoAnatoli/AIdealAI/blob/main/world/HungerGPU.ipynb) · [Test results](world/STABILITY.md) · [Research guide](world/README.md) · [Download the offline dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html)
+[Run the hunger model in Colab](https://colab.research.google.com/github/StepenkoAnatoli/Aidal/blob/main/world/HungerGPU.ipynb) · [Test results](world/STABILITY.md) · [Research guide](world/README.md) · [Download the offline dashboard](https://github.com/StepenkoAnatoli/Aidal/raw/refs/heads/main/world.html)
 
 We study where food shortages, gaps in essential health services, drinking water and electricity access intersect. The dashboard compares historical forecasts with published outcomes and gives local teams questions to investigate. Download and open `world.html` on its own or use the world indicators link from the local app.
 
@@ -108,7 +148,7 @@ The hindsight comparison in `node train.cjs` considers standard cross-village sh
 
 Shrinking the buffer from 35 to 26 meals cut the fixed rule by 1.450 meals per world on these worlds and the learned choice by 1.122, with Hill still at zero. The 400 development worlds showed a similar drop for the fixed rule, from 339.825 to 338.350. Smaller buffers lower the total further but begin to leave Hill hungry. At 20 meals one of the 1,800 training worlds had Hill misses, and at 15 meals four did.
 
-The intervals resample paired worlds 2,000 times with one trained network. They do not cover retraining variability or real-world uncertainty. On the [original version’s](https://github.com/StepenkoAnatoli/AIdealAI/tree/831b0096544c3492851aba186d5911fc51b1a5a4) 400 comparison worlds the mean fell from 343.82 to 319.64. The new rules account for much of that gain.
+The intervals resample paired worlds 2,000 times with one trained network. They do not cover retraining variability or real-world uncertainty. On the [original version’s](https://github.com/StepenkoAnatoli/Aidal/tree/831b0096544c3492851aba186d5911fc51b1a5a4) 400 comparison worlds the mean fell from 343.82 to 319.64. The new rules account for much of that gain.
 
 ### Research behind the second pass
 
@@ -118,36 +158,33 @@ The intervals resample paired worlds 2,000 times with one trained network. They 
 
 ## Desktop chat and voice input
 
-Install [Node.js 22 or newer](https://nodejs.org/) and [Ollama](https://ollama.com/download) on a computer. Start Ollama, download or clone this repository and open a terminal in the project folder. Run these commands once to download the model and start the app.
+Install [Node.js 22 or newer](https://nodejs.org/), download or clone this repository, open a terminal in the project folder and run `node server.cjs`. Open [Aidal on this computer](http://127.0.0.1:8787). The simulation works; chat is off, because the server has no default model while the Aidal model is not ready (owner's decision, 23 December 2026). Stop the server with Ctrl+C. Opening `index.html` directly runs only the simulation.
+
+To test chat with a local model, start the server with `AIDAL_MODEL` set to the model's name, for example in [Ollama](https://ollama.com/download):
 
 ```sh
-ollama pull qwen2.5:1.5b
-node server.cjs
+AIDAL_MODEL=<model name> node server.cjs
 ```
-
-Open [AIdealAI on this computer](http://127.0.0.1:8787). Scroll to **Ask AIdealAI**, type a question and press **Send**. On later visits, start Ollama and run `node server.cjs` again. Stop the server with Ctrl+C. Opening `index.html` directly runs only the simulation.
 
 Try asking **“Which village benefited most? What would we need to measure before calling the outcome fair?”** Then raise the transport loss and compare again.
 
-The default [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5) model is a roughly 986 MB download. It runs locally with no paid API key. To try another installed local chat model, set the environment variable `AIDEAL_MODEL` to its Ollama name before starting the server.
+To use a local OpenAI-compatible server instead of Ollama, such as llama.cpp's `llama-server`, [Magnitude](https://github.com/magnitudedev/magnitude) or [Strata](https://github.com/Niko1221/Strata), start it and run `AIDAL_API=openai AIDAL_MODEL=<its model name> node server.cjs`. The default address is `http://127.0.0.1:8080/v1/chat/completions`. Set `AIDAL_ENDPOINT` if your server uses another one. Your chosen endpoint receives the question, recent chat and simulation data. Use a local address to keep those on your machine.
 
-To use a local OpenAI-compatible server instead of Ollama, such as llama.cpp's `llama-server`, [Magnitude](https://github.com/magnitudedev/magnitude) or [Strata](https://github.com/Niko1221/Strata), start it and run `AIDEAL_API=openai AIDEAL_MODEL=<its model name> node server.cjs`. The default address is `http://127.0.0.1:8080/v1/chat/completions`. Set `AIDEAL_ENDPOINT` if your server uses another one. Your chosen endpoint receives the question, recent chat and simulation data. Use a local address to keep those on your machine.
-
-To check whether a model stays honest, kind and hard to jailbreak, run `node evals/run.cjs` with the same settings. [What the 19 checks cover](evals/README.md)
+To check whether a model stays honest, kind and hard to jailbreak, run `node evals/run.cjs` with the same settings; without `AIDAL_MODEL` it evaluates Qwen2.5 1.5B through Ollama as a baseline. [What the 19 checks cover](evals/README.md)
 
 ### How the earlier village chat works
 
-The trained predictor handles the policy choice. A separate existing language model generates conversational answers. AIdealAI supplies its guiding principles, the current experiment settings, each village’s results and up to three previous exchanges. Changing the simulated world, refreshing or clearing chat resets context. The app saves no chat database and does not train on your messages.
+The trained predictor handles the policy choice. A separate existing language model generates conversational answers. Aidal supplies its guiding principles, the current experiment settings, each village’s results and up to three previous exchanges. Changing the simulated world, refreshing or clearing chat resets context. The app saves no chat database and does not train on your messages.
 
-The model can make mistakes. Check its claims against the table. It cannot change the simulation, make decisions for real people or learn new weights during chat. We have not trained a foundation model.
+The model can make mistakes. Check its claims against the table. It cannot change the simulation, make decisions for real people or learn new weights during chat. Chat uses only the model you name in `AIDAL_MODEL`, not Aidal.
 
 ### Ask your files on desktop
 
-Start the server with `AIDEAL_FILES` set to a folder, and the model can list and read the text files in it before it answers. It is read-only, stays inside that folder and works only with a model on this computer. The page shows which files were opened. [How to use it, and its limits](files/README.md)
+Start the server with `AIDAL_MODEL` naming a local model (chat is off without one) and `AIDAL_FILES` set to a folder, and the model can list and read the text files in it before it answers. It is read-only, stays inside that folder and works only with a model on this computer. The page shows which files were opened. [How to use it, and its limits](files/README.md)
 
 ### Speak instead of typing on desktop
 
-This feature requires the desktop server and is separate from the Android 0.008 app. Press **Speak** to say your question. If you run [whisper.cpp](https://github.com/ggml-org/whisper.cpp)'s free speech server next to AIdealAI, your words are turned into text on this computer and placed in the message box for you to check before sending. Whisper understands Hebrew, Russian, English and about 96 other languages. [How to set it up](speech/README.md)
+This feature requires the desktop server and is separate from the Android 0.008 app. Press **Speak** to say your question. If you run [whisper.cpp](https://github.com/ggml-org/whisper.cpp)'s free speech server next to Aidal, your words are turned into text on this computer and placed in the message box for you to check before sending. Whisper understands Hebrew, Russian, English and about 96 other languages. [How to set it up](speech/README.md)
 
 ## First experiment · Two villages, one drought
 
@@ -161,7 +198,33 @@ Two hundred simulated residents live through 60 days. Valley starts with less fo
 
 One resident missing two meals counts twice. Sharing is automatic, donors keep one spare meal, and hunger has no effect on future work. The numbers depend on these invented rules. They say nothing directly about violence or the best form of government.
 
+## General abilities for the business assistant
+
+Business comes first; the general abilities below are what the business assistant stands on. In
+December 2026 we screened 2,959 GitHub repositories and Hugging Face models, datasets
+and Spaces for open-source-licensed work we can use, copy or adapt, and recorded the
+decisions: model tiers by device, retrieval with citations, memory, tools with approval
+gates, training data that is safe to use, and the eval gates a change must pass. See
+[research](research/README.md) and [decisions](research/DECISIONS.md). A local small
+model will not equal frontier GPT/Claude on raw reasoning; the aim is superiority where
+a local AI can earn it: offline privacy, checkable citations, editable principles,
+Hebrew-first, and verified actions.
+
+First step, on desktop: general questions can be grounded in the offline library with
+citations before the model replies. It is off by default (it grounded all three known
+library gaps in unrelated lessons); set `AIDAL_LIBRARY=on` to turn it on. Measured on 20
+general questions, the expected lesson was first for 10 of 17 covered questions and in
+the top three for 15; three known library gaps were still grounded in unrelated lessons.
+This default search finds almost nothing for Hebrew questions (Recall@1 0.06), so in
+practice it grounds English only. The embedding bake-off that followed is done
+([general/BAKEOFF.md](general/BAKEOFF.md)): a multilingual embedder
+(`AIDAL_EMBED`, a model download) grounds Hebrew too. See [general](general/README.md).
+
 ## Where we’re going
+
+Business first. The ranked plan in [PR #22](https://github.com/StepenkoAnatoli/Aidal/pull/22) starts with work that needs no connected account: a business profile the owner fills in, Israeli rules and calculators with dates and sources, Hebrew and English drafts of quotes, replies and payment reminders that the owner sends, answers from the owner's own files, an invoice and receipt reader whose sums are checked by code, and a business test set of about 60 cases. Anything that sends, pays or files waits for an approval screen and an action log.
+
+For the world and hunger experiments:
 
 1. Give residents different needs, trust levels and the choice to cooperate or refuse.
 2. Test the historical screen on new releases with local partners and measure false alarms and missed problems.

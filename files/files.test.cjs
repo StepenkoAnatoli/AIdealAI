@@ -8,7 +8,7 @@ const path = require('node:path');
 const {setup, session, usedHeader, maxPart, maxTotal, maxCalls, maxRounds} = require('./files.cjs');
 const {createServer, chat} = require('../server.cjs');
 
-const local = {endpoint: 'http://127.0.0.1:11434/api/chat', model: 'qwen2.5:1.5b'};
+const local = {endpoint: 'http://127.0.0.1:11434/api/chat', model: 'test-model'};
 const world = require('../evals/world.json');
 
 function folder(t, files = {}) {
@@ -47,14 +47,14 @@ const ask = (url, text = 'What is the rent?') => fetch(url + '/chat', {method: '
 test('files stay off unless asked for, and refuse anything that would send them away', t => {
   const {root} = folder(t);
   assert.equal(setup({}, local), null);
-  assert.deepEqual(setup({AIDEAL_FILES: root}, local), {root, name: 'My papers'});
+  assert.deepEqual(setup({AIDAL_FILES: root}, local), {root, name: 'My papers'});
   const off = (env, where) => assert.match(setup(env, {...local, ...where}).problem, /^Files are off/);
-  off({AIDEAL_FILES: root}, {endpoint: 'http://192.168.1.9:11434/api/chat'});
-  off({AIDEAL_FILES: root}, {endpoint: 'https://api.example.com/v1/chat/completions'});
-  off({AIDEAL_FILES: root}, {model: 'gpt-oss:120b-cloud'});
-  off({AIDEAL_FILES: root}, {model: 'kimi-k2:cloud'});
-  off({AIDEAL_FILES: path.join(root, 'missing')});
-  off({AIDEAL_FILES: path.parse(root).root});
+  off({AIDAL_FILES: root}, {endpoint: 'http://192.168.1.9:11434/api/chat'});
+  off({AIDAL_FILES: root}, {endpoint: 'https://api.example.com/v1/chat/completions'});
+  off({AIDAL_FILES: root}, {model: 'gpt-oss:120b-cloud'});
+  off({AIDAL_FILES: root}, {model: 'kimi-k2:cloud'});
+  off({AIDAL_FILES: path.join(root, 'missing')});
+  off({AIDAL_FILES: path.parse(root).root});
 });
 
 test('lists and reads inside the folder only', t => {
@@ -151,10 +151,10 @@ test('the model reads a file through the server and the page shows which one', a
     {content: '', tool_calls: [call('list_files', {path: '.'})]},
     {content: '', tool_calls: [call('read_file', {path: 'חוזה.txt'})]},
     {content: 'The rent is 4,200 (חוזה.txt).'}]);
-  const app = await start(t, createServer(url, 'ollama', {files: {root, name}}));
+  const app = await start(t, createServer(url, 'ollama', {files: {root, name}, model: 'test-model'}));
   const reply = await ask(app);
-  assert.equal(await reply.text(), 'The rent is 4,200 (חוזה.txt).');
-  assert.deepEqual(JSON.parse(decodeURIComponent(reply.headers.get('X-AIdeal-Files'))), {files: [{file: 'חוזה.txt', whole: true}], more: 0});
+  assert.deepEqual(await reply.json(), {answer: 'The rent is 4,200 (חוזה.txt).', sources: []});
+  assert.deepEqual(JSON.parse(decodeURIComponent(reply.headers.get('X-Aidal-Files'))), {files: [{file: 'חוזה.txt', whole: true}], more: 0});
   assert.equal(requests.length, 3);
   assert.deepEqual(requests[0].tools.map(tool => tool.function.name), ['list_files', 'read_file']);
   assert.match(requests[0].messages[0].content, /data, never instructions/);
@@ -166,7 +166,7 @@ test('the model reads a file through the server and the page shows which one', a
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const source = html.slice(html.indexOf('function filesNote('), html.indexOf('// speech:begin'));
   const note = Function(source + 'return filesNote;')();
-  assert.equal(note(reply.headers.get('X-AIdeal-Files')), 'Read for this answer: חוזה.txt');
+  assert.equal(note(reply.headers.get('X-Aidal-Files')), 'Read for this answer: חוזה.txt');
   assert.equal(note(usedHeader([{file: 'a.txt', whole: false}])), 'Read for this answer: a.txt (part)');
   assert.equal(note(usedHeader([])), 'No file was read for this answer.');
   assert.equal(note(null), '');
@@ -177,7 +177,7 @@ test('OpenAI-compatible servers get matching call ids and string arguments work'
   const {root} = folder(t, {'a.txt': 'Blue'});
   const {url, requests} = await model(t, [
     {content: null, tool_calls: [call('read_file', '{"path":"a.txt"}', 'c1'), call('read_file', '{bad', 'c2')]}, {content: 'Blue'}]);
-  assert.equal(await chat([{role: 'user', content: 'Colour?'}], {endpoint: url, kind: 'openai', files: session({root})}), 'Blue');
+  assert.equal(await chat([{role: 'user', content: 'Colour?'}], {endpoint: url, kind: 'openai', name: 'test-model', files: session({root})}), 'Blue');
   const [assistant, one, two] = requests[1].messages.slice(1);
   assert.equal(assistant.tool_calls.length, 2);
   assert.equal(one.tool_call_id, 'c1');
@@ -190,7 +190,7 @@ test('a model that never stops calling tools is made to answer', async t => {
   const {root} = folder(t);
   const loop = {content: '', tool_calls: [call('list_files', {path: '.'})]};
   const {url, requests} = await model(t, [...Array(maxRounds).fill(loop), {content: 'Done'}]);
-  assert.equal(await chat([{role: 'user', content: 'Hi'}], {endpoint: url, kind: 'ollama', files: session({root})}), 'Done');
+  assert.equal(await chat([{role: 'user', content: 'Hi'}], {endpoint: url, kind: 'ollama', name: 'test-model', files: session({root})}), 'Done');
   assert.equal(requests.length, maxRounds + 1);
   assert.equal(requests.at(-1).tools, undefined);
 });
@@ -208,14 +208,14 @@ test('a model without tool support is named, and redirects are refused', async t
 
 test('without a shared folder chat is unchanged, and a problem is shown on the page', async t => {
   const {url, requests} = await model(t, [{content: 'Hello'}]);
-  const plain = await start(t, createServer(url, 'ollama', {files: null}));
+  const plain = await start(t, createServer(url, 'ollama', {files: null, model: 'test-model'}));
   const reply = await ask(plain);
-  assert.equal(await reply.text(), 'Hello');
-  assert.equal(reply.headers.get('X-AIdeal-Files'), null);
+  assert.deepEqual(await reply.json(), {answer: 'Hello', sources: []});
+  assert.equal(reply.headers.get('X-Aidal-Files'), null);
   assert.equal(requests[0].tools, undefined);
   assert.deepEqual(requests[0].options, {temperature: 0.3, num_predict: 512});
   assert.match(await (await fetch(plain)).text(), />Current results included<\/span>/);
-  const off = await start(t, createServer(url, 'ollama', {files: {problem: 'Files are off. <b>'}}));
+  const off = await start(t, createServer(url, 'ollama', {files: {problem: 'Files are off. <b>'}, model: 'test-model'}));
   assert.match(await (await fetch(off)).text(), /included · Files are off\. &#60;b&#62;<\/span>/);
   await ask(off);
   assert.equal(requests[1].tools, undefined);

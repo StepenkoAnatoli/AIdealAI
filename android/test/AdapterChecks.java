@@ -1,42 +1,15 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 
 import java.nio.file.*;
 import java.util.*;
-import java.security.MessageDigest;
 
 public class AdapterChecks {
     static void require(boolean pass) { if(!pass)throw new AssertionError(); }
     public static void main(String[] args)throws Exception{
-        byte[] data=Base64.getDecoder().decode(String.join("",GoalWeights.DATA));
-        StringBuilder digest=new StringBuilder();
-        for(byte b:MessageDigest.getInstance("SHA-256").digest(data))digest.append(String.format("%02x",b));
-        require(digest.toString().equals("04a85f4979b35d80ff592789f30cc355a487cd6b11ede8809370fd2f1de9192e"));
-        var packed=ChatWeights.class.getDeclaredField("DATA");
-        packed.setAccessible(true);
-        byte[] chat=Base64.getDecoder().decode((String)packed.get(null));
-        require(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(chat)).equals("709bccf83c31ccd3e0e65d8ede147fbba46acf9e21bcd2aa30dba46c64faf0bc"));
-        require(ChatWeights.IDS.length==2107&&ChatWeights.W.length==8*(1025+2107));
-        require(ChatWeights.SCALE>0&&ChatWeights.SCALE<=1);
-        for(float value:ChatWeights.W)require(Float.isFinite(value));
-        for(int i=1;i<ChatWeights.IDS.length;i++) require(ChatWeights.IDS[i]>ChatWeights.IDS[i-1]);
-        var trial=TrialWeights.class.getDeclaredField("DATA");
-        trial.setAccessible(true);
-        byte[] trialChat=Base64.getDecoder().decode((String)trial.get(null));
-        require(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(trialChat)).equals("4085242316ea13ff13000b72b5bb33d5732991a0da7630b5c04b9eb9489c1439"));
-        require(TrialWeights.IDS.length==2667&&TrialWeights.W.length==8*(1025+2667));
-        for(float value:TrialWeights.W)require(Float.isFinite(value));
-        float[] row=new float[1032];
-        double[] bias=GoalAdapter.scores(row);
-        for(int i=0;i<8;i++){
-            row[i]=10000;
-            double[] logits=GoalAdapter.scores(row);
-            require(GoalAdapter.best(logits)==i&&!GoalAdapter.closeCall(logits));
-            require(Math.abs(logits[i]-10000-bias[i])<1e-7);
-            row[i]=0;
-        }
-        require(GoalAdapter.closeCall(new double[8]));
-        require(Arrays.equals(bias,GoalAdapter.scores(row,"123 ...")));
-        require(Arrays.equals(GoalAdapter.scores(row,"lower rent"),GoalAdapter.scores(row,"LOWER Rent rent!")));
+        // The Qwen adapters and their weight files were removed with Qwen (owner's decision, 23 December 2026). What
+        // stays: the goal-example splits, the model-free goal reader, and the recorded results of the old runs.
+        double[] clear=new double[8];clear[3]=5;
+        require(GoalWords.best(clear)==3&&GoalWords.best(new double[8])==0);
         Set<String> prompts=new HashSet<>();
         for(String split:new String[]{"train5","dev","test","fresh","contrast"}){
             int[] freq=new int[8];
@@ -76,7 +49,7 @@ public class AdapterChecks {
             String[] f=samples.get(i+1).split("\t");
             require(Integer.parseInt(f[0])==1+i/2&&Integer.parseInt(f[1])==i%2&&!f[4].isBlank());
         }
-        System.out.println("Weight checks, splits, 115 reference responses and 64 historical chat outputs verified.");
+        System.out.println("Goal splits, the word reader, 115 reference responses and 64 historical chat outputs verified.");
     }
     static void compare(String name,int replies,int expectedTokens)throws Exception{
         var rows=Files.readAllLines(Paths.get("dialogue/"+name+"8.csv"));
@@ -107,7 +80,7 @@ public class AdapterChecks {
             require(Integer.parseInt(y[0])==i&&prompts.get(i-1).startsWith(y[1]+"\t"));
             for(int k=0;k<3;k++)require(x[k].equals(y[k]));
             double[] wordScores=GoalWords.scores(prompts.get(i-1).split("\t",2)[1]);
-            if(wordScores!=null&&GoalAdapter.best(wordScores)==Integer.parseInt(y[1]))words--;
+            if(wordScores!=null&&GoalWords.best(wordScores)==Integer.parseInt(y[1]))words--;
             if(x[1].equals(x[2]))frozen--;
             if(x[1].equals(x[3]))old--;
             if(y[1].equals(y[3])){trained--;hits[Integer.parseInt(y[1])]++;}

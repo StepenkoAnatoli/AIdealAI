@@ -1,4 +1,4 @@
-"""Build one self-contained document from the two tested AIdealAI pages."""
+"""Build one self-contained document from the two tested Aidal pages."""
 from pathlib import Path
 import sys
 

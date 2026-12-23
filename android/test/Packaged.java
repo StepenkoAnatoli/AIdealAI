@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 import java.util.*;
 import java.util.zip.*;
 public class Packaged {

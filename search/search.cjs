@@ -250,13 +250,15 @@ class Searcher {
     }
     return s;
   }
+  /** Cosine similarity of every passage to the query (unit vectors). */
+  async cosineScores(query) {
+    const q = await this.embedder.embedQuery(query);
+    return Float64Array.from(this.vectors, (v) => dot(v, q));
+  }
   /** Passage indices, best first, for one mode. */
-  async ranking(query, mode = 'hybrid') {
+  async ranking(query, mode = 'hybrid', cos = null) {
     const keyword = () => rank(this.bm25.scores(tokenize(query)));
-    const vector = async () => {
-      const q = await this.embedder.embedQuery(query);
-      return rank(Float64Array.from(this.vectors, (v) => dot(v, q)));
-    };
+    const vector = async () => rank(cos || await this.cosineScores(query));
     if (mode === 'bm25') return keyword();
     if (mode === 'vector') return vector();
     const fused = rrf([keyword(), await vector()], this.rrfK);
@@ -270,10 +272,11 @@ class Searcher {
   }
   /** Whole lessons, best first, each with its best passage. */
   async search(query, { mode = 'hybrid', limit = 5 } = {}) {
+    const cos = mode === 'bm25' ? null : await this.cosineScores(query);
     const seen = new Map();
-    for (const i of await this.ranking(query, mode)) {
+    for (const i of await this.ranking(query, mode, cos)) {
       const row = this.rows[i], id = lessonOf(row);
-      if (!seen.has(id)) seen.set(id, { lesson: id, title: row.lesson, section: row.section, passage: row.text, row });
+      if (!seen.has(id)) seen.set(id, { lesson: id, title: row.lesson, section: row.section, passage: row.text, row, score: cos ? cos[i] : null });
       if (seen.size >= limit) break;
     }
     return [...seen.values()];

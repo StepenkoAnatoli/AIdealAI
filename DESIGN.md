@@ -1,4 +1,4 @@
-# AIdealAI on Android
+# Aidal on Android
 
 Use the hand-drawn river valley to orient people in a fictional place. Keep the sun, moon and hills decorative. Titles and results are real text. The main decision is whether to explore instantly or download one model. Always display the download size before asking.
 

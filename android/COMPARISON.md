@@ -1,5 +1,7 @@
 # Model comparison · 0.003
 
+> **Record of the Qwen3 versions.** Qwen, llama.cpp and the model code were removed from the app in 0.009 (owner's decision, 23 December 2026). Files this page names, such as `android/native/`, the weight and adapter classes and their tests, are in commit 4aa224f and earlier; commands that need them no longer run on a later checkout.
+
 The same desktop CPU engine ran six checksum-verified Q4_K_M files. Each model saw one fictional starting world, seed 10000, with four forecasts. For each goal, the four policy rows rotated through all letter positions. One point means the selected policy tied for best on the requested metric using only the displayed numbers. Higher education share wins, the three other metrics are minimized.
 
 | Model | Harm | Poverty | Education | Lowest starters | Total / 16 | Same policy in all rotations / 4 goals |
@@ -21,7 +23,7 @@ From the repository root set JAVA_HOME and run `WORLDS=1 bash android/test/ballo
 
 Learn.java fits 16 linear weights using normalized forecast columns and a known goal ID. It uses 1,200 training seeds from 20000 and 500 separate evaluation seeds from 40000 across all three scenarios. It matched 500, 488, 500 and 495 of 500 respectively. Always choosing independence matched 0, 146, 0 and 178. A direct comparison is exact and simpler. This experiment has privileged structured inputs and is not a language model or an ethical ranking.
 
-After check.sh run `java -cp android/build/check io.github.stepenkoanatoli.aidealai.Export > worlds.json`. The 500 new forecast records yielded 7,176 training and 800 held-out preference examples in the companion data compiler. No chat model was fine-tuned.
+After check.sh run `java -cp android/build/check io.github.stepenkoanatoli.aidal.Export > worlds.json`. The 500 new forecast records yielded 7,176 training and 800 held-out preference examples in the companion data compiler. No chat model was fine-tuned.
 
 ## Follow-up on position bias
 

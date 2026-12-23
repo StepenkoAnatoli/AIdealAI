@@ -33,7 +33,7 @@ function clean(text) {
   return String(text || '').replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-// Recordings stay on this computer unless the person opts in with AIDEAL_WHISPER_REMOTE=1.
+// Recordings stay on this computer unless the person opts in with AIDAL_WHISPER_REMOTE=1.
 // Only loopback addresses count as local; names other than localhost are refused because they
 // could resolve anywhere.
 function isLocal(endpoint) {
@@ -45,14 +45,14 @@ function isLocal(endpoint) {
 }
 // Decide where a recording may go. Returns {endpoint, remote} or throws a safe message.
 function destination(env = process.env) {
-  const endpoint = env.AIDEAL_WHISPER || defaultEndpoint;
+  const endpoint = env.AIDAL_WHISPER || defaultEndpoint;
   if (isLocal(endpoint)) return {endpoint, remote: false};
-  if (env.AIDEAL_WHISPER_REMOTE === '1') {
-    try { new URL(endpoint); } catch { throw Object.assign(Error('AIDEAL_WHISPER is not a valid address'), {status: 503}); }
+  if (env.AIDAL_WHISPER_REMOTE === '1') {
+    try { new URL(endpoint); } catch { throw Object.assign(Error('AIDAL_WHISPER is not a valid address'), {status: 503}); }
     return {endpoint, remote: true};
   }
-  throw Object.assign(Error('Speech stays on this computer, so AIDEAL_WHISPER must be a 127.0.0.1 or localhost address. ' +
-    'To send recordings to another machine on purpose, also set AIDEAL_WHISPER_REMOTE=1.'), {status: 503});
+  throw Object.assign(Error('Speech stays on this computer, so AIDAL_WHISPER must be a 127.0.0.1 or localhost address. ' +
+    'To send recordings to another machine on purpose, also set AIDAL_WHISPER_REMOTE=1.'), {status: 503});
 }
 let warned = false;
 
@@ -87,7 +87,7 @@ async function transcribe(wav, {endpoint, language = 'auto', timeout = 120000, s
   } catch (error) {
     if (signal?.aborted) throw Object.assign(Error('The browser cancelled the recording.'), {status: 499, cancelled: true});
     if (/redirect/i.test(String(error?.message) + String(error?.cause?.message)))
-      throw Object.assign(Error('The speech server at ' + endpoint + ' tried to redirect the recording somewhere else, so AIdealAI stopped. Nothing was transcribed.'), {status: 503});
+      throw Object.assign(Error('The speech server at ' + endpoint + ' tried to redirect the recording somewhere else, so Aidal stopped. Nothing was transcribed.'), {status: 503});
     reply = null;
   }
   if (!reply || !reply.ok) throw Object.assign(Error('No speech server at ' + endpoint + '. ' + startHint), {status: 503});
@@ -126,10 +126,10 @@ async function handle(req, send, res) {
     const {endpoint, remote} = destination();
     if (remote && !warned) {
       warned = true;
-      console.warn('AIdealAI: AIDEAL_WHISPER_REMOTE=1, so recordings go to ' + endpoint + ', outside this computer.');
+      console.warn('Aidal: AIDAL_WHISPER_REMOTE=1, so recordings go to ' + endpoint + ', outside this computer.');
     }
     const text = await transcribe(Buffer.concat(chunks), {endpoint, language: lang, signal: gone.signal});
-    if (!gone.signal.aborted) send(200, text, 'text/plain', remote ? {'X-AIdeal-Speech': 'remote'} : {});
+    if (!gone.signal.aborted) send(200, text, 'text/plain', remote ? {'X-Aidal-Speech': 'remote'} : {});
   } catch (error) {
     if (!gone.signal.aborted) send(error.status || 503, error.message);
   } finally {

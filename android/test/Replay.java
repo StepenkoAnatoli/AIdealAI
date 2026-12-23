@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 
 import java.nio.file.*;
 import java.util.*;
@@ -51,8 +51,7 @@ public final class Replay {
             if(model>=0)scores[model]+=hit;
         }
         require(Arrays.equals(expected,scores),"model scores");
-        String activity=Files.readString(Paths.get("src/MainActivity.java"));
-        require(activity.contains("int[] hits="+Arrays.toString(scores).replace(" ","").replace('[','{').replace(']','}')+";"),"phone scores");
+        // The phone's model comparison screen, which showed these scores, was removed with Qwen in 0.009.
         System.out.println("Replayed "+keys.size()+" recorded votes. "+Arrays.toString(scores));
     }
 }

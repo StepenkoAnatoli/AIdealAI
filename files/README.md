@@ -2,14 +2,14 @@
 
 Aidal's desktop chat can list and read text files in one folder you choose, then answer from them. It is off until you choose a folder.
 
-1. Set up the desktop chat as in the [main README](../README.md#desktop-chat-and-voice-input). The model needs tool support, which Ollama marks as **tools** on a model's page.
+1. Set up the desktop chat as in the [main README](../README.md#desktop-chat-and-voice-input). Chat is off until you name a local model in `AIDAL_MODEL`, and that model needs tool support, which Ollama marks as **tools** on a model's page.
 2. Start the server with your folder:
 
    ```sh
-   AIDEAL_FILES="/home/you/Papers" node server.cjs
+   AIDAL_MODEL=<model name> AIDAL_FILES="/home/you/Papers" node server.cjs
    ```
 
-   In Windows PowerShell: `$env:AIDEAL_FILES="C:\Users\you\Papers"; node server.cjs`
+   In Windows PowerShell: `$env:AIDAL_MODEL="<model name>"; $env:AIDAL_FILES="C:\Users\you\Papers"; node server.cjs`
 3. Open http://127.0.0.1:8787 and ask, for example, **What is the rent in lease.txt?** or **מה כתוב בחוזה?**
 
 Under each answer the page lists the files that were really opened, and marks a file **(part)** when only some of it was read. That list comes from the server, not from the model. If no file was opened, the page says so. Check the answer against the file when it matters.

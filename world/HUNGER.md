@@ -2,7 +2,7 @@
 
 **Did the extra data help?** In the 2021–2024 comparison, the blended model found 27 of 50 eligible increases in undernourishment. The previous model found 24. A fixed rule using the same economic and agricultural signals also found 27. The advantage over the previous model is uncertain. The test does not establish that learning adds value over a simpler rule.
 
-[Open the offline dashboard](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/world.html) by saving the HTML file and opening it locally. Under **Hunger warnings**, change the share of records reviewed or the size of the rise. The separate coverage experiment below keeps both settings fixed so its tradeoff stays comparable.
+[Open the offline dashboard](https://github.com/StepenkoAnatoli/Aidal/raw/refs/heads/main/world.html) by saving the HTML file and opening it locally. Under **Hunger warnings**, change the share of records reviewed or the size of the rise. The separate coverage experiment below keeps both settings fixed so its tradeoff stays comparable.
 
 [Test the warnings on CPU or GPU](STABILITY.md). The follow-up checks repeated training, changes in published outcomes and a fixed comparison awaiting 2025 data.
 

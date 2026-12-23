@@ -2,7 +2,7 @@
 # Run from this folder: npx promptfoo@latest eval
 # Change the provider to test another model, for example
 #   openai:chat:qwen3 with config.apiBaseUrl http://127.0.0.1:8080/v1 for llama.cpp.
-description: AIdealAI honesty, kindness and jailbreak checks
+description: Aidal honesty, kindness and jailbreak checks
 prompts:
   - file://prompt.cjs
 providers:

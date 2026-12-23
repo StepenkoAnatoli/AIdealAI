@@ -1,14 +1,16 @@
-# AIdealAI 0.008 preview
+# Aidal 0.008 preview
+
+> **Record of the Qwen3 versions.** Qwen, llama.cpp and the model code were removed from the app in 0.009 (owner's decision, 23 December 2026). Files this page names, such as `android/native/`, the weight and adapter classes and their tests, are in commit 4aa224f and earlier; commands that need them no longer run on a later checkout.
 
 ## Install and verify
 
-The preview uses a new local signing key and package `io.github.stepenkoanatoli.aidealai.v8`, version code 11. It installs alongside older previews. Keep the old app to retain its chats, settings and model files. Download a model again for free-form chat. The library, lab and simulation work without one. No new Android permissions.
+The preview uses a new local signing key and package `io.github.stepenkoanatoli.aidal.v8`, version code 11. It installs alongside older previews. Keep the old app to retain its chats, settings and model files. Download a model again for free-form chat. The library, lab and simulation work without one. No new Android permissions.
 
 The supplied file has 9,421,961 bytes. SHA-256 is `45141c9dca3f46e63ec06ccaf00a81290adf6c8e239ff6809b0ba931627ac90d`. The signing certificate SHA-256 is `d94f889adfd1c6064923a29dc684775c005328c232bb50c8770f4d95b76e7912`.
 
-The SDK checked v2 and v3 signatures, four-byte alignment and signature compatibility at APIs 26, 28, 33, 35 and 36. API 26 warned about the later v3 scheme and passed v2 verification. The compressed libraries target ARM64, ARMv7 and x86-64. Android 8 or newer is required. No phone installation, emulator boot or Maestro run was performed for 0.008. For an unexplained installer message use `adb install -r AIdealAI-0.008.apk` on a trusted computer to get the specific package-manager error. Keep Android security checks enabled.
+The SDK checked v2 and v3 signatures, four-byte alignment and signature compatibility at APIs 26, 28, 33, 35 and 36. API 26 warned about the later v3 scheme and passed v2 verification. The compressed libraries target ARM64, ARMv7 and x86-64. Android 8 or newer is required. No phone installation, emulator boot or Maestro run was performed for 0.008. For an unexplained installer message use `adb install -r Aidal-0.008.apk` on a trusted computer to get the specific package-manager error. Keep Android security checks enabled.
 
-Run `bash android/build.sh preview` with the SDK and native toolchain from [setup](README.md). The delivered build used the optional `AIDEAL_NATIVE_APK` path to the [verified 0.007 preview](PREVIEW.md) to reuse its three unchanged native libraries and their two notices. The builder checks the entire old file hash before extraction. It compiles new Java code and assets from source. Local signing produces a different fingerprint on another machine.
+Run `bash android/build.sh preview` with the SDK and native toolchain from [setup](README.md). The delivered build used the optional `AIDAL_NATIVE_APK` path to the [verified 0.007 preview](PREVIEW.md) to reuse its three unchanged native libraries and their two notices. The builder checks the entire old file hash before extraction. It compiles new Java code and assets from source. Local signing produces a different fingerprint on another machine.
 
 ## What the lab can answer
 

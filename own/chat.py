@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Talk to the from-scratch AIdeal model. One prompt as an argument, or stdin."""
+"""Talk to the from-scratch Aidal model. One prompt as an argument, or stdin."""
 import sys
 from pathlib import Path
 
@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def load():
-    blob = torch.load(HERE / "model.pt", map_location="cpu", weights_only=False)
+    blob = torch.load(HERE / "model.pt", map_location="cpu", weights_only=True)
     model = Net(len(blob["vocab"]), blob["dim"], blob["hidden"])
     model.load_state_dict(blob["state"])
     model.eval()

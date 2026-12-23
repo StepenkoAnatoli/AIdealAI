@@ -1,5 +1,5 @@
 // Ask your files: lets the local model list and read text files in one folder the person
-// chose with AIDEAL_FILES. Read-only. Off unless that variable is set.
+// chose with AIDAL_FILES. Read-only. Off unless that variable is set.
 // Ported from the owner's Agent repository (app/tools.py and app/agent.py at 2fd2160).
 const fs = require('node:fs');
 const path = require('node:path');
@@ -33,16 +33,16 @@ const hidden = rel => rel.split(path.sep).some(part => part.startsWith('.'));
 // Decide whether files are on. Returns null when the person did not ask for them,
 // {root, name} when they are ready, or {problem} with a message that is safe to show.
 function setup(env, {endpoint, model}) {
-  if (!env.AIDEAL_FILES) return null;
-  if (!isLocal(endpoint)) return {problem: 'Files are off. They stay on this computer, so AIDEAL_ENDPOINT must be a 127.0.0.1 or localhost address.'};
+  if (!env.AIDAL_FILES) return null;
+  if (!isLocal(endpoint)) return {problem: 'Files are off. They stay on this computer, so AIDAL_ENDPOINT must be a 127.0.0.1 or localhost address.'};
   // Ollama runs models with these names on its own servers, even through the local address.
   if (/[:-]cloud$/i.test(model)) return {problem: 'Files are off. They stay on this computer, and ' + model + ' runs on Ollama\'s servers. Choose a local model.'};
   let root;
   try {
-    root = fs.realpathSync(env.AIDEAL_FILES);
+    root = fs.realpathSync(env.AIDAL_FILES);
     if (!fs.statSync(root).isDirectory()) throw Error();
-  } catch { return {problem: 'Files are off. AIDEAL_FILES is not a folder that can be opened: ' + env.AIDEAL_FILES}; }
-  if (path.parse(root).root === root) return {problem: 'Files are off. Choose one folder for AIDEAL_FILES, not a whole disk.'};
+  } catch { return {problem: 'Files are off. AIDAL_FILES is not a folder that can be opened: ' + env.AIDAL_FILES}; }
+  if (path.parse(root).root === root) return {problem: 'Files are off. Choose one folder for AIDAL_FILES, not a whole disk.'};
   return {root, name: path.basename(root)};
 }
 

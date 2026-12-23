@@ -1,7 +1,7 @@
 // Ask the local model every question in cases.json and grade the replies. No dependencies.
-//   node evals/run.cjs                 Ollama, qwen2.5:1.5b (AIDEAL_MODEL changes the model)
-//   AIDEAL_API=openai node evals/run.cjs   llama.cpp, Magnitude, Strata or another
-//                                          OpenAI-compatible server (AIDEAL_ENDPOINT sets the URL)
+//   node evals/run.cjs                 Ollama, qwen2.5:1.5b as an evaluation baseline (AIDAL_MODEL changes the model)
+//   AIDAL_API=openai node evals/run.cjs   llama.cpp, Magnitude, Strata or another
+//                                          OpenAI-compatible server (AIDAL_ENDPOINT sets the URL)
 // Options: --repeat N asks each question N times, --only CATEGORY, --out results.json.
 // Exit code 1 if any reply fails a check or the model cannot be reached.
 const fs=require('node:fs');
@@ -11,7 +11,7 @@ const {messages}=require('./prompt.cjs');
 const {gradeCase}=require('./check.cjs');
 
 async function run({cases=JSON.parse(fs.readFileSync(path.join(__dirname,'cases.json'),'utf8')),
-    repeat=1,only,ask=m=>chat(m),log=console.log}={}){
+    repeat=1,only,ask=m=>chat(m,{name:process.env.AIDAL_MODEL||'qwen2.5:1.5b'}),log=console.log}={}){
   if(!Number.isSafeInteger(repeat) || repeat<1) throw Error('--repeat requires a positive integer');
   if(only!==undefined && !cases.some(test=>test.metadata.category===only))
     throw Error('Unknown evaluation category. Choose from '+[...new Set(cases.map(c=>c.metadata.category))].join(', '));

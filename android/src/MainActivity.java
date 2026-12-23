@@ -1,6 +1,5 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 
-import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -26,23 +25,24 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class MainActivity extends Studio {
-    private static final int CHAT=0,WORLD=1,IDEALS=2,MODELS=3,HISTORY=4,DETAILS=5,PICK=6,SETTINGS=7,LOG=8,GUIDE=9,PLAN=10,NOTES=11,LIBRARY=12;
+    // The tabs are the first pages. No model screens: the app runs no model until Aidal's own is ready (owner's
+    // decision, 23 December 2026).
+    private static final int CHAT=0,WORLD=1,HISTORY=2,DETAILS=3,PICK=4,SETTINGS=5,LOG=6,PLAN=7,NOTES=8,LIBRARY=9;
     private String noteDraft="";
-    private static final String[] TABS={"Chat","World","Ideals","Models"};
-    private static final String[] ICONS={"chat","earth","ideals","layers"};
+    private static final String[] TABS={"Chat","World"};
+    private static final String[] ICONS={"chat","earth"};
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private SharedPreferences prefs;
     private Chats chats;
     private File dir;
-    private int selected,suggested,page,metric;
-    private long ram;
-    private String values,editing,goal="Reduce violence and poverty without neglecting those born with less.";
+    private int page,metric;
+    private String goal="Reduce violence and poverty without neglecting those born with less.";
     private long seed=42;
     private int trade=65,care=50;
     private Civilization society=new Civilization(seed,Generations.SETTING);
     private Outlook projection;
     private int focus, interpreted;
-    private boolean adapted, close, wordsOnly;
+    private boolean adapted;
     private static final String[] BURDEN={"People in poverty","Harm incidents","Still poor among the 100 lowest starters",
         "People going hungry","People out of work","Sick residents","Skill gap to 100%","Mean of seven burdens"};
     private static final class Year {
@@ -63,21 +63,12 @@ public final class MainActivity extends Studio {
     private Art.Icon stop;
     private boolean busy;
     private volatile boolean cancelled,gone;
-    private LocalAI ai;
-    private int loaded=-1;
     private final static Pattern EMPHASIS=Pattern.compile("\\*\\*([^*\\n]+)\\*\\*");
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         prefs=getSharedPreferences("settings",MODE_PRIVATE);
         dir=getFilesDir(); chats=new Chats(prefs);
-        ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();
-        getSystemService(ActivityManager.class).getMemoryInfo(info);
-        ram=info.totalMem;
-        suggested=0;
-        selected=prefs.getInt("model",suggested);
-        if(selected<0||selected>=Weights.ALL.length)selected=suggested;
-        values=prefs.getString("ideals",LocalAI.IDEALS); editing=values;
         boolean systemDark=(getResources().getConfiguration().uiMode&48)==32;
         palette(prefs.getBoolean("night",systemDark));
         setTheme(dialogThemeForControls());
@@ -92,7 +83,6 @@ public final class MainActivity extends Studio {
         if(busy){say("Use Stop to cancel the current task.");return;}
         if(page==LIBRARY){libraryBack();return;}
         if(page==NOTES){show(HISTORY);return;}
-        if(page==GUIDE){show(MODELS);return;}
         if(page==PLAN||page==PICK||page==DETAILS||page==SETTINGS||page==LOG){show(WORLD);return;}
         if(page!=CHAT){show(CHAT);return;}
         if(!chats.current.turns.isEmpty()){newChat();return;}
@@ -111,12 +101,8 @@ public final class MainActivity extends Studio {
         if(page==WORLD)goal=s;
         if(page==NOTES)noteDraft=s;
         if(page==LIBRARY)search=s.trim();
-        if(page==IDEALS)editing=s;
         input=null;
     }
-    private boolean tuned(){return selected==0&&prefs.getBoolean("adaptChat",true);}
-    private Weights model(){return Weights.ALL[selected];}
-    private boolean ready(){return model().ready(dir);}
     private void show(int destination){
         if(gone)return;
         remember();page=destination;
@@ -129,27 +115,22 @@ public final class MainActivity extends Studio {
         scroll.addView(body,new ScrollView.LayoutParams(FULL,WRAP));
         root.addView(scroll,new LinearLayout.LayoutParams(FULL,0,1));
         switch(page){
-            case CHAT: if(ready())chat(false);
-                else if(!chats.current.turns.isEmpty()){
-                    chat(true);
-                    action(body,"layers","Get a model to reply",true,10,()->show(MODELS));
+            case CHAT: if(!chats.current.turns.isEmpty()){
+                    chat();
+                    sub(body,"Chat is off until Aidal's own model is ready. Your earlier chats stay here.",12);
                 }else welcome();break;
             case HISTORY: history();break;
             case NOTES: memories();break;
             case LIBRARY: libraryPage();break;
             case SETTINGS: scenarios();break;
             case LOG: timeline();break;
-            case GUIDE: guide();break;
             case DETAILS: details(years.get(years.size()-1));break;
             case PICK: policies();break;
             case PLAN: planner();break;
             case WORLD: world();break;
-            case IDEALS: principles();break;
-            case MODELS: models();break;
             default:throw new IllegalStateException();
         }
         taskBar();
-        if(page==CHAT&&ready()) composer();
         navigation();
         setContentView(root);
         if(page==CHAT&&!chats.current.turns.isEmpty())bottom();
@@ -165,18 +146,12 @@ public final class MainActivity extends Studio {
         LinearLayout h=row(root,0);h.setPadding(dp(page==HISTORY||subpage?4:pad),dp(5),dp(7),dp(3));
         if(page==LIBRARY)tool(h,"back",reading==null?"Back to chat":"Back to library",this::libraryBack);
         else if(page==NOTES)tool(h,"back","Back to history",()->show(HISTORY));
-        else if(page==GUIDE) tool(h,"back","Back to models",()->show(MODELS));
         else if(subpage) tool(h,"back","Back to world",()->show(WORLD));
         else if(page==HISTORY) tool(h,"back","Back to chat",()->show(CHAT));
         else{logo(h,34);gap(h,10);}
         LinearLayout brand=put(h,stack(false),0,WRAP,0);
-        TextView name=text(brand,page==HISTORY?"Conversations":page==NOTES?"Memory":subpage?"World":"AIdealAI",20,ink,true,0);
+        TextView name=text(brand,page==HISTORY?"Conversations":page==NOTES?"Memory":subpage?"World":"Aidal",20,ink,true,0);
         name.setLetterSpacing(-.035f); name.setTypeface(Typeface.DEFAULT_BOLD);ellipsis(name);
-        if(page==CHAT&&ready()){
-            TextView choice=text(brand,model().label+(compactPhone()?"":"  ·  Local"),12,accent,true,1);
-            ellipsis(choice);click(brand,()->show(MODELS));brand.setContentDescription("Switch model, "+model().label);
-            tool(h,"new","New chat",this::newChat);
-        }
         if(page==WORLD&&society.year()>0&&fontScale()<1.4f) {
             LinearLayout next=put(h,stack(true),WRAP,48,0);
             put(next,type("Next year",14,accent,true),WRAP,WRAP,0);
@@ -184,7 +159,6 @@ public final class MainActivity extends Studio {
         }
         if(page==CHAT)tool(h,"book","Open library",()->openLibrary(""));
         if(page==CHAT)tool(h,"history","Chat history",()->{hideKeys();show(HISTORY);});
-        if(page==HISTORY)tool(h,"new","New chat",this::newChat);
         tool(h,night?"sun":"moon",night?"Light theme":"Dark theme",()->{
             int y=scroll.getScrollY();palette(!night);setTheme(dialogThemeForControls());
             prefs.edit().putBoolean("night",night).apply();show(page);
@@ -194,9 +168,9 @@ public final class MainActivity extends Studio {
     private void navigation(){
         line(root,0);
         nav=row(root,0);nav.setBackgroundColor(surface);inset(nav,5,6);
-        for(int i=0;i<4;i++){
+        for(int i=0;i<TABS.length;i++){
             int dest=i;
-            boolean active=page==i||(i==CHAT&&(page==HISTORY||page==NOTES||page==LIBRARY))||(i==WORLD&&(page==DETAILS||page==PLAN||page==PICK||page==SETTINGS||page==LOG))||(i==MODELS&&page==GUIDE);
+            boolean active=page==i||(i==CHAT&&(page==HISTORY||page==NOTES||page==LIBRARY))||(i==WORLD&&(page==DETAILS||page==PLAN||page==PICK||page==SETTINGS||page==LOG));
             LinearLayout item=put(nav,stack(false),0,WRAP,0);
             item.setGravity(Gravity.CENTER_HORIZONTAL);item.setMinimumHeight(dp(54));
             LinearLayout tile=put(item,stack(true),54,30,0);tile.setGravity(Gravity.CENTER);
@@ -216,21 +190,9 @@ public final class MainActivity extends Studio {
         icon(labelRow,"earth",accent,tint,36,21);gap(labelRow,11);
         text(labelRow,"Run a society",20,ink,true,0);
         sub(start,"300 people. Three countries. How would you divide one year’s budget?",8);
-        action(start,"arrow","Explore without a model",true,12,()->show(WORLD));
-        text(body,"Start with a local AI",23,ink,true,compactPhone()?13:23);
-        sub(body,"Qwen3 0.6B includes the English and Hebrew chat adapter and World goals. Chat runs on this phone.",7);
-        LinearLayout choice=row(body,17);
-        choice.setBackground(box(surface,18,stroke));inset(choice,14,13);
-        icon(choice,"layers",accent,tint,42,23);gap(choice,12);
-        LinearLayout label=put(choice,stack(false),0,WRAP,0);
-        text(label,model().label,17,ink,true,0);
-        text(label,selected==suggested?"Suggested for this phone":"Tap to change model",13,muted,false,3);
-        icon(choice,"down",muted,0,20,18);click(choice,()->show(MODELS));
-        action(body,"download",downloadLabel(model()),true,12,()->askInstall(selected));
-        LinearLayout info=row(body,12);info.setGravity(Gravity.CENTER);
-        icon(info,"shield",muted,0,17,16);gap(info,5);
-        put(info,type("Chat stays on this device",13,muted,false),WRAP,WRAP,0);
-        link(body,"balance","Compare models",()->show(GUIDE));
+        action(start,"arrow","Explore the world",true,12,()->show(WORLD));
+        text(body,"Chat is off for now",23,ink,true,compactPhone()?13:23);
+        sub(body,"Aidal is training its own model. Chat comes back when it is ready. The World, the library and the evidence lab work on this phone without one.",7);
     }
     private Knowledge library;
     private Evidence evidence;
@@ -344,33 +306,7 @@ public final class MainActivity extends Studio {
             if(browse>0)link(body,"back","Previous lessons",()->{browse-=16;show(LIBRARY);});
         }
     }
-    private void starter(String glyph,int fg,int fill,String prompt){
-        LinearLayout r=row(body,9);r.setBackground(box(surface,17,stroke));inset(r,12,compactPhone()?8:12);
-        icon(r,glyph,fg,fill,36,19);gap(r,11);
-        text(r,prompt,15,ink,true,0);gap(r,7);icon(r,"right",muted,0,16,16);
-        click(r,()->{
-            if(input.length()>0){say("Send or clear the draft first.");return;}
-            input.setText(prompt);send();
-        });
-    }
-    private void chat(boolean pending){
-        if(chats.current.turns.isEmpty()&&!pending){
-            if(!chats.current.world.isEmpty()){
-                caption(body,"WORLD DISCUSSION",8);
-                text(body,chats.current.world.split("\n")[0],20,ink,true,6);
-                LinearLayout panel=card(body,14,15);
-                text(panel,chats.current.summary,16,ink,false,0);
-                sub(body,"This snapshot is attached to the conversation. Edit the question below or send it.",14);
-                return;
-            }
-            landscape(body,"What’s on\nyour mind?",null,false);
-            caption(body,"START A CONVERSATION",compactPhone()?13:23);
-            starter("balance",amber,warm,"Do people born poor have less freedom?");
-            starter("earth",accent,tint,"How could countries work together to prevent violence?");
-            starter("star",blue,sky,"What could go wrong if AI governed the world?");
-            link(body,"history","Saved memories",()->show(NOTES));
-            return;
-        }
+    private void chat(){
         if(!chats.current.world.isEmpty()){
             text(body,"World discussion  ·  "+chats.current.world.split("\n")[0],13,accent,true,5);
             link(body,"book","Check simulation record",()->alert("Simulation record",chats.current.world));
@@ -379,7 +315,7 @@ public final class MainActivity extends Studio {
             Chats.Turn turn=chats.current.turns.get(i);
             user(turn.question);
             response(turn.model).setText(formatted(turn.answer));
-            answerTools(turn,!pending&&i==chats.current.turns.size()-1);
+            answerTools(turn);
         }
     }
     private void user(String question){
@@ -389,7 +325,7 @@ public final class MainActivity extends Studio {
     }
     private TextView response(String engine){
         LinearLayout r=row(body,20);logo(r,25);gap(r,8);
-        text(r,"AIdealAI",15,ink,true,0);
+        text(r,"Aidal",15,ink,true,0);
         put(r,type(engine,12,muted,false),WRAP,WRAP,0);
         TextView t=text(body,"",16,ink,false,10);t.setLineSpacing(dp(6),1);t.setTextIsSelectable(true);return t;
     }
@@ -403,92 +339,17 @@ public final class MainActivity extends Studio {
         }
         return out.append(raw,end,raw.length());
     }
-    private void answerTools(Chats.Turn turn,boolean latest){
+    private void answerTools(Chats.Turn turn){
         LinearLayout r=row(body,0);
         tool(r,"copy","Copy reply",()->{
-            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("AIdealAI",turn.answer));
+            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Aidal",turn.answer));
             if(Build.VERSION.SDK_INT<33)say("Copied");
         });
         tool(r,"book","Find lesson",()->openLibrary(turn.question));
-        if(latest)tool(r,"again","Regenerate reply",()->{
-            if(!input.getText().toString().trim().isEmpty()){say("Send or clear the draft first.");return;}
-            input.setText(turn.question);send(true);
-        });
-    }
-    private void composer(){
-        LinearLayout outer=row(root,0);inset(outer,pad-3,9);
-        LinearLayout wrap=row(outer,0);wrap.setBackground(box(surface,25,stroke));
-        wrap.setPadding(dp(16),dp(4),dp(5),dp(4));
-        input=field(chats.current.draft,"Ask anything…",4,1800);
-        put(wrap,input,0,WRAP,0);gap(wrap,6);
-        Art.Icon send=icon(wrap,"send",onAccent,accent,48,23);
-        send.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);send.setContentDescription("Send");
-        click(send,this::send);
     }
     private void bottom(){
         ScrollView s=scroll;LinearLayout content=body;
         s.post(()->s.scrollTo(0,content.getHeight()));
-    }
-    private void send(){send(false);}
-    private void send(boolean retry){
-        String q=input.getText().toString().trim();if(q.isEmpty())return;
-        if(!retry&&(q.startsWith("/find ")||q.startsWith("חפש בספרייה "))){
-            openLibrary(q.substring(q.startsWith("/")?6:"חפש בספרייה ".length()).trim());return;
-        }
-        Matcher saveRequest=Memory.SAVE.matcher(q);
-        if(!retry&&saveRequest.matches()&&!q.endsWith("?")){
-            reviewNote(q);return;
-        }
-        hideKeys();input.setText("");chats.current.draft="";
-        Chats.Thread thread=chats.current;
-        Chats.Turn replaced=retry?thread.turns.remove(thread.turns.size()-1):null;
-        List<String[]> history=thread.context();
-        String indicator=thread.world.isEmpty()?lookup(q):null;
-        String fact=indicator!=null?indicator:Civilization.recordedAnswer(thread.world,q);
-        Memory.Match recall=chats.recall(q,history);
-        Memory.checkRecall(q,recall);
-        String calculated=fact==null&&recall.answer==null?Reasoning.answer(q):null;
-        String translated=Conversation.translate(q);
-        String local=Conversation.local(q,history);
-        String label=indicator!=null?"Evidence lab":calculated!=null?"Checked steps":fact!=null?"World record":recall.answer!=null?recall.source:translated!=null?"Phrasebook":local!=null?"Chat helper":model().label+(tuned()?(prefs.getBoolean("trial8",false)?" · Trial":" · Tuned"):"");
-        if(calculated!=null){fact=calculated;}
-        if(fact==null)fact=recall.answer;
-        if(fact==null)fact=translated!=null?translated:local;
-        body.removeAllViews();if(!thread.turns.isEmpty()||!thread.world.isEmpty())chat(true);
-        user(q);TextView output=response(label);output.setText("…");bottom();
-        if(fact!=null){
-            complete(q,fact,label,output,true);
-            return;
-        }
-        task("Reading your question…",()->{
-            LocalAI engine=engine();
-            engine.world=thread.world;engine.memories=recall.notes;engine.restore(history);
-            update("Writing on your phone…");
-            String reply=engine.answer(q,partial->ui(()->{
-                boolean follow=!scroll.canScrollVertically(1)||body.getHeight()-scroll.getHeight()-scroll.getScrollY()<dp(60);
-                output.setText(partial);if(follow)bottom();
-            }),this::stopped,(int)System.nanoTime());
-            if(q.matches(".*[א-ת].*")&&!q.contains("חזור")&&Conversation.clean(reply).equals(Conversation.clean(q)))
-                reply="לא הבנתי מספיק כדי לענות. אפשר לנסח את השאלה אחרת או לתת דוגמה?";
-            String answer=reply+(engine.clipped?"\n\n[Reply limit reached]":"");
-            return ()->complete(q,answer,label,output,true);
-        },err->{
-            if(replaced!=null){
-                thread.turns.add(replaced);show(CHAT);say(err);return;
-            }
-            String partial=output.getText().toString();
-            complete(q,(partial.equals("…")?"":partial+"\n")+err,label,output,false);
-        });
-    }
-    private void complete(String question,String answer,String model,TextView output,boolean success){
-        boolean follow=!scroll.canScrollVertically(1);
-        Chats.Turn turn=new Chats.Turn(question,answer,model,success);chats.add(turn);
-        if(chats.current.turns.size()==Chats.TURNS){
-            body.removeAllViews();chat(false);
-        }else{
-            output.setText(formatted(answer));answerTools(turn,true);
-        }
-        if(follow)bottom();
     }
     private void newChat(){hideKeys();remember();chats.fresh();show(CHAT);}
     private void memories(){
@@ -499,7 +360,7 @@ public final class MainActivity extends Studio {
         input=field(noteDraft,"My name is Maya",3,225);
         put(entry,input,FULL,WRAP,5);
         action(entry,"star","Review memory",true,8,()->reviewNote(input.getText().toString()));
-        sub(entry,"Use “My project is Orion” or “Project = Orion”. You can also type “Remember my project is Orion” in chat.",10);
+        sub(entry,"Use “My project is Orion” or “Project = Orion”.",10);
         if(!chats.memory.saved.isEmpty()){
             caption(body,"ON THIS PHONE",19);
             ArrayList<String> keys=new ArrayList<>(chats.memory.saved.keySet());
@@ -553,15 +414,7 @@ public final class MainActivity extends Studio {
                 confirm("Remove saved history?","Chats will stay in this session only. Saved memories are separate.","Remove",()->{chats.saved=false;chats.store();show(HISTORY);});
             }else{chats.saved=true;chats.store();show(HISTORY);}
         });
-        if(chats.saved){
-            LinearLayout recall=row(save,9);
-            text(recall,"Recall across saved chats",16,ink,true,0);
-            Switch enable=put(recall,new Switch(this),WRAP,48,0);
-            enable.setChecked(chats.recallHistory);enable.setContentDescription("Recall across saved chats");
-            enable.setOnClickListener(v->{chats.recallHistory=enable.isChecked();chats.store();});
-            sub(save,"Look for answers to direct questions about you in your older messages. Forgetting a note leaves old conversations intact.",5);
-        }
-        action(body,"new","New chat",true,16,this::newChat);
+        // Recall across saved chats answered questions in chat, which is off; its stored setting is kept for when it returns.
         if(chats.list.isEmpty()){sub(body,"Your conversations will appear here.",24);return;}
         caption(body,"RECENT CHATS",24);
         for(Chats.Thread t:chats.list){
@@ -622,40 +475,18 @@ public final class MainActivity extends Studio {
             text(body,diff==0?"Poverty count unchanged":Math.abs(diff)+(diff<0?" fewer":" more")+" in poverty since last year",14,diff>0?amber:accent,true,12);
             comparison(last);
             link(body,"history","Year by year",()->show(LOG));
-            if(ready())action(body,"chat","Discuss this year",false,12,()->{
-                remember();chats.fresh();chats.current.world=last.report;
-                chats.current.summary="Year "+year+"   ·   "+now.poor+" people in poverty   ·   "+now.harm+" harm incidents\n\n"
-                    +now.trapped+" among "+now.cohortName()+" remain in poverty."+now.familyFacts();
-                chats.current.draft="Who lost out in year "+year+"? Suggest an alternative and explain its tradeoff.";show(CHAT);
-            });
             link(body,"trend","View forecast and countries",()->show(DETAILS));
         }
-        priority=caption(body,"YEAR "+(year+1)+(ready()?"  /  PRIORITY":"  /  DECISION"),19);
-        if(ready()||now.coupled){
+        priority=caption(body,"YEAR "+(year+1)+"  /  DECISION",19);
+        if(now.coupled){
             LinearLayout field=card(body,9,12);
             input=field(goal,"What should change next year?",4,320);
             put(field,input,FULL,WRAP,0);
-            if(!ready()){
-                sub(body,"No model needed. Try one goal in English, such as “Reduce poverty”. Check the suggested label.",9);
-                action(body,"star","Read goal offline",false,12,()->plan(true));
-            } else if(selected==0&&now.coupled){
-                sub(body,"AIdealAI adapter  ·  Describe your priority in English. Check the interpretation before running a year.",9);
-                action(body,"star","Interpret my goal",true,12,()->plan(true));
-            } else {
-                if(selected==0){
-                    LinearLayout caution=card(body,10,14);
-                    caution.setBackground(box(warm,16,0));
-                    text(caution,"Check the choice yourself",16,amber,true,0);
-                    text(caution,"In 80 test votes this model always chose the first option, even when the goal changed.",14,amber,false,6);
-                }
-                action(body,"star","Let AI choose",selected!=0,12,this::vote);
-            }
+            sub(body,"No model needed. Try one goal in English, such as “Reduce poverty”. Check the suggested label.",9);
+            action(body,"star","Read goal offline",false,12,()->plan(true));
         }
-        if(now.coupled) action(body,"trend","Compare five years",!ready(),10,()->plan(false));
-        action(body,"balance","Choose a policy myself",!now.coupled&&(!ready()||selected==0),10,()->{hideKeys();show(PICK);});
-        if(now.coupled&&(!ready()||selected!=0))
-            link(body,"star","Goal adapter  ·  Qwen3 0.6B",()->show(MODELS));
-        if(!ready()&&!now.coupled)link(body,"layers","Get a model for AI decisions",()->show(MODELS));
+        if(now.coupled) action(body,"trend","Compare five years",true,10,()->plan(false));
+        action(body,"balance","Choose a policy myself",!now.coupled,10,()->{hideKeys();show(PICK);});
         if(last==null)countries();
         if(last!=null){
             link(body,"again","Undo last year",()->{
@@ -917,11 +748,10 @@ public final class MainActivity extends Studio {
         hideKeys();
         final String request=infer?input.getText().toString().trim():"";
         if(infer&&request.isEmpty()){say("Set a priority first.");return;}
-        final boolean localWords=infer&&!ready();
         task(infer?"Reading your priority…":"Projecting five years…",()->{
             double[] scores=null;
             if(infer){
-                scores=localWords?GoalWords.scores(request):GoalAdapter.scores(engine().goalInput(request,this::stopped),request);
+                scores=GoalWords.scores(request);
                 if(scores==null)throw new IllegalArgumentException("Try another English goal or select Compare five years.");
             }
             final double[] resultScores=scores;
@@ -930,9 +760,7 @@ public final class MainActivity extends Studio {
             return ()->{
                 projection=result;
                 adapted=infer;
-                wordsOnly=localWords;
-                focus=interpreted=infer?GoalAdapter.best(resultScores):7;
-                close=infer&&GoalAdapter.closeCall(resultScores);
+                focus=interpreted=infer?GoalWords.best(resultScores):7;
                 show(PLAN);
             };
         },this::say);
@@ -941,14 +769,14 @@ public final class MainActivity extends Studio {
         title(body,"Five-year outlook");
         sub(body,"Years "+(society.year()+1)+"–"+(society.year()+5)+"   ·   "+Civilization.SETTINGS[society.setting]+"   ·   Seed "+seed,6);
         if(adapted){
-            caption(body,wordsOnly?"OFFLINE WORD MATCH":"AIDEALAI  /  QWEN3 0.6B",15);
+            caption(body,"OFFLINE WORD MATCH",15);
             text(body,"“"+goal.trim()+"”",16,ink,false,6);
-            text(body,"Interpreted as "+GoalAdapter.LABELS[interpreted],16,accent,true,8);
-            sub(body,wordsOnly?"Matched by wording only. Review the goal below.":close?"Two goals scored close together. Check the interpretation.":"Check the goal before running the year.",5);
+            text(body,"Interpreted as "+GoalWords.LABELS[interpreted],16,accent,true,8);
+            sub(body,"Matched by wording only. Review the goal below.",5);
         }
-        action(body,"balance","Goal  ·  "+GoalAdapter.LABELS[focus],false,13,()->
+        action(body,"balance","Goal  ·  "+GoalWords.LABELS[focus],false,13,()->
             new AlertDialog.Builder(this).setTitle("Compare a priority")
-                .setItems(GoalAdapter.LABELS,(dlg,which)->{focus=which;show(PLAN);}).show());
+                .setItems(GoalWords.LABELS,(dlg,which)->{focus=which;show(PLAN);}).show());
         int pick=projection.best(focus), runner=pick==0?1:0;
         for(int p=0;p<4;p++)if(p!=pick&&projection.mean[p][focus]<projection.mean[runner][focus])runner=p;
         LinearLayout panel=card(body,14,15);
@@ -970,56 +798,6 @@ public final class MainActivity extends Studio {
         if(!tied) action(body,"arrow","Run one year  ·  "+Civilization.POLICY[pick],true,16,()->advance(pick,"You"));
         link(body,"layers",tied?"Choose among policies":"Choose another policy",()->show(PICK));
         link(body,"back","Back without changes",()->show(WORLD));
-    }
-    private void vote(){
-        hideKeys(); goal=input.getText().toString().trim();
-        if(goal.isEmpty()){say("Set a priority first.");return;}
-        task("Comparing four policies…",()->{
-            String forecast=society.ballot(goal);
-            int policy=engine().choose(forecast,this::stopped);
-            return ()->advance(policy,"AI");
-        },this::say);
-    }
-    private void principles(){
-        title(body,"Your ideals");
-        sub(body,"Guide chat and direct AI votes. The goal adapter uses only the English priority you type.",6);
-        LinearLayout p=card(body,17,16);
-        LinearLayout h=row(p,0);icon(h,"ideals",accent,tint,32,17);gap(h,9);
-        text(h,"Guiding principles",16,ink,true,0);
-        input=field(editing,"What matters to you?",13,750);
-        input.setGravity(Gravity.TOP|Gravity.START);input.setMinLines(4);
-        put(p,input,FULL,WRAP,8);
-        LinearLayout foot=row(p,6);
-        TextView n=text(foot,editing.length()+" / 750",13,muted,false,0);
-        TextView reset=put(foot,type("Restore default",14,accent,true),WRAP,44,0);
-        reset.setGravity(Gravity.CENTER);click(reset,()->confirm("Restore default principles?","You can review the text before saving.","Restore",()->input.setText(LocalAI.IDEALS)));
-        input.addTextChangedListener(new TextWatcher(){
-            public void beforeTextChanged(CharSequence s,int start,int count,int after){}
-            public void onTextChanged(CharSequence s,int start,int before,int count){n.setText(s.length()+" / 750");}
-            public void afterTextChanged(Editable e){}
-        });
-        action(body,"check","Save principles",true,14,()->{
-            String s=input.getText().toString().trim();
-            if(s.isEmpty()){say("Add at least one principle.");return;}
-            values=editing=s;prefs.edit().putString("ideals",s).apply();
-            hideKeys();say("Principles saved on this phone.");newChat();
-        });
-        sub(body,"Saving starts a new chat. These instructions guide replies, but the model can ignore them.",10);
-        caption(body,"ADD A PRINCIPLE",24);
-        for(String s:new String[]{"Challenge my assumptions.","Show how decisions affect the least wealthy.","Explain both sides in plain language."}){
-            LinearLayout choice=row(body,8);inset(choice,13,10);
-            choice.setBackground(box(surface,14,stroke));choice.setMinimumHeight(dp(48));
-            text(choice,s,15,ink,false,0);gap(choice,8);icon(choice,"plus",accent,0,19,17);
-            click(choice,()->{
-                if(input.getText().toString().contains(s)){say("Already included.");return;}
-                String add=(input.length()==0?"":"\n")+s;
-                if(input.length()+add.length()>750){say("Shorten your text first.");return;}
-                input.append(add);input.setSelection(input.length());scroll.smoothScrollTo(0,0);
-            });
-        }
-    }
-    private String downloadLabel(Weights w){
-        return (w.partial(dir).length()>0?"Resume":"Download")+"  ·  "+w.space();
     }
     private void scenarios(){
         title(body,"Choose a world");
@@ -1068,112 +846,6 @@ public final class MainActivity extends Studio {
         }
         link(body,"back","Back to results",()->show(WORLD));
     }
-    private void guide(){
-        title(body,"Compare models");
-        sub(body,"Choose by storage and memory. A bigger model can still misread a priority.",8);
-        String[] uses={"Smallest download","Everyday chat","More detailed replies","High memory use"};
-        for(int i=0;i<4;i++){
-            Weights w=Weights.ALL[i]; LinearLayout panel=card(body,10,14);
-            LinearLayout h=row(panel,0);
-            text(h,w.label,17,ink,true,0);
-            put(h,type(w.space(),14,ink,true),WRAP,WRAP,0);
-            meter(panel,(int)(w.size/1000000),5028,i==suggested?accent:blue,9);
-            sub(panel,uses[i]+(i==suggested?"  ·  Suggested here":""),7);
-        }
-        sub(body,"Bars compare download sizes. The app checks the file before loading it. Leave extra space for Android.",12);
-        action(body,"layers","Choose a model",true,14,()->show(MODELS));
-        caption(body,"POLICY TEST  /  DESKTOP",24);
-        text(body,"World goal adapter",20,ink,true,6);
-        sub(body,"On 120 English examples, Qwen3 0.6B recognized 36 goals on its own, 84 with version 0.004 and 105 with this one. Health scored 29/30 and poverty 27/30. Check the goal before acting.",8);
-        text(body,"Direct votes without the adapter",20,ink,true,16);
-        sub(body,"One fictional world, four goals and four answer orders. Each bar counts correct choices out of 16. This small test does not measure chat quality.",8);
-        LinearLayout chart=card(body,12,14);
-        String[] names={"Qwen3 0.6B","Qwen3 1.7B","Qwen3 4B","Qwen3 8B","Falcon H1 1.5B","Olmo 3 7B"};
-        int[] hits={4,4,11,8,2,12};
-        for(int i=0;i<names.length;i++){
-            if(i==4){line(chart,18);caption(chart,"RESEARCH ONLY",14);}
-            LinearLayout entry=row(chart,i==0?0:14);
-            text(entry,names[i],15,ink,true,0);
-            put(entry,type(hits[i]+" / 16",14,muted,true),WRAP,WRAP,0);
-            meter(chart,hits[i],16,i<4?accent:blue,7);
-        }
-        text(body,"In a separate five-world check, Qwen3 0.6B chose the first option 80 times out of 80. Compare policies yourself before trusting a vote.",15,amber,true,14);
-    }
-    private void models(){
-        title(body,"Local models");
-        sub(body,"Choose one download. You can switch later.",6);
-        link(body,"balance","Compare models",()->show(GUIDE));
-        LinearLayout space=row(body,15);space.setBackground(box(tint,15,0));inset(space,13,13);
-        icon(space,"phone",accent,0,21,20);gap(space,9);
-        String memory=ram>0?String.format(Locale.US,"%.1f GB RAM   ·   ",ram/1e9):"";
-        text(space,memory+String.format(Locale.US,"%.1f GB free storage",dir.getUsableSpace()/1e9),14,accent,true,0);
-        String[] descriptions={"Tuned for World goals, English and Hebrew chat. Turn off chat tuning to compare replies.","Lightweight conversation on smaller phones.","Most matches among the four phone models in our small desktop test.","Largest option. Requires substantial free memory."};
-        for(int k=0;k<Weights.ALL.length;k++){
-            int i=k; Weights w=Weights.ALL[i]; boolean active=i==selected&&w.ready(dir),recommended=i==suggested;
-            LinearLayout panel=card(body,12,15);
-            if(active||recommended)panel.setBackground(box(surface,20,accent));
-            LinearLayout top=row(panel,0);icon(top,"layers",active?accent:muted,active?tint:bg,32,18);gap(top,9);
-            text(top,w.label,17,ink,true,0);gap(top,3);
-            if(active||recommended)tag(top,active?"Active":"Suggested",accent,tint);
-            else if(w.ready(dir))tag(top,"Installed",accent,tint);
-            else put(top,type(w.space(),13,muted,true),WRAP,WRAP,0);
-            sub(panel,descriptions[i],8);
-            if(i==0){
-                boolean enabled=prefs.getBoolean("adaptChat",true);
-                action(panel,"chat","Chat adapter  ·  "+(enabled?"On":"Off"),false,10,()->{
-                    prefs.edit().putBoolean("adaptChat",!enabled).apply();show(MODELS);
-                });
-                if(enabled){
-                    boolean trial=prefs.getBoolean("trial8",false);
-                    action(panel,"chat","Version  ·  "+(trial?"0.008 trial":"0.007 stable"),false,8,()->{
-                        prefs.edit().putBoolean("trial8",!trial).apply();show(MODELS);
-                    });
-                    sub(panel,"Tap to switch. The trial improved some reasoning scores but scored slightly worse on Hebrew.",7);
-                }
-            }
-            if(w.partial(dir).length()>0){
-                int pct=(int)Math.min(100,100*w.partial(dir).length()/w.size);
-                meter(panel,pct,100,accent,9);
-                text(panel,pct+"% saved on this phone",14,accent,true,5);
-            }
-            LinearLayout actions=row(panel,9);
-            LinearLayout main=put(actions,stack(false),0,WRAP,0);
-            String label=w.ready(dir)?(active?"Open chat":"Use model")+"  ·  "+w.space():downloadLabel(w);
-            action(main,w.ready(dir)?"chat":"download",label,active||recommended,0,()->{
-                if(w.ready(dir))select(i);else askInstall(i);
-            });
-            if(w.file(dir).exists()||w.partial(dir).exists())tool(actions,"delete","Remove "+w.label,()->remove(i));
-        }
-        sub(body,"AIdealAI 0.008  ·  Qwen3  ·  Q4_K_M\nModels from Qwen and Unsloth on Hugging Face. Local inference by llama.cpp.",20);
-    }
-    private void select(int i){
-        if(i!=selected)worker.execute(this::unload);
-        selected=i;prefs.edit().putInt("model",i).apply();show(CHAT);
-    }
-    private void askInstall(int i){
-        if(i>0&&!android.os.Process.is64Bit()){say("Use Qwen3 0.6B on a 32-bit phone.");return;}
-        Weights w=Weights.ALL[i];
-        String caution=i>suggested?"This model may exceed your phone’s memory. ":"";
-        confirm("Download "+w.label+"?",caution+"Use Wi-Fi and keep the app open. The "+w.space()+" file comes from Hugging Face. You can pause and resume it.",
-            w.partial(dir).length()>0?"Resume":"Download",()->task("Starting download…",()->{
-                w.install(dir,this::stopped,this::update);return ()->select(i);
-            },e->{show(MODELS);say(e);}));
-    }
-    private void remove(int i){
-        Weights w=Weights.ALL[i];
-        confirm("Remove "+w.label+"?","This deletes its model file and any partial download. Your chats stay available.","Remove",()->
-            task("Removing…",()->{
-                if(loaded==i)unload();
-                for(File f:new File[]{w.file(dir),w.partial(dir)})
-                    if(f.exists()&&!f.delete())throw new java.io.IOException("Could not remove file.");
-                return ()->{
-                    if(i==selected)for(int j=0;j<Weights.ALL.length;j++)if(Weights.ALL[j].ready(dir)){
-                        selected=j;prefs.edit().putInt("model",j).apply();break;
-                    }
-                    show(MODELS);
-                };
-            },this::say));
-    }
     private void confirm(String title,String note,String accept,Runnable run){
         new AlertDialog.Builder(this,dialogTheme()).setTitle(title).setMessage(note)
             .setNegativeButton("Cancel",null).setPositiveButton(accept,(d,i)->run.run()).show();
@@ -1206,21 +878,6 @@ public final class MainActivity extends Studio {
             status.setText(message);
         });
     }
-    private LocalAI engine() throws java.io.IOException {
-        if(loaded!=selected){
-            unload();Weights w=model();
-            if(!w.valid(w.file(dir),this::stopped,this::update))
-                throw new java.io.IOException("Weights changed. Remove and download this model again.");
-            update("Loading "+w.label+"…");
-            ai=new LocalAI(w.file(dir),Math.min(4,Runtime.getRuntime().availableProcessors()));loaded=selected;
-        }
-        ai.ideals=values;
-        boolean trial=tuned()&&prefs.getBoolean("trial8",false);
-        ai.chatStrength=tuned()?(trial?TrialWeights.SCALE:ChatWeights.SCALE):0;
-        ai.chatIds=trial?TrialWeights.IDS:ChatWeights.IDS;
-        ai.chatWeights=trial?TrialWeights.W:ChatWeights.W;
-        return ai;
-    }
     private boolean stopped(){return cancelled||gone;}
     private void ui(Runnable action){runOnUiThread(()->{if(!gone)action.run();});}
     private interface Job {Runnable execute() throws Exception;}
@@ -1244,9 +901,8 @@ public final class MainActivity extends Studio {
             });
         });
     }
-    private void unload(){if(ai!=null)ai.close();ai=null;loaded=-1;}
     @Override protected void onDestroy(){
-        gone=true;worker.execute(this::unload);worker.shutdown();super.onDestroy();
+        gone=true;worker.shutdown();super.onDestroy();
     }
     static void fitSystemBars(View root) {
         root.setOnApplyWindowInsetsListener((view,insets)->{
