@@ -28,8 +28,8 @@ AIdealAI is a local conversational AI for exploring that question. Talk about an
 | Aidal | Research. Pipeline, tests and benchmarks v1 to v3 work; no checkpoint is usable or meets [POLICY.md](POLICY.md); training is stopped until the existing checkpoints are re-scored ([model/RESCORE.md](model/RESCORE.md)). |
 | Business Simulator | A plan only (`research/simulator-implementation-plan.md`, in PR #17); no simulator code exists yet. |
 
-There is no LICENSE file yet, so all rights are reserved until the owner decides
-who owns what ([POLICY.md](POLICY.md), "Open, for the owner").
+Copyright © 2026 Anatoli Stepenko. All rights reserved ([LICENSE](LICENSE)). Parts
+written by others keep their own licences ([LICENSING.md](LICENSING.md)).
 
 ## Android app 0.008 preview (uses Qwen3; build from source)
 

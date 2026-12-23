@@ -99,6 +99,16 @@ covers, why, its licence and technical consequences, its effect on Aidal's
 independence and distribution, and the owner's approval. An exception that would
 change what Aidal is requires the owner to revise the founding rule instead.
 
+## 8. Ownership
+
+Aidal belongs to Anatoli Stepenko, the owner of this repository
+([LICENSE](LICENSE), all rights reserved; [LICENSING.md](LICENSING.md) lists the
+parts and what a licence cannot cover). AI assistants (Claude, GPT and Codex) are
+tools he directs: they review the work and write benchmarks, evaluation tools,
+documentation and, at his request, fixes to the training code. What they write for
+this project is his under their providers' terms. Aidal's parameters are trained
+by him alone, from data section 3 allows.
+
 ## Open, for the owner
 
 Found by the whole-repo reviews of 23 December 2026; each needs the owner, and
@@ -106,8 +116,9 @@ some a lawyer.
 
 - Whether this strict default becomes the permanent rule, or a temporary one
   (parameter independence with permitted external data).
-- A repository licence: none is added until it is decided who owns what. Code,
-  model weights, datasets and the knowledge library may need different licences.
+- Decided 23 December 2026: all rights reserved to Anatoli Stepenko (LICENSE).
+  Whether to license any part to others later (code, weights, the library) is
+  open.
 - Legal review is needed before distributing a checkpoint, choosing a
   repository licence, publishing the knowledge library for reuse or selling
   any part. Questions for it:
