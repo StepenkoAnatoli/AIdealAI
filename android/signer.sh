@@ -12,6 +12,18 @@ ensure_signer() {
              "signer (phones with the old app then need to uninstall it first)." >&2
         return 1
     fi
+    if [[ -e "$keys/aidealai.p12" ]]; then
+        # An existing signer must open with its password under the alias apksigner uses. Nothing is
+        # deleted when it does not: the key may be the only one that can update installed apps.
+        if ! keytool -list -keystore "$keys/aidealai.p12" -storetype PKCS12 -storepass:file "$keys/password" \
+                -alias aidealai >/dev/null 2>&1; then
+            echo "$keys/aidealai.p12 does not open with $keys/password under the alias aidealai. Restore the" \
+                 "matching password, or remove $keys to make a new signer (phones with the old app then need" \
+                 "to uninstall it first)." >&2
+            return 1
+        fi
+        return 0
+    fi
     if [[ ! -e "$keys/aidealai.p12" ]]; then
         (
             umask 077
