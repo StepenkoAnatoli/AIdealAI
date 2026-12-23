@@ -39,7 +39,8 @@ def imports(path):
 
 BENCHMARK_SIDE = {"benchmark.py", "benchmark_v2.py", "benchmark_v3.py", "template_review.py", "tokenizer_report.py",
                   "rescore_check.py", "freetext_sheet.py", "human_labels.py", "audit_v3_ceiling.py",
-                  "audit_v8_benchmark.py", "business_templates.py", "business_tasks.py", "business_eval.py"}
+                  "audit_v8_benchmark.py", "business_templates.py", "business_tasks.py", "business_eval.py",
+                  "bench_decode.py"}  # the second decoding column: it scores benchmark items, writes no training text
 
 
 UNREVIEWED = {"business_templates", "business_tasks", "bench_v2_templates", "bench_v2_tasks",

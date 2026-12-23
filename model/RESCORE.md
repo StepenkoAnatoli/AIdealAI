@@ -125,11 +125,18 @@ bash model/rescore.sh
 The script ends by printing a table with one row per run and language:
 
 ```text
-run        lang  v3 pairs  v3 items  v2 dec. pairs  v2 numeric  v1 numeric  v1 written*
-v7-c-sft   en        ?/48      ?/96           ?/40        ?/80        ?/80         ?/40
+run        lang  v3 pairs  v3 items  v2 dec. pairs  v2 numeric  v1 numeric  v1 written*  v3 pairs p1.0  v2 dec. p1.0
+v7-c-sft   en        ?/48      ?/96           ?/40        ?/80        ?/80         ?/40           ?/48          ?/40
 v7-c-sft   he        ?/48      ?/96           ?/40        ?/80        ?/80         ?/40
 ...                  (the same two rows for v8-a and v8-b)
 ```
+
+The two `p1.0` columns are a **second decoding column**, declared on 23 December 2026
+before any checkpoint was scored and approved by the owner with v9: the same English v2
+strict and v3 items, decoded greedily with no repetition penalty (`bench_decode.py`). The
+frozen columns decode with penalty 1.2, which pushes a reply away from the numbers and
+the JSON it must copy. Read the two side by side; the frozen column stays the result of
+record, and the second never replaces it.
 
 `?` is the score. Any score is a valid result; none is expected in advance. Then
 it prints the results folder. Check that the folder is complete:
@@ -265,6 +272,8 @@ model/build/rescore-YYYYMMDD/
     v3/report-en.json        v3 report: pairs out of 48, items out of 96
     v3/numeric-en.replies.jsonl    96 replies, each with its score and reason
     ... and the same files with -he for Hebrew
+    p1.0/v2/, p1.0/v3/       the second decoding column (penalty 1.0), English only: the
+                             same report and reply files as v2/ strict and v3/
 ```
 
 **Measured on a stand-in (2026-12-22, at commit 967d471, before round 4
@@ -287,6 +296,7 @@ From `model/build/rescore-YYYYMMDD/`, everything except weights:
   three `v*-null-check.json`.
 - **Strict replies:** `*/v1/replies.jsonl`, `*/v2/strict-*.replies.jsonl` and
   `*/v3/numeric-*.replies.jsonl`, every one with its score and reason.
+- **The second decoding column:** `*/p1.0/v2/` and `*/p1.0/v3/`, reports and replies.
 - **Grading sheets:** `grading-en/sheet.csv` and `grading-he/sheet.csv`, the blind
   free-text sheets, for the graders.
 - **Label samples:** `label-sample-en.csv` (v2) and `label-sample-v3-en.csv` (v3):

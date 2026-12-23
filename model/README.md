@@ -1,7 +1,8 @@
 # The Aidal model
 
-**Do not train (23 December 2026).** [POLICY.md](../POLICY.md) stops training until
-the owner approves a run in writing, and every checkpoint so far (v0 to v8-B) is a
+**v9 is approved; re-score first (23 December 2026).** The owner approved the v9 phase
+([POLICY.md](../POLICY.md)): re-scoring comes first, then the control run v9-C. Every
+checkpoint so far (v0 to v8-B) is a
 research baseline, not for distribution: each learned from the knowledge library or
 from text another model wrote. `train.py`, the launchers and a full corpus build
 refuse to start without `AIDAL_TRAINING_APPROVED`. The next step is re-scoring the

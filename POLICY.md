@@ -8,8 +8,15 @@ not as a replacement for Aidal's own model." This file says what that rule
 means for training data, checkpoints and products. It was drafted from a
 whole-repo review and a GPT review on 23 December 2026. Strict independence was
 chosen as the default because it is the only choice that can be relaxed later
-at no cost: no training is approved, and the next run (v9) is a new
-pretraining run.
+at no cost, and the next run (v9) is a new pretraining run.
+
+**v9 is approved (23 December 2026).** The owner wrote: "Approve v9 training." The
+approval covers the v9 phase as its design sets it out ([v9 training design](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/v9-training-design.md)):
+re-score v7-C, v8-A and v8-B first, then the control run v9-C, then only the arms the
+re-scoring points to, one change at a time. It changes none of the data rules below:
+no external model's output, no web-crawl text (open items), and no quarantined text
+([`model/AUTHORSHIP.md`](model/AUTHORSHIP.md)). Each run sets `AIDAL_TRAINING_APPROVED`
+to a line that quotes this approval, and its record keeps that line.
 
 This policy takes precedence over older plans. Documents that say otherwise
 ([`research/OWN-MODEL.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/OWN-MODEL.md), [`research/DECISIONS.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/DECISIONS.md) sections 2, 3 and 8,
@@ -26,7 +33,9 @@ approval, and the knowledge library comes in only with `--include-library`
 (`model/build-corpus.cjs`). The review sheets check template wording and never
 make model-written templates trainable (`model/template_review.py`). The
 approval is the owner's statement, not a check of the data: the run's record
-should quote it.
+should quote it. The gate is a safety check against training by accident, not
+authentication: anyone who can run the code can set the variable, so the approval
+itself lives in this file and in the run's record, not in the variable.
 
 ## 1. Aidal's parameters are its own
 
@@ -129,18 +138,22 @@ some a lawyer.
   any part. Questions for it:
   - Web-crawl text (FineWeb-Edu, and FineWeb-2 planned for v9). ODC-By covers
     the dataset, not the pages in it, and Common Crawl's terms leave the pages'
-    copyright to the user. v9 needs a written legal basis or a section 7
-    exception before it uses either; a crawl can also hold model-written pages.
+    copyright to the user, and a crawl can also hold model-written pages.
+    **Decided 23 December 2026** (GPT's recommendation, accepted by the owner):
+    v9 uses no FineWeb or other web-crawl text. The v9 Hebrew tokenizer and Hebrew
+    pretraining therefore need another source, which is open.
   - The AI vendors' terms on using their services or outputs to build
     competing models. They may reach beyond training data, to the knowledge
     library, the benchmark text and the code written with Claude or GPT. Which
     terms apply depends on the account used.
   - Who owns code and lessons written with AI assistants.
-- Who wrote the 31 core dialogues and the v8 templates. (The Android adapter text,
-  `android/dialogue/` and `android/adapter/`, was removed with the app on 23 December
-  2026.)
+- Who wrote the 31 core dialogues and the v8 templates. Until the owner records it,
+  they are quarantined ([`model/AUTHORSHIP.md`](model/AUTHORSHIP.md), which lists every
+  text a run could read). (The Android adapter text, `android/dialogue/` and
+  `android/adapter/`, was removed with the app on 23 December 2026.)
 - The knowledge library's "open" class mixes share-alike licences (27 of its 56
-  sources are CC BY-SA or GFDL) with permissive ones. Lessons also list
+  sources are CC BY-SA or GFDL) with permissive ones; the split, source by source, is
+  in [`knowledge/LICENSING.md`](knowledge/LICENSING.md). Lessons also list
   noncommercial and link-only sources as references. Split the class, separate
   further reading from sources used, and run a similarity check before selling
   the library.

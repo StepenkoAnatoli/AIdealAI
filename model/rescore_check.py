@@ -44,7 +44,10 @@ CODE = ("train.py", "generate.py")
 FROZEN = {"v1/replies.jsonl": "eval/aidal-business-eval-v1.jsonl",
           **{f"v2/strict-{l}.replies.jsonl": f"eval/v2/strict-{l}.jsonl" for l in ("en", "he")},
           **{f"v2/freetext-{l}.replies.jsonl": f"eval/v2/freetext-{l}.jsonl" for l in ("en", "he")},
-          **{f"v3/numeric-{l}.replies.jsonl": f"eval/v3/numeric-{l}.jsonl" for l in ("en", "he")}}
+          **{f"v3/numeric-{l}.replies.jsonl": f"eval/v3/numeric-{l}.jsonl" for l in ("en", "he")},
+          # the second decoding column (bench_decode.py, penalty 1.0): English v2 strict and v3 only
+          "p1.0/v2/strict-en.replies.jsonl": "eval/v2/strict-en.jsonl",
+          "p1.0/v3/numeric-en.replies.jsonl": "eval/v3/numeric-en.jsonl"}
 REFERENCES = {"v1": {"eval": "240/240", "seen": "72/72"}, "v2": {"eval": "160/160", "seen": "20/20"}}
 
 
@@ -120,12 +123,17 @@ FROM_ITEM = {"v1/replies.jsonl": ("split", "family", "lang"), "v2/strict": ("fam
              "v2/freetext": ("category",), "v3/numeric": ("pair", "family", "variant", "role")}
 
 
+def _bare(rel):
+    """A second-column file has the same rows as the frozen file of the same name."""
+    return rel[len("p1.0/"):] if rel.startswith("p1.0/") else rel
+
+
 def _by_prefix(table, rel):
-    return next(v for k, v in table.items() if rel.startswith(k))
+    return next(v for k, v in table.items() if _bare(rel).startswith(k))
 
 
 def _fields(rel):
-    return next(v for k, v in FIELDS.items() if rel.startswith(k))
+    return next(v for k, v in FIELDS.items() if _bare(rel).startswith(k))
 
 
 def _replies(path, field="reply"):
@@ -257,9 +265,10 @@ CTX = 256
 LINES = {"v1/replies.jsonl": 312,  # 240 held-out + 72 seen
          "v2/strict-en.replies.jsonl": 180, "v2/strict-he.replies.jsonl": 180,
          "v2/freetext-en.replies.jsonl": 30, "v2/freetext-he.replies.jsonl": 30,
-         "v3/numeric-en.replies.jsonl": 96, "v3/numeric-he.replies.jsonl": 96}
+         "v3/numeric-en.replies.jsonl": 96, "v3/numeric-he.replies.jsonl": 96,
+         "p1.0/v2/strict-en.replies.jsonl": 180, "p1.0/v3/numeric-en.replies.jsonl": 96}
 JSON_FILES = ("v1.json", "tokenizer.json", "v1/report.json", "v2/report-en.json", "v2/report-he.json",
-              "v3/report-en.json", "v3/report-he.json")
+              "v3/report-en.json", "v3/report-he.json", "p1.0/v2/report-en.json", "p1.0/v3/report-en.json")
 _CK = [("checkpoint", "sha256"), ("checkpoint", "tokenizer_sha256"), ("checkpoint", "parameters"), ("checkpoint", "ctx")]
 REQUIRED = {"v1.json": _CK + [("eval", "total"), ("seen", "total")],
             "v1/report.json": [("eval", "total"), ("seen", "total")],
@@ -267,7 +276,10 @@ REQUIRED = {"v1.json": _CK + [("eval", "total"), ("seen", "total")],
             **{f"v2/report-{l}.json": _CK + [("strict", "eval", "decisions", "pairs", "total"),
                                             ("strict", "eval", "numeric", "total")] for l in ("en", "he")},
             **{f"v3/report-{l}.json": _CK + [("numeric", "pairs", "total"), ("numeric", "items", "total")]
-               for l in ("en", "he")}}
+               for l in ("en", "he")},
+            "p1.0/v2/report-en.json": _CK + [("strict", "eval", "decisions", "pairs", "total"),
+                                             ("strict", "eval", "numeric", "total")],
+            "p1.0/v3/report-en.json": _CK + [("numeric", "pairs", "total"), ("numeric", "items", "total")]}
 
 
 def _json(path, problems):
@@ -487,6 +499,16 @@ def _score_problems(d, reports, problems, parameters=PARAMETERS, sp=None):
             if not _eq(report.get("prompts_over_context"), sum(r.get("truncated") is True for r in rows.values())):
                 problems.append(f"{run}/v3/report-{lang}.json: prompts_over_context is not the number of "
                                 "truncated replies")
+    for b, name, prefix, section, over in ((b2, "v2", "strict", "strict", "strict_prompts_over_context"),
+                                           (b3, "v3", "numeric", "numeric", "prompts_over_context")):
+        items = b.tasks.load("en")
+        replies, rows = _rescored(d, f"p1.0/{name}/{prefix}-en.replies.jsonl", items, b.safe_score,
+                                  ("passed", "category", "reason"), problems, sp)
+        report = reports.get(f"p1.0/{name}/report-en.json")
+        if isinstance(report, dict):
+            _same(problems, f"{run}/p1.0/{name}/report-en.json", report, {section: b.score_replies(items, replies)})
+            if not _eq(report.get(over), sum(r.get("truncated") is True for r in rows.values())):
+                problems.append(f"{run}/p1.0/{name}/report-en.json: {over} is not the number of truncated replies")
 
 
 V1_DECODING = "greedy, 80 new tokens, repetition penalty 1.2, prompt 'User: {q}\\nAidal:'"  # benchmark.py (frozen)
@@ -497,7 +519,11 @@ REPORT_FIELDS = {
     "v2": {"benchmark", "manifest", "code_sha256", "checkpoint", "decoding", "lang", "strict",
            "strict_prompts_over_context", "freetext"},
     "v3": {"benchmark", "manifest", "code_sha256", "checkpoint", "decoding", "lang", "numeric",
-           "prompts_over_context"}}
+           "prompts_over_context"},
+    "p1.0/v2": {"benchmark", "manifest", "code_sha256", "checkpoint", "decoding", "lang", "strict",
+                "strict_prompts_over_context"},
+    "p1.0/v3": {"benchmark", "manifest", "code_sha256", "checkpoint", "decoding", "lang", "numeric",
+                "prompts_over_context"}}
 
 
 def _report_problems(d, reports, parameters, model, problems):
@@ -522,11 +548,16 @@ def _report_problems(d, reports, parameters, model, problems):
         for lang in ("en", "he"):
             fixed[f"{name}/report-{lang}.json"] = {"benchmark": b.BENCHMARK, "manifest": manifest,
                                                    "code_sha256": b.code_sha256(), "decoding": decoding, "lang": lang}
+        import bench_decode  # the second column: the same items and prompt, penalty 1.0, English only
+        plain = {k: v for k, v in decoding.items() if k != "freetext_new_tokens"}
+        fixed[f"p1.0/{name}/report-en.json"] = {"benchmark": b.BENCHMARK, "manifest": manifest,
+                                                "code_sha256": b.code_sha256(),
+                                                "decoding": dict(plain, method=bench_decode.METHOD), "lang": "en"}
     for name, values in fixed.items():
         saved = reports.get(name)
         if not isinstance(saved, dict):
             continue
-        want = REPORT_FIELDS[name if name in REPORT_FIELDS else name[:2]]
+        want = REPORT_FIELDS[name if name in REPORT_FIELDS else name[:7] if name.startswith("p1.0/") else name[:2]]
         if set(saved) != want:
             problems.append(f"{run}/{name}: fields {sorted(set(saved) ^ want)} differ from the fields its "
                             "benchmark writes")
@@ -618,6 +649,11 @@ def _regenerate_problems(d, model, sp, n, seed, problems):
                                                        lambda p: bg.generate(model, sp, p, b2.FREETEXT_TOKENS))
         makers[f"v3/numeric-{lang}.replies.jsonl"] = (b3.tasks.load(lang), "prompt",
                                                       lambda p: bg.generate(model, sp, p, b3.NEW_TOKENS))
+    import bench_decode
+    makers["p1.0/v2/strict-en.replies.jsonl"] = (b2.tasks.load("en"), "prompt",
+                                                 lambda p: bench_decode.generate(model, sp, p, b2.STRICT_TOKENS))
+    makers["p1.0/v3/numeric-en.replies.jsonl"] = (b3.tasks.load("en"), "prompt",
+                                                  lambda p: bench_decode.generate(model, sp, p, b3.NEW_TOKENS))
     for rel, (items, field, make) in makers.items():
         rows, by_id, differ = _rows_by_id(d / rel), {x["id"]: x for x in items}, []
         for i in regeneration_sample(run, rel, expected_ids(rel), n, seed):
@@ -634,7 +670,8 @@ def _regenerate_problems(d, model, sp, n, seed, problems):
 
 
 RUN_FILES = ("files.sha256", "tokenizer.json", "v1.json", "v1/report.json", "v1/taught.json", "v2/report-en.json",
-             "v2/report-he.json", "v3/report-en.json", "v3/report-he.json", *LINES)
+             "v2/report-he.json", "v3/report-en.json", "v3/report-he.json", "p1.0/v2/report-en.json",
+             "p1.0/v3/report-en.json", *LINES)
 OUT_FILES = ("commit.txt", "code.sha256", "v1-null-check.json", "v2-null-check.json", "v3-null-check.json",
              "grading-en/key.json", "grading-en/sheet.csv", "grading-he/key.json", "grading-he/sheet.csv",
              "label-sample-en.csv", "label-sample-v3-en.csv")

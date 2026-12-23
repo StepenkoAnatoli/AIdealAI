@@ -73,6 +73,9 @@ def build(out, runs=rc.RUNS, params=rc.PARAMETERS, sp=None, tk=TK, ck=CK, ck_dir
             if rel.startswith("v1/"):
                 import generate
                 return generate.generate(model, sp, b1.PROMPT.format(q=prompt), 0)
+            if rel.startswith("p1.0/"):
+                import bench_decode
+                return bench_decode.generate(model, sp, b1.PROMPT.format(q=prompt), new_tokens)
             import bench_v2_generate
             return bench_v2_generate.generate(model, sp, b1.PROMPT.format(q=prompt), new_tokens)
         return (made_up or _reply(x, n, run)), "eos"
@@ -169,6 +172,33 @@ def build(out, runs=rc.RUNS, params=rc.PARAMETERS, sp=None, tk=TK, ck=CK, ck_dir
             _write(d / rel, rows)
             _dump(d / f"v3/report-{lang}.json", dict(meta3, lang=lang, numeric=b3.score_replies(items, replies),
                                                      prompts_over_context=sum(r["truncated"] for r in rows)))
+        # the second decoding column (bench_decode.py): English v2 strict and v3 at repetition penalty 1.0
+        import bench_decode
+        (d / "p1.0/v2").mkdir(parents=True)
+        (d / "p1.0/v3").mkdir(parents=True)
+        for b, name, prefix, keep in ((b2, "v2", "strict", ("family", "split")),
+                                      (b3, "v3", "numeric", ("pair", "family", "variant", "role"))):
+            rel = f"p1.0/{name}/{prefix}-en.replies.jsonl"
+            items, rows, replies = b.tasks.load("en"), [], {}
+            for n, x in enumerate(items):
+                reply, stop = answer(rel, x, n, run, x["prompt"], 80, f"plain {n} of {run}")
+                tokens = count(x["prompt"], 40)
+                ok, category, reason = b.safe_score(x, reply)
+                replies[x["id"]] = reply
+                rows.append({"id": x["id"], **{k: x[k] for k in keep}, "stop": stop, "prompt_tokens": tokens,
+                             "truncated": tokens > 256, "passed": ok, "category": category, "reason": reason,
+                             "reply": reply})
+            _write(d / rel, rows)
+            meta = {"benchmark": b.BENCHMARK, "manifest": b.check_manifest(), "code_sha256": b.code_sha256(),
+                    "checkpoint": ckpt, "lang": "en"}
+            over = sum(r["truncated"] for r in rows)
+            if name == "v2":
+                report = dict(meta, decoding={"method": bench_decode.METHOD, "prompt": b.PROMPT, "strict_new_tokens": 80},
+                              strict=b.score_replies(items, replies), strict_prompts_over_context=over)
+            else:
+                report = dict(meta, decoding={"method": bench_decode.METHOD, "prompt": b.PROMPT, "new_tokens": 80},
+                              numeric=b.score_replies(items, replies), prompts_over_context=over)
+            _dump(d / f"p1.0/{name}/report-en.json", report)
     import bench_v2_labels
     import bench_v3_labels
     last = out / runs[-1]
@@ -222,6 +252,25 @@ class RescoreCheckTests(unittest.TestCase):
         key = json.loads(path.read_text(encoding="utf-8"))
         fn(key)
         path.write_text(json.dumps(key, indent=2), encoding="utf-8")
+
+    def test_the_second_decoding_column_is_part_of_the_results(self):
+        # v9 approval, 23 December 2026: a second decoding (penalty 1.0) beside the frozen one, for English v2
+        # strict and v3, declared before any checkpoint is scored. A folder without it is not a full re-scoring.
+        shutil.rmtree(self.out / "v8-a" / "p1.0")
+        problems = rc.check(self.out)
+        for rel in ("p1.0/v2/strict-en.replies.jsonl", "p1.0/v2/report-en.json",
+                    "p1.0/v3/numeric-en.replies.jsonl", "p1.0/v3/report-en.json"):
+            self.assertTrue(any(f"v8-a/{rel}" in p for p in problems), (rel, problems))
+
+    def test_the_second_column_must_say_penalty_1_0(self):
+        import bench_decode
+        self.edit_json("v8-b/p1.0/v3/report-en.json", ["decoding", "method"], "greedy, repetition penalty 1.2")
+        self.assertTrue(any("v8-b/p1.0/v3/report-en.json" in p and "decoding" in p for p in rc.check(self.out)))
+        self.assertIn("1.0", bench_decode.METHOD)
+
+    def test_second_column_replies_are_scored_again(self):
+        self.edit_replies("v7-c-sft/p1.0/v3/numeric-en.replies.jsonl", set_={"passed": True})
+        self.assertTrue(any("v7-c-sft/p1.0/v3/numeric-en.replies.jsonl" in p for p in rc.check(self.out)))
 
     def group_sheet(self, lang):
         """Fable's input: the sheet's rows grouped by run, r001 onward, and the key renumbered to match."""
@@ -900,6 +949,33 @@ class RegenerationTests(unittest.TestCase):
                           (bench_v3_tasks.load, "v3/numeric-en.replies.jsonl")):
             items = {x["id"]: x for x in load("en")}
             self.assertTrue(all(items[r["id"]]["prompt"] != items[r["id"]].get("q") for r in self.sampled(rel)))
+
+    def test_the_second_column_decodes_like_the_frozen_one_without_the_penalty(self):
+        import bench_decode
+        import bench_v2_generate
+        import benchmark_v3 as b3
+        prompts = [b3.PROMPT.format(q=x["prompt"]) for x in b3.tasks.load("en")[:6]]
+        for prompt in prompts:  # at 1.2 it is the frozen generator, token for token
+            self.assertEqual(bench_decode.generate(self.model, self.sp, prompt, 40, penalty=1.2),
+                             bench_v2_generate.generate(self.model, self.sp, prompt, 40))
+        for prompt in prompts:  # at 1.0, plain greedy: the argmax of the logits at each step, nothing else
+            ids, out, end = self.sp.encode(prompt), [], self.sp.piece_to_id("<|end|>")
+            with torch.no_grad():
+                for _ in range(40):
+                    nxt = int(torch.argmax(self.model(torch.tensor([ids[-self.model.ctx:]]))[0, -1]))
+                    if nxt == end:
+                        break
+                    ids.append(nxt)
+                    out.append(nxt)
+            self.assertEqual(bench_decode.generate(self.model, self.sp, prompt, 40)[0], self.sp.decode(out).strip())
+
+    def test_bench_decode_writes_what_the_checker_accepts(self):
+        # The real writer, not the fixture: bench_decode.py run on the checkpoint replaces the folder's
+        # second column, and the checker (re-scoring, report fields and a regenerated sample) passes it.
+        import bench_decode
+        shutil.rmtree(self.out / "v8-b" / "p1.0")
+        bench_decode.run_checkpoint(self.ck / "v8-b", self.out / "v8-b" / "p1.0")
+        self.assertEqual(self.check(), [])
 
     def test_a_changed_stop_reason_is_caught(self):
         rel = "v2/strict-he.replies.jsonl"
