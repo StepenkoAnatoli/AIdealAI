@@ -269,28 +269,63 @@ function cacheName(url) {
   return name;
 }
 
+// A redirect may go from http to https or stay on https, never from https to anything else.
+function redirectAllowed(from, to) {
+  const a = new URL(from).protocol, b = new URL(to).protocol;
+  return a === 'https:' ? b === 'https:' : (b === 'http:' || b === 'https:');
+}
+
 // Downloads to dest + '.part' and resolves with its size and hash; the caller checks them and renames.
-function download(url, dest, hops = 0, timeoutMs = 60000) {
+// Checked while it arrives: never more than maxBytes, no more than timeoutMs without data, the whole transfer
+// within deadline, and the full length the server announced. On any failure the .part file is removed.
+function download(url, dest, o = {}) {
+  const { hops = 0, timeoutMs = 60000, maxBytes = Infinity, deadline = Date.now() + 15 * 60000 } = o;
+  const tmp = `${dest}.part`;
   return new Promise((resolve, reject) => {
+    let done = false, out = null, timer = null;
+    const finish = () => { done = true; clearTimeout(timer); };
+    const fail = (e) => {
+      if (done) return;
+      finish();
+      if (out) out.destroy();
+      fs.rmSync(tmp, { force: true });
+      reject(e.message.includes(url) ? e : new Error(`${url}: ${e.message}`));
+    };
     const mod = url.startsWith('http://') ? require('http') : require('https');
     const req = mod.get(url, { headers: { 'user-agent': 'AIdealAI-knowledge-fetch/1' } }, (res) => {
       if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && hops < 5) {
         res.resume();
-        return resolve(download(new URL(res.headers.location, url).toString(), dest, hops + 1, timeoutMs));
+        const next = new URL(res.headers.location, url).toString();
+        if (!redirectAllowed(url, next)) return fail(new Error(`redirect to ${next} leaves https`));
+        finish();
+        return resolve(download(next, dest, { ...o, hops: hops + 1, deadline }));
       }
-      if (res.statusCode !== 200) { res.resume(); return reject(new Error(`${url}: HTTP ${res.statusCode}`)); }
+      if (res.statusCode !== 200) { res.resume(); return fail(new Error(`HTTP ${res.statusCode}`)); }
+      const length = Number(res.headers['content-length']);
+      if (Number.isFinite(length) && length > maxBytes) { res.resume(); return fail(new Error(`announces ${length} bytes, more than ${maxBytes}`)); }
       const hash = crypto.createHash('sha256');
       let bytes = 0;
-      const tmp = `${dest}.part`;
-      const out = fs.createWriteStream(tmp);
-      res.on('data', (c) => { hash.update(c); bytes += c.length; });
+      out = fs.createWriteStream(tmp);
+      res.on('data', (c) => {
+        hash.update(c); bytes += c.length;
+        if (bytes > maxBytes) abort(new Error(`sent more than ${maxBytes} bytes`));
+      });
       res.pipe(out);
-      out.on('finish', () => resolve({ bytes, sha256: hash.digest('hex'), tmp }));
-      res.on('error', reject);
-      out.on('error', reject);
+      out.on('finish', () => {
+        if (done) return;
+        if (!res.complete || (Number.isFinite(length) && bytes !== length)) return fail(new Error(`cut off after ${bytes} bytes`));
+        finish();
+        resolve({ bytes, sha256: hash.digest('hex'), tmp });
+      });
+      res.on('error', fail);
+      res.on('aborted', () => fail(new Error(`cut off after ${bytes} bytes`)));
+      out.on('error', fail);
     });
-    req.setTimeout(timeoutMs, () => req.destroy(new Error(`${url}: timed out after ${timeoutMs / 1000} s with no data`)));
-    req.on('error', reject);
+    // fail first, then close without an error, so nothing is left unhandled
+    const abort = (e) => { fail(e); req.destroy(); };
+    req.setTimeout(timeoutMs, () => abort(new Error(`timed out after ${timeoutMs / 1000} s with no data`)));
+    timer = setTimeout(() => abort(new Error(`took longer than the time allowed for the whole download`)), Math.max(0, deadline - Date.now()));
+    req.on('error', fail);
   });
 }
 
@@ -315,10 +350,19 @@ async function fetchAll(lib, opts = {}, log = console.log) {
       const dest = path.join(cache, s.id, name);
       const size = f.bytes || f.bytes_approx;
       if (opts.dryRun) { log(`would fetch ${s.id}: ${f.url} (${size ? `${(size / 1e6).toFixed(1)} MB` : 'size unknown'})`); continue; }
-      if (manifest[f.url] && fs.existsSync(dest)) { log(`have ${s.id}/${name}`); continue; }
+      if (manifest[f.url] && fs.existsSync(dest)) {
+        if (crypto.createHash('sha256').update(fs.readFileSync(dest)).digest('hex') === manifest[f.url].sha256) {
+          log(`have ${s.id}/${name}`); continue;
+        }
+        log(`${s.id}/${name} changed on disk since it was fetched; fetching it again`);
+      }
       fs.mkdirSync(path.dirname(dest), { recursive: true });
-      const got = await download(f.url, dest, 0, opts.timeoutMs || 60000);
+      // the exact size if the list gives one; otherwise at most twice the approximate size
+      const maxBytes = f.bytes || (f.bytes_approx ? 2 * f.bytes_approx : 4e9);
+      const got = await download(f.url, dest, { timeoutMs: opts.timeoutMs || 60000, maxBytes,
+        deadline: Date.now() + (opts.deadlineMs || 15 * 60000) });
       const wrong = f.bytes && got.bytes !== f.bytes ? `expected ${f.bytes} bytes, got ${got.bytes}`
+        : !f.bytes && f.bytes_approx && got.bytes < f.bytes_approx / 2 ? `${got.bytes} bytes is much smaller than the about ${f.bytes_approx} expected`
         : f.sha256 && got.sha256 !== f.sha256 ? 'sha256 mismatch' : '';
       if (wrong) { fs.rmSync(got.tmp, { force: true }); throw new Error(`${f.url}: ${wrong}`); }
       fs.renameSync(got.tmp, dest);
@@ -331,7 +375,7 @@ async function fetchAll(lib, opts = {}, log = console.log) {
   return { sources: todo.map((s) => s.id), manifest };
 }
 
-module.exports = { slug, load, frontMatter, sections, lessons, build, check, corpus, stats, plan, fetchAll };
+module.exports = { slug, load, frontMatter, sections, lessons, build, check, corpus, stats, plan, fetchAll, redirectAllowed };
 
 if (require.main === module) {
   const [cmd, ...args] = process.argv.slice(2);

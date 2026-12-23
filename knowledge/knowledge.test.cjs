@@ -150,3 +150,48 @@ test('a manifest write cut off half way leaves the old manifest readable', async
     server.close();
   }
 });
+
+test('downloads are checked as they arrive, and a cut-off or stale file is never kept', async () => {
+  // Fable's security review of 05cd184: a short body, an oversized body, a slow drip and a cut-off transfer were
+  // accepted or left a .part file behind, and a file changed on disk was never checked again
+  const server = http.createServer((req, res) => {
+    if (req.url === '/big.txt') { res.writeHead(200); res.end('x'.repeat(10000)); return; }
+    if (req.url === '/short.txt') { res.writeHead(200); res.end('only nineteen bytes'); return; }
+    if (req.url === '/drip.txt') {
+      res.writeHead(200); let n = 0;
+      const t = setInterval(() => { res.write('x'); if (++n === 30) { clearInterval(t); res.end(); } }, 100);
+      res.on('close', () => clearInterval(t)); return;
+    }
+    if (req.url === '/cut.txt') { res.writeHead(200, { 'content-length': 100 }); res.write('x'.repeat(50)); setTimeout(() => res.socket.destroy(), 50); return; }
+    res.writeHead(200); res.end('good');
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'knowledge-'));
+  const cacheDir = path.join(root, 'cache');
+  const lib = (name, size) => ({ root, sources: { sources: [{ id: 'pd', class: 'open', licence: 'PD', files: [{ url: `${base}/${name}`, ...size }] }] } });
+  const leftovers = () => (fs.existsSync(path.join(cacheDir, 'pd')) ? fs.readdirSync(path.join(cacheDir, 'pd')).filter((n) => n.endsWith('.part')) : []);
+  try {
+    await assert.rejects(k.fetchAll(lib('big.txt', { bytes_approx: 1000 }), { cacheDir }, () => {}), /big\.txt.*more than/);
+    await assert.rejects(k.fetchAll(lib('short.txt', { bytes_approx: 2400000 }), { cacheDir }, () => {}), /short\.txt.*smaller/);
+    await assert.rejects(k.fetchAll(lib('drip.txt', { bytes: 30 }), { cacheDir, deadlineMs: 1000 }, () => {}), /drip\.txt.*took longer/);
+    await assert.rejects(k.fetchAll(lib('cut.txt', { bytes: 100 }), { cacheDir }, () => {}), /cut\.txt/);
+    assert.deepEqual(leftovers(), []);
+    await k.fetchAll(lib('good.txt', { bytes: 4 }), { cacheDir }, () => {});
+    fs.writeFileSync(path.join(cacheDir, 'pd', 'good.txt'), 'BAD!');
+    const said = [];
+    await k.fetchAll(lib('good.txt', { bytes: 4 }), { cacheDir }, (m) => said.push(m));
+    assert.equal(fs.readFileSync(path.join(cacheDir, 'pd', 'good.txt'), 'utf8'), 'good');
+    assert.ok(said.some((m) => /changed on disk/.test(m)), said.join('\n'));
+  } finally {
+    server.closeAllConnections?.();
+    server.close();
+  }
+});
+
+test('a redirect may not leave https', () => {
+  assert.equal(k.redirectAllowed('https://a.org/x', 'http://a.org/x'), false);
+  assert.equal(k.redirectAllowed('https://a.org/x', 'https://b.org/y'), true);
+  assert.equal(k.redirectAllowed('http://127.0.0.1/x', 'http://127.0.0.1/y'), true);
+  assert.equal(k.redirectAllowed('https://a.org/x', 'file:///etc/passwd'), false);
+});

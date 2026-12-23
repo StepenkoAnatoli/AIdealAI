@@ -4,7 +4,7 @@
 
 ## Previous stable release 0.002
 
-[Download the Android app](https://github.com/StepenkoAnatoli/AIdealAI/raw/refs/heads/main/android/releases/AIdealAI-0.002.apk) · [Checksums](releases/SHA256SUMS) · [Test results](RESULTS.md)
+[Download the Android app](https://github.com/StepenkoAnatoli/Aidal/raw/refs/heads/main/android/releases/AIdealAI-0.002.apk) · [Checksums](releases/SHA256SUMS) · [Test results](RESULTS.md)
 
 ## On your phone
 
@@ -33,7 +33,7 @@
 | [Qwen3 4B Instruct 2507](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF) | 4,022,468,096 | 2.50 GB | Try first for policy questions on a phone with enough memory |
 | [Qwen3 8B](https://huggingface.co/Qwen/Qwen3-8B-GGUF) | 8,190,735,360 | 5.03 GB | Largest tested, may be slow or exceed phone memory |
 
-Sizes use decimal GB. The APK contains the engine. Models are separate Q4_K_M GGUF files. The app suggests 4B from 7 GB of reported physical RAM, 1.7B from 3.3 GB, and 0.6B below that. These are estimates. Android and other apps use RAM too. If the app closes while loading, reopen **Models** and choose a smaller file. Model loading happens only when you send a message or request a vote.
+Sizes use decimal GB. The APK contains the engine. Models are separate Q4_K_M GGUF files. The app suggests 0.6B on every phone and shows the phone's reported physical RAM. As a rough guide, 4B needs about 7 GB and 1.7B about 3.3 GB; these are estimates. Android and other apps use RAM too. If the app closes while loading, reopen **Models** and choose a smaller file. Model loading happens only when you send a message or request a vote.
 
 The app requests internet access for model downloads from Hugging Face and its file hosts. These services can see the download request, including your network address. The downloader checks the size and SHA-256 of the file, attempts to resume interrupted downloads and starts over if the server ignores a range request. Remove a model in **Models** to free storage. Model names, checksums and source URLs are listed in [Weights.java](src/Weights.java). The APK contains no model service key.
 

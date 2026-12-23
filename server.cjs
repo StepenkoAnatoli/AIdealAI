@@ -14,7 +14,7 @@ Use current data for numbers. Distinguish measured results from guesses. Never c
 
 // Ask the local model for one reply. Returns the trimmed text or throws an Error whose
 // message is safe to show the person.
-async function chat(messages,{endpoint,kind=api,name=model,timeout=180000}={}) {
+async function chat(messages,{endpoint,kind=api,name=model,timeout=180000,signal}={}) {
   endpoint=endpoint||process.env.AIDEAL_ENDPOINT||defaults[kind];
   const body = kind==='openai'
     ? {model:name,messages,stream:false,temperature:0.3,max_tokens:512}
@@ -22,7 +22,8 @@ async function chat(messages,{endpoint,kind=api,name=model,timeout=180000}={}) {
   let reply;
   try {
     reply=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(body),signal:AbortSignal.timeout(timeout)});
+      body:JSON.stringify(body),
+      signal:signal?AbortSignal.any([AbortSignal.timeout(timeout),signal]):AbortSignal.timeout(timeout)});
   } catch {reply=null;}
   const fail = kind==='openai'
     ? 'No model reply. Check that your OpenAI-compatible server is running at '+endpoint+' with model '+name
@@ -79,8 +80,11 @@ function createServer(endpoint,kind=api) {
       messages=[{role:'system',content:instruction+JSON.stringify(world)},
         ...history.map(({role,content})=>({role,content}))];
     } catch {return send(400,'Invalid conversation');}
+    // A browser that leaves cancels its model request, so abandoned chats stop using the machine.
+    const gone=new AbortController();
+    res.on('close',()=>{ if(!res.writableEnded) gone.abort(); });
     try {
-      send(200,await chat(messages,{endpoint,kind}));
+      send(200,await chat(messages,{endpoint,kind,signal:gone.signal}));
     } catch(error) {send(503,error.message);}
   });
 }
