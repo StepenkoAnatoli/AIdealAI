@@ -29,7 +29,7 @@ try {
         }`);
     execFileSync('java', ['-m', 'jdk.compiler/com.sun.tools.javac.Main', '-encoding', 'UTF-8', '-d', temp,
         javaFile, modelFile, join(__dirname, 'src','Questions.java')]);
-    const actual = execFileSync('java', ['-Dfile.encoding=UTF-8','-cp', temp,
+    const actual = execFileSync('java', ['-Dfile.encoding=UTF-8','-Dstdout.encoding=UTF-8','-cp', temp,
         'io.github.stepenkoanatoli.aidealai.Probe', ...inputs], {encoding:'utf8'}).trim().split(/\r?\n/);
     assert.equal(actual.length, inputs.length);
     inputs.forEach((q,i) => {

@@ -72,3 +72,40 @@ test('every subject has a school-to-doctorate path that covers exactly its level
     for (const s of stages) assert.ok(s.topics.length >= 4, `${key} ${s.stage}`);
   }
 });
+
+test('fetch refuses file names and source ids that leave the cache', async () => {
+  // Fable's engineering review: a percent-encoded ../ in the URL wrote outside the cache
+  const server = http.createServer((req, res) => { res.writeHead(200); res.end('x'); });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'knowledge-'));
+  const cacheDir = path.join(root, 'cache');
+  const lib = (id, url) => ({ sources: { sources: [{ id, class: 'open', licence: 'PD', files: [{ url, bytes: 1 }] }] }, root });
+  try {
+    await assert.rejects(k.fetchAll(lib('pd', `${base}/a/..%2F..%2Fescaped.txt`), { cacheDir }, () => {}), /unsafe file name/);
+    await assert.rejects(k.fetchAll(lib('../pd', `${base}/a.txt`), { cacheDir }, () => {}), /unsafe source id/);
+    assert.ok(!fs.existsSync(path.join(root, 'escaped.txt')) && !fs.existsSync(path.join(root, 'a.txt')));
+  } finally {
+    server.close();
+  }
+});
+
+test('a download of the wrong size leaves no file behind, and a stalled one times out', async () => {
+  const server = http.createServer((req, res) => {
+    if (req.url === '/stall') return;  // never answers
+    res.writeHead(200); res.end('short');
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'knowledge-'));
+  const cacheDir = path.join(root, 'cache');
+  const lib = (url, bytes) => ({ sources: { sources: [{ id: 'pd', class: 'open', licence: 'PD', files: [{ url, bytes }] }] }, root });
+  try {
+    await assert.rejects(k.fetchAll(lib(`${base}/f.txt`, 999), { cacheDir }, () => {}), /expected 999 bytes/);
+    assert.deepStrictEqual(fs.readdirSync(path.join(cacheDir, 'pd')), []);
+    await assert.rejects(k.fetchAll(lib(`${base}/stall`, 1), { cacheDir, timeoutMs: 300 }, () => {}), /timed out/);
+  } finally {
+    server.closeAllConnections?.();
+    server.close();
+  }
+});

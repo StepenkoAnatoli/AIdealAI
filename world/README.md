@@ -63,10 +63,10 @@ Revisions, smoothing, interpolated estimates and publication delays may make ret
 
 ## Reproduce locally
 
-From the repository root, use Python 3.10+ with NumPy 1.24+.
+From the repository root, use Python 3.10+. The saved reports were made with NumPy 2.3.5 and scikit-learn 1.8.0 ([REACH.md](REACH.md)); NumPy 1.24+ also runs everything, but then the exact refit test skips.
 
 ```sh
-python3 -m pip install "numpy>=1.24"
+python3 -m pip install numpy==2.3.5 scikit-learn==1.8.0   # the versions the saved reports used (REACH.md)
 python3 world/forecast.py --out world.html
 python3 -m unittest discover -s world -v
 python3 world/notebook.py

@@ -38,6 +38,30 @@ async function load(model, models, open) {
 }
 
 /** Sentence vectors: mean pooling and unit length, as sentence-transformers does for this model. */
+// The vector cache: an 8-byte header (vector width, vector count) and the vectors, written to a
+// temporary name and renamed, so an interrupted write cannot leave a short file that reads as valid.
+function readVectors(file, count) {
+  if (!fs.existsSync(file)) return null;
+  const buf = fs.readFileSync(file);
+  if (buf.length < 8) return null;
+  const d = buf.readUInt32LE(0), n = buf.readUInt32LE(4);
+  if (n !== count || d < 1 || buf.length !== 8 + 4 * d * n) return null;
+  const all = new Float32Array(new Uint8Array(buf.subarray(8)).buffer);
+  return Array.from({ length: n }, (_, i) => all.slice(i * d, (i + 1) * d));
+}
+
+function writeVectors(file, vectors) {
+  const d = vectors.length ? vectors[0].length : 0;
+  if (vectors.some((v) => v.length !== d)) throw new Error('vectors of different widths');
+  const head = Buffer.alloc(8);
+  head.writeUInt32LE(d, 0); head.writeUInt32LE(vectors.length, 4);
+  const flat = new Float32Array(d * vectors.length);
+  vectors.forEach((v, i) => flat.set(v, i * d));
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file + '.part', Buffer.concat([head, Buffer.from(flat.buffer)]));
+  fs.renameSync(file + '.part', file);
+}
+
 async function miniLM({ models, model = MINILM, batch = 32, cache = path.join(__dirname, 'build') } = {}) {
   const { pipeline } = await transformers(models);
   const extract = await load(model, models, () => pipeline('feature-extraction', model, { dtype: 'fp32' }));
@@ -55,17 +79,11 @@ async function miniLM({ models, model = MINILM, batch = 32, cache = path.join(__
     // Library vectors take a minute or two on a CPU, so they are kept in search/build/ by content hash.
     async embedDocs(texts) {
       const key = crypto.createHash('sha256').update(model).update(JSON.stringify(texts)).digest('hex').slice(0, 16);
-      const file = path.join(cache, `vectors-${key}.f32`);
-      if (fs.existsSync(file)) {
-        const all = new Float32Array(new Uint8Array(fs.readFileSync(file)).buffer);
-        const d = all.length / texts.length;
-        if (Number.isInteger(d)) return texts.map((_, i) => all.slice(i * d, (i + 1) * d));
-      }
+      const file = path.join(cache, `vectors-${key}.v2.f32`);  // v2: with a header; older files are not read
+      const cached = readVectors(file, texts.length);
+      if (cached) return cached;
       const vectors = await embed(texts);
-      fs.mkdirSync(cache, { recursive: true });
-      const flat = new Float32Array(vectors.reduce((n, v) => n + v.length, 0));
-      let o = 0; for (const v of vectors) { flat.set(v, o); o += v.length; }
-      fs.writeFileSync(file, Buffer.from(flat.buffer));
+      writeVectors(file, vectors);
       return vectors;
     },
     async embedQuery(text) { return (await embed([text]))[0]; },
@@ -89,4 +107,4 @@ async function bgeReranker({ models, model = RERANKER } = {}) {
   };
 }
 
-module.exports = { miniLM, bgeReranker, MINILM, RERANKER };
+module.exports = { miniLM, bgeReranker, MINILM, RERANKER, readVectors, writeVectors };

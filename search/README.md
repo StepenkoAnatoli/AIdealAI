@@ -32,13 +32,13 @@ The first run downloads about 90 MB (MiniLM) and 280 MB (reranker) from Hugging 
 
 ## Results
 
-80 questions in everyday words, in [questions.json](questions.json), each labelled with the lesson or lessons that answer it. They were written before any search ran, then each label was checked against the lesson text. Library: `knowledge-library` branch at f1cf3ff, 165 lessons, 1,782 passages.
+80 questions in everyday words, in [questions.json](questions.json), each labelled with the lesson or lessons that answer it. They were written before any search ran, then each label was checked against the lesson text. Library: the 188 lessons and 2,039 passages on `main` at 3e99a8f (`node search/eval.cjs`, re-run on 23 December 2026; the earlier figures were from 165 lessons at f1cf3ff).
 
 | Search | Right lesson first | In top 3 | Mean reciprocal rank | Fixed / broke vs keywords |
 | --- | ---: | ---: | ---: | ---: |
-| Keywords (BM25) | 58/80 | 75/80 | 0.823 | |
-| Vectors (LSA, no model) | 59/80 | 73/80 | 0.832 | +10 / -9 |
-| Hybrid (BM25 + LSA) | 60/80 | 74/80 | 0.842 | +7 / -5 |
+| Keywords (BM25) | 57/80 | 73/80 | 0.814 | |
+| Vectors (LSA, no model) | 59/80 | 72/80 | 0.828 | +11 / -9 |
+| Hybrid (BM25 + LSA) | 59/80 | 73/80 | 0.836 | +7 / -5 |
 | Vectors (MiniLM) | not run yet | | | |
 | Hybrid (BM25 + MiniLM) | not run yet | | | |
 | Hybrid + reranker (bge) | not run yet | | | |
@@ -46,7 +46,7 @@ The first run downloads about 90 MB (MiniLM) and 280 MB (reranker) from Hugging 
 What this shows and doesn't:
 
 - Hybrid is first or equal first, but by two questions out of 80. It fixes 7 questions that keywords get wrong and breaks 5. That is too small a gap to call it better on this set.
-- The right lesson is in the top 3 for 74 of 80 questions, so passing the top two or three passages to the model already covers most questions.
+- The right lesson is in the top 3 for 73 of 80 questions (keywords or hybrid), so passing the top two or three passages to the model already covers most questions.
 - Most misses put the right lesson second. The bad ones trip on a single word: "why do we forget things we just **read**" finds the reads and writes of Distributed systems. Fusion can also go wrong: for "how do planes stay up in the air?" vectors put Fluids first, keywords put Optics first (light in a "plane"), and Plumbing, second and third in the two lists, wins the merge. Models that read whole sentences, like MiniLM and the reranker, usually fix this kind of miss; the neural rows will show whether they do here.
 - The neural rows are empty because Hugging Face downloads are blocked where this was built. The code path was run end to end with tiny random stand-in models, so the plumbing works, but the real models have not been scored.
 - The guide this follows reported 12 of 20 right-first for vectors and 16 of 20 for hybrid plus reranker on its own data. Those numbers are not from this library.

@@ -8,7 +8,7 @@
 
 ## On your phone
 
-1. Open the APK on an ARM64, ARMv7 or x86-64 device with Android 8 or newer. Tap **Install**. See [Android’s installation guide](https://support.google.com/android/answer/9457058) if prompted about the source.
+1. Open the APK on an ARM64, ARMv7 or x86-64 device with Android 8 or newer. That is the 0.008 APK, which you build from source (`android/build.sh`); the published 0.002 APK runs on ARM64 only (below). Tap **Install**. See [Android’s installation guide](https://support.google.com/android/answer/9457058) if prompted about the source.
 2. This preview installs separately and starts with empty storage. Keep earlier separate installations to retain their data. Use Wi-Fi and choose **Qwen3 0.6B** for both trained adapters. Tap **Download** for the suggested model or choose **Models** to change it. Keep the app open. The first download is large. You only need one model.
 3. Try **Chat** with a question of your own. A useful starting point is “If people are born with very different resources, what can society change without taking away their freedom?”
 4. Edit **Ideals** and save. That starts a fresh conversation. Open **World**. Tap **Compare five years** without a download. With Qwen3 0.6B on a connected world, tap **Interpret my goal** and review the goal. Other models offer **Let AI choose**. You can also tap **Choose a policy myself** with or without a model.

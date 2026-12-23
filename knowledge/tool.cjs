@@ -147,6 +147,7 @@ function check(lib) {
   const seen = new Set();
   for (const s of lib.sources.sources) {
     if (seen.has(s.id)) err(`sources.json: duplicate id ${s.id}`);
+    if (!SAFE_ID.test(s.id || '')) err(`sources.json: ${s.id} is not a safe id (lowercase letters, digits, . _ -)`);
     seen.add(s.id);
     for (const k of ['id', 'name', 'home', 'licence', 'class', 'kind', 'checked_at']) if (!s[k]) err(`sources.json: ${s.id} lacks ${k}`);
     if (!classes.includes(s.class)) err(`sources.json: ${s.id} has unknown class ${s.class}`);
@@ -256,13 +257,26 @@ function plan(lib, opts = {}) {
     && (!opts.source || opts.source === s.id));
 }
 
-function download(url, dest, hops = 0) {
+const SAFE_ID = /^[a-z0-9][a-z0-9._-]*$/;
+
+// The cache file name for a URL: its last path segment, decoded. Refused if it could leave the
+// source's folder (a percent-encoded ../, a slash or backslash, or a leading dot).
+function cacheName(url) {
+  const name = decodeURIComponent(new URL(url).pathname.split('/').pop()) || 'file';
+  if (/[\\/]/.test(name) || name.startsWith('.') || name !== path.basename(name)) {
+    throw new Error(`${url}: unsafe file name ${JSON.stringify(name)}`);
+  }
+  return name;
+}
+
+// Downloads to dest + '.part' and resolves with its size and hash; the caller checks them and renames.
+function download(url, dest, hops = 0, timeoutMs = 60000) {
   return new Promise((resolve, reject) => {
     const mod = url.startsWith('http://') ? require('http') : require('https');
-    mod.get(url, { headers: { 'user-agent': 'AIdealAI-knowledge-fetch/1' } }, (res) => {
+    const req = mod.get(url, { headers: { 'user-agent': 'AIdealAI-knowledge-fetch/1' } }, (res) => {
       if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && hops < 5) {
         res.resume();
-        return resolve(download(new URL(res.headers.location, url).toString(), dest, hops + 1));
+        return resolve(download(new URL(res.headers.location, url).toString(), dest, hops + 1, timeoutMs));
       }
       if (res.statusCode !== 200) { res.resume(); return reject(new Error(`${url}: HTTP ${res.statusCode}`)); }
       const hash = crypto.createHash('sha256');
@@ -271,10 +285,12 @@ function download(url, dest, hops = 0) {
       const out = fs.createWriteStream(tmp);
       res.on('data', (c) => { hash.update(c); bytes += c.length; });
       res.pipe(out);
-      out.on('finish', () => { fs.renameSync(tmp, dest); resolve({ bytes, sha256: hash.digest('hex') }); });
+      out.on('finish', () => resolve({ bytes, sha256: hash.digest('hex'), tmp }));
       res.on('error', reject);
       out.on('error', reject);
-    }).on('error', reject);
+    });
+    req.setTimeout(timeoutMs, () => req.destroy(new Error(`${url}: timed out after ${timeoutMs / 1000} s with no data`)));
+    req.on('error', reject);
   });
 }
 
@@ -285,15 +301,18 @@ async function fetchAll(lib, opts = {}, log = console.log) {
   const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : {};
   for (const s of todo) {
     for (const f of s.files) {
-      const name = decodeURIComponent(new URL(f.url).pathname.split('/').pop()) || 'file';
+      if (!SAFE_ID.test(s.id || '')) throw new Error(`${s.id}: unsafe source id`);
+      const name = cacheName(f.url);
       const dest = path.join(cache, s.id, name);
       const size = f.bytes || f.bytes_approx;
       if (opts.dryRun) { log(`would fetch ${s.id}: ${f.url} (${size ? `${(size / 1e6).toFixed(1)} MB` : 'size unknown'})`); continue; }
       if (manifest[f.url] && fs.existsSync(dest)) { log(`have ${s.id}/${name}`); continue; }
       fs.mkdirSync(path.dirname(dest), { recursive: true });
-      const got = await download(f.url, dest);
-      if (f.bytes && got.bytes !== f.bytes) throw new Error(`${f.url}: expected ${f.bytes} bytes, got ${got.bytes}`);
-      if (f.sha256 && got.sha256 !== f.sha256) throw new Error(`${f.url}: sha256 mismatch`);
+      const got = await download(f.url, dest, 0, opts.timeoutMs || 60000);
+      const wrong = f.bytes && got.bytes !== f.bytes ? `expected ${f.bytes} bytes, got ${got.bytes}`
+        : f.sha256 && got.sha256 !== f.sha256 ? 'sha256 mismatch' : '';
+      if (wrong) { fs.rmSync(got.tmp, { force: true }); throw new Error(`${f.url}: ${wrong}`); }
+      fs.renameSync(got.tmp, dest);
       manifest[f.url] = { source: s.id, licence: s.licence, file: path.relative(cache, dest), bytes: got.bytes, sha256: got.sha256, fetched: new Date().toISOString() };
       fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 1));
       log(`fetched ${s.id}/${name} ${got.bytes} bytes sha256 ${got.sha256}`);

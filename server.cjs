@@ -61,7 +61,9 @@ function createServer(endpoint,kind=api) {
     if(req.method==='POST' && req.url.split('?')[0]==='/transcribe')
       return require('./speech/whisper.cjs').handle(req,send,res);
     if(req.method!=='POST'||req.url!=='/chat') return send(404,'Unknown route');
-    if(req.headers['content-type']!=='application/json') return send(415,'Expected JSON');
+    // "application/json", with or without parameters such as "; charset=utf-8"
+    if((req.headers['content-type']||'').split(';')[0].trim().toLowerCase()!=='application/json')
+      return send(415,'Expected JSON');
     let messages;
     try {
       let body='';
@@ -83,6 +85,10 @@ function createServer(endpoint,kind=api) {
   });
 }
 module.exports={createServer,chat,instruction};
-if(require.main===module) createServer().listen(8787,'127.0.0.1',()=>{
+if(require.main===module) createServer().on('error',error=>{
+  if(error.code!=='EADDRINUSE') throw error;
+  console.error('Port 8787 is already in use: stop the other AIdealAI server (or the program using that port), then start again.');
+  process.exit(1);
+}).listen(8787,'127.0.0.1',()=>{
   console.log('AIdealAI · '+model+' via '+api+' · http://127.0.0.1:8787');
 });

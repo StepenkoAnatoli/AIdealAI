@@ -10,6 +10,8 @@ AIdealAI is a local conversational AI for exploring that question. Talk about an
 
 ## Try the 0.008 preview
 
+The 0.008 preview is built from source ([android/UPDATE8.md](android/UPDATE8.md)) and has not yet been installed on a phone; the APK linked above is 0.002, which lacks these features.
+
 - Open **Evidence lab** on the welcome screen or in the library. Switch to Hebrew with **עברית**. Compare two years, check missing observations, explore prices and try twelve bilingual case exercises. In library search or ordinary chat try **poverty in Israel**, **עוני בישראל** or **from 20% to 25%**.
 - In **World → Generations**, select **Compare 1, 10 and 50 years**. Compare each policy with and without trade, drought and budget stress. The current world stays unchanged.
 - Under **Models**, use Qwen3 0.6B and tap **Version** to try the new adapter. The earlier version remains selected by default because the [evaluation was mixed](android/UPDATE8.md). Keep your old installation if you need its data.

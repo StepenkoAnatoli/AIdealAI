@@ -45,5 +45,32 @@ test('Chat sends paired results, remembers follow-ups and resets on world change
   assert.equal(fields.send.disabled,false);
 });
 
+test('Chat accepts JSON with a charset, and a busy port gives one line of advice',async t=>{
+  // Fable's engineering review: "application/json; charset=utf-8" got 415, and a busy port a stack trace
+  const mock=http.createServer((req,res)=>res.end(JSON.stringify({message:{content:'ok'}})));
+  await new Promise(resolve=>mock.listen(0,'127.0.0.1',resolve));
+  t.after(()=>mock.close());
+  const server=createServer('http://127.0.0.1:'+mock.address().port+'/api/chat');
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>server.close());
+  const url='http://127.0.0.1:'+server.address().port;
+  const body=JSON.stringify({world:{seed:1},history:[{role:'user',content:'Hello'}]});
+  for(const type of ['application/json','application/json; charset=utf-8','Application/JSON;charset=UTF-8']){
+    const r=await fetch(url+'/chat',{method:'POST',headers:{'content-type':type},body});
+    assert.equal(r.status,200,type);
+  }
+  assert.equal((await fetch(url+'/chat',{method:'POST',headers:{'content-type':'text/plain'},body})).status,415);
+  const busy=http.createServer();  // hold 8787, the port server.cjs uses (if something already holds it, that does too)
+  await new Promise(resolve=>{busy.once('error',resolve); busy.listen(8787,'127.0.0.1',resolve);});
+  t.after(()=>busy.close());
+  const {execFileSync}=require('node:child_process');
+  let out='';
+  try {
+    execFileSync(process.execPath,['server.cjs'],{cwd:__dirname,encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:10000});
+  } catch(e) {out=(e.stdout||'')+(e.stderr||''); assert.equal(e.status,1);}
+  assert.match(out,/already in use/);
+  assert.doesNotMatch(out,/at Server\.setupListenHandle|node:net/);
+});
+
 // Voice input through a local whisper.cpp server.
 require('./speech/speech.test.cjs');
