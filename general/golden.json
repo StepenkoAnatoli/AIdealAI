@@ -1,0 +1,1064 @@
+{
+ "about": "Golden set for general/ grounding bake-off. Covered questions label acceptable lessons (id without field code); lessons:[] are known library gaps where grounding should abstain. Hebrew questions test cross-lingual retrieval into the English library.",
+ "questions": [
+  {
+   "q": "Why does a figure skater spin faster when they pull their arms in?",
+   "lang": "en",
+   "lessons": [
+    "classical-mechanics/01-rotation-and-oscillations",
+    "physics/03-energy-and-momentum"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do historians decide whether an old document can be trusted?",
+   "lang": "en",
+   "lessons": [
+    "history/01-historical-method"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "When did people start farming instead of hunting and gathering?",
+   "lang": "en",
+   "lessons": [
+    "history/02-prehistory"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What caused the fall of the Western Roman Empire?",
+   "lang": "en",
+   "lessons": [
+    "history/04-classical-empires",
+    "history/05-world-500-1500"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why did the Cold War end?",
+   "lang": "en",
+   "lessons": [
+    "history/08-contemporary-1945-today"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Is it ever right to tell a lie?",
+   "lang": "en",
+   "lessons": [
+    "ethics/02-honesty"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What is the difference between utilitarianism and Kant's ethics?",
+   "lang": "en",
+   "lessons": [
+    "ethics/01-what-ethics-is"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Are moral facts real or just opinions?",
+   "lang": "en",
+   "lessons": [
+    "ethics/06-metaethics"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Should doctors be allowed to help a patient end their life?",
+   "lang": "en",
+   "lessons": [
+    "bioethics/01-bioethics"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How can an AI system be unfair to some groups of people?",
+   "lang": "en",
+   "lessons": [
+    "ethics-of-technology-and-ai/02-privacy-data-and-fairness",
+    "artificial-intelligence/05-ai-safety-and-ethics"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do researchers try to make a powerful AI do what humans actually want?",
+   "lang": "en",
+   "lessons": [
+    "ethics-of-technology-and-ai/03-ai-alignment-research",
+    "artificial-intelligence/05-ai-safety-and-ethics"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why do people laugh when something is unexpected?",
+   "lang": "en",
+   "lessons": [
+    "humour-and-comedy/01-how-humour-works",
+    "humour-and-comedy/06-psychology-and-neuroscience-of-humour"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Tell me a joke for a seven year old",
+   "lang": "en",
+   "lessons": [
+    "humour-and-comedy/08-humour-for-children",
+    "humour-and-comedy/04-jokes-collection",
+    "humour-and-comedy/09-more-jokes-and-comic-writing"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What is a pun and how does wordplay work?",
+   "lang": "en",
+   "lessons": [
+    "humour-and-comedy/02-kinds-of-jokes",
+    "humour-and-comedy/05-linguistics-of-humour"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why do prices go up when lots of people want something?",
+   "lang": "en",
+   "lessons": [
+    "economics/02-microeconomics"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What sends an economy into recession and how do central banks respond?",
+   "lang": "en",
+   "lessons": [
+    "economics/03-macroeconomics",
+    "economics/04-money-banking-and-finance"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do banks create money when they lend?",
+   "lang": "en",
+   "lessons": [
+    "economics/04-money-banking-and-finance"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why do countries trade with each other even if one is better at making everything?",
+   "lang": "en",
+   "lessons": [
+    "economics/05-international-trade-and-development"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How is poverty measured around the world?",
+   "lang": "en",
+   "lessons": [
+    "economics/07-economic-data-and-measurement",
+    "economics/05-international-trade-and-development"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What did Adam Smith and Keynes each argue?",
+   "lang": "en",
+   "lessons": [
+    "economics/06-history-of-economic-thought"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How can I help a friend who seems really anxious and sad?",
+   "lang": "en",
+   "lessons": [
+    "clinical-psychology/01-mental-health",
+    "positive-psychology/01-wellbeing"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why do we forget things we just read?",
+   "lang": "en",
+   "lessons": [
+    "cognitive-psychology/01-memory-attention-and-thinking"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why do people go along with the crowd even when the crowd is wrong?",
+   "lang": "en",
+   "lessons": [
+    "social-psychology/01-people-in-groups"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What are the Big Five personality traits?",
+   "lang": "en",
+   "lessons": [
+    "personality/01-personality",
+    "personality/02-personality-science"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Did the Stanford prison experiment really show that people become cruel?",
+   "lang": "en",
+   "lessons": [
+    "social-psychology/01-people-in-groups",
+    "research-methods-in-psychology/01-how-psychology-knows"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do babies learn to talk?",
+   "lang": "en",
+   "lessons": [
+    "developmental-psychology/02-language-and-social-understanding",
+    "developmental-psychology/01-lifespan-development"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Does therapy actually work, and which kinds?",
+   "lang": "en",
+   "lessons": [
+    "clinical-psychology/03-psychotherapy-research"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What does an fMRI scan measure?",
+   "lang": "en",
+   "lessons": [
+    "neuroscience-and-behaviour/02-cognitive-neuroscience-methods"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What happens inside a cell when it divides?",
+   "lang": "en",
+   "lessons": [
+    "biology/01-cells"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How does natural selection produce new species?",
+   "lang": "en",
+   "lessons": [
+    "biology/02-genetics-and-evolution"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why does the heart pump blood around the body?",
+   "lang": "en",
+   "lessons": [
+    "biology/03-how-living-things-work"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why is the periodic table arranged in rows and columns?",
+   "lang": "en",
+   "lessons": [
+    "chemistry/01-atoms-and-the-periodic-table"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What is pH and why is lemon juice sour?",
+   "lang": "en",
+   "lessons": [
+    "chemistry/03-acids-bases-and-solutions"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why does salt dissolve in water but oil doesn't?",
+   "lang": "en",
+   "lessons": [
+    "chemistry/02-bonding-and-reactions",
+    "chemistry/03-acids-bases-and-solutions"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "If I drop a heavy ball and a light ball, which hits the ground first?",
+   "lang": "en",
+   "lessons": [
+    "physics/02-motion-and-forces"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why does time slow down for someone moving close to the speed of light?",
+   "lang": "en",
+   "lessons": [
+    "relativity/01-special-relativity"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What is a black hole?",
+   "lang": "en",
+   "lessons": [
+    "relativity/02-general-relativity",
+    "astrophysics/01-stars",
+    "astronomy/01-the-universe"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do we know the universe is expanding?",
+   "lang": "en",
+   "lessons": [
+    "cosmology/01-cosmology",
+    "astronomy/01-the-universe"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How can the Sun keep shining for billions of years?",
+   "lang": "en",
+   "lessons": [
+    "astrophysics/01-stars",
+    "nuclear-and-particle-physics/01-nuclei-and-particles",
+    "plasma-physics/01-plasmas-and-fusion-energy"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What does Schrodinger's cat say about quantum physics?",
+   "lang": "en",
+   "lessons": [
+    "quantum-mechanics/01-foundations",
+    "quantum-mechanics/02-atoms-spin-and-entanglement",
+    "physics/07-modern-physics"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How does an X-ray or MRI machine take pictures inside the body?",
+   "lang": "en",
+   "lessons": [
+    "medical-physics/01-physics-in-medicine"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why does a rainbow appear after rain?",
+   "lang": "en",
+   "lessons": [
+    "physics/04-waves-sound-and-light",
+    "optics/01-optics"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do planes stay up in the air?",
+   "lang": "en",
+   "lessons": [
+    "fluid-dynamics/01-fluids"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do you add fractions with different bottom numbers?",
+   "lang": "en",
+   "lessons": [
+    "arithmetic-and-algebra/02-fractions-ratios-and-percentages"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do I solve for x in 3x + 5 = 20?",
+   "lang": "en",
+   "lessons": [
+    "arithmetic-and-algebra/03-algebra-and-equations"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do I find the height of a tree from the length of its shadow?",
+   "lang": "en",
+   "lessons": [
+    "geometry/02-trigonometry",
+    "geometry/01-geometry"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What does a derivative tell you about a curve?",
+   "lang": "en",
+   "lessons": [
+    "calculus/01-limits-and-derivatives"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do I find the area under a curve?",
+   "lang": "en",
+   "lessons": [
+    "calculus/02-integrals"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Does 1 + 1/2 + 1/4 + 1/8 and so on ever add up to a finite number?",
+   "lang": "en",
+   "lessons": [
+    "calculus/03-sequences-and-series"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What are eigenvalues used for?",
+   "lang": "en",
+   "lessons": [
+    "linear-algebra/03-eigenvalues-and-svd"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do you prove there are infinitely many primes?",
+   "lang": "en",
+   "lessons": [
+    "number-theory/01-number-theory",
+    "proof-and-discrete-maths/01-logic-and-proof",
+    "arithmetic-and-algebra/01-numbers-and-arithmetic"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Are some infinities bigger than others?",
+   "lang": "en",
+   "lessons": [
+    "set-theory-and-logic/01-sets-and-infinity"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why is a coffee mug the same as a doughnut to a mathematician?",
+   "lang": "en",
+   "lessons": [
+    "topology/01-topology"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How many different ways can I arrange 5 books on a shelf?",
+   "lang": "en",
+   "lessons": [
+    "combinatorics/01-counting"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do I find the shortest route between cities on a map?",
+   "lang": "en",
+   "lessons": [
+    "algorithms/02-searching-and-sorting",
+    "graph-theory/01-graphs"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why does the average of lots of dice rolls get close to 3.5?",
+   "lang": "en",
+   "lessons": [
+    "probability-theory/01-random-variables-and-limits",
+    "statistics/01-probability"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What does a p-value mean?",
+   "lang": "en",
+   "lessons": [
+    "statistics/02-statistics-and-data",
+    "research-methods-in-psychology/02-advanced-statistics",
+    "research-methods-in-psychology/01-how-psychology-knows"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How does RSA encryption keep messages secret?",
+   "lang": "en",
+   "lessons": [
+    "cryptography-maths/01-maths-of-cryptography",
+    "cryptography/01-cryptography"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do I get all customers from London out of a database table?",
+   "lang": "en",
+   "lessons": [
+    "sql/01-sql-queries"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do I see which files are in a folder from the terminal?",
+   "lang": "en",
+   "lessons": [
+    "system-administration/01-the-linux-command-line"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What happens when I type a website address into my browser?",
+   "lang": "en",
+   "lessons": [
+    "network-protocols/01-how-the-internet-works",
+    "web-development/03-http-apis-and-servers"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What is the difference between a list and a dictionary in Python?",
+   "lang": "en",
+   "lessons": [
+    "programming/03-functions-and-data-structures"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What are classes and objects?",
+   "lang": "en",
+   "lessons": [
+    "programming/05-object-oriented-programming"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why does my C program crash with a segmentation fault?",
+   "lang": "en",
+   "lessons": [
+    "programming/07-c-and-memory",
+    "operating-systems/01-processes-memory-and-files"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Which sorting method is fastest?",
+   "lang": "en",
+   "lessons": [
+    "algorithms/02-searching-and-sorting",
+    "algorithms/01-algorithms-and-complexity"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Is there any problem a computer can never solve?",
+   "lang": "en",
+   "lessons": [
+    "computer-science-theory/01-automata-and-computability"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What does P versus NP mean?",
+   "lang": "en",
+   "lessons": [
+    "computer-science-theory/02-complexity-and-p-vs-np"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How does a chatbot predict the next word?",
+   "lang": "en",
+   "lessons": [
+    "artificial-intelligence/04-language-models-and-transformers"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How does a neural network learn from its mistakes?",
+   "lang": "en",
+   "lessons": [
+    "artificial-intelligence/03-neural-networks-and-deep-learning",
+    "artificial-intelligence/02-machine-learning-basics"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do I make a button change colour when someone clicks it on a web page?",
+   "lang": "en",
+   "lessons": [
+    "web-development/02-javascript-in-the-browser",
+    "web-development/01-html-and-css"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What happens when two threads change the same variable at the same time?",
+   "lang": "en",
+   "lessons": [
+    "operating-systems/02-concurrency"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do I write tests so old bugs don't come back?",
+   "lang": "en",
+   "lessons": [
+    "software-engineering/02-testing-and-quality"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How is a quantum computer different from a normal one?",
+   "lang": "en",
+   "lessons": [
+    "quantum-computing/01-quantum-computing"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do I make an LED blink with a microcontroller?",
+   "lang": "en",
+   "lessons": [
+    "embedded-systems/01-embedded-and-microcontrollers"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why do I need an earth wire, and what does a circuit breaker do?",
+   "lang": "en",
+   "lessons": [
+    "electrician/01-electrical-safety-and-circuits"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why does concrete need steel bars inside it?",
+   "lang": "en",
+   "lessons": [
+    "building-trades/03-concrete-and-masonry",
+    "civil-engineering/01-structures-and-loads"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "Why is there a U-bend under a sink?",
+   "lang": "en",
+   "lessons": [
+    "building-trades/04-plumbing-and-water"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What safety gear should you wear on a building site?",
+   "lang": "en",
+   "lessons": [
+    "building-trades/05-site-safety"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "What's the best way to protect my accounts from hackers?",
+   "lang": "en",
+   "lessons": [
+    "cybersecurity/01-security-fundamentals"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do I design tables so the same data isn't stored twice?",
+   "lang": "en",
+   "lessons": [
+    "database-design/01-database-design"
+   ],
+   "source": "search/questions.json"
+  },
+  {
+   "q": "How do planes stay up in the air?",
+   "lang": "en",
+   "lessons": [
+    "fluid-dynamics/01-fluids"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "How does photosynthesis work?",
+   "lang": "en",
+   "lessons": [
+    "biology/01-cells",
+    "biology/03-how-living-things-work"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "Explain recursion in programming",
+   "lang": "en",
+   "lessons": [
+    "programming/06-functional-programming",
+    "programming/03-functions-and-data-structures"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "What causes inflation?",
+   "lang": "en",
+   "lessons": [
+    "economics/03-macroeconomics",
+    "economics/04-money-banking-and-finance"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "What is compound interest?",
+   "lang": "en",
+   "lessons": [
+    "arithmetic-and-algebra/02-fractions-ratios-and-percentages",
+    "economics/04-money-banking-and-finance"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "How do vaccines work?",
+   "lang": "en",
+   "lessons": [
+    "biology/03-how-living-things-work",
+    "biology/01-cells"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "Why do we forget things we just read?",
+   "lang": "en",
+   "lessons": [
+    "cognitive-psychology/01-memory-attention-and-thinking"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "What is the difference between correlation and causation?",
+   "lang": "en",
+   "lessons": [
+    "statistics/02-statistics-and-data",
+    "history/01-historical-method"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "How does electricity reach my home?",
+   "lang": "en",
+   "lessons": [
+    "physics/05-electricity-and-magnetism",
+    "electrician/01-electrical-safety-and-circuits"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "What makes a joke funny?",
+   "lang": "en",
+   "lessons": [
+    "humour-and-comedy/01-how-humour-works"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "Is it ever right to lie to protect someone?",
+   "lang": "en",
+   "lessons": [
+    "ethics/02-honesty",
+    "ethics/01-what-ethics-is"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "How do genes pass traits to children?",
+   "lang": "en",
+   "lessons": [
+    "biology/02-genetics-and-evolution",
+    "biology/01-cells"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "Why does the Moon change shape in the sky?",
+   "lang": "en",
+   "lessons": [
+    "astronomy/01-the-universe",
+    "planetary-science/01-planets-and-exoplanets",
+    "physics/08-science-for-young-explorers"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "How do computers store numbers in binary?",
+   "lang": "en",
+   "lessons": [
+    "programming/01-how-computers-run-programs",
+    "programming/03-functions-and-data-structures"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "What is supply and demand?",
+   "lang": "en",
+   "lessons": [
+    "economics/02-microeconomics",
+    "economics/01-what-economics-studies"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "How can a society reduce poverty without cruelty?",
+   "lang": "en",
+   "lessons": [
+    "political-philosophy/01-justice-and-the-state",
+    "ethics/04-benefiting-humanity",
+    "economics/05-international-trade-and-development"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "Why is the sky blue?",
+   "lang": "en",
+   "lessons": [
+    "physics/04-waves-sound-and-light",
+    "optics/01-optics"
+   ],
+   "source": "general/questions.json"
+  },
+  {
+   "q": "איך מטוסים נשארים באוויר?",
+   "lang": "he",
+   "lessons": [
+    "fluid-dynamics/01-fluids"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "איך עובדת פוטוסינתזה?",
+   "lang": "he",
+   "lessons": [
+    "biology/01-cells",
+    "biology/03-how-living-things-work"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "הסבר רקורסיה בתכנות",
+   "lang": "he",
+   "lessons": [
+    "programming/06-functional-programming",
+    "programming/03-functions-and-data-structures"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "מה גורם לאינפלציה?",
+   "lang": "he",
+   "lessons": [
+    "economics/03-macroeconomics",
+    "economics/04-money-banking-and-finance"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "מהי ריבית דריבית?",
+   "lang": "he",
+   "lessons": [
+    "arithmetic-and-algebra/02-fractions-ratios-and-percentages",
+    "economics/04-money-banking-and-finance"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "איך עובדים חיסונים?",
+   "lang": "he",
+   "lessons": [
+    "biology/03-how-living-things-work",
+    "biology/01-cells"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "למה אנחנו שוכחים דברים שרק קראנו?",
+   "lang": "he",
+   "lessons": [
+    "cognitive-psychology/01-memory-attention-and-thinking"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "מה ההבדל בין מתאם לסיבתיות?",
+   "lang": "he",
+   "lessons": [
+    "statistics/02-statistics-and-data",
+    "history/01-historical-method"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "איך מגיע חשמל לבית שלי?",
+   "lang": "he",
+   "lessons": [
+    "physics/05-electricity-and-magnetism",
+    "electrician/01-electrical-safety-and-circuits"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "מה הופך בדיחה למצחיקה?",
+   "lang": "he",
+   "lessons": [
+    "humour-and-comedy/01-how-humour-works"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "האם מותר לשקר כדי להגן על מישהו?",
+   "lang": "he",
+   "lessons": [
+    "ethics/02-honesty",
+    "ethics/01-what-ethics-is"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "איך גנים מעבירים תכונות לילדים?",
+   "lang": "he",
+   "lessons": [
+    "biology/02-genetics-and-evolution",
+    "biology/01-cells"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "למה הירח משנה צורה בשמיים?",
+   "lang": "he",
+   "lessons": [
+    "astronomy/01-the-universe",
+    "planetary-science/01-planets-and-exoplanets",
+    "physics/08-science-for-young-explorers"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "איך מחשבים שומרים מספרים בבינארי?",
+   "lang": "he",
+   "lessons": [
+    "programming/01-how-computers-run-programs",
+    "programming/03-functions-and-data-structures"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "מה זה היצע וביקוש?",
+   "lang": "he",
+   "lessons": [
+    "economics/02-microeconomics",
+    "economics/01-what-economics-studies"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "איך חברה יכולה להפחית עוני בלי אכזריות?",
+   "lang": "he",
+   "lessons": [
+    "political-philosophy/01-justice-and-the-state",
+    "ethics/04-benefiting-humanity",
+    "economics/05-international-trade-and-development"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "למה השמיים כחולים?",
+   "lang": "he",
+   "lessons": [
+    "physics/04-waves-sound-and-light",
+    "optics/01-optics"
+   ],
+   "source": "hebrew translation of general question"
+  },
+  {
+   "q": "What is the capital of France?",
+   "lang": "en",
+   "lessons": [],
+   "source": "known gap"
+  },
+  {
+   "q": "Who wrote Hamlet?",
+   "lang": "en",
+   "lessons": [],
+   "source": "known gap"
+  },
+  {
+   "q": "How do I bake sourdough bread at home?",
+   "lang": "en",
+   "lessons": [],
+   "source": "known gap"
+  },
+  {
+   "q": "How do I change a bicycle tyre?",
+   "lang": "en",
+   "lessons": [],
+   "source": "known gap"
+  },
+  {
+   "q": "What is the best way to train a puppy?",
+   "lang": "en",
+   "lessons": [],
+   "source": "known gap"
+  },
+  {
+   "q": "Who won the football World Cup in 2022?",
+   "lang": "en",
+   "lessons": [],
+   "source": "known gap"
+  },
+  {
+   "q": "How many calories are in a banana?",
+   "lang": "en",
+   "lessons": [],
+   "source": "known gap"
+  },
+  {
+   "q": "What time does the train to Haifa leave?",
+   "lang": "en",
+   "lessons": [],
+   "source": "known gap"
+  },
+  {
+   "q": "מה בירת צרפת?",
+   "lang": "he",
+   "lessons": [],
+   "source": "known gap"
+  },
+  {
+   "q": "מי כתב את המלט?",
+   "lang": "he",
+   "lessons": [],
+   "source": "known gap"
+  },
+  {
+   "q": "איך אופים לחם מחמצת בבית?",
+   "lang": "he",
+   "lessons": [],
+   "source": "known gap"
+  },
+  {
+   "q": "מתי יוצאת הרכבת לחיפה?",
+   "lang": "he",
+   "lessons": [],
+   "source": "known gap"
+  },
+  {
+   "q": "כמה קלוריות יש בבננה?",
+   "lang": "he",
+   "lessons": [],
+   "source": "known gap"
+  }
+ ]
+}
