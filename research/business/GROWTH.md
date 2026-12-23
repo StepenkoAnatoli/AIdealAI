@@ -7,7 +7,7 @@ advice are our judgment. This is not legal or tax advice.
 
 [`screened-product.csv`](screened-product.csv) holds **8,501 entries**: 8,494 GitHub repositories
 and 7 Hugging Face models. 5,118 have permissive licence tags and 8,014 are new to this
-repository. With the earlier lists, **23,092 different entries** have been screened. 50 more
+repository. With the earlier lists, **22,759 different entries** have been screened. 50 more
 repositories were cloned for their licence and README. Nothing was run and no code was copied.
 
 Building or training Aidal's own model is not covered here.

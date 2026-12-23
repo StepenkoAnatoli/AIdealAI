@@ -1,6 +1,6 @@
 # Israel business launch checks • 21 December 2026
 
-References are to the original draft at 65837a1. Recheck terms before release. These notes are research for local advisers, not legal or tax advice.
+References and counts are to the original draft at 65837a1. The wide list was cut from 7,725 to 7,392 rows on 23 December, so its totals are now 4,378 permissive, 20,398 combined and 22,759 with the earlier scan. Recheck terms before release. These notes are research for local advisers, not legal or tax advice.
 
 
 | Location | Finding and correction |

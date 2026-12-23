@@ -28,9 +28,9 @@ And for Aidal in general, now:
 
 | # | Add | Why |
 | --- | --- | --- |
-| 7 | Run BGE-M3 on the 300 new Hebrew questions from PR #21 | The Hebrew search gate is still open |
+| 7 | Run BGE-M3 on the [300 Hebrew questions](../../general/HEBREW.md) | The Hebrew search gate is still open, and asking your files in Hebrew (item 4) depends on it |
 | 8 | Send crisis messages to a fixed safe reply before the library search | A lesson quote is the wrong answer to someone in danger |
-| 9 | An "AI wrote this" notice and a report button in the app | Both come up in the release rules in PR #21 |
+| 9 | An "AI wrote this" notice and a report button in the app | Both are in the [release checklist](RELEASE.md) |
 | 10 | Test a small reranker after today's word search: a second model that re-sorts the results | It is a 268 MB file, lists Hebrew and may help without the large search model. See [FINDS.md](FINDS.md) |
 
 ## Next: after there is an approval screen
@@ -43,7 +43,7 @@ And for Aidal in general, now:
 | 14 | **Customer list.** Last contact, next step, and where each fact came from | Local, exportable, and each person can be deleted |
 | 15 | **Morning page.** What is due, who has not paid, which tax date is near | Built from items 2, 12 and 14, with no guesses added |
 | 16 | **Connect an invoicing service**, in its test mode first | You approve each document. Green Invoice (morning) says its API needs the [Best plan or above](https://www.greeninvoice.co.il/help-center/api/) |
-| 17 | **Meeting and call notes** in Hebrew | Needs the Hebrew speech tests proposed in PR #21, and the consent of the people recorded |
+| 17 | **Meeting and call notes** in Hebrew | Needs the Hebrew speech test below, and the consent of the people recorded |
 
 ## Later: only with evidence and a clear rule
 
@@ -133,6 +133,23 @@ About 60 cases, half Hebrew and half English, all made up. Suggested gates to ag
 
 [InvoiceBenchmark](https://huggingface.co/datasets/jngb-labs/InvoiceBenchmark) (MIT) adds 200
 English invoices. The Hebrew ones must be our own.
+
+## Hebrew speech test (item 17)
+
+Run it before choosing a speech model. Nothing has been listened to or run yet.
+
+1. Write 60 made-up business sentences: orders, prices, dates, phone numbers, names, and English
+   part names inside Hebrew.
+2. Ask at least five Hebrew speakers to record them, with written consent, half in a quiet room and
+   half in a noisy one.
+3. Compare [parakeet-tdt-0.6b-v3-he](https://huggingface.co/thewh1teagle/parakeet-tdt-0.6b-v3-he)
+   on the computer and
+   [zipformer2-66m-streaming-he](https://huggingface.co/ivrit-ai/zipformer2-66m-streaming-he) for
+   the phone. Both are CC-BY-4.0, so credit them.
+4. Count wrong words, and count wrong numbers, dates and names separately. One wrong price matters
+   more than ten wrong small words.
+5. Suggested gate: at least 95% of numbers and dates right. Anything the model is unsure of is shown
+   for checking and never copied into a quote by itself.
 
 ## First three steps
 

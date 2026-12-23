@@ -6,7 +6,7 @@ This page records what was screened, what was read closely, and what to avoid. A
 wider search for anything else Aidal could use is in [`FINDS.md`](FINDS.md). A third, on
 customers, prices, grants, rules and running Aidal as a product, is in [`GROWTH.md`](GROWTH.md).
 
-Start with [business priorities and CPU pilot](OPERATIONS.md) and [source corrections](CHECKS.md). These three scans contain 20,731 distinct URLs. Screening is not permission to ship.
+Start with [business priorities and CPU pilot](OPERATIONS.md) and [source corrections](CHECKS.md). These three scans contain 20,398 distinct URLs. Screening is not permission to ship.
 
 ## What was screened
 

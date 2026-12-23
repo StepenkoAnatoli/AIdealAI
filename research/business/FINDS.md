@@ -2,12 +2,12 @@
 
 Date: 21 December 2026. The [first screen](../README.md) covered models and assistant software,
 and [`screened.csv`](screened.csv) covered business jobs. This one covers what both missed:
-Hebrew, Israeli public data, poverty and policy models, learning, phones, search, memory,
+Hebrew, Israeli public data, dated rules, simulation, learning, phones, search, memory,
 approval, tests, crisis help, voice, privacy and upkeep, plus small young business projects.
 
-[`screened-wide.csv`](screened-wide.csv) holds **7,725 entries**: 7,598 GitHub repositories, 91
-Hugging Face models and 36 datasets. 6,956 of them are new to this repository. With the two
-earlier lists, **15,078 different entries** have been screened. 49 more repositories were cloned
+[`screened-wide.csv`](screened-wide.csv) holds **7,392 entries**: 7,265 GitHub repositories, 91
+Hugging Face models and 36 datasets. 6,623 of them are new to this repository. With the two
+earlier lists, **14,745 different entries** have been screened. 49 more repositories were cloned
 for their licence and README. Nothing was run and no code was copied.
 
 ## The ten most useful finds
@@ -24,7 +24,7 @@ Ordered by what they would change for Aidal. The order is our judgment.
 | 6 | [lemma](https://github.com/lemma/lemma) | Apache-2.0 | Business rules with start dates and an explanation for each answer. The pattern our dated Israeli rules need |
 | 7 | [sumit-mcp](https://github.com/Digitizers/sumit-mcp) | MIT | An Israeli billing link where a charge needs opt-in, a second confirmation and a cap. A good approval pattern |
 | 8 | [datacity-businessgate](https://github.com/hasadna/datacity-businessgate) | MIT | A guided Hebrew chat for opening a small business in Be'er Sheva. The question flow is reusable, but some of its data files date from 2020 |
-| 9 | [neworder](https://github.com/virgesmith/neworder) | MIT | Simulates people one by one over years. The best openly licensed base found for the poverty simulation, because PolicyEngine and OpenFisca are AGPL |
+| 9 | [whatif](https://github.com/AnzoBenjamin/whatif) | MIT | Compares two futures with the same chance events, so the difference comes from the decision and not from luck. Fits the business simulator, and is a good way to show uncertainty |
 | 10 | [docx](https://github.com/dolanmiu/docx) | MIT | Writes Word files from JavaScript, for quotes and letters. Right-to-left output needs the extra Word settings described in [GROWTH.md](GROWTH.md), and a test |
 
 ## Hebrew
@@ -71,23 +71,21 @@ saw no invoice test on either page. So we need our own 30 invoices, as planned.
 | [node-ical](https://github.com/jens-maus/node-ical) | Apache-2.0 | Reads calendar files in Node |
 | [cdxgen](https://github.com/cdxgen/cdxgen) | Apache-2.0 | Lists every component and licence in the app, for a sellable product |
 
-## Learning and the poverty goal
+## Learning and simulation
 
 | Find | Licence | Note |
 | --- | --- | --- |
 | [project-nomad](https://github.com/Crosstalk-Solutions/project-nomad) | Apache-2.0 | Offline Wikipedia, books and lessons with a local assistant. Pattern. Each content pack has its own licence |
-| [concordia](https://github.com/google-deepmind/concordia) | Apache-2.0 | People simulated by a language model. For stories, not for evidence |
-| [dowhy](https://github.com/py-why/dowhy) | MIT | Tests whether a claimed cause holds. Useful for checking policy claims |
-| [whatif](https://github.com/AnzoBenjamin/whatif) | MIT | Compares two futures with the same chance events, as Aidal does. Good way to show uncertainty |
+| [concordia](https://github.com/google-deepmind/concordia) | Apache-2.0 | People simulated by a language model. Could play practice customers. Not evidence of what real ones do |
+| [dowhy](https://github.com/py-why/dowhy) | MIT | Tests whether a claimed cause holds. Useful for asking whether a price change, and not the season, moved sales |
 
 ## Traps found
 
 - **heb_rivok** (Tesseract model): the code is Apache-2.0 but the model files are CC-BY-SA-4.0, and
   versions 2.0 and 2.1 are NC. Check [2.2](https://huggingface.co/Rivok/tesseract-heb-rivok) for commercial use under share-alike terms. The heocr models are Apache-2.0, though part
   of their training lines are CC-BY-SA-4.0. Ask a lawyer before selling with either.
-- **Non-commercial:** the [crisis benchmark](https://huggingface.co/datasets/arnaiztech/llms-mental-health-crisis-benchmark)
-  (CC-BY-NC-4.0) and [Dicta's word list](https://huggingface.co/datasets/dicta-il/wordlist)
-  (CC-BY-NC-4.0). Learn from the paper and copy no cases.
+- **Non-commercial:** [Dicta's word list](https://huggingface.co/datasets/dicta-il/wordlist) is
+  CC-BY-NC-4.0. Do not copy it.
 - **AGPL:** [policyengine-il](https://github.com/PolicyEngine/policyengine-il) models Israel's
   taxes and benefits. Use it as a separate check, not inside the app.
 - **openai/privacy-filter** (Apache-2.0) says that it may do worse on text that is not in Latin
@@ -97,6 +95,8 @@ saw no invoice test on either page. So we need our own 30 invoices, as planned.
 
 ## Limits
 
+- On 23 December 2026 the policy-related searches were taken out, because Aidal is now a business
+  product. 333 entries left the list, 4 of them by hand. The rest is as collected on 21 December.
 - Stars and downloads show popularity, not quality. This script requested just the first 100 results per GitHub query.
 - Some searches bring noise. "RTL" also means a kind of chip design, so many entries under
   `hebrew` have nothing to do with Hebrew.
