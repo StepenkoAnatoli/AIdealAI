@@ -6,13 +6,15 @@ plan asked for this check. Benchmark texts are every string of three words or mo
 in the evaluation data (JSON and JSONL), and every string of six words or more in the Python files under
 eval/ and the modules that define benchmark text (BENCHMARK_MODULES), a template's {placeholders}
 splitting it into its fixed parts. A record
-overlaps if it holds a whole benchmark text of six words or more, shares 13 consecutive words with one,
-or has a line that is exactly a shorter one (after a "User:", "Aidal:", "Customer:" or "Agent:" label).
+overlaps if it holds a whole benchmark text of six words or more, shares an exact run of 13 consecutive
+words with one, or has a line that is exactly a shorter one (after a "User:", "Aidal:", "Customer:" or "Agent:" label).
 Words are compared case-folded, with punctuation removed. A match is reported for the owner to look at;
 `build_v9_english.py build --exclude` leaves it out.
 
-What it cannot see: a paraphrase (the same question in other words), a short item inside a longer
-sentence, items under three words, and a template part under six. Zero matches means none of these kinds of overlap, not no contamination.
+Nothing here is fuzzy: a word added, dropped, reordered or changed breaks a match. What it cannot see: a
+paraphrase or a reworded sentence, a short item inside a longer sentence, items under three words, and a
+template part under six. Zero matches means zero matches under these rules, not no contamination
+(GPT's re-review of afdba40).
 
   python3 model/check_v9_overlap.py model/build/v9-english/corpus.records.jsonl
 

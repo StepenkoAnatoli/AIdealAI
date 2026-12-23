@@ -47,6 +47,10 @@ The farmers sold their apples by the basket and counted the coins twice.
 Section 1. General Terms of Use and Redistributing Project Gutenberg-tm electronic works
 """
 
+RDF = ("<rdf:RDF><dcterms:rights>Public domain in the USA.</dcterms:rights><dcterms:creator>"
+       "<pgterms:agent rdf:about=\"a\"><pgterms:deathdate>1817</pgterms:deathdate></pgterms:agent>"
+       "</dcterms:creator></rdf:RDF>")
+
 
 class Oasst2Tests(unittest.TestCase):
     def pairs(self, rows):
@@ -134,10 +138,15 @@ class GutenbergTests(unittest.TestCase):
             return "<rdf:RDF>" + "".join(f"<{r}>{agent(y)}</{r}>" for r, y in roles) + "</rdf:RDF>"
         self.assertTrue(b.contributors_dead_by(record(("dcterms:creator", 1817), ("marcrel:trl", 1925)))[0])
         self.assertTrue(b.contributors_dead_by(record(("dcterms:creator", -565)))[0])
+        self.assertTrue(b.contributors_dead_by(record(("dcterms:creator", 1817), ("dcterms:contributor", 1900)))[0])
         for rdf in (record(("dcterms:creator", 1817), ("marcrel:trl", 1990)),
                     record(("dcterms:creator", 1817), ("marcrel:edt", None)),
                     record(("dcterms:creator", 1817)).replace("</rdf:RDF>", '<marcrel:ill rdf:resource="2009/agents/9"/></rdf:RDF>'),
-                    "<rdf:RDF></rdf:RDF>"):
+                    "<rdf:RDF></rdf:RDF>",
+                    # GPT's re-review of afdba40: dcterms:contributor was not read, and a person under a role
+                    # the check does not know must refuse the book, not be skipped
+                    record(("dcterms:creator", 1817), ("dcterms:contributor", 1990)),
+                    record(("dcterms:creator", 1817), ("pgterms:unknownrole", 1990))):
             with self.subTest(rdf=rdf[:80]):
                 self.assertFalse(b.contributors_dead_by(rdf)[0])
 
@@ -169,11 +178,13 @@ class BuildTests(unittest.TestCase):
                                                                ["agent", "I am sorry, let me check that."]]}],
                        "dev": [], "test": []}, f)
         (self.raw / "gutenberg/1342.txt").write_text(BOOK, encoding="utf-8")
+        (self.raw / "gutenberg/1342.rdf").write_text(RDF, encoding="utf-8")
         sha = policy_gate.sha256_file
         self.lock = {"datasets": {
             "oasst2-v9": {"status": "pending", "revision": "r1", "files": {b.OASST2_FILE: sha(self.raw / b.OASST2_FILE)}},
             "abcd-v9": {"status": "pending", "revision": "c1", "files": {"abcd_v1.1.json.gz": sha(self.raw / "abcd_v1.1.json.gz")}},
-            "gutenberg-v9": {"status": "pending", "revision": "catalog", "files": {"1342.txt": sha(self.raw / "gutenberg/1342.txt")}}}}
+            "gutenberg-v9": {"status": "pending", "revision": "catalog", "files": {"1342.txt": sha(self.raw / "gutenberg/1342.txt")},
+                             "metadata": {"1342.rdf": sha(self.raw / "gutenberg/1342.rdf")}}}}
         self.lock_path = self.tmp / "datasets.lock.json"
         self.lock_path.write_text(json.dumps(self.lock), encoding="utf-8")
 
@@ -210,6 +221,19 @@ class BuildTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as e:
             self.build()
         self.assertIn("1342.txt", str(e.exception))
+
+    def test_a_book_whose_record_changed_or_fails_the_rules_stops_the_build(self):
+        # GPT's re-review of afdba40: the records that make a book eligible were not pinned
+        path = self.raw / "gutenberg/1342.rdf"
+        path.write_text(RDF.replace("1817", "1990"), encoding="utf-8")
+        with self.assertRaises(SystemExit) as e:
+            self.build()
+        self.assertIn("1342.rdf", str(e.exception))
+        self.lock["datasets"]["gutenberg-v9"]["metadata"]["1342.rdf"] = policy_gate.sha256_file(path)
+        self.lock_path.write_text(json.dumps(self.lock), encoding="utf-8")
+        with self.assertRaises(SystemExit) as e:  # recorded, but the person died in 1990
+            self.build()
+        self.assertIn("1342", str(e.exception))
 
     def test_an_unpinned_source_is_refused(self):
         self.lock["datasets"]["abcd-v9"]["files"] = {}
@@ -258,7 +282,6 @@ class PinTests(unittest.TestCase):
         subprocess.run(["git", "-C", str(clone), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false",
                         "commit", "-q", "--allow-empty", "-m", "t"], check=True, env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull})
         lock = tmp / "datasets.lock.json"
-        lock.write_text(json.dumps({"datasets": {s: {"status": "pending", "files": {}} for s in b.SOURCES}}))
         catalog = "Text#,Type,Issued,Title,Language,Authors,Subjects,LoCC,Bookshelves\n" + "".join(
             f"{n},Text,2000-01-01,T{n},en,\"Austen, Jane, 1775-1817\",,,\n" for n in (1, 2, 3))
         pd = ("<dcterms:rights>Public domain in the USA.</dcterms:rights><dcterms:creator><pgterms:agent rdf:about=\"a\">"
@@ -289,6 +312,13 @@ class PinTests(unittest.TestCase):
         (raw / "gutenberg/3.txt").write_text(BOOK, encoding="utf-8")  # downloaded by an earlier, stopped pin
         (raw / "gutenberg/3.rdf").write_text(pd, encoding="utf-8")
         (raw / "pg_catalog.csv").write_text(catalog, encoding="utf-8")  # the catalog of the first pin, kept
+        # GPT's re-review of afdba40: reuse means reuse of the bytes the lock recorded
+        sha = policy_gate.sha256_file
+        datasets = {s: {"status": "pending", "files": {}} for s in b.SOURCES}
+        datasets["gutenberg-v9"].update(files={"3.txt": sha(raw / "gutenberg/3.txt")},
+                                        metadata={"pg_catalog.csv": sha(raw / "pg_catalog.csv"),
+                                                  "3.rdf": sha(raw / "gutenberg/3.rdf")})
+        lock.write_text(json.dumps({"datasets": datasets}))
         with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", get), \
                 patch.object(b.time, "sleep", lambda s: None), patch.object(b.random, "Random") as rnd:
             rnd.return_value.shuffle = lambda order: order.sort(key=int)
@@ -299,6 +329,55 @@ class PinTests(unittest.TestCase):
         self.assertFalse(any("pg3." in u for u in served), "an earlier download is reused, not fetched again")
         self.assertNotIn(b.CATALOG, served, "the kept catalog is reused: a new one would reshuffle the books")
         self.assertEqual(got["gutenberg-v9"], 2)
+        self.assertEqual(set(entry["metadata"]), {"pg_catalog.csv", "2.rdf", "3.rdf"})
+
+        # a kept record or catalog whose bytes are not the recorded ones is refused, not trusted
+        for name, text in (("gutenberg/3.rdf", pd.replace("1817", "1816")), ("pg_catalog.csv", catalog + "\n")):
+            with self.subTest(changed=name):
+                original = (raw / name).read_text(encoding="utf-8")
+                (raw / name).write_text(text, encoding="utf-8")
+                with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", get), \
+                        patch.object(b.time, "sleep", lambda s: None), patch.object(b.random, "Random") as rnd, \
+                        self.assertRaises(SystemExit) as e:
+                    rnd.return_value.shuffle = lambda order: order.sort(key=int)
+                    b.pin(raw, clone, books=2, seed=9)
+                self.assertIn(name.split("/")[-1], str(e.exception))
+                (raw / name).write_text(original, encoding="utf-8")
+
+    def test_a_kept_record_with_no_recorded_hash_is_fetched_again(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        raw = tmp / "raw"
+        (raw / "gutenberg").mkdir(parents=True)
+        (raw / "gutenberg/5.rdf").write_text("<dcterms:rights>Public domain in the USA.</dcterms:rights>", encoding="utf-8")
+        fresh = ("<dcterms:rights>Public domain in the USA.</dcterms:rights><dcterms:creator><pgterms:agent rdf:about=\"a\">"
+                 "<pgterms:deathdate>1990</pgterms:deathdate></pgterms:agent></dcterms:creator>")
+        served = []
+
+        def get(url, dest=None):
+            served.append(url)
+            Path(dest).write_text(fresh, encoding="utf-8")
+            return fresh.encode()
+
+        with patch.object(b, "_get", get), patch.object(b.time, "sleep", lambda s: None):
+            text = b._kept(raw / "gutenberg/5.rdf", b.MIRROR.format(n=5, ext="rdf"), None)
+        self.assertEqual(len(served), 1)
+        self.assertIn("1990", text)
+
+
+class EvidenceTests(unittest.TestCase):
+    def test_the_committed_counts_belong_to_the_current_lock_and_the_exclusions_hold_no_benchmark_text(self):
+        # GPT's re-review of afdba40: HANDOFF.md's figures could not be checked from the repository
+        here = Path(b.__file__).resolve().parent / "v9-english"
+        counts = json.loads((here / "counts.json").read_text(encoding="utf-8"))
+        self.assertEqual(counts["lock_sha256"], policy_gate.sha256_file(policy_gate.LOCK_PATH),
+                         "the lock changed: build again and commit counts.json and overlap.json")
+        self.assertEqual(counts["tokens"]["tokenizer"]["corpus_sha256"], counts["corpus_sha256"])
+        overlap = json.loads((here / "overlap.json").read_text(encoding="utf-8"))
+        self.assertEqual(overlap["overlapping_records"], 0)
+        excluded = json.loads((here / "excluded.json").read_text(encoding="utf-8"))["matches"]
+        self.assertEqual(sorted(m["id"] for m in excluded), sorted(counts["excluded_benchmark_overlap"]))
+        self.assertTrue(all(set(m) == {"id"} for m in excluded))
 
 
 if __name__ == "__main__":

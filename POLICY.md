@@ -52,7 +52,9 @@ the corpus must be the one the run file in `AIDAL_APPROVED_RUN` names, by hash, 
 record's source must be `approved` in `model/datasets.lock.json`, and a reused tokenizer
 or parent checkpoint must be the one the run file names (`python3 model/policy_gate.py
 run-file` writes it), and `train.py --run` must be the run's name in it. Each checkpoint records
-the hash of the run file it was trained under, and `--resume` refuses one made under another. `model/v7.py`, `v8.py`, `v8b.py` and their Modal launchers refuse
+the hash of the run file it was trained under, and `--resume` refuses one made under another. That
+hash shows which run file a checkpoint claims, not who made the checkpoint: like the approval, it
+guards against mistakes, not against someone writing a checkpoint by hand. `model/v7.py`, `v8.py`, `v8b.py` and their Modal launchers refuse
 to train: their data is barred. A hash shows which bytes were approved, not that approving
 them was right; that is the owner's decision, recorded in the lock. A full build of the old
 corpus needs the same approval, and the knowledge library comes in only with `--include-library`

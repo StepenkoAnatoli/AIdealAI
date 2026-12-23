@@ -4,8 +4,9 @@
 The owner's decision (23 December 2026): English first, Hebrew later (POLICY.md). Sources:
   oasst2-v9     OASST2's ready messages, Apache-2.0: an English prompt that opens a conversation and its
                 reply ranked first (rank 0), both recorded as written by people (synthetic=false, no
-                model_name), not deleted and passed in review (review_result=true), and no reply that
-                speaks as another AI.
+                model_name: absent or empty on every English row of the pinned file, counted 23
+                December 2026), not deleted and passed in review (review_result=true), and no reply
+                that speaks as another AI.
   abcd-v9       ABCD's 10,042 human-to-human customer-service dialogues (MIT, repository licence):
                 customer and agent turns, the system's action lines left out.
   gutenberg-v9  Project Gutenberg books in English, public domain in the USA by the book's own record,
@@ -117,11 +118,15 @@ def contributors_dead_by(rdf, year=LAST_DEATH):
     """(ok, reason): every contributor in the book's own record (author, translator, editor, illustrator and
     the other roles) has a death year no later than `year`. A contributor with no year, or named only by
     reference, is refused, and so is a record with no contributor (GPT's review of 27eb5a4)."""
-    roles = re.findall(r"<(dcterms:creator|marcrel:\w+)>(.*?)</\1>", rdf, re.S)
-    if re.search(r"<(?:dcterms:creator|marcrel:\w+)\s+rdf:resource=", rdf):
+    role = r"dcterms:creator|dcterms:contributor|marcrel:\w+"
+    roles = re.findall(rf"<({role})>(.*?)</\1>", rdf, re.S)
+    if re.search(rf"<(?:{role})\s+rdf:resource=", rdf):
         return False, "a contributor named only by reference"
     if not roles:
         return False, "no contributor in its record"
+    placed = sum(len(re.findall(r"<pgterms:agent\b", block)) for _, block in roles)
+    if placed != len(re.findall(r"<pgterms:agent\b", rdf)):  # GPT's re-review of afdba40: fail closed
+        return False, "a person under a role this check does not read"
     for role, block in roles:
         agents = re.findall(r"<pgterms:agent\b.*?</pgterms:agent>", block, re.S)
         if not agents:
@@ -188,6 +193,20 @@ def _get(url, dest=None):
     return data
 
 
+def _kept(path, url, recorded):
+    """A kept file's text if its bytes are the ones the lock recorded; with no recorded hash it is fetched
+    again, 2 seconds after the last request. Reuse means reuse of verified bytes (GPT's re-review of afdba40)."""
+    path = Path(path)
+    if path.exists() and recorded:
+        if policy_gate.sha256_file(path) != recorded:
+            raise SystemExit(f"Stop: {path.name} is not the file the lock records; it changed after it was pinned.")
+        return path.read_text(encoding="utf-8", errors="replace")
+    time.sleep(2)
+    _get(url, path)
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
+
 def _write_lock(lock):
     tmp = policy_gate.LOCK_PATH.with_suffix(".tmp")
     tmp.write_text(json.dumps(lock, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -205,22 +224,26 @@ def pin(raw, abcd_clone, books, seed):
     commit = subprocess.check_output(["git", "-C", str(abcd_clone), "rev-parse", "HEAD"], text=True).strip()
     shutil.copyfile(Path(abcd_clone) / "data" / ABCD_FILE, raw / ABCD_FILE)
     d["abcd-v9"].update(revision=commit, files={ABCD_FILE: policy_gate.sha256_file(raw / ABCD_FILE)})
-    kept = raw / "pg_catalog.csv"  # reused when present: a newer catalog would draw other books
-    catalog = kept.read_bytes() if kept.exists() else _get(CATALOG, kept)
+    entry = d["gutenberg-v9"]
+    old_files, old_meta = entry.get("files", {}), entry.get("metadata", {})
+    kept = raw / "pg_catalog.csv"  # reused when its bytes are the recorded ones: a newer catalog draws other books
+    recorded = old_meta.get("pg_catalog.csv") or (entry.get("revision") or "").removeprefix("catalog sha256 ") or None
+    if kept.exists() and recorded and policy_gate.sha256_file(kept) != recorded:
+        raise SystemExit("Stop: pg_catalog.csv is not the catalog the lock records; it changed after it was pinned.")
+    catalog = kept.read_bytes() if kept.exists() and recorded else _get(CATALOG, kept)
     rows = [r for r in csv.DictReader(catalog.decode("utf-8").splitlines()) if eligible(r)]
     order = sorted(r["Text#"] for r in rows)
     random.Random(seed).shuffle(order)
     files, skipped = {}, {}
+    meta = {"pg_catalog.csv": hashlib.sha256(catalog).hexdigest()}
     books_dir = raw / "gutenberg"
+    books_dir.mkdir(parents=True, exist_ok=True)
     for n in order:
         if len(files) >= books:
             break
         rdf, txt = books_dir / f"{n}.rdf", books_dir / f"{n}.txt"
-        try:  # a stopped pin is resumed: files already downloaded are reused, not fetched again
-            if not rdf.exists():
-                time.sleep(2)
-                _get(MIRROR.format(n=n, ext="rdf"), rdf)
-            record = rdf.read_text(encoding="utf-8", errors="replace")
+        try:  # a stopped pin is resumed: files already downloaded and recorded are reused
+            record = _kept(rdf, MIRROR.format(n=n, ext="rdf"), old_meta.get(f"{n}.rdf"))
             if not public_domain_in_the_us(record):
                 skipped[n] = "not public domain in the USA by its record"
                 continue
@@ -228,9 +251,7 @@ def pin(raw, abcd_clone, books, seed):
             if not dead:
                 skipped[n] = why
                 continue
-            if not txt.exists():
-                time.sleep(2)
-                _get(MIRROR.format(n=n, ext="txt"), txt)
+            _kept(txt, MIRROR.format(n=n, ext="txt"), old_files.get(f"{n}.txt"))
         except urllib.error.HTTPError as e:
             skipped[n] = f"not on the mirror (HTTP {e.code})"
             continue
@@ -240,7 +261,8 @@ def pin(raw, abcd_clone, books, seed):
             skipped[n] = str(e)
             continue
         files[f"{n}.txt"] = policy_gate.sha256_file(txt)
-    d["gutenberg-v9"].update(revision=f"catalog sha256 {hashlib.sha256(catalog).hexdigest()}", files=files,
+        meta[f"{n}.rdf"] = policy_gate.sha256_file(rdf)
+    d["gutenberg-v9"].update(revision=f"catalog sha256 {hashlib.sha256(catalog).hexdigest()}", files=files, metadata=meta,
                              selection={"eligible": len(rows), "seed": seed, "books": books, "skipped": skipped,
                                         "rule": "English text; every person in the catalog's Authors field and "
                                                 "every contributor in the book's own record dead by 1955; public "
@@ -261,6 +283,18 @@ def _verified(raw, lock):
             path = raw / ("gutenberg/" + name if source == "gutenberg-v9" else name)
             if not path.exists() or policy_gate.sha256_file(path) != sha:
                 problems.append(f"{source}: {name} is not the file the lock records")
+            if source != "gutenberg-v9":
+                continue
+            # the record that made the book eligible is pinned too, and the rules are checked again on it
+            rdf_name = name.replace(".txt", ".rdf")
+            rdf, recorded = raw / "gutenberg" / rdf_name, entry.get("metadata", {}).get(rdf_name)
+            if not rdf.exists() or policy_gate.sha256_file(rdf) != recorded:
+                problems.append(f"{source}: {rdf_name} is not the record the lock records")
+                continue
+            record = rdf.read_text(encoding="utf-8", errors="replace")
+            dead, why = contributors_dead_by(record)
+            if not public_domain_in_the_us(record) or not dead:
+                problems.append(f"{source}: book {name.split('.')[0]} fails the rules: {why or 'not public domain in the USA'}")
     if problems:
         raise SystemExit("Stop: the downloads are not the locked files:\n- " + "\n- ".join(problems))
 

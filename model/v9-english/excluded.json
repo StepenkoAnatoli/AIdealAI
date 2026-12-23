@@ -1,0 +1,20 @@
+{
+  "about": "Records check_v9_overlap.py found holding benchmark text in the v9-C English build of 23 December 2026; build_v9_english.py build --exclude leaves them out. IDs only: the benchmark text stays in the benchmark files.",
+  "matches": [
+    {
+      "id": "oasst2:e7bffa4b-e366-4e4e-80cc-4d0ef65d305d"
+    },
+    {
+      "id": "oasst2:7ec5113a-e6ed-42ec-9702-b0dc511a360b"
+    },
+    {
+      "id": "oasst2:961f892b-9e7a-42b7-97db-ab663f10ee80"
+    },
+    {
+      "id": "oasst2:8ac213f7-69ed-420d-86f9-3d49c819366b"
+    },
+    {
+      "id": "oasst2:cf71303b-01fd-402f-a4e2-7016e0d26ab0"
+    }
+  ]
+}
