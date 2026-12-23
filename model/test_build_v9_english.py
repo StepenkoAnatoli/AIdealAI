@@ -28,6 +28,17 @@ def message(mid, parent, role, text, **extra):
                 deleted=False, review_result=True, rank=0 if role == "assistant" else None, **extra)
 
 
+def remove_scratch(path):
+    """Remove a test's scratch folder, git's read-only object files too (Windows will not delete those)."""
+    import shutil
+    import stat
+
+    def writable_then_retry(func, name, _exc):
+        os.chmod(name, stat.S_IWRITE)
+        func(name)
+    shutil.rmtree(path, onexc=writable_then_retry)
+
+
 BOOK = """The Project Gutenberg eBook of A Test Book
 
 This ebook is for the use of anyone anywhere in the United States and most other parts of the world.
@@ -50,6 +61,23 @@ Section 1. General Terms of Use and Redistributing Project Gutenberg-tm electron
 RDF = ("<rdf:RDF><dcterms:rights>Public domain in the USA.</dcterms:rights><dcterms:creator>"
        "<pgterms:agent rdf:about=\"a\"><pgterms:deathdate>1817</pgterms:deathdate></pgterms:agent>"
        "</dcterms:creator></rdf:RDF>")
+
+
+class ScratchTests(unittest.TestCase):
+    def test_a_scratch_folder_holding_a_git_repository_is_removed(self):
+        # break-test 2026-12-24: git writes its objects read-only, and on Windows rmtree(ignore_errors=True)
+        # skipped them silently, so every test that made a clone left a folder in TEMP
+        import subprocess
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "src").mkdir()
+        (tmp / "src/a.json").write_text("[1]")
+        env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull}
+        git = ["git", "-C", str(tmp / "src"), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false"]
+        subprocess.run(["git", "init", "-q", str(tmp / "src")], check=True)
+        subprocess.run(git + ["add", "-A"], check=True, env=env)
+        subprocess.run(git + ["commit", "-q", "-m", "t"], check=True, env=env)
+        remove_scratch(tmp)
+        self.assertFalse(tmp.exists())
 
 
 class Oasst2Tests(unittest.TestCase):
@@ -161,7 +189,7 @@ class DialogueSourceTests(unittest.TestCase):
     def _repo(self, files):
         import subprocess
         tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        self.addCleanup(remove_scratch, tmp)
         clone = tmp / "src"
         for name, text in files.items():
             (clone / name).parent.mkdir(parents=True, exist_ok=True)
@@ -310,7 +338,7 @@ class GutenbergTests(unittest.TestCase):
 class BuildTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(__import__("shutil").rmtree, self.tmp, True)
+        self.addCleanup(remove_scratch, self.tmp)
         self.raw = self.tmp / "raw"
         (self.raw / "gutenberg").mkdir(parents=True)
         oasst(self.raw / b.OASST2_FILE, [message("p", None, "prompter", Q), message("a", "p", "assistant", A),
@@ -487,7 +515,7 @@ class TokenCountTests(unittest.TestCase):
         # GPT's review of 27eb5a4: the 36.2M count had no recorded tokenizer version, settings or hash, and
         # shuffled its input
         tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        self.addCleanup(remove_scratch, tmp)
         rows = [dict(id=f"r{i}", source=b.SOURCES[i % 3], text=f"Line {i} about apples, pears and the market {i * 7}.")
                 for i in range(3000)]
         (tmp / "corpus.records.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
@@ -508,7 +536,7 @@ class PinTests(unittest.TestCase):
         import subprocess
         import urllib.error
         tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        self.addCleanup(remove_scratch, tmp)
         clone = tmp / "abcd"
         (clone / "data").mkdir(parents=True)
         (clone / "data" / b.ABCD_FILE).write_bytes(b"abcd")
@@ -583,7 +611,7 @@ class PinTests(unittest.TestCase):
         # GPT's re-review of 84282f3: a pinned file deleted from disk was fetched again and its new bytes recorded,
         # so a pin could change identity silently. A recorded hash must be met by the download too.
         tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        self.addCleanup(remove_scratch, tmp)
         path = tmp / "1342.rdf"
         original = b"<rdf:RDF>the record as pinned</rdf:RDF>"
         recorded = __import__("hashlib").sha256(original).hexdigest()
@@ -604,7 +632,7 @@ class PinTests(unittest.TestCase):
 
     def test_pin_refuses_a_missing_catalog_record_or_book_that_comes_back_changed(self):
         tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        self.addCleanup(remove_scratch, tmp)
         import subprocess
         clone = tmp / "abcd"
         (clone / "data").mkdir(parents=True)
@@ -658,7 +686,7 @@ class PinTests(unittest.TestCase):
         # from whatever commit the clone was at, so a newer upstream version would have been recorded silently
         import subprocess
         tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        self.addCleanup(remove_scratch, tmp)
         clone = tmp / "abcd"
         (clone / "data").mkdir(parents=True)
         (clone / "data" / b.ABCD_FILE).write_bytes(b"abcd")
@@ -732,7 +760,7 @@ class PinTests(unittest.TestCase):
         # GPT's review of 783475b: the helper kept its entry, but a failed multi-source pin was not tested
         import subprocess
         tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        self.addCleanup(remove_scratch, tmp)
         env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull}
 
         def repo(name, files):
@@ -793,7 +821,7 @@ class PinTests(unittest.TestCase):
         # GPT's re-review of 032292e: ABCD and Taskmaster were written before MultiWOZ, or Gutenberg, refused
         import subprocess
         tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        self.addCleanup(remove_scratch, tmp)
         env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull}
 
         def repo(name, files):
@@ -856,7 +884,7 @@ class PinTests(unittest.TestCase):
 
     def test_a_kept_record_with_no_recorded_hash_is_fetched_again(self):
         tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        self.addCleanup(remove_scratch, tmp)
         raw = tmp / "raw"
         (raw / "gutenberg").mkdir(parents=True)
         (raw / "gutenberg/5.rdf").write_text("<dcterms:rights>Public domain in the USA.</dcterms:rights>", encoding="utf-8")
