@@ -10,7 +10,7 @@ node --test knowledge/knowledge.test.cjs search/search.test.cjs
 bash android/test/tools.sh
 node test.cjs
 node android/test_questions.cjs
-node --test chat.test.cjs evals/evals.test.cjs
+node --test chat.test.cjs evals/evals.test.cjs general/ground.test.cjs
 ```
 
 ## How to work

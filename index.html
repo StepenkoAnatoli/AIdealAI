@@ -211,9 +211,12 @@ el('ask').onsubmit=async event=>{
   try {
     const response=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({world,history:next})});
-    const answer=await response.text();
+    const raw=await response.text();
     if(current!==revision) return;
-    if(!response.ok) throw Error(answer);
+    if(!response.ok) throw Error(raw);
+    let answer=raw, sources=[];
+    try{ const parsed=JSON.parse(raw); answer=parsed.answer; sources=parsed.sources||[]; }catch{}
+    if(sources.length) answer+='\n\nSources:\n'+sources.map(s=>'['+s.n+'] '+s.title+' — '+s.section+' ('+s.lesson+')').join('\n');
     history=[...next,{role:'assistant',content:answer}];
     bubble('assistant',answer);
     el('status').textContent='Local model · Changing the world clears chat.';
