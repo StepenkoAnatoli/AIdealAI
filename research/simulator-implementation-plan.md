@@ -3,8 +3,9 @@
 A plan only. No simulator code, no Rust code and no port exist yet, and nothing
 here starts until the owner approves it. It turns the earlier proposal (a
 "decision lab" for one trade, with the full digital twin as the destination)
-into an order of work. That proposal was the Claude Doc "Aidal Business
-Simulator: research and proposal". It also includes a Rust prototype and a
+into an order of work. That proposal was a document written in a Claude
+chat, "Aidal Business Simulator: research and proposal"; it is not in this
+repository, and this plan restates what it needs from it. It also includes a Rust prototype and a
 deterministic JavaScript-versus-Rust performance comparison.
 
 Related documents:

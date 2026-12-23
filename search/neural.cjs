@@ -10,6 +10,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { readVectors, writeVectors } = require('./vectors.cjs');
 
 const MINILM = 'Xenova/all-MiniLM-L6-v2'; // ONNX copy of sentence-transformers/all-MiniLM-L6-v2, Apache-2.0
 const RERANKER = 'Xenova/bge-reranker-base'; // ONNX copy of BAAI/bge-reranker-base, MIT
@@ -120,17 +121,12 @@ async function embeddingModel({ models, model, dtype = 'q8', batch = 4, cache = 
     async embedDocs(texts) {
       const prefixed = texts.map(passage);
       const key = crypto.createHash('sha256').update(model + dtype + pooling).update(JSON.stringify(prefixed)).digest('hex').slice(0, 16);
-      const file = path.join(cache, `vectors-${key}.f32`);
-      if (fs.existsSync(file)) {
-        const all = new Float32Array(new Uint8Array(fs.readFileSync(file)).buffer);
-        const d = all.length / texts.length;
-        if (Number.isInteger(d)) return texts.map((_, i) => all.slice(i * d, (i + 1) * d));
-      }
+      // v2: a header, a check for NaN and an atomic write (search/vectors.cjs); older files are not read
+      const file = path.join(cache, `vectors-${key}.v2.f32`);
+      const cached = readVectors(file, texts.length);
+      if (cached) return cached;
       const vectors = await embed(prefixed);
-      fs.mkdirSync(cache, { recursive: true });
-      const flat = new Float32Array(vectors.reduce((n, v) => n + v.length, 0));
-      let o = 0; for (const v of vectors) { flat.set(v, o); o += v.length; }
-      fs.writeFileSync(file, Buffer.from(flat.buffer));
+      writeVectors(file, vectors);
       return vectors;
     },
     embedQuery: async (text) => (await embed([query(text)]))[0],

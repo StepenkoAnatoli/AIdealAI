@@ -60,3 +60,84 @@ test('grounding returns a resolvable source mapping for citations', async () => 
   assert.equal(g.sources[0].title, 'Fluids');
   assert.ok(g.sources[0].section && g.sources[0].excerpt);
 });
+
+// Fable's security review of 05cd184: embeddingModel (used by the server when AIDEAL_EMBED is set) and the
+// bake-off read a header-less vector cache, so a cut-off or corrupt file gave wrong widths, NaN, or a crash.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+function standIn(dir) {
+  // a stand-in for Transformers.js: 8-wide unit vectors from the text, and a call counter
+  const mod = path.join(dir, 'node_modules/@huggingface/transformers');
+  fs.mkdirSync(mod, { recursive: true });
+  fs.writeFileSync(path.join(mod, 'package.json'), '{"name":"@huggingface/transformers","main":"index.js"}');
+  fs.writeFileSync(path.join(mod, 'index.js'), `let calls = 0;
+exports.calls = () => calls;
+exports.env = {};
+exports.pipeline = async () => async (texts) => {
+  calls++;
+  const d = 8, data = new Float32Array(texts.length * d);
+  texts.forEach((t, r) => { let n = 0; for (let i = 0; i < d; i++) { const v = (t.charCodeAt(i % t.length) % 7) + 1; data[r * d + i] = v; n += v * v; }
+    for (let i = 0; i < d; i++) data[r * d + i] /= Math.sqrt(n); });
+  return { dims: [texts.length, d], data };
+};`);
+  for (const f of ['search/neural.cjs', 'search/vectors.cjs', 'search/search.cjs', 'general/bakeoff.cjs', 'general/golden.json']) {
+    fs.mkdirSync(path.join(dir, path.dirname(f)), { recursive: true });
+    fs.copyFileSync(path.join(__dirname, '..', f), path.join(dir, f));
+  }
+}
+
+test('embeddingModel recomputes a cut-off or corrupt vector cache', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'embed-'));
+  try {
+    standIn(dir);
+    const stub = require(path.join(dir, 'node_modules/@huggingface/transformers'));
+    const { embeddingModel } = require(path.join(dir, 'search/neural.cjs'));
+    const cache = path.join(dir, 'cache');
+    const e = await embeddingModel({ model: 'intfloat/multilingual-e5-small', cache });
+    const texts = ['alpha one', 'beta two', 'gamma three', 'delta four'];
+    const good = (await e.embedDocs(texts)).map((v) => [...v]);
+    const file = path.join(cache, fs.readdirSync(cache).find((n) => n.endsWith('.f32')));
+    const whole = fs.readFileSync(file);
+    const nan = Buffer.from(whole); nan.writeFloatLE(NaN, nan.length - 4);
+    for (const [label, bytes] of [['empty', Buffer.alloc(0)], ['half', whole.subarray(0, whole.length >> 1)],
+      ['not a multiple of 4', whole.subarray(0, whole.length - 3)], ['NaN', nan]]) {
+      fs.writeFileSync(file, bytes);
+      const before = stub.calls();
+      const got = (await e.embedDocs(texts)).map((v) => [...v]);
+      assert.deepEqual(got, good, label);
+      assert.ok(stub.calls() > before, `${label}: recomputed`);
+    }
+    const before = stub.calls();
+    await e.embedDocs(texts);
+    assert.equal(stub.calls(), before, 'a whole cache is read, not recomputed');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the bake-off recomputes a cut-off vector cache instead of crashing or reading it', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bakeoff-'));
+  try {
+    standIn(dir);
+    fs.symlinkSync(path.join(__dirname, '..', 'knowledge'), path.join(dir, 'knowledge'));
+    // the results without their timings; "cached" stays, so a recomputed run must say false
+    const run = () => execFileSync(process.execPath, [path.join(dir, 'general/bakeoff.cjs'), 'embed', 'Xenova/multilingual-e5-small'],
+      { cwd: dir, stdio: 'pipe' }).toString().trim().split('\n').map((l) => {
+      const r = JSON.parse(l); delete r.embedDocsMs; delete r.queryMsPerQuestion; return r;
+    });
+    const first = run();
+    const build = path.join(dir, 'general/build');
+    const file = path.join(build, fs.readdirSync(build).find((n) => n.endsWith('.f32')));
+    const whole = fs.readFileSync(file);
+    for (const cut of [whole.length - 3, whole.length >> 1]) {
+      fs.writeFileSync(file, whole.subarray(0, cut));
+      assert.deepEqual(run(), first, `cut to ${cut} bytes`);
+      assert.deepEqual(fs.readFileSync(file), whole, `cut to ${cut} bytes: the cache is whole again`);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
