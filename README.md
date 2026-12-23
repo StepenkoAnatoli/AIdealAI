@@ -31,7 +31,7 @@ AIdealAI is a local conversational AI for exploring that question. Talk about an
 There is no LICENSE file yet, so all rights are reserved until the owner decides
 who owns what ([POLICY.md](POLICY.md), "Open, for the owner").
 
-## Try the 0.008 preview
+## Android app 0.008 preview (uses Qwen3; build from source)
 
 - Open **Evidence lab** on the welcome screen or in the library. Switch to Hebrew with **עברית**. Compare two years, check missing observations, explore prices and try twelve bilingual case exercises. In library search or ordinary chat try **poverty in Israel**, **עוני בישראל** or **from 20% to 25%**.
 - In **World → Generations**, select **Compare 1, 10 and 50 years**. Compare each policy with and without trade, drought and budget stress. The current world stays unchanged.
