@@ -10,7 +10,13 @@
 
 ## On your phone
 
-> **Renamed (23 December 2026).** The app was AIdealAI; it is now **Aidal**, with the package id `io.github.stepenkoanatoli.aidal` and a new signing key (alias `aidal`). Phones treat it as a different app: uninstall the old AIdealAI app first if you no longer need its data. Builds from now on need the native library built from source (`android/native/build.sh`); reusing an older APK's library no longer works. The old signer in `$HOME/.aidealai-android` is no longer used; the first build makes a new one in `$HOME/.aidal-android`. Keep both folders private. The released 0.001 to 1.0.1 files were renamed `Aidal-*.apk`; their contents are unchanged (`SHA256SUMS`).
+> **Renamed (23 December 2026).** The app was AIdealAI; it is now **Aidal**, with the package id `io.github.stepenkoanatoli.aidal` and a new signing key (alias `aidal`). Phones treat it as a different app: uninstall the old AIdealAI app first if you no longer need its data. Builds from now on need the native library built from source (`android/native/build.sh`); reusing an older APK's library no longer works. The old signer in `$HOME/.aidealai-android` is no longer used; the first build makes a new one in `$HOME/.aidal-android`. Keep both folders private. The released 0.001 to 1.0.1 files were renamed `Aidal-*.apk`, but only the file names changed (`SHA256SUMS`): inside, each is still the old app, and installs as it always did:
+>
+> | File | Installs as | Package id | Signed with |
+> | --- | --- | --- | --- |
+> | `Aidal-0.001.apk`, `Aidal-0.002.apk`, `Aidal-1.0.0.apk`, `Aidal-1.0.1.apk` | AIdealAI | `io.github.stepenkoanatoli.aidealai` | the old key (SHA-256 `561D448B…`) |
+>
+> An app called Aidal, with the new package id and key, comes only from a build of this branch or later.
 
 1. Open the APK on an ARM64, ARMv7 or x86-64 device with Android 8 or newer. That is the 0.008 APK, which you build from source (`android/build.sh`); the published 0.002 APK runs on ARM64 only (below). Tap **Install**. See [Android’s installation guide](https://support.google.com/android/answer/9457058) if prompted about the source.
 2. This preview installs separately and starts with empty storage. Keep earlier separate installations to retain their data. Use Wi-Fi and choose **Qwen3 0.6B** for both trained adapters. Tap **Download** for the suggested model or choose **Models** to change it. Keep the app open. The first download is large. You only need one model.

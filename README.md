@@ -6,7 +6,7 @@
 
 Aidal is a local conversational AI for exploring that question. Talk about anything, edit the principles you want it to consider, then give it a year in charge of a fictional world. Compare its choices with the alternatives and challenge the result.
 
-[Download the Android app · 0.002](https://github.com/StepenkoAnatoli/Aidal/raw/refs/heads/main/android/releases/Aidal-0.002.apk) (ARM64 phones; the newer 0.008 below is built from source) · [Setup, and the Qwen3 console for a computer](android/README.md) · [Results and failures](android/RESULTS.md)
+[Download the Android app · 0.002](https://github.com/StepenkoAnatoli/Aidal/raw/refs/heads/main/android/releases/Aidal-0.002.apk) (ARM64 phones; installs as the old AIdealAI app; the newer 0.008 below is built from source) · [Setup, and the Qwen3 console for a computer](android/README.md) · [Results and failures](android/RESULTS.md)
 
 What you can run today: the 0.002 APK above; the desktop page with chat (`node server.cjs`, below); and `index.html` opened directly, which runs the simulation only. The Android app and the desktop chat answer with Qwen models, not with the Aidal model, the project's own, which is research ([model/](model/README.md)).
 
