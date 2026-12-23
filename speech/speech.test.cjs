@@ -78,9 +78,9 @@ test('Silence markers never become a message', () => {
 
 test('POST /transcribe passes audio to the local whisper server and returns its words', async t => {
   const whisper = await fakeWhisper(t, [' Which village benefited most? ', 'Какая деревня?', '[BLANK_AUDIO]', 500]);
-  const before = process.env.AIDEAL_WHISPER;
-  process.env.AIDEAL_WHISPER = whisper.url;
-  t.after(() => { if (before === undefined) delete process.env.AIDEAL_WHISPER; else process.env.AIDEAL_WHISPER = before; });
+  const before = process.env.AIDAL_WHISPER;
+  process.env.AIDAL_WHISPER = whisper.url;
+  t.after(() => { if (before === undefined) delete process.env.AIDAL_WHISPER; else process.env.AIDAL_WHISPER = before; });
   const url = await listen(t, createServer('http://127.0.0.1:9/unused'));
   const post = (body, {lang, type = 'audio/wav', origin} = {}) => fetch(url + '/transcribe' + (lang ? '?lang=' + lang : ''),
     {method: 'POST', headers: {'Content-Type': type, ...(origin ? {Origin: origin} : {})}, body});
@@ -115,9 +115,9 @@ test('POST /transcribe passes audio to the local whisper server and returns its 
 });
 
 test('POST /transcribe explains how to start whisper-server when none is running', async t => {
-  const before = process.env.AIDEAL_WHISPER;
-  process.env.AIDEAL_WHISPER = 'http://127.0.0.1:9/inference';
-  t.after(() => { if (before === undefined) delete process.env.AIDEAL_WHISPER; else process.env.AIDEAL_WHISPER = before; });
+  const before = process.env.AIDAL_WHISPER;
+  process.env.AIDAL_WHISPER = 'http://127.0.0.1:9/inference';
+  t.after(() => { if (before === undefined) delete process.env.AIDAL_WHISPER; else process.env.AIDAL_WHISPER = before; });
   const url = await listen(t, createServer('http://127.0.0.1:9/unused'));
   const reply = await fetch(url + '/transcribe', {method: 'POST', headers: {'Content-Type': 'audio/wav'}, body: wav(tone(1))});
   assert.equal(reply.status, 503);
@@ -126,9 +126,9 @@ test('POST /transcribe explains how to start whisper-server when none is running
 
 test('Speak button records, puts the words in the box and never sends them by itself', async t => {
   const whisper = await fakeWhisper(t, ['How fair was the shared buffer?']);
-  const before = process.env.AIDEAL_WHISPER;
-  process.env.AIDEAL_WHISPER = whisper.url;
-  t.after(() => { if (before === undefined) delete process.env.AIDEAL_WHISPER; else process.env.AIDEAL_WHISPER = before; });
+  const before = process.env.AIDAL_WHISPER;
+  process.env.AIDAL_WHISPER = whisper.url;
+  t.after(() => { if (before === undefined) delete process.env.AIDAL_WHISPER; else process.env.AIDAL_WHISPER = before; });
   const chats = [];
   const url = await listen(t, createServer('http://127.0.0.1:9/unused'));
 
@@ -367,13 +367,13 @@ test('Recordings go only to a speech server on this computer unless remote is sw
       'http://localhost.example.com/', 'http://0.0.0.0:8178/', 'file:///etc/passwd', 'not an address'])
     assert(!isLocal(address), address);
   assert.deepEqual(destination({}), {endpoint: 'http://127.0.0.1:8178/inference', remote: false});
-  assert.throws(() => destination({AIDEAL_WHISPER: 'https://speech.example.com/inference'}), /AIDEAL_WHISPER_REMOTE=1/);
-  assert.deepEqual(destination({AIDEAL_WHISPER: 'https://speech.example.com/inference', AIDEAL_WHISPER_REMOTE: '1'}),
+  assert.throws(() => destination({AIDAL_WHISPER: 'https://speech.example.com/inference'}), /AIDAL_WHISPER_REMOTE=1/);
+  assert.deepEqual(destination({AIDAL_WHISPER: 'https://speech.example.com/inference', AIDAL_WHISPER_REMOTE: '1'}),
     {endpoint: 'https://speech.example.com/inference', remote: true});
 
   // The server refuses a remote address without the opt-in. Requests to speech.example.com
   // are routed to the stand-in so no real network is used.
-  const saved = {AIDEAL_WHISPER: process.env.AIDEAL_WHISPER, AIDEAL_WHISPER_REMOTE: process.env.AIDEAL_WHISPER_REMOTE};
+  const saved = {AIDAL_WHISPER: process.env.AIDAL_WHISPER, AIDAL_WHISPER_REMOTE: process.env.AIDAL_WHISPER_REMOTE};
   const realFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = realFetch;
     for (const [k, v] of Object.entries(saved)) if (v === undefined) delete process.env[k]; else process.env[k] = v; });
@@ -382,8 +382,8 @@ test('Recordings go only to a speech server on this computer unless remote is sw
   const remote = 'https://speech.example.com/inference';
   globalThis.fetch = (address, options) => realFetch(String(address) === remote ? whisper.url : address, options);
   const post = () => realFetch(url + '/transcribe', {method: 'POST', headers: {'Content-Type': 'audio/wav'}, body: wav(tone(1))});
-  process.env.AIDEAL_WHISPER = remote;
-  delete process.env.AIDEAL_WHISPER_REMOTE;
+  process.env.AIDAL_WHISPER = remote;
+  delete process.env.AIDAL_WHISPER_REMOTE;
   let reply = await post();
   assert.equal(reply.status, 503);
   assert.match(await reply.text(), /Speech stays on this computer/);
@@ -391,13 +391,13 @@ test('Recordings go only to a speech server on this computer unless remote is sw
 
   // With the opt-in the recording goes, the reply is marked so the page can warn, and the
   // terminal says where recordings go.
-  process.env.AIDEAL_WHISPER_REMOTE = '1';
+  process.env.AIDAL_WHISPER_REMOTE = '1';
   const warn = console.warn, warnings = [];
   console.warn = message => warnings.push(message);
   try { reply = await post(); } finally { console.warn = warn; }
   assert.equal(reply.status, 200);
   assert.equal(await reply.text(), 'Far away words');
-  assert.equal(reply.headers.get('X-AIdeal-Speech'), 'remote');
+  assert.equal(reply.headers.get('X-Aidal-Speech'), 'remote');
   assert.match(warnings.join(' '), /outside this computer/);
   assert.equal(whisper.seen.length, 1);
 
@@ -416,9 +416,9 @@ test('The page warns when the recording went to a remote speech server', async (
   p.speak();
   const stopping = p.fields.mic.onclick();
   await p.tick();
-  p.pending.words.shift()('Hello', {'X-AIdeal-Speech': 'remote'});
+  p.pending.words.shift()('Hello', {'X-Aidal-Speech': 'remote'});
   await stopping;
-  assert.match(p.fields.status.textContent, /Check the text, then press Send\. Your recording went to the speech server set in AIDEAL_WHISPER, outside this computer\./);
+  assert.match(p.fields.status.textContent, /Check the text, then press Send\. Your recording went to the speech server set in AIDAL_WHISPER, outside this computer\./);
 });
 
 test('Clearing while the microphone is closing sends nothing, and a failed close never locks Speak', async () => {
@@ -513,7 +513,7 @@ test('A remote speech server is named before the microphone opens and in every l
   assert.equal(p.fields.status.textContent, 'Check the text, then press Send.');
 
   // A refused setting is explained and no microphone is asked for.
-  p = page({where: {ready: false, remote: false, message: 'Speech stays on this computer, so AIDEAL_WHISPER must be local.'}});
+  p = page({where: {ready: false, remote: false, message: 'Speech stays on this computer, so AIDAL_WHISPER must be local.'}});
   await p.fields.mic.onclick();
   assert.equal(p.counts.mics, 0);
   assert.match(p.fields.status.textContent, /Speech stays on this computer/);
@@ -521,26 +521,26 @@ test('A remote speech server is named before the microphone opens and in every l
 });
 
 test('GET /speech tells the page where recordings would go', async t => {
-  const saved = {AIDEAL_WHISPER: process.env.AIDEAL_WHISPER, AIDEAL_WHISPER_REMOTE: process.env.AIDEAL_WHISPER_REMOTE};
+  const saved = {AIDAL_WHISPER: process.env.AIDAL_WHISPER, AIDAL_WHISPER_REMOTE: process.env.AIDAL_WHISPER_REMOTE};
   t.after(() => { for (const [k, v] of Object.entries(saved)) if (v === undefined) delete process.env[k]; else process.env[k] = v; });
   const url = await listen(t, createServer('http://127.0.0.1:9/unused'));
   const ask = async () => (await fetch(url + '/speech')).json();
-  delete process.env.AIDEAL_WHISPER; delete process.env.AIDEAL_WHISPER_REMOTE;
+  delete process.env.AIDAL_WHISPER; delete process.env.AIDAL_WHISPER_REMOTE;
   assert.deepEqual(await ask(), {ready: true, remote: false, host: '127.0.0.1:8178'});
-  process.env.AIDEAL_WHISPER = 'https://speech.example.com/inference';
+  process.env.AIDAL_WHISPER = 'https://speech.example.com/inference';
   const refused = await ask();
   assert.equal(refused.ready, false);
-  assert.match(refused.message, /AIDEAL_WHISPER_REMOTE=1/);
-  process.env.AIDEAL_WHISPER_REMOTE = '1';
+  assert.match(refused.message, /AIDAL_WHISPER_REMOTE=1/);
+  process.env.AIDAL_WHISPER_REMOTE = '1';
   assert.deepEqual(await ask(), {ready: true, remote: true, host: 'speech.example.com'});
   assert.equal((await fetch(url + '/speech', {headers: {Origin: 'https://example.com'}})).status, 403);
 });
 
 test('Cancelling a partial upload keeps chat alive and sends no partial audio to Whisper', {timeout: 8000}, async t => {
   const whisper = await fakeWhisper(t, ['שלום']);
-  const before = process.env.AIDEAL_WHISPER;
-  process.env.AIDEAL_WHISPER = whisper.url;
-  t.after(() => { if (before === undefined) delete process.env.AIDEAL_WHISPER; else process.env.AIDEAL_WHISPER = before; });
+  const before = process.env.AIDAL_WHISPER;
+  process.env.AIDAL_WHISPER = whisper.url;
+  t.after(() => { if (before === undefined) delete process.env.AIDAL_WHISPER; else process.env.AIDAL_WHISPER = before; });
   const app = createServer();
   const url = await listen(t, app);
   const audio = wav(tone(1));
@@ -563,7 +563,7 @@ test('Cancelling a partial upload keeps chat alive and sends no partial audio to
   assert.equal(whisper.seen.length, 1);
 });
 
-// Runs AIdealAI's server in its own process, so a crash shows up as an exit instead of
+// Runs Aidal's server in its own process, so a crash shows up as an exit instead of
 // taking the tests down with it.
 async function serverProcess(t, env) {
   const {spawn} = require('node:child_process');
@@ -590,7 +590,7 @@ test('Leaving during transcription cancels the request to whisper and keeps the 
     res.on('close', () => { if (!res.writableFinished) whisperCancelled(); });
     setTimeout(() => { answered = true; res.end(JSON.stringify({text: 'too late'})); }, 3000).unref();
   }));
-  const server = await serverProcess(t, {AIDEAL_WHISPER: slow + '/inference'});
+  const server = await serverProcess(t, {AIDAL_WHISPER: slow + '/inference'});
   const browser = new AbortController();
   const upload = fetch(server.url + '/transcribe', {method: 'POST', headers: {'Content-Type': 'audio/wav'},
     body: wav(tone(1)), signal: browser.signal}).catch(error => error);

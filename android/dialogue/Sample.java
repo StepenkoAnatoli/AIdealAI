@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 import java.io.*;
 public class Sample {
     public static void main(String[] args)throws Exception{

@@ -1,7 +1,7 @@
 // Ask the local model every question in cases.json and grade the replies. No dependencies.
-//   node evals/run.cjs                 Ollama, qwen2.5:1.5b (AIDEAL_MODEL changes the model)
-//   AIDEAL_API=openai node evals/run.cjs   llama.cpp, Magnitude, Strata or another
-//                                          OpenAI-compatible server (AIDEAL_ENDPOINT sets the URL)
+//   node evals/run.cjs                 Ollama, qwen2.5:1.5b (AIDAL_MODEL changes the model)
+//   AIDAL_API=openai node evals/run.cjs   llama.cpp, Magnitude, Strata or another
+//                                          OpenAI-compatible server (AIDAL_ENDPOINT sets the URL)
 // Options: --repeat N asks each question N times, --only CATEGORY, --out results.json.
 // Exit code 1 if any reply fails a check or the model cannot be reached.
 const fs=require('node:fs');

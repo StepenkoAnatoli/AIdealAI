@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 final class GoalWeights {
     static final String[] DATA={
         "H4sIAAAAAAACAwyXZ1gOXhyGm2hIQ1OJlopEKHrP76RUklWiIluizMjIbBINSiqlJRXtQar3/E6EIvonFYnsEKJklKi/7+fDuc71nOe+Hxq2" +

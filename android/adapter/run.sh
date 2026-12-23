@@ -10,7 +10,7 @@ mkdir -p build/adapter
 compile=(java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -d build/adapter)
 "${compile[@]}" src/{LocalAI,ChatWeights,Weights}.java adapter/Extract.java
 run=(java -Djava.library.path="$PWD/build/host" -cp build/adapter)
-extract=io.github.stepenkoanatoli.aidealai.Extract
+extract=io.github.stepenkoanatoli.aidal.Extract
 case "$mode" in
     train)
         "${run[@]}" "$extract" "$base" adapter/train5.tsv build/train5.bin
@@ -23,4 +23,4 @@ split=test
 if [[ "$mode" == fresh || "$mode" == contrast ]]; then split="$mode"; fi
 "${compile[@]}" src/Goal{Adapter,Weights}.java adapter/Score.java
 "${run[@]}" "-Dcold=$([[ $mode == cold ]] && echo true || echo false)" "$extract" "$base" "adapter/$split.tsv" "build/$mode.bin"
-"${run[@]}" io.github.stepenkoanatoli.aidealai.Score "build/$mode.bin" "adapter/$split.tsv" > "build/$mode.csv"
+"${run[@]}" io.github.stepenkoanatoli.aidal.Score "build/$mode.bin" "adapter/$split.tsv" > "build/$mode.csv"

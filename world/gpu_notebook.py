@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 
-INTRO = """# AIdealAI · Can we trust a hunger warning?
+INTRO = """# Aidal · Can we trust a hunger warning?
 
 Run all cells. In Colab choose **Runtime → Change runtime type → GPU** if a free GPU is available. In Kaggle import this notebook, enable Internet and choose **Accelerator → GPU**. CPU works too. The log identifies the device actually used. Choose `gpu` below to require CUDA.
 
@@ -41,12 +41,12 @@ paths += ["data/" + p for p in ("EG.ELC.ACCS.ZS.csv", "SH.H2O.BASW.ZS.csv",
           "SH_UHC_SCI.csv", "SN.ITK.DEFC.ZS.csv", "release.txt")]
 digest = hashlib.sha256()
 with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-    inputs = {p: archive.read(f"AIdealAI-{commit}/world/{p}") for p in sorted(paths)}
+    inputs = {p: archive.read(f"Aidal-{commit}/world/{p}") for p in sorted(paths)}
 for path, data in inputs.items():
     digest.update(path.encode() + bytes(1) + hashlib.sha256(data).digest())
 if digest.hexdigest() != "e5c8cd03cca34c5dad927f305b9f34325783ca4f63e3d6154338132b1cc1f06d":
     raise ValueError("Archive differs from the verified experiment")
-work = Path(tempfile.mkdtemp(prefix="aidealai-"))
+work = Path(tempfile.mkdtemp(prefix="aidal-"))
 for path, data in inputs.items():
     (work/path).parent.mkdir(exist_ok=True)
     (work/path).write_bytes(data)

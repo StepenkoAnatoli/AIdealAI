@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 
 /** Paired five-year projections. Every path holds one policy fixed.
  * Scores are average annual burdens per 100, lower is better. */

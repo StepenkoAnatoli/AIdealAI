@@ -89,7 +89,7 @@ for kind, cat, params in HF:
     params = dict(params, limit=100, direction=-1, full="false")
     url = f"https://huggingface.co/api/{kind}?" + urllib.parse.urlencode(params)
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "AIdealAI-research/1.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "Aidal-research/1.0"})
         items = json.loads(urllib.request.urlopen(req, timeout=60).read())
     except Exception as e:
         print("HF FAIL", kind, cat, e, file=sys.stderr); continue

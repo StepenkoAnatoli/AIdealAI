@@ -7,7 +7,7 @@ sources: [d2l, murphy-pml, artint-3e, mit-ocw, wikipedia-en]
 ---
 # Machine learning basics
 
-Machine learning (ML) is the branch of AI in which a computer improves at a task by learning from examples instead of following rules a person wrote. Almost every modern AI system, from spam filters to the language model inside AIdealAI, is trained this way. This lesson covers the three main kinds of learning, why data is split into training, validation and test sets, what a loss function is, how gradient descent tunes a model, why models overfit and how regularisation helps, and how to measure whether a model is any good. It ends with a full worked linear regression, done by hand and checked by computer.
+Machine learning (ML) is the branch of AI in which a computer improves at a task by learning from examples instead of following rules a person wrote. Almost every modern AI system, from spam filters to the language model inside Aidal, is trained this way. This lesson covers the three main kinds of learning, why data is split into training, validation and test sets, what a loss function is, how gradient descent tunes a model, why models overfit and how regularisation helps, and how to measure whether a model is any good. It ends with a full worked linear regression, done by hand and checked by computer.
 
 ## What "learning from data" means
 

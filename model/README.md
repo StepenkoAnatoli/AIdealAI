@@ -1,4 +1,4 @@
-# Aidal — AIdealAI's own model
+# The Aidal model
 
 **Do not train (23 December 2026).** [POLICY.md](../POLICY.md) stops training until
 the owner approves a run in writing, and every checkpoint so far (v0 to v8-B) is a
@@ -8,7 +8,7 @@ refuse to start without `AIDAL_TRAINING_APPROVED`. The next step is re-scoring t
 existing checkpoints ([RESCORE.md](RESCORE.md)); none of their weights are in this
 repository.
 
-**Aidal** (AI + aid, from AIdealAI), named by the owner 2026-12-21.
+**Aidal** (AI + aid, from AIdealAI, the project's earlier name), named by the owner 2026-12-21.
 Principles: general helping first, nothing illegal, keep people safe, best possible
 answers to anyone.
 

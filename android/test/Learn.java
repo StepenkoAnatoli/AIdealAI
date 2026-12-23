@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 import java.util.*;
 
 /** Goal-conditioned linear ranker trained on forecasts, never realized outcomes. */

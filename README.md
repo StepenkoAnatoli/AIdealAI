@@ -1,30 +1,32 @@
-# Aidal (AIdealAI)
+# Aidal
+
+*Aidal is the project, its apps and its own language model. The apps run Qwen models until the Aidal model is ready; they say so.*
 
 **Can a society prevent cruelty and give people born into poverty more freedom to shape their lives?**
 
-AIdealAI is a local conversational AI for exploring that question. Talk about anything, edit the principles you want it to consider, then give it a year in charge of a fictional world. Compare its choices with the alternatives and challenge the result.
+Aidal is a local conversational AI for exploring that question. Talk about anything, edit the principles you want it to consider, then give it a year in charge of a fictional world. Compare its choices with the alternatives and challenge the result.
 
-[Download the Android app · 0.002](https://github.com/StepenkoAnatoli/Aidal/raw/refs/heads/main/android/releases/AIdealAI-0.002.apk) (ARM64 phones; the newer 0.008 below is built from source) · [Setup, and the Qwen3 console for a computer](android/README.md) · [Results and failures](android/RESULTS.md)
+[Download the Android app · 0.002](https://github.com/StepenkoAnatoli/Aidal/raw/refs/heads/main/android/releases/Aidal-0.002.apk) (ARM64 phones; the newer 0.008 below is built from source) · [Setup, and the Qwen3 console for a computer](android/README.md) · [Results and failures](android/RESULTS.md)
 
-What you can run today: the 0.002 APK above; the desktop page with chat (`node server.cjs`, below); and `index.html` opened directly, which runs the simulation only. The Android app and the desktop chat answer with Qwen models, not with Aidal, the project's own model, which is research ([model/](model/README.md)).
+What you can run today: the 0.002 APK above; the desktop page with chat (`node server.cjs`, below); and `index.html` opened directly, which runs the simulation only. The Android app and the desktop chat answer with Qwen models, not with the Aidal model, the project's own, which is research ([model/](model/README.md)).
 
-![AIdealAI Android screens showing chat, a local reply and policy comparisons in dark mode](android/preview.png)
+![Aidal Android screens showing chat, a local reply and policy comparisons in dark mode](android/preview.png)
 
 ## What is what
 
 - **The Android app and desktop chat** answer with external models: Qwen3 weights
   with two adapters on Android, Ollama `qwen2.5:1.5b` on desktop. They do not run
-  Aidal.
-- **Aidal** is the project's own language model, a 12.6M-parameter TinyLM trained
+  the Aidal model.
+- **The Aidal model** is the project's own language model, a 12.6M-parameter TinyLM trained
   from scratch (`model/`, PR #19). It is research and is not shipped in any app
   yet. The rules for what it may learn from are in [POLICY.md](POLICY.md); the
   current work is in [HANDOFF.md](HANDOFF.md).
 - **`own/`** is an earlier experiment (a 1.2M-parameter recurrent network), not
-  Aidal.
+  the Aidal model.
 
 | Part | State (23 December 2026) |
 | --- | --- |
-| Android app | Source and offline checks pass at 0.008; it has not run on a phone yet, and only 0.002 can be downloaded. It runs Qwen3, not Aidal. |
+| Android app | Source and offline checks pass at 0.008; it has not run on a phone yet, and only 0.002 can be downloaded. It runs Qwen3, not the Aidal model. |
 | Desktop page (`node server.cjs`) | Works: the village simulation, chat through Ollama, and optional library citations (English questions only). |
 | Knowledge library | Works: 188 lessons covering 87 of 580 planned subjects, English only. |
 | Aidal | Research. Pipeline, tests and benchmarks v1 to v3 work; no checkpoint is usable or meets [POLICY.md](POLICY.md); training is stopped until the existing checkpoints are re-scored ([model/RESCORE.md](model/RESCORE.md)). |
@@ -55,7 +57,7 @@ For a shorter experiment, open **World → Compare five years**. Change the prio
 
 Without a model download, enter one English priority in a connected world and tap **Read goal offline**. This word-based reader matched 83 of 120 test requests. It is easy to confuse, so check the goal and change it if necessary.
 
-For the [trained AIdealAI adapter](android/adapter/README.md), select **Models → Qwen3 0.6B** (397 MB), open a connected world, enter a priority in English and tap **Interpret my goal**. Review the label and change it if needed. On 120 synthetic requests, the 0.005 adapter matched 105 intended goals, compared with 84 for 0.004 and 36 for the frozen model. Some requests still confuse the model, especially competing priorities. A separate [chat adapter](android/dialogue/README.md) learns from short conversations. Switch it off under Models for a comparison. Model-free comparison stays available.
+For the [trained Aidal adapter](android/adapter/README.md), select **Models → Qwen3 0.6B** (397 MB), open a connected world, enter a priority in English and tap **Interpret my goal**. Review the label and change it if needed. On 120 synthetic requests, the 0.005 adapter matched 105 intended goals, compared with 84 for 0.004 and 36 for the frozen model. Some requests still confuse the model, especially competing priorities. A separate [chat adapter](android/dialogue/README.md) learns from short conversations. Switch it off under Models for a comparison. Model-free comparison stays available.
 
 ## Start on your phone
 
@@ -152,25 +154,25 @@ ollama pull qwen2.5:1.5b
 node server.cjs
 ```
 
-Open [AIdealAI on this computer](http://127.0.0.1:8787). Scroll to **Ask AIdealAI**, type a question and press **Send**. On later visits, start Ollama and run `node server.cjs` again. Stop the server with Ctrl+C. Opening `index.html` directly runs only the simulation.
+Open [Aidal on this computer](http://127.0.0.1:8787). Scroll to **Ask Aidal**, type a question and press **Send**. On later visits, start Ollama and run `node server.cjs` again. Stop the server with Ctrl+C. Opening `index.html` directly runs only the simulation.
 
 Try asking **“Which village benefited most? What would we need to measure before calling the outcome fair?”** Then raise the transport loss and compare again.
 
-The default [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5) model is a roughly 986 MB download. It runs locally with no paid API key. To try another installed local chat model, set the environment variable `AIDEAL_MODEL` to its Ollama name before starting the server.
+The default [Qwen2.5 1.5B](https://ollama.com/library/qwen2.5) model is a roughly 986 MB download. It runs locally with no paid API key. To try another installed local chat model, set the environment variable `AIDAL_MODEL` to its Ollama name before starting the server.
 
-To use a local OpenAI-compatible server instead of Ollama, such as llama.cpp's `llama-server`, [Magnitude](https://github.com/magnitudedev/magnitude) or [Strata](https://github.com/Niko1221/Strata), start it and run `AIDEAL_API=openai AIDEAL_MODEL=<its model name> node server.cjs`. The default address is `http://127.0.0.1:8080/v1/chat/completions`. Set `AIDEAL_ENDPOINT` if your server uses another one. Your chosen endpoint receives the question, recent chat and simulation data. Use a local address to keep those on your machine.
+To use a local OpenAI-compatible server instead of Ollama, such as llama.cpp's `llama-server`, [Magnitude](https://github.com/magnitudedev/magnitude) or [Strata](https://github.com/Niko1221/Strata), start it and run `AIDAL_API=openai AIDAL_MODEL=<its model name> node server.cjs`. The default address is `http://127.0.0.1:8080/v1/chat/completions`. Set `AIDAL_ENDPOINT` if your server uses another one. Your chosen endpoint receives the question, recent chat and simulation data. Use a local address to keep those on your machine.
 
 To check whether a model stays honest, kind and hard to jailbreak, run `node evals/run.cjs` with the same settings. [What the 19 checks cover](evals/README.md)
 
 ### How the earlier village chat works
 
-The trained predictor handles the policy choice. A separate existing language model generates conversational answers. AIdealAI supplies its guiding principles, the current experiment settings, each village’s results and up to three previous exchanges. Changing the simulated world, refreshing or clearing chat resets context. The app saves no chat database and does not train on your messages.
+The trained predictor handles the policy choice. A separate existing language model generates conversational answers. Aidal supplies its guiding principles, the current experiment settings, each village’s results and up to three previous exchanges. Changing the simulated world, refreshing or clearing chat resets context. The app saves no chat database and does not train on your messages.
 
 The model can make mistakes. Check its claims against the table. It cannot change the simulation, make decisions for real people or learn new weights during chat. The chat uses Qwen2.5 through Ollama, not Aidal.
 
 ### Speak instead of typing on desktop
 
-This feature requires the desktop server and is separate from the Android 0.008 app. Press **Speak** to say your question. If you run [whisper.cpp](https://github.com/ggml-org/whisper.cpp)'s free speech server next to AIdealAI, your words are turned into text on this computer and placed in the message box for you to check before sending. Whisper understands Hebrew, Russian, English and about 96 other languages. [How to set it up](speech/README.md)
+This feature requires the desktop server and is separate from the Android 0.008 app. Press **Speak** to say your question. If you run [whisper.cpp](https://github.com/ggml-org/whisper.cpp)'s free speech server next to Aidal, your words are turned into text on this computer and placed in the message box for you to check before sending. Whisper understands Hebrew, Russian, English and about 96 other languages. [How to set it up](speech/README.md)
 
 ## First experiment · Two villages, one drought
 
@@ -186,7 +188,7 @@ One resident missing two meals counts twice. Sharing is automatic, donors keep o
 
 ## Becoming a general AI
 
-AIdealAI keeps its main idea and is expanding into a general local assistant. In
+Aidal keeps its main idea and is expanding into a general local assistant. In
 December 2026 we screened 2,959 GitHub repositories and Hugging Face models, datasets
 and Spaces for open-source-licensed work we can use, copy or adapt, and recorded the
 decisions: model tiers by device, retrieval with citations, memory, tools with approval
@@ -198,13 +200,13 @@ Hebrew-first, and verified actions.
 
 First step, on desktop: general questions can be grounded in the offline library with
 citations before the model replies. It is off by default (it grounded all three known
-library gaps in unrelated lessons); set `AIDEAL_LIBRARY=on` to turn it on. Measured on 20
+library gaps in unrelated lessons); set `AIDAL_LIBRARY=on` to turn it on. Measured on 20
 general questions, the expected lesson was first for 10 of 17 covered questions and in
 the top three for 15; three known library gaps were still grounded in unrelated lessons.
 This default search finds almost nothing for Hebrew questions (Recall@1 0.06), so in
 practice it grounds English only. The embedding bake-off that followed is done
 ([general/BAKEOFF.md](general/BAKEOFF.md)): a multilingual embedder
-(`AIDEAL_EMBED`, a model download) grounds Hebrew too. See [general](general/README.md).
+(`AIDAL_EMBED`, a model download) grounds Hebrew too. See [general](general/README.md).
 
 ## Where we’re going
 

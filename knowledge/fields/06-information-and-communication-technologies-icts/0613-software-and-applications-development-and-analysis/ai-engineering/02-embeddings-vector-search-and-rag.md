@@ -7,7 +7,7 @@ sources: [d2l, arxiv, wikipedia-en, python-docs, open-data-structures]
 ---
 # Embeddings, vector search and retrieval-augmented generation
 
-A small model on a phone cannot remember the world, but it can look things up. This lesson opens up the retriever in a retrieval-augmented generation (RAG) system: embeddings and similarity, exact and approximate vector indexes (including HNSW), chunking, the BM25 keyword score worked by hand, hybrid search with reciprocal rank fusion and reranking, the RAG pipeline and how it fails, and measuring retrieval with recall@k and MRR. The running example is AIdealAI searching its own folder of lessons. Lesson 4 of the artificial intelligence subject introduced RAG and cosine similarity; this lesson builds on it.
+A small model on a phone cannot remember the world, but it can look things up. This lesson opens up the retriever in a retrieval-augmented generation (RAG) system: embeddings and similarity, exact and approximate vector indexes (including HNSW), chunking, the BM25 keyword score worked by hand, hybrid search with reciprocal rank fusion and reranking, the RAG pipeline and how it fails, and measuring retrieval with recall@k and MRR. The running example is Aidal searching its own folder of lessons. Lesson 4 of the artificial intelligence subject introduced RAG and cosine similarity; this lesson builds on it.
 
 ## Embeddings and similarity
 
@@ -39,7 +39,7 @@ Documents are split into **chunks** before indexing. Small chunks match precisel
 - **Semantic**: start a new chunk where the meaning of consecutive sentences shifts sharply.
 - **Enriched**: prepend the title and section path so each chunk makes sense alone.
 
-Store metadata (source, title, section, date, level) with every chunk for filtering and citation. AIdealAI's knowledge tool is structural: `tool.cjs corpus` writes one chunk per lesson section, each with an id, subject, lesson title, section heading, ISCED levels and source ids.
+Store metadata (source, title, section, date, level) with every chunk for filtering and citation. Aidal's knowledge tool is structural: `tool.cjs corpus` writes one chunk per lesson section, each with an id, subject, lesson title, section heading, ISCED levels and source ids.
 
 ## Keyword search with BM25
 
@@ -85,7 +85,7 @@ with k = 60 in the paper; a ranking that omits a document adds nothing. The cons
 | Out-of-date or contradictory answer | Stale documents; no dates in metadata |
 | Answer obeys instructions hidden in a document | Prompt injection through retrieved text |
 
-For AIdealAI's lesson folder a sensible design is BM25 over the section chunks (no neural model needed), optionally a small embedding model with exact search, RRF, a subject and level filter, and the top three sections in the prompt with their lesson titles for citation.
+For Aidal's lesson folder a sensible design is BM25 over the section chunks (no neural model needed), optionally a small embedding model with exact search, RRF, a subject and level filter, and the top three sections in the prompt with their lesson titles for citation.
 
 ## Evaluating retrieval
 

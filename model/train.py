@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train AIdealAI's own model from scratch (v0, tiny).
+"""Train Aidal's own model from scratch (v0, tiny).
 
 A small subword transformer language model trained only on material this repo
 has rights to use (see build-corpus.cjs). This is a seed: it proves the full

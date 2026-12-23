@@ -1,4 +1,4 @@
-# AIdealAI 0.002 test record
+# Aidal 0.002 test record
 
 ## Android interface update
 

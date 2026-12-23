@@ -1,14 +1,16 @@
-# AIdealAI 0.008 preview
+# Aidal 0.008 preview
 
-> This app runs Qwen3 weights with two adapters through llama.cpp. It is a separate product that uses an external model and does not run Aidal, the model trained from scratch in `model/` ([POLICY.md](../POLICY.md)).
+> This app runs Qwen3 weights with two adapters through llama.cpp. It is a separate product that uses an external model and does not run the Aidal model, which is trained from scratch in `model/` ([POLICY.md](../POLICY.md)).
 
 [Build and test 0.008](UPDATE8.md) · [Earlier preview](PREVIEW.md) · [Benchmark](COMPARISON.md)
 
 ## Previous stable release 0.002
 
-[Download the Android app](https://github.com/StepenkoAnatoli/Aidal/raw/refs/heads/main/android/releases/AIdealAI-0.002.apk) · [Checksums](releases/SHA256SUMS) · [Test results](RESULTS.md)
+[Download the Android app](https://github.com/StepenkoAnatoli/Aidal/raw/refs/heads/main/android/releases/Aidal-0.002.apk) · [Checksums](releases/SHA256SUMS) · [Test results](RESULTS.md)
 
 ## On your phone
+
+> **Renamed (23 December 2026).** The app was AIdealAI; it is now **Aidal**, with the package id `io.github.stepenkoanatoli.aidal` and a new signing key (alias `aidal`). Phones treat it as a different app: uninstall the old AIdealAI app first if you no longer need its data. Builds from now on need the native library built from source (`android/native/build.sh`); reusing an older APK's library no longer works. The old signer in `$HOME/.aidealai-android` is no longer used; the first build makes a new one in `$HOME/.aidal-android`. Keep both folders private. The released 0.001 to 1.0.1 files were renamed `Aidal-*.apk`; their contents are unchanged (`SHA256SUMS`).
 
 1. Open the APK on an ARM64, ARMv7 or x86-64 device with Android 8 or newer. That is the 0.008 APK, which you build from source (`android/build.sh`); the published 0.002 APK runs on ARM64 only (below). Tap **Install**. See [Android’s installation guide](https://support.google.com/android/answer/9457058) if prompted about the source.
 2. This preview installs separately and starts with empty storage. Keep earlier separate installations to retain their data. Use Wi-Fi and choose **Qwen3 0.6B** for both trained adapters. Tap **Download** for the suggested model or choose **Models** to change it. Keep the app open. The first download is large. You only need one model.
@@ -74,11 +76,11 @@ For the APK also install Android SDK platform 35, build tools 35.0.0, NDK r27d, 
 
 ```sh
 bash android/build.sh preview
-"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/AIdealAI-0.008.apk
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/build/Aidal-0.008.apk
 (cd android/releases && sha256sum -c SHA256SUMS)
 ```
 
-For a release build without the preview argument, the package is `io.github.stepenkoanatoli.aidealai`. Published signer SHA-256 is `561d448b7b5cff37dc74490429f499cf1ef6a22f0b355ba303f2cb11b4640e0b`. A new local build creates a separate signer under `$HOME/.aidealai-android` or AIDEAL_KEYS. Keep your key private and backed up. Android requires the same signer for in-place updates.
+For a release build without the preview argument, the package is `io.github.stepenkoanatoli.aidal`. Published signer SHA-256 is `561d448b7b5cff37dc74490429f499cf1ef6a22f0b355ba303f2cb11b4640e0b`. A new local build creates a separate signer under `$HOME/.aidal-android` or AIDAL_KEYS. Keep your key private and backed up. Android requires the same signer for in-place updates.
 
 ## Verify
 

@@ -10,14 +10,14 @@ models? Answer recorded here so the decision is auditable, not just a chat opini
 1. **Foundation model from scratch — not yet.** A competitive ~2B model needs
    trillions of training tokens (Chinchilla-optimal alone is ~40B tokens for 2B
    parameters; modern small models train far beyond that), thousands of GPU-days,
-   and a large permissively-licensed corpus. The binding constraint for AIdealAI is
+   and a large permissively-licensed corpus. The binding constraint for Aidal is
    data, especially Hebrew: there is no clean, large, commercial-use Hebrew corpus
    to train on, and this repo's rule is commercial-use licences only. Training from
    scratch today would produce a model far worse than the open engines and spend
    the budget that makes the product good.
 2. **An open engine made truly ours — the plan.** Continued pre-training and
    fine-tuning (adapters first, then fuller training) of an Apache-2.0/MIT base on
-   AIdealAI's own data: Hebrew, editable principles, library-grounded cited
+   Aidal's own data: Hebrew, editable principles, library-grounded cited
    answers, tool use, world simulation. The resulting weights, behaviour and name
    are ours. This is how most production "own models" are actually built.
 3. **Small specialist models from scratch — within reach now.** Embedders,

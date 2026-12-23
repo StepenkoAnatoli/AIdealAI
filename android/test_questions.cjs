@@ -16,12 +16,12 @@ const questions = [
     'Tell a joke', 'What is the world population?', 'What caused hunger?', ''
 ];
 const inputs = questions.flatMap(q => ['', ' 2021',' 2022',' 2023',' 2024',' 2025',' 2021 2022'].map(y=>q+y));
-const temp = mkdtempSync(join(tmpdir(), 'aidealai-'));
+const temp = mkdtempSync(join(tmpdir(), 'aidal-'));
 try {
     const javaFile = join(temp,'Probe.java');
     const modelFile = join(temp,'Model.java');
     execFileSync(process.execPath, [join(__dirname,'model.cjs'), modelFile]);
-    writeFileSync(javaFile, `package io.github.stepenkoanatoli.aidealai;
+    writeFileSync(javaFile, `package io.github.stepenkoanatoli.aidal;
         class Probe {
             public static void main(String[] args) {
                 for (String question : args) System.out.println(Questions.answer(question));
@@ -30,7 +30,7 @@ try {
     execFileSync('java', ['-m', 'jdk.compiler/com.sun.tools.javac.Main', '-encoding', 'UTF-8', '-d', temp,
         javaFile, modelFile, join(__dirname, 'src','Questions.java')]);
     const actual = execFileSync('java', ['-Dfile.encoding=UTF-8','-Dstdout.encoding=UTF-8','-cp', temp,
-        'io.github.stepenkoanatoli.aidealai.Probe', ...inputs], {encoding:'utf8'}).trim().split(/\r?\n/);
+        'io.github.stepenkoanatoli.aidal.Probe', ...inputs], {encoding:'utf8'}).trim().split(/\r?\n/);
     assert.equal(actual.length, inputs.length);
     inputs.forEach((q,i) => {
         const expected = answerQuestion(model,s,plan,q);

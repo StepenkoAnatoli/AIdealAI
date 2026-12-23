@@ -1,4 +1,4 @@
-# AIdealAI 0.005 goal adapter
+# Aidal 0.005 goal adapter
 
 In **Models**, select Qwen3 0.6B. In **World**, start Trading coast, Dry frontier Clinic surge or Rent squeeze. Write a priority in English and tap **Interpret my goal**. Use the goal selector to correct the label. The five-year comparison uses simulation results. Only a separate tap advances the year. **Compare five years** works without a language model.
 

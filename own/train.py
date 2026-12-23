@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train a from-scratch AIdeal language model.
+"""Train a from-scratch Aidal language model.
 
 No pretrained checkpoint is loaded. Weights start at random.
 """

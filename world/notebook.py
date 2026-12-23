@@ -18,7 +18,7 @@ def cell(kind, body):
     cells.append(meta)
 
 
-cell("markdown", """# AIdealAI · Historical checks across four public indicators
+cell("markdown", """# Aidal · Historical checks across four public indicators
 
 Run all cells on CPU or choose a free GPU runtime if available. No API keys, paid compute, Drive access or dataset downloads are required. GPU use is optional. The last cell reports which backend actually ran. GPU execution needs [CuPy](https://docs.cupy.dev/en/stable/install.html) compatible with the runtime’s CUDA version.
 
@@ -34,7 +34,7 @@ for code in CODES:
     payload.append(f"    {code!r}: '''\n{textwrap.fill(encoded, 96)}\n''',")
 cell("code", f'''import base64, tempfile, zlib
 from pathlib import Path
-ROOT = Path(tempfile.mkdtemp(prefix="aidealai-"))
+ROOT = Path(tempfile.mkdtemp(prefix="aidal-"))
 (ROOT / "data").mkdir()
 CODES = {CODES!r}
 YEARS = {YEARS!r}
@@ -75,4 +75,4 @@ for m in result["metrics"]:
     print("   Expected catches at equal budget · prior change", s["momentumExpected"], "· random", s["randomExpected"])''')
 nb = {"cells":cells, "nbformat":4, "nbformat_minor":4,
       "metadata":{"kernelspec":{"display_name":"Python 3","language":"python","name":"python3"}}}
-(root / "AIdealAI.ipynb").write_text(json.dumps(nb, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")
+(root / "Aidal.ipynb").write_text(json.dumps(nb, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")

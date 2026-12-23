@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 
 import java.util.*;
 import java.util.regex.*;
@@ -37,7 +37,7 @@ final class Conversation {
         String q=clean(input);
         if(q.matches("מה נשמע|מה שלומך|מה קורה|איך הולך|היי|שלום|אהלן"))
             return "שלום! אני כאן ומוכן לעזור. איך עובר עליך היום?";
-        if(q.matches("איך קוראים לך|מי אתה|מי את"))return "אני AIdealAI, עוזר מקומי שפועל בטלפון שלך.";
+        if(q.matches("איך קוראים לך|מי אתה|מי את"))return "אני Aidal, עוזר מקומי שפועל בטלפון שלך.";
         if(q.matches("מה (אתה יודע|אתה יכול|את יכולה|את יודעת) לעשות|תספר לי מה אתה יודע לעשות"))
             return "אפשר לשוחח, לחפש בספרייה, לפתור תרגילים ולבדוק איך החלטות שונות משפיעות על משפחות בעולם המדומה.";
         if(q.matches("אפשר (לדבר|לשוחח) בעברית|אתה מדבר עברית"))return "כן, בשמחה. על מה נדבר?";

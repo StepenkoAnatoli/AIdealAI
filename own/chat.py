@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Talk to the from-scratch AIdeal model. One prompt as an argument, or stdin."""
+"""Talk to the from-scratch Aidal model. One prompt as an argument, or stdin."""
 import sys
 from pathlib import Path
 

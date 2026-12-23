@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AIdealAI · Two villages</title>
+<title>Aidal · Two villages</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#183634;font:16px/1.5 system-ui}
 main{max-width:960px;margin:auto;padding:28px 4vw}header,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -25,7 +25,7 @@ textarea{display:block;width:100%;border:0;resize:vertical;font:inherit;color:in
 button:disabled{opacity:.6}
 </style>
 <main>
-<header><b>AIdealAI</b><small>EXPERIMENT 01 / FOOD</small></header>
+<header><b>Aidal</b><small>EXPERIMENT 01 / FOOD</small></header>
 <p><a href="world.html" style="color:#026755">Explore historical food, health, water and power data ↗</a> · <a href="world.html#gaps" style="color:#026755">Ask about missed hunger warnings ↗</a></p>
 <h1>Two villages, one drought.</h1>
 <p>Can sharing across villages prevent hunger? Compare three rules for the same 200 people over 60 days. A drought hits the valley on days 21–40.</p>
@@ -43,18 +43,18 @@ button:disabled{opacity:.6}
 <p id="note" aria-live="polite"></p>
 </section>
 <section>
-<h2>AIdealAI · Learned policy</h2>
+<h2>Aidal · Learned policy</h2>
 <p id="policy"></p>
 <small>Missed meals · Forecast / actual by village</small>
 <table><thead><tr><th>Rule</th><th>Valley</th><th>Hill</th><th>Total<br>actual</th></tr></thead><tbody id="estimates"></tbody></table>
 <p>Pool rules let neighbors share the final spare meal. Exporters then keep up to zero, one or four extras. Reserve 4 keeps one locally and four before exporting.</p><p>Shared buffer keeps 26 meals per exporting village after local needs, releasing them on day 60. This is an experimental assumption.</p><p>The model sees initial supplies, average harvest chances and both loss rates. It compares protected pool rules with standard cross-village sharing. It rejects predicted increases in either village and counts the higher village total twice. Forecasts can be wrong.</p>
 </section>
 <section id="chat">
-<div class="row"><h2>Ask AIdealAI</h2><button id="clear" type="button">Clear chat</button></div>
+<div class="row"><h2>Ask Aidal</h2><button id="clear" type="button">Clear chat</button></div>
 <div id="log" role="log" aria-label="Conversation"></div>
 <small id="status" role="status">Local model · Changing the world clears chat.</small>
 <form id="ask">
-<textarea id="question" rows="2" maxlength="2000" required aria-label="Message AIdealAI" placeholder="Which village benefits most from sharing?"></textarea>
+<textarea id="question" rows="2" maxlength="2000" required aria-label="Message Aidal" placeholder="Which village benefits most from sharing?"></textarea>
 <div class="row"><span>Current results included</span><span><button id="mic" type="button" aria-pressed="false" title="Speak your message. A local Whisper server turns it into text you can check before sending.">Speak</button> <button id="send">Send</button></span></div>
 </form>
 </section>
@@ -323,11 +323,11 @@ async function stopRecording(){
     if(!current(owned)) return;
     if(!response.ok) throw Error(words);
     const left=insertWords(el('question'),words);
-    const remote=owned.where?.remote || response.headers?.get?.('X-AIdeal-Speech')==='remote';
+    const remote=owned.where?.remote || response.headers?.get?.('X-Aidal-Speech')==='remote';
     el('status').textContent=(left
       ?'Only part of what you said fit in the message box ('+(el('question').maxLength>0?el('question').maxLength:2000).toLocaleString('en')+' characters at most). '+left+(left===1?' character was':' characters were')+' left out.'
       :'Check the text, then press Send.')
-      +(remote?(whereNote(owned)||' Your recording went to the speech server set in AIDEAL_WHISPER, outside this computer.'):'');
+      +(remote?(whereNote(owned)||' Your recording went to the speech server set in AIDAL_WHISPER, outside this computer.'):'');
   } catch(error){
     if(current(owned)) el('status').textContent=(error.message||'Voice input stopped.')+whereNote(owned);
   } finally {
@@ -350,7 +350,7 @@ el('mic').onclick=async()=>{
   if(!owned.where?.ready){
     speech=null;
     el('mic').disabled=offline;
-    el('status').textContent=owned.where?.message||'AIdealAI could not check its speech settings. Is node server.cjs still running?';
+    el('status').textContent=owned.where?.message||'Aidal could not check its speech settings. Is node server.cjs still running?';
     return;
   }
   if(owned.where.remote) el('status').textContent='Your recording will go to the speech server at '+owned.where.host+

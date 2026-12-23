@@ -1,4 +1,4 @@
-# AIdealAI research: general-assistant products/UX, knowledge & datasets, simulation/policy
+# Aidal research: general-assistant products/UX, knowledge & datasets, simulation/policy
 
 > **Superseded for Aidal's training (23 December 2026).** [POLICY.md](../POLICY.md) keeps model-written, synthetic, distilled and machine-translated text out of Aidal's training, and Aidal takes no adapters or base weights. Its suggestions of teacher-generated, translated or adapter data do not apply to Aidal; the product and simulation notes stand. It is kept as history and authorises no training.
 
@@ -7,7 +7,7 @@ Stars, downloads, releases and licences below are dated snapshots, not guarantee
 **Re-pin the exact repo/dataset revision and re-read its LICENSE / dataset card at download time.**
 This is research, not legal advice.
 
-**Context assumed:** AIdealAI (StepenkoAnatoli/AIdealAI) is a local Android/desktop
+**Context assumed:** Aidal (StepenkoAnatoli/Aidal) is a local Android/desktop
 conversational AI, 0.008 preview, Qwen3 GGUF via llama.cpp, editable principles
 (compassion, equal worth, prevention of violence/cruelty, opportunity, cooperation,
 freedom to disagree; expanding freedom for people born into poverty), offline
@@ -24,9 +24,9 @@ open-source-licensed work**, with licence/attribution checks.
 - **ADAPT** — use filtered subsets, a schema, an architecture or a UX pattern;
   or desktop/train-time only. Conditions are stated per row.
 - **ADAPT (pattern only) / REJECT code** — learn from it, do not copy code into
-  AIdealAI: GPL/AGPL copyleft, source-available branding/derivative clauses,
+  Aidal: GPL/AGPL copyleft, source-available branding/derivative clauses,
   non-commercial or revenue-capped terms, closed source, or no licence at all.
-- **REJECT** — do not use for a distributable/commercial-capable AIdealAI.
+- **REJECT** — do not use for a distributable/commercial-capable Aidal.
 
 ## Headline decisions (read this first)
 
@@ -36,10 +36,10 @@ open-source-licensed work**, with licence/attribution checks.
    **Open WebUI (~161–162k stars) and LobeHub/LobeChat (~87k stars), are now
    source-available, not OSI open source** — Open WebUI forbids rebranding above
    50 end users/30 days without permission/enterprise licence, LobeHub requires a
-   commercial licence for a distributed derivative. AIdealAI is by definition a
+   commercial licence for a distributed derivative. Aidal is by definition a
    rebranded derivative for >50 users, so both are **pattern-only**.
    Khoj, SillyTavern, Cherry Studio (AGPL-3.0) and Chatbox (GPL-3.0) are also
-   pattern-only unless AIdealAI deliberately becomes (A)GPL.
+   pattern-only unless Aidal deliberately becomes (A)GPL.
 2. **Android document/vision/voice stack:** native text extraction +
    **Tesseract `eng+heb` (Apache-2.0) / RapidOCR ONNX (Apache-2.0)** +
    **Qwen3-VL-2B GGUF (Apache-2.0)** via llama.cpp; **Docling (MIT)** as optional
@@ -62,7 +62,7 @@ open-source-licensed work**, with licence/attribution checks.
    “licensed” corpora, WHO verbatim (CC-BY-NC-SA-3.0-IGO).
    There is **no large clean native Hebrew instruction set** — build it by
    translating permissively-licensed EN SFT with an Apache/MIT teacher (Qwen3
-   itself), plus HeQ, Aya-Hebrew, and human-written bilingual AIdealAI data.
+   itself), plus HeQ, Aya-Hebrew, and human-written bilingual Aidal data.
 4. **Knowledge library ships in separately-licensed packs:** clean core
    **Wikidata (CC0) + OpenAlex metadata (CC0) + World Bank WDI (CC-BY-4.0)**;
    **Wikipedia/Wiktionary (CC-BY-SA-4.0)** and **OpenStreetMap (ODbL-1.0)** only
@@ -95,7 +95,7 @@ open-source-licensed work**, with licence/attribution checks.
 | 4 | AnythingLLM | https://github.com/Mintplex-Labs/anything-llm | **MIT server/frontend/Docker; desktop build under separate Mintplex terms; anythingllm-mobile GPL-3.0; telemetry on by default.** ~69.4k★ | **ADOPT server patterns selectively.** Best workspaces=document-collections, ingestion, embeddable widget, SQLite start. Strip telemetry; check each artefact's licence | Server/web/desktop; mobile GPL + separate. Pattern for file Q&A |
 | 5 | Khoj | https://github.com/khoj-ai/khoj | **AGPL-3.0**. ~38.5k★; maintenance mode, successor “Pipali” | **ADAPT pattern only.** Second-brain: personas, scheduled automations, deep research over own docs + web. AGPL + maintenance = do not fork | Python server, no embeddable Android core |
 | 6 | GPT4All | https://github.com/nomic-ai/gpt4all | **MIT** app; downloadable models keep own licences. ~77.3k★ but latest release v3.10.0 Feb 2025, slow in 2026 | **ADAPT historically, REJECT as base.** Friendly model catalogue + LocalDocs pioneer, now stale, weak tools/artifacts | Desktop Qt/C++ only |
-| 7 | Ollama | https://github.com/ollama/ollama | **MIT**. ~191k★, very active Dec 2026 | **ADAPT as interoperability target.** De-facto local API + model pull/Modelfile UX. Desktop AIdealAI should connect to / expose Ollama- & OpenAI-compatible local server; do not embed Ollama on Android instead of llama.cpp | No official Android; desktop/server/Docker |
+| 7 | Ollama | https://github.com/ollama/ollama | **MIT**. ~191k★, very active Dec 2026 | **ADAPT as interoperability target.** De-facto local API + model pull/Modelfile UX. Desktop Aidal should connect to / expose Ollama- & OpenAI-compatible local server; do not embed Ollama on Android instead of llama.cpp | No official Android; desktop/server/Docker |
 | 8 | Chatbox CE | https://github.com/chatboxai/chatbox | **GPL-3.0** community edition; separate pro/cloud product; telemetry opt-out. ~42.8k★ | **ADAPT pattern only.** Polished cross-platform client, provider settings, MCP panel, work-mode approvals. GPL blocks copying into permissive app | Product has mobile, but repo is Electron desktop; pattern only |
 | 9 | LobeChat → LobeHub | https://dalao.ai/p/lobechat | **LobeHub Community License: Apache-2.0 + conditions**; derivative distribution needs commercial licence. ~86.8k★ | **REJECT code, design inspiration only.** Best agent-workspace design, licence designed to stop rebranded derivatives | Web/desktop, no Android embed |
 | 10 | NextChat | https://github.com/ChatGPTNextWeb/NextChat | **MIT**. ~89k★ but latest release Jul 2025, flat/declining | **ADOPT small MIT patterns, REJECT as base.** Masks/personas, prompt library, local storage; ageing, cloud-API-centric, weak RAG/tools | Web + Tauri builds incl. Android claimed; still web UI, not native llama.cpp |
@@ -109,7 +109,7 @@ open-source-licensed work**, with licence/attribution checks.
 
 | # | Name | URL | Licence | Verdict + why | Android fit |
 |---|---|---|---|---|---|
-| 15 | Docling | https://exabase.io/comparison/docling-review | **MIT code; Granite-Docling models Apache-2.0; downloaded weights keep own licences.** ~70–72k★, LF AI & Data (ex-IBM) | **ADOPT desktop/companion; ADAPT schema on Android.** Best permissive parser PDF/DOCX/PPTX/XLSX/HTML/EPUB/images → Markdown + lossless JSON with layout/tables/provenance. Use DoclingDocument-like JSON as AIdealAI's internal format | No practical embed (Python/PyTorch). Desktop or opt-in LAN companion; native fallback on phone |
+| 15 | Docling | https://exabase.io/comparison/docling-review | **MIT code; Granite-Docling models Apache-2.0; downloaded weights keep own licences.** ~70–72k★, LF AI & Data (ex-IBM) | **ADOPT desktop/companion; ADAPT schema on Android.** Best permissive parser PDF/DOCX/PPTX/XLSX/HTML/EPUB/images → Markdown + lossless JSON with layout/tables/provenance. Use DoclingDocument-like JSON as Aidal's internal format | No practical embed (Python/PyTorch). Desktop or opt-in LAN companion; native fallback on phone |
 | 16 | Marker / Surya | https://agentscamp.com/tools/marker | Code **Apache-2.0 since v2.0** (ex-GPL); **weights modified OpenRAIL-M: free research/personal, commercial only <$5M revenue AND <$5M funding, non-compete with Datalab** | **REJECT weights.** Fast/accurate PDF→Markdown, but cap + vague competition clause is a future trap for a general AI. Do not bundle | Python/GPU, no Android |
 | 17 | Unstructured | https://github.com/Unstructured-IO/unstructured | **Apache-2.0 library; hosted API commercial.** ~16k★ | **ADAPT desktop selectively.** Broad partition/element model for odd formats; heavier, quality behind Docling | Python, heavy deps, no Android |
 | 18 | Tesseract OCR | https://github.com/tesseract-ocr/tesseract | **Apache-2.0; Leptonica BSD-2; traineddata Apache-2.0 incl. Hebrew `heb`.** ~78k★ | **ADOPT — Android OCR baseline.** 100+ languages incl. Hebrew/RTL, CPU-only, tiny. Weak on photos/layout → pair with VLM fallback | **Yes:** C++ via NDK/JNI or WASM; bundle eng+heb |
@@ -148,8 +148,8 @@ Fit key: **T** train-time only (never ship in APK), **S** can ship in app librar
 | # | Name | URL | Licence | Verdict + why | Android fit |
 |---|---|---|---|---|---|
 | 41 | Mesa | https://github.com/mesa/mesa | **Apache-2.0**. ~4k★, active Dec 2026, Mesa 3.5/4-pre | **ADAPT — main ABM reference.** Copy concepts/API shape (Agent/Model/scheduler/spaces/data-collector/batch runs); prototype/validate on desktop | Python only: **reimplement minimal Mesa-like core in JS**; 1k–50k households feasible seeded |
-| 42 | Agents.jl / NetLogo / Repast | https://github.com/JuliaDynamics/Agents.jl | Agents.jl **MIT**; NetLogo **GPL-2.0+** (manual CC-BY-SA, Models Library mostly CC0 per model); Repast **BSD-3** | **ADAPT concepts.** Agents.jl event-queue/spaces; NetLogo turtles/patches/BehaviorSpace UX; Repast statecharts. **Reject NetLogo/AgentScript (GPL-3) code** unless AIdealAI becomes GPL | Julia/JVM impractical; clean-room JS patches/agents/links |
-| 43 | PolicyEngine / OpenFisca | https://github.com/PolicyEngine/policyengine.py | **AGPL-3.0** both; PolicyEngine very active, incl. `policyengine-il` country model in core repo family; microdata may be restricted | **ADAPT concepts, REJECT code/data embedding** unless AIdealAI adopts AGPL. Best reference: baseline-vs-reform, dated parameters, reform JSON, poverty/inequality/budget outputs; variables/formulas/entities separation | Python/pandas, huge rulesets. Simplified fictional tax/benefit rules in JS JSON |
+| 42 | Agents.jl / NetLogo / Repast | https://github.com/JuliaDynamics/Agents.jl | Agents.jl **MIT**; NetLogo **GPL-2.0+** (manual CC-BY-SA, Models Library mostly CC0 per model); Repast **BSD-3** | **ADAPT concepts.** Agents.jl event-queue/spaces; NetLogo turtles/patches/BehaviorSpace UX; Repast statecharts. **Reject NetLogo/AgentScript (GPL-3) code** unless Aidal becomes GPL | Julia/JVM impractical; clean-room JS patches/agents/links |
+| 43 | PolicyEngine / OpenFisca | https://github.com/PolicyEngine/policyengine.py | **AGPL-3.0** both; PolicyEngine very active, incl. `policyengine-il` country model in core repo family; microdata may be restricted | **ADAPT concepts, REJECT code/data embedding** unless Aidal adopts AGPL. Best reference: baseline-vs-reform, dated parameters, reform JSON, poverty/inequality/budget outputs; variables/formulas/entities separation | Python/pandas, huge rulesets. Simplified fictional tax/benefit rules in JS JSON |
 | 44 | DoWhy + EconML (+ CausalML, SALib) | https://github.com/py-why/dowhy | DoWhy **MIT** ~8.4k★; EconML **MIT** (+BSD parts); CausalML Apache-2.0 despite GitHub NOASSERTION; SALib **MIT** | **ADAPT desktop-only.** DoWhy model→identify→estimate→refute; EconML heterogeneous effects (who benefits: cash vs food vs electricity); SALib Morris/Sobol sensitivity. Pick EconML+DoWhy, not all | Ship distilled DAG, effect tables + CIs, Morris/LHS in JS; not the estimators |
 | 45 | Concordia + Generative Agents | https://github.com/google-deepmind/concordia/ | Both **Apache-2.0**; Concordia ~1.7–2k★ v2.4.0; Smallville ~22.4k★, last commit Aug 2024, OpenAI-key original | **ADAPT architecture, REJECT codebases as runtime.** Game Master grounds actions in state; memory stream/reflection/planning for a few named personas. Never let LLM invent aggregate numbers | Python+LLM API. JS Game Master owns resources/rules; Qwen proposes, engine clamps. **3–12 personas max** |
 | 46 | AgentSociety / CAMEL | https://github.com/tsinghua-fib-lab/AgentSociety | AgentSociety **Apache-2.0 except `commercial` folder**; CAMEL **Apache-2.0** ~18k★ | **ADAPT concepts, REJECT runtime.** City-scale LLM agents, experiment replay/traces (AgentSociety); CAMEL is task/data-gen, not grounded social sim. Licence exception is a trap | Server/desktop (Ray/DuckDB); borrow experiment config + trace/replay |
@@ -192,7 +192,7 @@ until exact repo/licence identified.
    agents): editable principles, version history/diff, per-chat enable/disable,
    conflict warning, export/import JSON card, simulation worlds as cards with
    rules/actors/assumptions. Active principles visible in composer; never silently
-   changed. This is AIdealAI's differentiator — more visible than a system-prompt box.
+   changed. This is Aidal's differentiator — more visible than a system-prompt box.
 4. **File Q&A / library** (AnythingLLM workspaces + Docling schema):
    collections, share-sheet import, per-file on/off, citations to page/block,
    answer-mode toggle (files only / files+knowledge / files+web), OCR status,
@@ -244,7 +244,7 @@ until exact repo/licence identified.
 15. Sandboxed code execution (desktop first; Android only strict sandbox, no
     arbitrary shell/network). 16. Image generation, group/multi-agent chats,
     character marketplace (cost/moderation/licence risk, not core usefulness).
-17. Multi-user/RBAC/SSO (only if AIdealAI becomes a team/server product).
+17. Multi-user/RBAC/SSO (only if Aidal becomes a team/server product).
 18. Hebrew neural TTS / voice cloning (only clean voice licences + consent/
     watermark policy).
 
@@ -277,7 +277,7 @@ frontier-lab opacity.
 generated by GPT-4/Claude/Llama (competing-model restrictions; Llama notices).
 For *new* synthetic data use Apache/MIT teachers only: Qwen3 Apache variants
 (verify exact checkpoint), DeepSeek-R1 (MIT), Mistral Apache models. Generate
-AIdealAI principles/world-simulation data with Qwen3 + human editing and release
+Aidal principles/world-simulation data with Qwen3 + human editing and release
 it Apache/CC-BY — a defensible original asset.
 
 ### Hebrew strategy (the hard part)
@@ -293,7 +293,7 @@ method, not their data choices** (OpenHermes is unlicensed).
 2. Native HE: HeQ, Aya Collection Hebrew (filter to instruction-like),
    Hebrew Wikipedia/Wiktionary Q/A generated from SA text (release generated set
    SA or keep separate), public texts only after licence check, human-written
-   AIdealAI charter/simulations bilingual from day one.
+   Aidal charter/simulations bilingual from day one.
 3. Continued pretraining optional/desktop: Hebrew Wikipedia + FineWeb-2
    `heb_Hebr` / MADLAD Hebrew slice under ODC-BY + attribution; not OSCAR/
    CulturaX raw. Small Qwen3 is already multilingual — LoRA SFT likely beats
@@ -387,7 +387,7 @@ regenerating calibration parameters and comparing JS outputs.
    Dify-style Apache+conditions. A rebranded general AI is the restricted case.
 2. **Copyleft cluster:** Khoj/SillyTavern/Cherry/PolicyEngine/OpenFisca/FLAME
    GPU 2 (AGPL-3.0), Chatbox/AnythingLLM-mobile/Piper-engine (GPL-3.0),
-   NetLogo/LIAM2/MicSim (GPL). Pattern-only unless AIdealAI adopts that licence
+   NetLogo/LIAM2/MicSim (GPL). Pattern-only unless Aidal adopts that licence
    whole-app, including AGPL network source-offer.
 3. **Split artefacts:** AnythingLLM MIT server ≠ desktop terms ≠ GPL mobile ≠
    telemetry default; Qwen2.5-VL size-split; Moondream v2 Apache ≠ v3 BSL/custom;
@@ -421,7 +421,7 @@ regenerating calibration parameters and comparing JS outputs.
     EasyOCR (2024), AgentPy (unmaintained), Khoj (maintenance). Adopt
     patterns/models, budget maintenance.
 12. **Telemetry defaults:** AnythingLLM, Chatbox, big-AGI prebuilt images.
-    AIdealAI defaults off, discloses every network call.
+    Aidal defaults off, discloses every network call.
 
 ## Sources (selected; full URLs as checked Dec 2026)
 

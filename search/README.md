@@ -54,11 +54,11 @@ What this shows and doesn't:
 
 ## Licences
 
-Everything is free for any use, including selling AIdealAI. The default search has no dependency at all.
+Everything is free for any use, including selling Aidal. The default search has no dependency at all.
 
 | Part | Used for | Licence |
 | --- | --- | --- |
-| This folder's code | Default search | Same as AIdealAI |
+| This folder's code | Default search | Same as Aidal |
 | [Transformers.js](https://www.npmjs.com/package/@huggingface/transformers) 4.x | `--neural` only, installed by hand | Apache-2.0; pulls in onnxruntime-node (MIT) and sharp (Apache-2.0, ships libvips, LGPL-3.0) |
 | [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) (ONNX copy Xenova/all-MiniLM-L6-v2) | `--neural` vectors | Apache-2.0 |
 | [bge-reranker-base](https://huggingface.co/BAAI/bge-reranker-base) (ONNX copy Xenova/bge-reranker-base) | `--neural` reranker | MIT; the card says it "can be used for commercial purposes free of charge" |

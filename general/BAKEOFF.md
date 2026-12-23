@@ -1,6 +1,6 @@
 # Embedding + reranker bake-off · December 2026
 
-Question: which embedder (and reranker) should ground AIdealAI's general answers in the
+Question: which embedder (and reranker) should ground Aidal's general answers in the
 offline library, in English and Hebrew, and when should it abstain instead of grounding
 in the least-irrelevant lesson?
 
@@ -62,7 +62,7 @@ Findings:
 ## Decision
 
 - **Desktop: BGE-M3, vector mode, abstain below 0.52.** Best Hebrew, best
-  abstention separation, MIT. Opt-in via `AIDEAL_EMBED=Xenova/bge-m3` (569 MB
+  abstention separation, MIT. Opt-in via `AIDAL_EMBED=Xenova/bge-m3` (569 MB
   download, stated before use); no embedder set = current BM25+LSA, no download.
 - **Phone candidate: multilingual-e5-small, vector mode, abstain below 0.82**
   (118 MB int8, MIT) — pending an on-device speed/thermal/memory test and the
@@ -71,7 +71,7 @@ Findings:
   and stopped (OOM / ~240 of 2,039 passages in 25 min on this CPU); they remain
   candidates, not results. Re-run on a bigger machine before claiming anything.
 - Thresholds live in `server.cjs` `groundOptions()` (model-aware, overridable with
-  `AIDEAL_GROUND_THRESHOLD`).
+  `AIDAL_GROUND_THRESHOLD`).
 
 Model licences: e5-small MIT, BGE-M3 MIT, Qwen3-Embedding
 Apache-2.0, MiniLM Apache-2.0 (MS MARCO training-data caveat in `search/README.md`),

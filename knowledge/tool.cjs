@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// AIdealAI knowledge library tool. No dependencies.
+// Aidal knowledge library tool. No dependencies.
 //   node knowledge/tool.cjs check                 validate index, sources, lessons and generated READMEs
 //   node knowledge/tool.cjs build                 rewrite the generated README.md files under fields/
 //   node knowledge/tool.cjs corpus                write build/corpus.jsonl (one chunk per lesson section)
@@ -294,7 +294,7 @@ function download(url, dest, o = {}) {
       if (out && !out.closed) { out.once('close', clean); out.destroy(); } else clean();
     };
     const mod = url.startsWith('http://') ? require('http') : require('https');
-    const req = mod.get(url, { headers: { 'user-agent': 'AIdealAI-knowledge-fetch/1' } }, (res) => {
+    const req = mod.get(url, { headers: { 'user-agent': 'Aidal-knowledge-fetch/1' } }, (res) => {
       if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && hops < 5) {
         res.resume();
         const next = new URL(res.headers.location, url).toString();
@@ -402,7 +402,7 @@ if (require.main === module) {
     console.log(JSON.stringify(stats(lib), null, 1));
   } else if (cmd === 'fetch') {
     const i = args.indexOf('--source');
-    if (flag('--include-nc')) { console.error('noncommercial sources are never downloaded: AIdealAI uses only sources free for any use'); process.exit(1); }
+    if (flag('--include-nc')) { console.error('noncommercial sources are never downloaded: Aidal uses only sources free for any use'); process.exit(1); }
     fetchAll(lib, { large: flag('--large'), dryRun: flag('--dry-run'), source: i >= 0 ? args[i + 1] : undefined })
       .catch((e) => { console.error(e.message); process.exit(1); });
   } else {

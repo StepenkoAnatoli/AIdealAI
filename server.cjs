@@ -2,12 +2,12 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const model = process.env.AIDEAL_MODEL || 'qwen2.5:1.5b';
-// AIDEAL_API=openai talks to any local OpenAI-compatible server (llama.cpp's llama-server,
-// Magnitude, Strata, LM Studio) instead of Ollama. AIDEAL_ENDPOINT overrides the URL.
-const api = process.env.AIDEAL_API === 'openai' ? 'openai' : 'ollama';
+const model = process.env.AIDAL_MODEL || 'qwen2.5:1.5b';
+// AIDAL_API=openai talks to any local OpenAI-compatible server (llama.cpp's llama-server,
+// Magnitude, Strata, LM Studio) instead of Ollama. AIDAL_ENDPOINT overrides the URL.
+const api = process.env.AIDAL_API === 'openai' ? 'openai' : 'ollama';
 const defaults = {ollama:'http://127.0.0.1:11434/api/chat', openai:'http://127.0.0.1:8080/v1/chat/completions'};
-const instruction = `You are AIdealAI, a general conversational research assistant. Answer in the user's language, on any topic, not only the experiment. Keep answers short unless asked for detail. Show your working for maths and code, admit uncertainty, and never invent sources. When library passages are provided below, cite them like [1]; when they do not cover the question, say so.
+const instruction = `You are Aidal, a general conversational research assistant. Answer in the user's language, on any topic, not only the experiment. Keep answers short unless asked for detail. Show your working for maths and code, admit uncertainty, and never invent sources. When library passages are provided below, cite them like [1]; when they do not cover the question, say so.
 Value human life, compassion, equal opportunity, freedom to disagree and cooperation. Consider effects on each village separately. Explain tradeoffs and invite challenges.
 Your experiment is fictional. Each village has 100 residents for 60 days. Valley starts poorer and has drought on days 21–40. Each person needs one meal a day. Standard donors keep one spare locally. Pool and Shared buffer rules allow the last spare locally. Shared buffer retains 26 meals per exporting village until day 60. Pool keep 1 or 4 reserves that number per exporter. The model compares protected pools with standard Across villages and rejects predicted increases in either village. Predictions can be wrong. Cross-village sharing follows local sharing and can lose shipments. Sharing is automatic. Counts are missed meals, not people. You cannot change settings or act outside chat.
 Use current data for numbers. Distinguish measured results from guesses. Never claim real-world proof. Do not invent experiments. Current simulation JSON follows:\n`;
@@ -15,7 +15,7 @@ Use current data for numbers. Distinguish measured results from guesses. Never c
 // Ask the local model for one reply. Returns the trimmed text or throws an Error whose
 // message is safe to show the person.
 async function chat(messages,{endpoint,kind=api,name=model,timeout=180000,signal}={}) {
-  endpoint=endpoint||process.env.AIDEAL_ENDPOINT||defaults[kind];
+  endpoint=endpoint||process.env.AIDAL_ENDPOINT||defaults[kind];
   const body = kind==='openai'
     ? {model:name,messages,stream:false,temperature:0.3,max_tokens:512}
     : {model:name,messages,stream:false,options:{temperature:0.3,num_predict:512}};
@@ -42,22 +42,22 @@ async function chat(messages,{endpoint,kind=api,name=model,timeout=180000,signal
 }
 
 // General questions can be grounded in the offline knowledge library (general/ground.cjs)
-// before the model replies; off unless AIDEAL_LIBRARY=on or AIDEAL_EMBED is set. Built once, lazily, and any
+// before the model replies; off unless AIDAL_LIBRARY=on or AIDAL_EMBED is set. Built once, lazily, and any
 // failure falls back to ungrounded chat rather than breaking the conversation.
 let libraryPromise=null, libraryFailureShown=false;
 function librarySearcher(){
   // Opt-in: default hybrid grounding false-grounds known gaps (3/3 in the PR #17
-  // benchmark), so it stays off unless AIDEAL_LIBRARY=on, or a neural embedder with a
-  // calibrated abstention threshold is configured via AIDEAL_EMBED.
-  if(process.env.AIDEAL_LIBRARY!=='on' && !process.env.AIDEAL_EMBED) return Promise.resolve(null);
+  // benchmark), so it stays off unless AIDAL_LIBRARY=on, or a neural embedder with a
+  // calibrated abstention threshold is configured via AIDAL_EMBED.
+  if(process.env.AIDAL_LIBRARY!=='on' && !process.env.AIDAL_EMBED) return Promise.resolve(null);
   if(!libraryPromise) libraryPromise=(async()=>{
     const {Searcher,loadCorpus}=require('./search/search.cjs');
-    // AIDEAL_EMBED=<Transformers.js model> uses neural vectors (see general/BAKEOFF.md);
+    // AIDAL_EMBED=<Transformers.js model> uses neural vectors (see general/BAKEOFF.md);
     // without it, model-free BM25+LSA. First neural run downloads the model and embeds
     // the library once, then caches vectors in search/build/.
-    if(process.env.AIDEAL_EMBED){
+    if(process.env.AIDAL_EMBED){
       const {embeddingModel}=require('./search/neural.cjs');
-      const embedder=await embeddingModel({model:process.env.AIDEAL_EMBED,models:process.env.AIDEAL_EMBED_MODELS});
+      const embedder=await embeddingModel({model:process.env.AIDAL_EMBED,models:process.env.AIDAL_EMBED_MODELS});
       return Searcher.create(loadCorpus(),{embedder});
     }
     return Searcher.create(loadCorpus());
@@ -65,9 +65,9 @@ function librarySearcher(){
     // Say why once, and try again on a later question instead of keeping the failure for the server's life.
     if(!libraryFailureShown) console.error('Library grounding is off for now: '+error.message);
     libraryFailureShown=true;
-    // Keep this empty result for a while (AIDEAL_LIBRARY_RETRY_MS, default a minute), then try again, so a
+    // Keep this empty result for a while (AIDAL_LIBRARY_RETRY_MS, default a minute), then try again, so a
     // missing Transformers.js does not mean a new load attempt on every question.
-    const timer=setTimeout(()=>{libraryPromise=null;},Number(process.env.AIDEAL_LIBRARY_RETRY_MS ?? 60000));
+    const timer=setTimeout(()=>{libraryPromise=null;},Number(process.env.AIDAL_LIBRARY_RETRY_MS ?? 60000));
     timer.unref?.();
     return null;
   });
@@ -76,12 +76,12 @@ function librarySearcher(){
 // Neural grounding: vector mode (hybrid BM25 hurts Hebrew) with an abstention threshold.
 // Default chosen in general/BAKEOFF.md for multilingual-e5-small; override per model.
 function groundOptions(){
-  if(!process.env.AIDEAL_EMBED) return {};
-  const t=Number(process.env.AIDEAL_GROUND_THRESHOLD);
+  if(!process.env.AIDAL_EMBED) return {};
+  const t=Number(process.env.AIDAL_GROUND_THRESHOLD);
   // Abstention thresholds are model-specific (cosine scales differ); measured in
   // general/BAKEOFF.md. BGE-M3 separates gaps far better than e5-small.
-  const fallback=/bge-m3/i.test(process.env.AIDEAL_EMBED)?0.52:0.82;
-  return {mode:'vector',minScore:Number.isFinite(t)&&process.env.AIDEAL_GROUND_THRESHOLD? t:fallback};
+  const fallback=/bge-m3/i.test(process.env.AIDAL_EMBED)?0.52:0.82;
+  return {mode:'vector',minScore:Number.isFinite(t)&&process.env.AIDAL_GROUND_THRESHOLD? t:fallback};
 }
 
 function createServer(endpoint,kind=api,options={}) {
@@ -147,8 +147,8 @@ const askModel=chat;  // the request handler's chat() adds its cancel signal
 module.exports={createServer,chat,instruction};
 if(require.main===module) createServer().on('error',error=>{
   if(error.code!=='EADDRINUSE') throw error;
-  console.error('Port 8787 is already in use: stop the other AIdealAI server (or the program using that port), then start again.');
+  console.error('Port 8787 is already in use: stop the other Aidal server (or the program using that port), then start again.');
   process.exit(1);
 }).listen(8787,'127.0.0.1',()=>{
-  console.log('AIdealAI · '+model+' via '+api+' · http://127.0.0.1:8787');
+  console.log('Aidal · '+model+' via '+api+' · http://127.0.0.1:8787');
 });

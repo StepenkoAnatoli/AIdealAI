@@ -1,5 +1,5 @@
 'use strict';
-// Ground general questions in AIdealAI's own offline knowledge library before the model replies.
+// Ground general questions in Aidal's own offline knowledge library before the model replies.
 //
 // Why: a small local model cannot memorise what GPT/Claude memorised, but it can read.
 // Retrieval (search/: BM25 + LSA hybrid, no dependency) plus citation discipline closes more

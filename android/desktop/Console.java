@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -14,7 +14,7 @@ public final class Console {
         if(model==null) throw new IllegalArgumentException("Unknown model");
         File dir=new File("build/weights");
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create "+dir);
-        System.out.println("AIdealAI 0.008 · "+model.label+" · "+model.space());
+        System.out.println("Aidal 0.008 (runs Qwen3) · "+model.label+" · "+model.space());
         File file=model.install(dir,()->false,s->System.err.print("\r"+s+"    "));
         System.err.println();
         try (LocalAI ai=new LocalAI(file,4)) {

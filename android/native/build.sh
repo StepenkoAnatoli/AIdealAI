@@ -24,11 +24,11 @@ else
   echo 'Choose host, x86_64, arm32 or arm64'; exit 2
 fi
 cmake "${args[@]}"
-cmake --build "build/$target" --target aideal -j "${JOBS:-3}"
+cmake --build "build/$target" --target aidal -j "${JOBS:-3}"
 if [[ "$target" == arm64 || "$target" == x86_64 || "$target" == arm32 ]]; then
   abi=arm64-v8a; if [[ "$target" == arm32 ]];then abi=armeabi-v7a;fi; if [[ "$target" == x86_64 ]]; then abi=x86_64; fi
   cp "$src/LICENSE" build/llama-license.txt
   cp "$src/licenses/LICENSE-jsonhpp" build/json-license.txt
   "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin/llvm-strip --strip-unneeded \
-    -o "build/$target/libaideal-stripped.so" "build/$target/libaideal.so"
+    -o "build/$target/libaidal-stripped.so" "build/$target/libaidal.so"
 fi

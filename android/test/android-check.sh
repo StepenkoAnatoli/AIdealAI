@@ -13,4 +13,4 @@ java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -d build/activity-
   src/{Art,Chats,Outlook,GoalWeights,GoalAdapter,GoalWords,GoalExamples,Memory,Knowledge,Reasoning,Conversation,Economy,Generations,Horizon,Civilization,DashboardActivity,LocalAI,Evidence,TrialWeights,ChatWeights,MainActivity,Studio,Weights}.java test/AndroidCheck.java
 java -Dscreens="$PWD/build/screens" -Xmx1200m -Djava.library.path="$PWD/build/host" \
   -Dweights="$WEIGHTS" -Drobolectric.dependency.dir="$TEST_JARS" -cp "build/activity-tests:$TEST_JARS/*" \
-  org.junit.runner.JUnitCore io.github.stepenkoanatoli.aidealai.AndroidCheck
+  org.junit.runner.JUnitCore io.github.stepenkoanatoli.aidal.AndroidCheck

@@ -53,4 +53,4 @@ for key in words:
 encoded = base64.b64encode(gzip.compress(raw.getvalue(), mtime=0)).decode()
 chunks = [' +\n'.join('        "'+part[j:j+108]+'"' for j in range(0,len(part),108))
           for part in [encoded[i:i+36000] for i in range(0,len(encoded),36000)]]
-Path('src/GoalWeights.java').write_text('package io.github.stepenkoanatoli.aidealai;\nfinal class GoalWeights {\n    static final String[] DATA={\n'+',\n'.join(chunks)+'\n    };\n}\n')
+Path('src/GoalWeights.java').write_text('package io.github.stepenkoanatoli.aidal;\nfinal class GoalWeights {\n    static final String[] DATA={\n'+',\n'.join(chunks)+'\n    };\n}\n')

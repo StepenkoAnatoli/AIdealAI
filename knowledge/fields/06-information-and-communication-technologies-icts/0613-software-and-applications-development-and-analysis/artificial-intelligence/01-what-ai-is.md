@@ -56,7 +56,7 @@ AI has gone through cycles of optimism, heavy investment, disappointment and fun
 - **2017**: The paper "Attention Is All You Need" introduced the **transformer**, the architecture behind modern language models.
 - **2020**: OpenAI's GPT-3 showed that a very large language model could do many tasks from a few examples in its prompt.
 - **30 November 2022**: ChatGPT was released and brought large language models (LLMs) to the general public.
-- **2023 onwards**: Many "open-weight" models appeared that anyone can download, including small ones that run on a phone. Alibaba's Qwen3 family (April 2025), on which AIdealAI is built, ranges from 0.6 billion to 235 billion parameters.
+- **2023 onwards**: Many "open-weight" models appeared that anyone can download, including small ones that run on a phone. Alibaba's Qwen3 family (April 2025), on which Aidal is built, ranges from 0.6 billion to 235 billion parameters.
 
 What changed after 2012? Three things arrived together: much more data, much faster hardware for neural-network arithmetic (graphics processors, GPUs), and better training methods.
 

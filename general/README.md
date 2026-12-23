@@ -1,6 +1,6 @@
 # General questions, grounded in the library
 
-AIdealAI's main idea stays: editable principles and the fictional world. This folder is
+Aidal's main idea stays: editable principles and the fictional world. This folder is
 the first step of the December 2026 general-AI expansion (see
 [`../research/DECISIONS.md`](../research/DECISIONS.md)): a small local model cannot
 memorise what GPT/Claude memorised, but it can read. Before desktop chat replies to a
@@ -15,7 +15,7 @@ are given to the model with citation discipline:
 
 Greetings and simulation-number questions are not grounded: the world JSON is
 authoritative for village numbers, and library passages would only confuse them.
-Grounding is off by default; set `AIDEAL_LIBRARY=on` (or configure a neural embedder with `AIDEAL_EMBED`) to turn it on. Any library failure falls back to plain
+Grounding is off by default; set `AIDAL_LIBRARY=on` (or configure a neural embedder with `AIDAL_EMBED`) to turn it on. Any library failure falls back to plain
 chat; grounding is an aid, never a single point of failure.
 
 ## Measured, not claimed
@@ -35,7 +35,7 @@ That failure is the point of measuring. The bake-off that followed is in
 569 MB) reaches Hebrew Recall@1 0.65 vs 0.06 for BM25+LSA, and an abstention
 threshold of 0.52 keeps false-grounding near 1/13; multilingual-e5-small (118 MB)
 is the phone candidate at threshold 0.82. Neural grounding is opt-in on desktop
-(`AIDEAL_EMBED=Xenova/bge-m3 node server.cjs`); without it, BM25+LSA and no
+(`AIDAL_EMBED=Xenova/bge-m3 node server.cjs`); without it, BM25+LSA and no
 download. Hebrew questions can now ground through the multilingual embedder;
 Android wiring and on-device tests are still to do.
 

@@ -1,4 +1,4 @@
-# Working in AIdealAI
+# Working in Aidal
 
 ## Checks
 From the repository root, as CI runs them (Node 24, Java 21):

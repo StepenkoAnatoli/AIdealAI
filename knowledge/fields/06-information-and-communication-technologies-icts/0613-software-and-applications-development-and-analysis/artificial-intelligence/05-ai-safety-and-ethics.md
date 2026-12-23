@@ -45,7 +45,7 @@ Treat model output as a fluent but unreliable first draft, to be checked wheneve
 
 AI raises privacy questions at two points:
 - **Training data** may include personal information; large models can occasionally reproduce training passages word for word (**memorisation**).
-- **User input**: what people type into a cloud assistant is sent to, and often stored by, the provider. Running a model **on the device**, as AIdealAI does, keeps conversations on the phone, though the app must still protect stored data.
+- **User input**: what people type into a cloud assistant is sent to, and often stored by, the provider. Running a model **on the device**, as Aidal does, keeps conversations on the phone, though the app must still protect stored data.
 
 In the EU the **General Data Protection Regulation** (GDPR, Regulation (EU) 2016/679, applied since 25 May 2018) governs personal data, including rights around decisions based solely on automated processing.
 
