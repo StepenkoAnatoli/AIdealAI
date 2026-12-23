@@ -13,7 +13,7 @@ The builder takes each source at the pinned revision recorded below and makes th
 - It leaves out records that repeat another record's text.
 - It leaves out the records that the benchmark overlap check found (listed by ID in `model/v9-english/excluded.json`).
 
-What else each source loses is listed under it. Nothing is rewritten, translated or added.
+What else each source loses, and the speaker labels it gets, is listed under it. No wording is rewritten or translated; the builder adds only those speaker labels and an end-of-record marker, `<|end|>`, after each dialogue.
 
 ## OASST2 (`oasst2-v9`)
 

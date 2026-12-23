@@ -26,8 +26,9 @@ The owner's decision (23 December 2026): English first, Hebrew later (POLICY.md)
       datasets.lock.json; the statuses stay "pending" until the owner approves them. A source
       already pinned keeps its revision, and every file must match its recorded hash, whether
       kept on disk or fetched again; to pin a newer version, remove its hashes from the lock first.
-      Files from a clone (ABCD, Taskmaster-1, MultiWOZ) are read from its commit, not its working tree,
-      and checked before any copy on disk is replaced
+      Files from a clone (ABCD, Taskmaster-1, MultiWOZ) are read from its commit, not its working tree.
+      Every source is checked before any copy on disk is replaced or the lock is written, so a refusal
+      changes neither
   python3 model/build_v9_english.py build --raw model/build/v9-english/raw --out model/build/v9-english
       checks every file against the lock and writes corpus.records.jsonl and counts.json; then
       python3 model/check_v9_overlap.py <corpus>, and build again with --exclude <overlap.json>
@@ -288,11 +289,9 @@ def _place(path, data):
     os.replace(tmp, path)
 
 
-def _pin_clone(entry, clone, files, dest):
-    """Copy `files` (a list or a pattern) as committed at the clone's HEAD into `dest`, and record the commit
-    and their hashes in `entry`. Once pinned, the clone must be at the pinned commit and its files must be the
-    pinned ones. Everything is checked before anything is written, so a refusal leaves `entry` and the copies
-    already in `dest` as they were."""
+def _checked_clone(entry, clone, files):
+    """(commit, {name: bytes}, {name: sha256}) of `files` (a list or a pattern) as committed at the clone's HEAD.
+    Once pinned, the clone must be at the pinned commit and its files must be the pinned ones. Writes nothing."""
     commit = _git(clone, "rev-parse", "HEAD").decode().strip()
     recorded = entry.get("files") or {}
     if recorded and entry.get("revision") != commit:
@@ -307,6 +306,14 @@ def _pin_clone(entry, clone, files, dest):
     for name in hashes:
         if recorded and hashes[name] != recorded[name]:
             raise SystemExit(f"Stop: {name} at the pinned commit is not the pinned file.")
+    return commit, blobs, hashes
+
+
+def _pin_clone(entry, clone, files, dest):
+    """Copy `files` as committed at the clone's HEAD into `dest`, and record the commit and their hashes in
+    `entry`. Everything is checked before anything is written, so a refusal leaves `entry` and the copies
+    already in `dest` as they were."""
+    commit, blobs, hashes = _checked_clone(entry, clone, files)
     for name, data in blobs.items():
         _place(Path(dest) / name, data)
     entry.update(revision=commit, files=hashes)
@@ -319,7 +326,11 @@ def _write_lock(lock):
 
 
 def pin(raw, abcd_clone, books, seed, clones=None):
+    """Two phases (GPT's re-review of 032292e): first every source is checked, then the copies from the clones
+    are written and, last, the lock. A refusal anywhere replaces no copy and leaves the lock as it was; the only
+    files phase one can add are OASST2 and Gutenberg files missing from `raw`, fetched and checked by `_kept`."""
     raw = Path(raw)
+    writes, updates = [], []  # phase two: (path, bytes) to place, then (entry, fields) to record
     lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))
     d = lock["datasets"]
     # a pinned revision and file stay pinned: no newer upstream version replaces them silently
@@ -338,11 +349,13 @@ def pin(raw, abcd_clone, books, seed, clones=None):
     data = _committed(abcd_clone, commit, [f"data/{ABCD_FILE}"])[f"data/{ABCD_FILE}"]  # the commit's bytes
     if recorded and hashlib.sha256(data).hexdigest() != recorded:
         raise SystemExit(f"Stop: {ABCD_FILE} at the pinned commit is not the pinned file.")
-    _place(raw / ABCD_FILE, data)
-    a.update(revision=commit, files={ABCD_FILE: hashlib.sha256(data).hexdigest()})
+    writes.append((raw / ABCD_FILE, data))
+    updates.append((a, dict(revision=commit, files={ABCD_FILE: hashlib.sha256(data).hexdigest()})))
     for source, clone in (clones or {}).items():
         folder, _, files = CLONES[source]
-        _pin_clone(d[source], clone, files, raw / folder)
+        commit, blobs, hashes = _checked_clone(d[source], clone, files)
+        writes.extend((raw / folder / name, data) for name, data in blobs.items())
+        updates.append((d[source], dict(revision=commit, files=hashes)))
     entry = d["gutenberg-v9"]
     old_files, old_meta = entry.get("files", {}), entry.get("metadata", {})
     kept = raw / "pg_catalog.csv"  # reused when its bytes are the recorded ones: a newer catalog draws other books
@@ -386,6 +399,11 @@ def pin(raw, abcd_clone, books, seed, clones=None):
                                                 "every contributor in the book's own record dead by 1955; public "
                                                 "domain in the USA by the book's record; shuffled with the seed, "
                                                 "first N kept"})
+    for path, data in writes:  # phase two: every source passed
+        if not (path.exists() and path.read_bytes() == data):
+            _place(path, data)
+    for entry, fields in updates:
+        entry.update(fields)
     _write_lock(lock)
     return {k: len(d[k]["files"]) for k in SOURCES}
 
@@ -428,17 +446,37 @@ def locked_refs(lock):
     return refs
 
 
+def _group_ok(r):
+    """The group a record must have for its source: a dialogue is its own group, a book chunk is in its book's
+    group, and an OASST2 pair is in the group of its prompt, so no group is split across training and held-out."""
+    source, group = r["source"], r.get("group")
+    if source in ("abcd-v9", "taskmaster1-v9", "multiwoz22-v9"):
+        return group == r["id"]
+    if source == "gutenberg-v9":
+        n = r["source_refs"][0].removeprefix("Project Gutenberg ebook ")
+        return group == f"gutenberg:{n}" and re.fullmatch(rf"gutenberg:{re.escape(n)}:\d+", r["id"]) is not None
+    if source == "oasst2-v9":
+        m = re.match(r"User: ([^\n]+)\nAidal: ", r["text"])
+        return bool(m) and group == f"oasst2:{hashlib.sha256(m.group(1).lower().encode()).hexdigest()}"
+    return False
+
+
 def _unique_and_locked(records, lock):
-    """Every record ID once, and every record traced to a file the lock pins for its source."""
+    """Every record ID once, every record traced to exactly one file the lock pins for its source, and every
+    record in the group its source's rule gives it (GPT's re-review of 032292e)."""
     seen, twice = set(), set()
     for r in records:
         (twice if r["id"] in seen else seen).add(r["id"])
     if twice:
         raise SystemExit("Stop: record IDs seen more than once: " + ", ".join(sorted(twice)[:10]))
     allowed = locked_refs(lock)
-    stray = [r["id"] for r in records if not r["source_refs"] or not set(r["source_refs"]) <= allowed.get(r["source"], set())]
+    stray = [r["id"] for r in records
+             if len(r.get("source_refs") or []) != 1 or r["source_refs"][0] not in allowed.get(r["source"], set())]
     if stray:
-        raise SystemExit("Stop: records that name no file the lock pins: " + ", ".join(stray[:10]))
+        raise SystemExit("Stop: records that do not name exactly one file the lock pins: " + ", ".join(stray[:10]))
+    regrouped = [r["id"] for r in records if not _group_ok(r)]
+    if regrouped:
+        raise SystemExit("Stop: records outside the group their source gives them: " + ", ".join(regrouped[:10]))
 
 
 def build(raw, out, exclude=None):

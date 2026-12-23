@@ -230,6 +230,16 @@ class DialogueSourceTests(unittest.TestCase):
                 self.assertEqual((dest / "data/a.json").read_text(), "[1]", "the valid copy is kept")
                 self.assertEqual(sorted(p.name for p in (dest / "data").iterdir()), ["a.json"], "no temporary file left")
 
+    def test_the_multiwoz_pattern_takes_each_split_s_dialogues_only(self):
+        # GPT's re-review of 032292e: the depth rule was tested on a generic pattern, not MultiWOZ's own
+        base = "data/MultiWOZ_2.2"
+        tmp, clone, head, _ = self._repo({f"{base}/train/dialogues_001.json": "[1]", f"{base}/dev/dialogues_002.json": "[2]",
+                                          f"{base}/train/sub/dialogues_001.json": "[3]", f"{base}/dialog_acts.json": "{}",
+                                          f"{base}/schema.json": "[]", f"{base}/test/dialogues_003.json.bak": "[4]"})
+        entry = {"status": "pending", "files": {}}
+        b._pin_clone(entry, clone, b.CLONES["multiwoz22-v9"][2], tmp / "raw/multiwoz22")
+        self.assertEqual(sorted(entry["files"]), [f"{base}/dev/dialogues_002.json", f"{base}/train/dialogues_001.json"])
+
     def test_the_new_sources_are_in_the_lock_and_pending(self):
         lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))["datasets"]
         for source in ("taskmaster1-v9", "multiwoz22-v9"):
@@ -420,6 +430,44 @@ class BuildTests(unittest.TestCase):
         with patch.object(b, "book_records", stray), self.assertRaises(SystemExit) as e:
             self.build()
         self.assertIn("gutenberg:1342:0", str(e.exception))
+
+    def test_each_record_names_exactly_one_locked_file_and_keeps_its_source_s_group(self):
+        # GPT's re-review of 032292e: the guard accepted several references, and did not check groups itself
+        self.build()
+        rows = [json.loads(l) for l in (self.tmp / "out/corpus.records.jsonl").read_text(encoding="utf-8").splitlines()]
+        lock = self.lock["datasets"]
+        b._unique_and_locked(rows, lock)  # the records the builder writes pass
+        by = {r["source"]: r for r in rows}
+        tm_ref = by["taskmaster1-v9"]["source_refs"][0]
+        bad = {
+            "two locked files": ("taskmaster1-v9", dict(source_refs=[tm_ref, tm_ref.replace("self-dialogs", "woz-dialogs")])),
+            "the same file twice": ("multiwoz22-v9", dict(source_refs=by["multiwoz22-v9"]["source_refs"] * 2)),
+            "no reference": ("abcd-v9", dict(source_refs=[])),
+            "a dialogue in another's group": ("abcd-v9", dict(group="abcd:2")),
+            "a Taskmaster dialogue in another's group": ("taskmaster1-v9", dict(group="taskmaster1:self-dialogs:other")),
+            "a MultiWOZ dialogue in another's group": ("multiwoz22-v9", dict(group="multiwoz22:x")),
+            "a dialogue with no group": ("multiwoz22-v9", dict(group=None)),
+            "a group missing": ("abcd-v9", "drop group"),
+            "a book chunk in another book's group": ("gutenberg-v9", dict(group="gutenberg:11")),
+            "a book chunk whose reference is another book": ("gutenberg-v9", dict(source_refs=["Project Gutenberg ebook 11"])),
+            "an OASST2 pair outside its prompt's group": ("oasst2-v9", dict(group="oasst2:" + "0" * 64)),
+            "an OASST2 record with no prompt": ("oasst2-v9", dict(text="Aidal: an answer alone\n<|end|>")),
+        }
+        # the other file and the other book are locked too, so only the new rules can refuse those cases
+        lock = json.loads(json.dumps(lock))
+        lock["taskmaster1-v9"]["files"]["TM-1-2019/woz-dialogs.json"] = "0" * 64
+        lock["gutenberg-v9"]["files"]["11.txt"] = "0" * 64
+        b._unique_and_locked(rows, lock)
+        for case, (source, change) in bad.items():
+            with self.subTest(case=case):
+                record = json.loads(json.dumps(by[source]))
+                if change == "drop group":
+                    del record["group"]
+                else:
+                    record.update(change)
+                with self.assertRaises(SystemExit) as e:
+                    b._unique_and_locked([r for r in rows if r is not by[source]] + [record], lock)
+                self.assertIn(record["id"], str(e.exception))
 
     def test_an_unpinned_source_is_refused(self):
         self.lock["datasets"]["abcd-v9"]["files"] = {}
@@ -726,6 +774,10 @@ class PinTests(unittest.TestCase):
                                                                     "TM-1-2019/woz-dialogs.json": sha(b"[]")})
         datasets["multiwoz22-v9"].update(revision=head(mw), files={"data/MultiWOZ_2.2/train/dialogues_001.json": sha(b"[]")})
         lock.write_text(json.dumps({"datasets": datasets}))
+        self.assertFalse((raw / b.ABCD_FILE).exists(), "the refused first pin wrote no copy")
+        (raw / b.ABCD_FILE).write_bytes(b"abcd")  # the copies a finished pin leaves
+        (raw / "multiwoz22/data/MultiWOZ_2.2/train").mkdir(parents=True)
+        (raw / "multiwoz22/data/MultiWOZ_2.2/train/dialogues_001.json").write_bytes(b"[]")
         before = lock.read_bytes()
         (mw / "data/MultiWOZ_2.2/train/dialogues_001.json").write_bytes(b"[1]")
         subprocess.run(mw_git + ["commit", "-q", "-am", "newer"], check=True, env=env)
@@ -736,6 +788,71 @@ class PinTests(unittest.TestCase):
         self.assertEqual(lock.read_bytes(), before, "the lock is byte-identical after the refusal")
         self.assertEqual((raw / b.ABCD_FILE).read_bytes(), b"abcd", "ABCD comes from the commit, not the working tree")
         self.assertEqual((raw / "multiwoz22/data/MultiWOZ_2.2/train/dialogues_001.json").read_bytes(), b"[]")
+
+    def test_a_refusal_anywhere_in_the_pin_writes_no_source_copy(self):
+        # GPT's re-review of 032292e: ABCD and Taskmaster were written before MultiWOZ, or Gutenberg, refused
+        import subprocess
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull}
+
+        def repo(name, files):
+            clone = tmp / name
+            for f, data in files.items():
+                (clone / f).parent.mkdir(parents=True, exist_ok=True)
+                (clone / f).write_bytes(data)
+            git = ["git", "-C", str(clone), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false"]
+            subprocess.run(["git", "init", "-q", str(clone)], check=True)
+            subprocess.run(git + ["add", "-A"], check=True, env=env)
+            subprocess.run(git + ["commit", "-q", "-m", "t"], check=True, env=env)
+            return clone, git
+        tm_files = {"TM-1-2019/self-dialogs.json": b"[]", "TM-1-2019/woz-dialogs.json": b"[]"}
+        mw_name = "data/MultiWOZ_2.2/train/dialogues_001.json"
+        abcd, _ = repo("abcd", {f"data/{b.ABCD_FILE}": b"abcd"})
+        tm, _ = repo("tm", tm_files)
+        mw, mw_git = repo("mw", {mw_name: b"[]"})
+        head = lambda c: subprocess.check_output(["git", "-C", str(c), "rev-parse", "HEAD"], text=True).strip()
+        sha = lambda data: __import__("hashlib").sha256(data).hexdigest()
+        raw = tmp / "raw"
+        copies = {raw / b.OASST2_FILE: b"oasst", raw / b.ABCD_FILE: b"abcd", raw / "multiwoz22" / mw_name: b"[]",
+                  **{raw / "taskmaster1" / n: d for n, d in tm_files.items()}}
+        for path, data in copies.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            os.utime(path, ns=(1_000_000_000_000_000_000, 1_000_000_000_000_000_000))  # an old, known time
+        datasets = {s: {"status": "pending", "files": {}} for s in b.SOURCES}
+        datasets["oasst2-v9"].update(revision="rev1", files={b.OASST2_FILE: sha(b"oasst")})
+        datasets["abcd-v9"].update(revision=head(abcd), files={b.ABCD_FILE: sha(b"abcd")})
+        datasets["taskmaster1-v9"].update(revision=head(tm), files={n: sha(d) for n, d in tm_files.items()})
+        datasets["multiwoz22-v9"].update(revision=head(mw), files={mw_name: sha(b"[]")})
+        lock = tmp / "datasets.lock.json"
+        clones = {"taskmaster1-v9": tm, "multiwoz22-v9": mw}
+
+        def snapshot():
+            files = [lock] + sorted(p for p in raw.rglob("*") if p.is_file())
+            return {str(p.relative_to(tmp)): (p.read_bytes(), p.stat().st_mtime_ns) for p in files}
+
+        def catalog_fails(url, dest=None):
+            if url == b.CATALOG:
+                raise SystemExit("Stop: the catalog")
+            raise AssertionError(f"no download expected: {url}")
+
+        def no_download(url, dest=None):
+            raise AssertionError(f"no download expected: {url}")
+        cases = {"MultiWOZ at a newer commit": no_download, "Gutenberg refuses after every clone passed": catalog_fails}
+        for case, get in cases.items():
+            with self.subTest(case=case):
+                lock.write_text(json.dumps({"datasets": datasets}))
+                if case == "MultiWOZ at a newer commit":
+                    (mw / mw_name).write_bytes(b"[1]")
+                    subprocess.run(mw_git + ["commit", "-q", "-am", "newer"], check=True, env=env)
+                else:  # back to the pinned commit, so every clone passes and the catalog is what refuses
+                    subprocess.run(mw_git + ["checkout", "-q", datasets["multiwoz22-v9"]["revision"]], check=True, env=env)
+                before = snapshot()
+                with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", get), \
+                        patch.object(b.time, "sleep", lambda s: None), self.assertRaises(SystemExit):
+                    b.pin(raw, abcd, books=1, seed=9, clones=clones)
+                self.assertEqual(snapshot(), before, "the lock and every copy keep their bytes and times; no file is added")
 
     def test_a_kept_record_with_no_recorded_hash_is_fetched_again(self):
         tmp = Path(tempfile.mkdtemp())
@@ -773,6 +890,9 @@ class NoticeTests(unittest.TestCase):
         self.assertIn("https://creativecommons.org/licenses/by/4.0/", notice)
         self.assertIn("https://github.com/google-research-datasets/Taskmaster", notice)
         self.assertIn("Changes made", notice)
+        # GPT's re-review of 032292e: speaker labels and end markers are added, so "nothing is added" was untrue
+        self.assertNotIn("Nothing is rewritten, translated or added", notice)
+        self.assertIn("<|end|>", notice)
 
 
 class EvidenceTests(unittest.TestCase):
