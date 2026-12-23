@@ -28,3 +28,16 @@ test('the APK is built without the native llama.cpp engine', () => {
   assert.doesNotMatch(read('AndroidManifest.xml'), /android\.permission\.INTERNET/);
   assert.doesNotMatch(read('test/android-check.sh'), /WEIGHTS|java\.library\.path/);
 });
+
+test('the current docs link only to files that exist', () => {
+  // GPT's review of 13f22e0: search/README.md still linked to the removed android/src/LocalAI.java
+  const root = path.join(android, '..');
+  const docs = ['README.md', 'POLICY.md', 'LICENSING.md', 'android/README.md', 'search/README.md'];
+  for (const doc of docs) {
+    const text = fs.readFileSync(path.join(root, doc), 'utf8');
+    for (const [, target] of text.matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)) {
+      if (/^[a-z]+:/i.test(target)) continue;  // web and mail links
+      assert.ok(fs.existsSync(path.join(root, path.dirname(doc), target)), `${doc} links to missing ${target}`);
+    }
+  }
+});
