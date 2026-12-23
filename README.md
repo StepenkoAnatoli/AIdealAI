@@ -196,8 +196,11 @@ First step, on desktop: general questions can be grounded in the offline library
 citations before the model replies. It is off by default (it grounded all three known
 library gaps in unrelated lessons); set `AIDEAL_LIBRARY=on` to turn it on. Measured on 20
 general questions, the expected lesson was first for 10 of 17 covered questions and in
-the top three for 15; three known library gaps were still grounded in unrelated lessons,
-which is why a neural reranker is next. See [general](general/README.md).
+the top three for 15; three known library gaps were still grounded in unrelated lessons.
+This default search finds almost nothing for Hebrew questions (Recall@1 0.06), so in
+practice it grounds English only. The embedding bake-off that followed is done
+([general/BAKEOFF.md](general/BAKEOFF.md)): a multilingual embedder
+(`AIDEAL_EMBED`, a model download) grounds Hebrew too. See [general](general/README.md).
 
 ## Where we’re going
 

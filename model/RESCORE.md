@@ -17,8 +17,8 @@ benchmarks v1, v2 and v3, **before any further GPU training**.
    tests. torch 2.8.0 has wheels for Python 3.9 to 3.13 only, on PyPI and on the
    CPU index, so Python 3.14 will not work.
 2. Check out the exact commit the owner names in the handoff message
-   (`git checkout <commit>` on branch `research/model-ab`, PR #19), not just the
-   branch's head. `rescore.sh` records it in `commit.txt`.
+   (`git checkout <commit>`: on branch `research/model-ab`, PR #19, until the owner
+   merges it, then on `main`), not just the branch's head. `rescore.sh` records it in `commit.txt`.
 3. Install CPU PyTorch 2.8 and SentencePiece 0.2.1, the versions the runs used.
    The tests below need them:
 

@@ -6,7 +6,7 @@
 
 **21 December 2026 · GPU run complete: 5,000/5,000 steps on free Colab T4, final/best val 3.882, Drive persistence verified. See model/README.md.**
 
-Work on [PR #19](https://github.com/StepenkoAnatoli/Aidal/pull/19), branch `research/model-ab`. Keep [PR #17](https://github.com/StepenkoAnatoli/Aidal/pull/17) for research. Check the live branch before editing. Leave merging to the owner.
+Until it is merged, work on [PR #19](https://github.com/StepenkoAnatoli/Aidal/pull/19), branch `research/model-ab`; after the owner merges it, on `main`. Keep [PR #17](https://github.com/StepenkoAnatoli/Aidal/pull/17) for research. Check the live branch before editing. Leave merging to the owner. **23 December 2026:** training is gated on the owner's written approval ([POLICY.md](POLICY.md)); re-scoring needs no approval, since it trains nothing.
 
 ## Start here (current)
 
