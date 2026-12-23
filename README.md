@@ -1,10 +1,10 @@
 # Aidal
 
-*Aidal is the project, its apps and its own language model. The apps run no language model until the Aidal model is ready, so chat is off for now.*
+*Aidal is a business assistant with its own language model, in Hebrew and English. The apps run no language model until the Aidal model is ready, so chat is off for now.*
 
-**Can a society prevent cruelty and give people born into poverty more freedom to shape their lives?**
+**Aidal is for business.** It is being built as an assistant for very small businesses in Israel: it should handle customer messages, quotes, bookings and payment follow-up in Hebrew and English, with the owner approving anything that leaves the business. The first target is the service desk of one repair shop ([business research and plan, PR #22](https://github.com/StepenkoAnatoli/Aidal/pull/22)). The **Aidal Business Simulator** would be a digital twin of a business that tests a decision before it is made ([plan](research/simulator-implementation-plan.md)). The **Aidal model** is the project's own, trained from scratch, and it is measured on business benchmarks: quotes, numbers, decisions and customer service, in English and Hebrew ([model/EVALUATION.md](model/EVALUATION.md)). None of these is ready yet: the business assistant and the Business Simulator are research and plans, and the model is research.
 
-Aidal is a project for exploring that question: a fictional world to govern one year at a time, an offline knowledge library and an evidence lab, and, once it is ready, its own language model to talk to.
+What exists today came first: a fictional world to govern one year at a time (the starting point for the Business Simulator), an offline knowledge library and an evidence lab.
 
 [Download the Android app · 0.002](https://github.com/StepenkoAnatoli/Aidal/raw/refs/heads/main/android/releases/Aidal-0.002.apk) (ARM64 phones; an older version that installs as the AIdealAI app and still runs Qwen3; the 0.009 below, without Qwen, is built from source) · [Setup](android/README.md) · [Results and failures](android/RESULTS.md)
 
@@ -14,6 +14,13 @@ What you can run today: the Android app built from source (0.009, below), or the
 
 ## What is what
 
+- **The business assistant** is the product direction (owner's decision, recorded in
+  [PR #22](https://github.com/StepenkoAnatoli/Aidal/pull/22)): business operations and
+  bilingual customer service, starting with a repair shop's inbox, quotes, bookings and
+  follow-up. Only research and a CPU pilot exist; no assistant code.
+- **The Aidal Business Simulator** is a plan only
+  ([research/simulator-implementation-plan.md](research/simulator-implementation-plan.md)):
+  a decision lab for one trade first, a full digital twin later.
 - **The Android app** runs no language model: chat is off until the Aidal model is
   ready. The World, the knowledge library and the evidence lab work without one.
   Versions up to 0.008 ran Qwen3; 0.009 removed it (owner's decision, 23 December 2026).
@@ -32,7 +39,8 @@ What you can run today: the Android app built from source (0.009, below), or the
 | Desktop page (`node server.cjs`) | Works: the village simulation. Chat is off unless `AIDAL_MODEL` names a local model; then it can add library citations (English questions only). |
 | Knowledge library | Works: 188 lessons covering 87 of 580 planned subjects, English only. |
 | Aidal | Research. Pipeline, tests and benchmarks v1 to v3 work; no checkpoint is usable or meets [POLICY.md](POLICY.md); training is stopped until the existing checkpoints are re-scored ([model/RESCORE.md](model/RESCORE.md)). |
-| Business Simulator | A plan only (`research/simulator-implementation-plan.md`, in PR #17); no simulator code exists yet. |
+| Business assistant | Research, a ranked plan and a CPU pilot ([PR #22](https://github.com/StepenkoAnatoli/Aidal/pull/22), which reports 22 of 26 synthetic Hebrew and English messages routed as expected); no assistant code yet. |
+| Business Simulator | A plan only ([research/simulator-implementation-plan.md](research/simulator-implementation-plan.md)); no simulator code exists yet. |
 
 Copyright © 2026 Anatoli Stepenko. All rights reserved ([LICENSE](LICENSE)). Parts
 written by others keep their own licences ([LICENSING.md](LICENSING.md)).
@@ -51,6 +59,8 @@ Open **Knowledge library** from the home screen or use the book beside a reply. 
 Try **15% of 240**, **כמה זה 7 כפול 9?** or **Translate good night into Hebrew** in library search. Chat history keeps earlier conversations and the facts you approved ([how recall worked](android/MEMORY.md)).
 
 ## Try the new world
+
+The world started from one question: can a society prevent cruelty and give people born into poverty more freedom to shape their lives? It is also the starting point for the Business Simulator.
 
 Open **World → Generations** and tap **Run 25 years**. Choose one policy. See how many adults born into poverty are now above the line. Compare the percentage of childhood years spent in poverty under all four policies. **Undo last year** steps back one year at a time. All economic and demographic parameters are invented.
 
@@ -184,9 +194,9 @@ Two hundred simulated residents live through 60 days. Valley starts with less fo
 
 One resident missing two meals counts twice. Sharing is automatic, donors keep one spare meal, and hunger has no effect on future work. The numbers depend on these invented rules. They say nothing directly about violence or the best form of government.
 
-## Becoming a general AI
+## General abilities for the business assistant
 
-Aidal keeps its main idea and is expanding into a general local assistant. In
+Business comes first; the general abilities below are what the business assistant stands on. In
 December 2026 we screened 2,959 GitHub repositories and Hugging Face models, datasets
 and Spaces for open-source-licensed work we can use, copy or adapt, and recorded the
 decisions: model tiers by device, retrieval with citations, memory, tools with approval
@@ -207,6 +217,10 @@ practice it grounds English only. The embedding bake-off that followed is done
 (`AIDAL_EMBED`, a model download) grounds Hebrew too. See [general](general/README.md).
 
 ## Where we’re going
+
+Business first. The ranked plan in [PR #22](https://github.com/StepenkoAnatoli/Aidal/pull/22) starts with work that needs no connected account: a business profile the owner fills in, Israeli rules and calculators with dates and sources, Hebrew and English drafts of quotes, replies and payment reminders that the owner sends, answers from the owner's own files, an invoice and receipt reader whose sums are checked by code, and a business test set of about 60 cases. Anything that sends, pays or files waits for an approval screen and an action log.
+
+For the world and hunger experiments:
 
 1. Give residents different needs, trust levels and the choice to cooperate or refuse.
 2. Test the historical screen on new releases with local partners and measure false alarms and missed problems.
