@@ -18,6 +18,7 @@ food was created or lost.
 | **JS reference** | `simulate()` extracted unchanged into an ES module, run on Node 24 (the version CI uses) |
 | **JS optimised** | The same logic with typed arrays and no per-day allocation. It separates language speed from algorithm cost |
 | **Rust port** | A line-by-line port of the reference, a release build with `lto = "fat"`, `codegen-units = 1`, `panic = "abort"` and a pinned toolchain |
+| **Rust optimised** | The port with the same changes as JS optimised (flat arrays, no per-day allocation) and nothing else, so each language gets one optimised variant |
 | **Rust + Rayon** | The port, with worlds run in parallel (`into_par_iter().map(world).collect()`) |
 | **Rust → wasm** | The port built for `wasm32-unknown-unknown` with wasm-bindgen, single-threaded, run in Chromium and Node |
 
@@ -110,8 +111,9 @@ digest once.
 - **Timing:**
   - **Full W2 and W4, once per implementation and worker count:** for the
     digest, the total time and peak memory. They are not repeated.
-  - **Timed runs:** five runs of each workload below, with the
-    implementations in random order each time. Each run is a fresh process,
+  - **Timed runs:** 20 runs of each workload below (10 for W3), with the
+    implementations in random order each time. The interval below resamples
+    whole runs, and five runs are too few for it to mean much. Each run is a fresh process,
     because `hyperfine --warmup` repeats whole processes and does not warm a
     JIT inside one. Start-up and untimed warm-up are reported separately.
     - **W2 (first tenth) and W4 (first tenth, at each worker count):** the
@@ -124,8 +126,16 @@ digest once.
       timing, then times each of the 100 worlds on its own. A verification run
       of a JavaScript engine built from the table above took 0.31 s for one
       2,000-resident year and 4.2 s for one 20,000-resident year (Node 22, this
-      workspace). So five JavaScript runs at 20,000 residents take about 35
-      minutes.
+      workspace). That engine is not in the repository, so these figures only
+      size the run time and are not results. At that speed, ten JavaScript runs
+      at 20,000 residents take about 70 minutes.
+  - **What the clock covers:** simulating the block's worlds and building
+    their canonical lines in memory. Hashing the lines (SHA-256) and writing
+    them are outside the clock, timed separately and reported beside it, since
+    string and hash work costs the two languages differently. In parallel runs
+    the clock also covers handing worlds to the workers and collecting the
+    results back in order (`worker_threads` messages, Rayon's collect),
+    because that is part of what a user waits for.
   - **Peak RSS** comes from `/usr/bin/time -v`.
   - **Reporting:** the median and interquartile range of the block times, and
     the JS/Rust ratio with a bootstrap 95% confidence interval. The interval
@@ -146,8 +156,8 @@ Port the simulator core to Rust only if all of these hold:
    threshold. Here the threshold is met only if the lower bound of the 95%
    confidence interval of the JS/Rust time ratio reaches it, not the point
    estimate:
-   - 3× single-threaded on the first tenth of W2, against the better of the
-     two JS variants;
+   - 3× single-threaded on the first tenth of W2, comparing the better of the
+     two JS variants with the better of the two single-threaded Rust variants;
    - or 3× throughput at 8 workers on W4, against the `worker_threads` row,
      which uses whichever JS variant was faster on W2;
    - or enough on W6 to meet an interactive target, for example one 2,000-
@@ -165,7 +175,7 @@ simulator grows (more agents, longer horizons). A null result is a valid outcome
 | --- | --- |
 | Extract the reference and its digest | `bench/js/reference.mjs` (copied from `index.html`, unchanged), `bench/js/digest.mjs`, a test that the copy matches `index.html` |
 | Parameterised JS engine and JS optimised | `bench/js/engine.mjs`, `bench/js/optimised.mjs`, checked against the reference digest on W2; `engine.mjs` then fixes the W3 reference digest |
-| Rust port | `bench/rust/` (one crate, no dependencies except Rayon and wasm-bindgen behind features), checked against the same digest |
+| Rust port and Rust optimised | `bench/rust/` (one crate, no dependencies except Rayon and wasm-bindgen behind features; the optimised port behind its own binary), both checked against the same digest |
 | Workload runner | `bench/workloads.json`, `bench/run.sh`, `bench/js/run.mjs`, `bench/rust/src/bin/run.rs` |
 | Results | `bench/results/*.json`, a generated table in `bench/README.md` |
 
