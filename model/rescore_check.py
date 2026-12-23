@@ -648,6 +648,19 @@ def _links(out):
     return sorted(found)
 
 
+def _special(out):
+    """Entries that are neither ordinary files, folders nor links (named pipes, sockets, devices), found
+    with lstat before anything is opened: reading a named pipe would wait forever."""
+    import stat
+    found = []
+    for root, dirs, files in os.walk(out, followlinks=False):
+        for name in dirs + files:
+            mode = os.lstat(os.path.join(root, name)).st_mode
+            if not (stat.S_ISREG(mode) or stat.S_ISDIR(mode) or stat.S_ISLNK(mode)):
+                found.append(Path(root, name).relative_to(out).as_posix())
+    return sorted(found)
+
+
 def _tree_problems(out, runs):
     """Only the files rescore.sh writes: anything else (a summary, another language's report,
     weights) is not part of the results."""
@@ -839,6 +852,10 @@ def check(out, runs=RUNS, parameters=PARAMETERS, checkpoints=None, regenerate=0,
         return [f"{out} is a symbolic link; give the results folder itself, not a symbolic link to it"]
     if not out.is_dir():
         return [f"no such folder: {out}"]
+    special = _special(out)
+    if special:  # before anything is opened: a named pipe would block the read
+        return [f"special files (named pipes, sockets or devices) are not results rescore.sh writes: "
+                f"{', '.join(special)}"]
     links = _links(out)
     if links:  # before anything is read through them
         return [f"symbolic links are not results rescore.sh writes; replace them with the files: {', '.join(links)}"]
@@ -879,11 +896,18 @@ def main():
     parser.add_argument("--runs", nargs="+", default=list(RUNS))
     parser.add_argument("--params", type=int, default=PARAMETERS)
     parser.add_argument("--checkpoints", type=Path, help="rescore.sh's CKPT folder, to recompute the token counts")
-    parser.add_argument("--regenerate", default="5", help="replies per file to generate again with --checkpoints "
+    def how_many(value):
+        if value == "all":
+            return None
+        if value.isdigit():
+            return int(value)
+        raise argparse.ArgumentTypeError(f"{value!r} is not a whole number or 'all'")
+
+    parser.add_argument("--regenerate", type=how_many, default=5, help="replies per file to generate again with --checkpoints "
                         "(needs torch): a number, 0 for none or 'all'; the taught replies are always included")
     parser.add_argument("--seed", type=int, help="which replies to regenerate (default: a new random seed)")
     args = parser.parse_args()
-    regenerate = None if args.regenerate == "all" else int(args.regenerate)
+    regenerate = args.regenerate
     info = {}
     problems = check(args.out, args.runs, args.params, args.checkpoints, regenerate if args.checkpoints else 0,
                      args.seed, info)

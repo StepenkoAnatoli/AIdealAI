@@ -438,6 +438,52 @@ class RescoreCheckTests(unittest.TestCase):
             self.assertTrue(any("unexpected folders" in p and extra.split("/")[0] in p for p in problems),
                             (extra, problems))
 
+    def test_special_files_are_refused_before_anything_is_read(self):
+        # Fable's engineering review of afcceff: a named pipe or socket was accepted, and a pipe in place of
+        # commit.txt made the checker wait forever
+        import os
+        import socket
+        import threading
+        for change in ("pipe at the top", "pipe in a run", "pipe as commit.txt", "socket"):
+            shutil.rmtree(self.out)
+            self.out.mkdir()
+            build(self.out)
+            sock = None
+            if change == "pipe at the top":
+                os.mkfifo(self.out / "notes")
+            elif change == "pipe in a run":
+                os.mkfifo(self.out / "v8-b" / "v2" / "hidden")
+            elif change == "pipe as commit.txt":
+                (self.out / "commit.txt").unlink()
+                os.mkfifo(self.out / "commit.txt")
+            else:
+                sock = socket.socket(socket.AF_UNIX)
+                sock.bind(str(self.out / "s"))
+            result = []
+            t = threading.Thread(target=lambda: result.append(rc.check(self.out)), daemon=True)
+            t.start()
+            t.join(60)
+            if sock:
+                sock.close()
+            self.assertFalse(t.is_alive(), f"{change}: the checker hung")
+            self.assertTrue(result[0] and all("special file" in p for p in result[0]), (change, result))
+
+    def test_a_bad_regenerate_value_is_a_usage_error(self):
+        # Fable's engineering review of afcceff: --regenerate lots raised a ValueError traceback
+        import contextlib
+        import io
+        import sys
+        for value in ("lots", "-1", "2.5"):
+            argv, sys.argv = sys.argv, ["rescore_check.py", str(self.out), "--regenerate", value]
+            err = io.StringIO()
+            try:
+                with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as done:
+                    rc.main()
+            finally:
+                sys.argv = argv
+            self.assertEqual(done.exception.code, 2, value)
+            self.assertIn("--regenerate", err.getvalue())
+
     def test_a_results_folder_that_is_a_link_is_refused(self):
         # GPT's input on b926c6f: mv OUT OUT-real; ln -s OUT-real OUT
         import os

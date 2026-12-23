@@ -31,10 +31,7 @@ def train_v7():
         volume.commit()
 
 
-def check_usage(summary):
-    # The SDK summary does not expose the dashboard spend limit or grant.
-    if summary.billed_cost != 0 or not 0 <= summary.metered_cost <= 22:
-        raise SystemExit("Stop: expected zero billed and at least $8 of a $30 grant unused.")
+from modal_guard import check_usage  # noqa: E402  (shared with modal_v8.py and modal_v8b.py)
 
 
 def launch():

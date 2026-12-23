@@ -24,7 +24,7 @@ benchmarks v1, v2 and v3, **before any further GPU training**.
 
    ```sh
    pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
-   pip install sentencepiece==0.2.1 modal
+   pip install sentencepiece==0.2.1 modal==1.7.1
    ```
 
 4. From the repository root, confirm the checks pass. Each command must print
@@ -37,7 +37,7 @@ benchmarks v1, v2 and v3, **before any further GPU training**.
    python3 model/benchmark_v3.py null-check > /dev/null && echo "null checks ok"
    ```
 
-5. The owner signs in to the Modal workspace with a token that expires:
+5. On the machine that runs the re-scoring, the owner signs in to the Modal workspace with a token that expires:
    `python3 -m pip install modal==1.7.1`, then `modal token new --expires-in 6h`
    (as in `CLOUD.md`), and checks that the workspace's spend limit is $0. Only
    read access to these volumes is needed. Never write to them.
@@ -113,6 +113,9 @@ bash model/rescore.sh
 | "does not match MANIFEST.json" or a null check fails | Stop. The checkout is not the commit the owner named; check it out again. Do not edit benchmark files |
 | "install CPU torch…" or "install and authenticate the Modal CLI…" | Do step 3 or 5 of section 1 |
 | A download is cut off | The script stops and leaves only a `.part` file. Run the same command again |
+| The run is interrupted after the downloads (Ctrl-C, a closed terminal, a crash) | Run the same command with a new `OUT` folder (`OUT=model/build/rescore-YYYYMMDD-2`). Downloads are kept in `CKPT` and not repeated; the benchmarks start over. To see how far a run got, count the lines of `OUT/<run>/v1/replies.jsonl` (312 when v1 is done), then the v2 and v3 reply files |
+| "torch 2.8.0 and sentencepiece 0.2.1 are needed" | Install exactly those versions (step 3): greedy replies are compared exactly, and other versions can differ on near ties |
+| Null checks fail on Windows, or `set: pipefail: invalid option name` | The checkout converted line endings. The repository's `.gitattributes` turns that off for new clones; for an older clone, clone again with `git clone -c core.autocrlf=false` |
 | "has grading keys from an earlier run" | That folder's grading sheets may already be with graders. Set `OUT=model/build/rescore-YYYYMMDD-2` and run again, then use that folder name below |
 | A checkpoint fails to load (tokenizer hash) | Stop and report: the volume holds a tokenizer that does not belong to that checkpoint |
 | Anything else after 3 attempts | Stop and report the command, the last 20 lines of output and the step |

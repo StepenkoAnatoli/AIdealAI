@@ -66,9 +66,12 @@ for vocab in (6000, 8000, 12000, 16000):
         with tempfile.TemporaryDirectory() as tmp:
             src = pathlib.Path(tmp) / "train.txt"
             src.write_text(en_part + "\n" + he_part, encoding="utf-8")
+            # every line kept: the default max_sentence_length (4,192 bytes) silently drops long ones
             spm.SentencePieceTrainer.train(input=str(src), model_prefix=f"{tmp}/t", vocab_size=vocab,
+                                           max_sentence_length=max(4192, 1 + max(len(l.encode("utf-8")) for l in
+                                                                                src.read_text(encoding="utf-8").split("\n"))),
                                            model_type="bpe", character_coverage=0.9995, byte_fallback=True,
-                                           user_defined_symbols=["<|end|>"], minloglevel=2,
+                                           user_defined_symbols=["<|end|>"],
                                            input_sentence_size=2_000_000, shuffle_input_sentence=True)
             sp = spm.SentencePieceProcessor(model_file=f"{tmp}/t.model")
             row = {"vocab": vocab, "hebrew_share": share, "embedding_params": vocab * 320,

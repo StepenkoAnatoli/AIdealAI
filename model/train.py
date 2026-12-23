@@ -137,6 +137,9 @@ def main():
     ap.add_argument("--parent-split", help="inherit partitions for a dialogue subset")
     ap.add_argument("--tokenizer-from", default="",
                     help="directory whose tokenizer.model to reuse (must match --finetune-from checkpoint)")
+    ap.add_argument("--seed", type=int, default=None,
+                    help="random seed of a fresh run (default 7, the seed every earlier run used); recorded in the "
+                         "checkpoint, and a resume keeps it. Several seeds measure run-to-run noise")
     ap.add_argument("--min-delta", type=float, default=0.0,
                     help="minimum val improvement that resets early-stopping patience")
     args = ap.parse_args()
@@ -151,7 +154,8 @@ def main():
     if args.patience < 0 or args.min_delta < 0:
         ap.error("--patience and --min-delta must be non-negative")
     torch.set_num_threads(max(1, os.cpu_count() or 1))
-    random.seed(7); torch.manual_seed(7)
+    seed = 7 if args.seed is None else args.seed  # a resume restores the saved random state over this
+    random.seed(seed); torch.manual_seed(seed)
 
     if args.corpus is None:
         build = os.path.join(os.path.dirname(__file__), "build")
@@ -191,10 +195,12 @@ def main():
         if args.resume:
             raise ValueError("resume requires the original matching tokenizer")
         import sentencepiece as spm
+        from spm_lines import max_sentence_length
         spm.SentencePieceTrainer.train(
             input=train_file, model_prefix=sp_prefix, vocab_size=args.vocab_size,
             model_type="bpe", character_coverage=0.9995, byte_fallback=True,
-            user_defined_symbols=["<|end|>"])
+            user_defined_symbols=["<|end|>"],
+            max_sentence_length=max_sentence_length([train_file]))  # the default 4,192 bytes drops long lines
         token_meta = tokenizer_metadata(sp_model, train_hash, args.vocab_size)
         with open(sp_meta, "w", encoding="utf-8") as f:
             json.dump(token_meta, f, indent=2)
@@ -233,6 +239,10 @@ def main():
             raise ValueError("checkpoint corpus/tokenizer identity mismatch; start a fresh run")
         if (ckpt["ctx"], ckpt.get("dim"), ckpt.get("layers")) != (ctx, args.dim, args.layers):
             raise ValueError("checkpoint model configuration mismatch")
+        saved_seed = ckpt.get("seed", 7)  # checkpoints before --seed existed all used 7
+        if args.seed is not None and args.seed != saved_seed:
+            raise ValueError(f"cannot change seed on resume (the run used {saved_seed})")
+        seed = saved_seed
         model.load_state_dict(ckpt["state"])
         print(f"resumed from step {ckpt['step']} val {ckpt['val_loss']:.3f}", flush=True)
         if ckpt.get("early_stopped"):
@@ -362,7 +372,7 @@ def main():
             early_stopped = bool(args.patience and scheduled_eval
                                  and evals_since_best >= args.patience)
             payload = {"state": model.state_dict(), "vocab": vocab, "ctx": ctx,
-                        "step": step, "val_loss": vl, "dim": args.dim, "layers": args.layers,
+                        "step": step, "val_loss": vl, "dim": args.dim, "layers": args.layers, "seed": seed,
                         "tokenizer_sha256": token_meta["model_sha256"], "train_sha256": train_hash,
                         "validation_sha256": split_manifest["validation_sha256"],
                         "schedule_steps": horizon, "optimizer_names": names,

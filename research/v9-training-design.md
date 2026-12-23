@@ -31,9 +31,9 @@ does not recommend a change yet.
 
 | Measurement (from the re-scoring) | Why it decides something |
 | --- | --- |
-| v3 numeric pairs, English, per checkpoint, and the failure categories (no JSON, wrong method, wrong value) | whether numeric work fails on format, on tool use or on reading the question |
+| v3 numeric pairs, English, per checkpoint, and the failure categories (no JSON, wrong method, wrong value) | whether numeric work fails on format, on tool use or on reading the question. A model that only copies stated numbers into one reply can pass at most 4 of 48 pairs (`model/audit_v3_ceiling.py`), so expect pairs near zero for all three checkpoints and read the base items (`by_role`) as the signal; report the profit family apart for v8-A and v8-B, which trained on its frame (`model/EVALUATION.md`) |
 | v3 pairs by variant type and with or without distractors | which reasoning skills are missing: extra steps, ignoring numbers, details that change the method |
-| v8-B against v7-C on v3 tool calls | whether tool-call training transfers to new wording at all |
+| v8-B against v7-C on v3 tool calls | whether tool-call training transfers beyond its training form. It mixes new wording with new values (v8-B's quote rows used 8 part prices, 5 hour values and 3 rates, all outside v3's) and tools v8-B never saw, so a failure does not say which of these is to blame |
 | v2 decision pairs, English | business judgement apart from arithmetic |
 | v2 free text, graded blind by people | customer service and conversation, which the strict tracks do not cover |
 | `tokenizer.json`, `prompts_over_context` | the real Hebrew cost of the current tokenizer (only a stand-in was measured so far) |
@@ -41,25 +41,45 @@ does not recommend a change yet.
 
 Until these exist, model changes stay proposals.
 
-Two cautions when reading failure types (from the review of 03fd2de):
+Cautions when reading the results (from the reviews of 03fd2de and afcceff):
 
 - **The decoding works against some correct replies.** Every benchmark decodes
   greedily with repetition penalty 1.2 on every token already seen, the prompt
   included (`bench_v2_generate.py`, `generate.py`). A correct JSON reply must copy
   the skeleton's punctuation and the question's numbers, so the penalty pushes
-  away from them. This is the same for every checkpoint, so comparisons between
-  checkpoints stay fair, but absolute counts of "no JSON" and "wrong value" may be
-  partly the decoder's. It is not measured. A diagnostic would re-generate the 96
+  away from them. That is biased against the checkpoint that copies: it removes
+  correct replies from a model that writes tool calls more than from one that
+  does not, so it narrows the gap between v8-B and v7-C, and absolute counts of
+  "no JSON" and "wrong value" are partly the decoder's. A stand-in experiment in
+  the 23 December review (a 1.4M-parameter model trained on v8-B's tool-call rows)
+  showed this direction; it is not measured on the real checkpoints. A diagnostic would re-generate the 96
   English v3 replies of one checkpoint with penalty 1.0 and compare the
   categories; it would be reported beside the frozen results, never in place of
   them, because the benchmarks' decoding is frozen.
 - **The report's `categories` put wrong method and wrong value together** under
   `wrong`. To tell them apart, count each reply's `reason` in the reply files.
+- **The human-label samples come from v8-B only** (`rescore.sh` samples the last
+  run). If v8-B passes few items, `of_sampled_passes_wrong` has almost no
+  denominator (0 of 5 leaves an upper bound of 43%), so say how many passes were
+  sampled.
+- **v8-A's and v8-B's "best" checkpoints were chosen on validation rows from the
+  same templates as their training rows,** so validation loss fell as templates
+  were memorised and the best step is in effect the last; their forgetting of
+  general dialogue was not measured. v9 fine-tunes select on rows held out by
+  template and also log the parent's dialogue validation loss.
 
 ## Workstream A: a bilingual tokenizer
 
 **Evidence so far** (`research/hebrew-tokenizer-and-data.md`, measured with a
-stand-in tokenizer, not the real one):
+stand-in tokenizer, not the real one). One caveat on all of it: SentencePiece
+silently skipped lines over 4,192 bytes, and the experiment hid the count
+(`minloglevel=2`). A Hebrew document on one line is skipped above about 2,100
+letters, so the Hebrew the measured tokenizers saw may be well below the nominal
+share. `train.py`, `tokenizer_report.py` and the experiment now keep every line
+(`max_sentence_length`); the 25% row has not been re-measured since. The same
+limit applied when v7-C's tokenizer was trained, and v7 writes one document per
+line up to 6,000 characters, so long English documents may have been left out of
+it too (inferred, not counted):
 - Today's English-only tokenizer turns Hebrew into bytes: about 10 tokens per
   Hebrew word and 88% byte fallback.
 - Only 14 of 180 Hebrew v2 items fit the 256-token context.
@@ -70,6 +90,13 @@ stand-in tokenizer, not the real one):
   cost (1.83 against 1.81 tokens per word).
 - It adds 0.64M embedding parameters (tied, width 320): 12.58M becomes about
   13.2M.
+- Not measured yet: v3 fit with a bilingual tokenizer; the 20% and 33% shares
+  (only 0%, 25% and 50% were tried); and the share of Hebrew in the pretraining
+  text, which is a different number from the tokenizer's share.
+- The recipe turns a line break into a space (`decode(encode("a\n\nb"))` gives
+  `"a b"`), so the model never sees or writes one; `generate.py`'s split on
+  `"\nUser:"` never fires. Decide whether to keep that when the v9 tokenizer is
+  built.
 
 **Design:**
 1. Train candidate tokenizers on the actual v9 corpus mix, not the lesson
@@ -94,10 +121,10 @@ stand-in tokenizer, not the real one):
    - extension only if the pretraining budget is the blocker;
    - neither yet if the English results show a more urgent problem.
 5. **Hebrew data gaps decided by the owner, not by this plan:** no clean,
-   substantial Hebrew dialogue or instruction set exists. The options are
-   native-speaker dialogues, translation with a model whose licence allows
-   commercial use of its output, or the Aya Collection after a ruling on
-   non-commercial-model outputs.
+   substantial Hebrew dialogue or instruction set exists. Under POLICY.md, text
+   a model generated or translated is not training data, which rules out
+   machine translation and the Aya Collection; native-speaker dialogues remain,
+   or a written exception from the owner.
 
 ## Workstream B: stronger reasoning at 12.6M parameters
 
@@ -114,13 +141,20 @@ compute.
    - the model emits the next call or the answer.
    Training traces come from the simulator and the task generators, with every
    intermediate computed by code. The protocol is one JSON object per turn, the
-   same validation as `tools.py`, and the loop is capped at four calls.
+   same validation as `tools.py`, and the loop is capped at four calls. Frozen v3
+   scores one reply per item, so it scores a loop's first call as the final
+   reply and fails it. Before v9-R is trained, write the loop harness and its
+   scoring rule, freeze them, and run the existing checkpoints through the same
+   harness as baselines.
 2. **Contrast pairs in training, from new templates.** The benchmark's lesson
    is that a detail must change the method. Train on base and variant pairs
    written fresh by people, and checked for overlap with v1, v2 and v3 by an
-   n-gram leakage test. That test still has to be written: today's 4-gram test
-   compares only v1's training and held-out templates. Keep shops, customers and parts
-   disjoint, as now.
+   leakage test. `test_bench_v3.py` now measures, for each v3 question, the
+   longest run of words it shares with the training generators' text (names and
+   numbers masked); run it on every new training generator, and keep every
+   family below 8 words. Keep shops, customers and parts disjoint, as now.
+   Draw every number the model must copy from an open range, never from a short
+   list, so it cannot learn the values as categories (v8-B's quote rows did).
 3. **Irrelevant numbers.** Add distractor sentences of new kinds (not the five
    benchmark kinds), so the model learns to ignore numbers in general rather
    than five sentences.
@@ -168,13 +202,38 @@ above:
 
 | Run | Changes | Compared with | Proceed if |
 | --- | --- | --- | --- |
-| v9-T | tokenizer only (new bilingual vocabulary), same English data and schedule as v7-C | v7-C | English held-out loss in bits per character (not per token: the vocabularies differ) and v3/v2 English scores are not worse beyond run-to-run noise (measure noise with two seeds first) |
-| v9-H | v9-T plus about 25% Hebrew pretraining text | v9-T | English stays within noise and Hebrew loss and Hebrew fit improve |
-| v9-R | v9-H plus multi-step tool traces and contrast pairs (fine-tune) | v9-H and v8-B | v3 English pairs improve, held out, with no rise in null-check-like replies |
-| v9-B | v9-R plus business decisions and customer service data | v9-R | v2 decision pairs and blind free-text grades improve, safety does not regress |
+| v9-T | tokenizer only (new bilingual vocabulary), same English data and schedule as v7-C | v7-C | English loss in bits per byte (`train.py`'s "bpc"; not per token, since the vocabularies differ) on a fixed English text, and v3/v2 English scores, are not worse beyond run-to-run noise (measured with five seeds, `train.py --seed`). At 8,000 pieces and 25% Hebrew the English cost is the same as today's (1.83 against 1.81 tokens per word), so a null result is the expected outcome |
+| v9-H | v9-T plus about 25% Hebrew pretraining text, with as many English tokens as v9-T (so v9-H trains longer) | v9-T | English loss on the same fixed English text stays within noise, and Hebrew loss on a fixed Hebrew text improves (Hebrew fit cannot change: v9-H keeps v9-T's tokenizer) |
+| v9-R1 | v7-C plus contrast pairs as single tool calls (fine-tune; the control arm) | v7-C and v8-B | base and variant items on v3, scored as one reply, against v8-B |
+| v9-R2 | v9-R1's data plus multi-step tool traces | v9-R1 | v3 pairs through the frozen loop harness improve over R1 and over the baselines in the same harness, with no rise in null-check-like replies |
+| v9-B | the better R arm plus business decisions and customer service data | that R arm | v2 decision pairs and blind free-text grades improve, safety does not regress |
+
+The R and B arms are fine-tunes of about 137 seconds each on the current base, so
+they run before any new pretraining; v9-T and v9-H follow only if the re-scoring
+makes Hebrew the next priority. A v9-T or v9-H result moves the R and B arms onto
+the new base afterwards.
+
+**How "improve", "not worse" and "does not regress" are decided.** As paired
+tests on the same items, with the smallest change each can detect stated
+beside it:
+- On v3's 48 pairs, an exact McNemar test needs 6 wins and 0 losses (or 8 and 1)
+  for p < 0.05; with 48 pairs it detects a fall from 50% to 35% only about a
+  third of the time.
+- Safety has 10 pairs per language: a clean 10 of 10 still leaves a 95% upper
+  bound of 27.8% failure.
+- So a result too small to detect is reported as "not detected", never as "no
+  regression".
+- Two fixed-text loss checks need a small script that scores a checkpoint on a
+  given text file, one full pass per language. It does not exist yet.
+
+**The cheapest, most informative run, if the owner approves one:** re-run v8-B's
+137-second fine-tune with five seeds and score each on v1, v2 and v3. It measures
+the run-to-run noise that every rule above depends on, for about 11 GPU-minutes
+(about $0.35 at the recorded $0.07 a run). It needs no new data, and `--seed` now
+exists.
 
 Each run records its commit, data hashes, tokenizer hash, steps, best
-validation loss (per token and in bits per character) and the full re-scoring folder (`model/rescore_check.py
+validation loss (per token and in bits per byte), its seed, and the full re-scoring folder (`model/rescore_check.py
 --checkpoints` must pass on it).
 
 ## What is not decided here

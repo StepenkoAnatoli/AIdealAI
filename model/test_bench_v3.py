@@ -1,6 +1,7 @@
 """Tests for benchmark v3's numeric track. Standard library only."""
 import collections
 import json
+import re
 import unittest
 from decimal import Decimal
 from fractions import Fraction
@@ -102,6 +103,38 @@ class LeakageTests(unittest.TestCase):
             self.assertNotIn(x["q"], train_q)
             g = grams(x["q"])
             self.assertLess(len(g & seen) / max(1, len(g)), 0.5, x["id"])
+
+    def test_no_v3_question_shares_a_long_run_of_words_with_training_text(self):
+        """Fable's ML review of afcceff: the 4-gram share above missed that the v3 profit question is the
+        training template with a new ending (17 shared words once names and numbers are masked). This finds
+        the longest shared run against business_tasks' and the v8 legacy generator's training questions.
+        The profit family is the one known overlap: v8-A and v8-B trained on that frame, so their profit
+        results are reported apart (EVALUATION.md). Any other family sharing 8 or more words fails."""
+        import business_sim_v8_legacy as legacy
+        train = self.train + [x for seed in (1, 2) for x in legacy.generate(seed, 3000, "train")]
+        names = {x[f] for x in train for f in ("shop", "customer") if x.get(f)}
+
+        def words(text, extra=()):
+            for name in sorted(set(names) | set(extra), key=len, reverse=True):
+                text = text.replace(name, " NAME ")
+            # words only, and a decimal such as 1.5 is one number
+            return ["N" if w[0].isdigit() else w for w in re.findall(r"\d+(?:[.,]\d+)*|\w+", text.lower())]
+
+        runs = {}
+        for n in range(4, 40):
+            grams = {tuple(w[i:i + n]) for x in train for w in [words(x["q"])] for i in range(len(w) - n + 1)}
+            hit = False
+            for x in items("en"):
+                w = words(x["q"].split("Reply with JSON only")[0], (x["shop"], x["customer"]))
+                if any(tuple(w[i:i + n]) in grams for i in range(len(w) - n + 1)):
+                    runs[x["id"]] = n
+                    hit = True
+            if not hit:
+                break
+        long = {x["family"] for x in items("en") if runs.get(x["id"], 0) >= 8}
+        self.assertEqual(long, {"profit"}, {i: n for i, n in runs.items() if n >= 8})
+        profit = sorted((runs.get(x["id"], 0) for x in items("en") if x["family"] == "profit"), reverse=True)
+        self.assertGreaterEqual(profit[0], 15, profit)  # the known overlap is still measured, not hidden
 
     def test_shops_and_customers_are_held_out(self):
         train = {x[f] for x in self.train for f in ("shop", "customer")} - {""}
@@ -532,6 +565,23 @@ class RoundFourTests(unittest.TestCase):
             value = json.loads(c["reply"])["answer"]["value"]
             self.assertEqual(Fraction(str(value)), Fraction(all_items[c["item"]]["gold"]["value"]))
 
+
+
+class CopyOnlyCeilingTests(unittest.TestCase):
+    """Fable's ML review of afcceff: a model that only copies stated numbers into one reply passes at most
+    4 of 48 pairs, since most variants need a number the question does not state. The docs quote this bound."""
+
+    def test_single_reply_ceiling_for_a_copy_only_model(self):
+        import audit_v3_ceiling as audit
+        for lang in tasks.LANGS:
+            c = audit.ceiling(lang)
+            self.assertEqual((c["items"]["base"], c["items"]["variant"], c["pairs"]), ("48/48", "4/48", "4/48"), lang)
+            self.assertEqual(c["passable_pairs"], ["v3:inventory:04", "v3:inventory:05", "v3:quote:02", "v3:quote:03"])
+
+    def test_the_audit_finds_the_reference_call(self):
+        import audit_v3_ceiling as audit
+        base = next(x for x in tasks.load("en") if x["role"] == "base" and x["tool"])
+        self.assertIn(base["tool"]["tool"], " ".join(audit.passable(base)))
 
 
 class HumanLabelTests(unittest.TestCase):

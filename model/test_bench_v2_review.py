@@ -395,6 +395,25 @@ class RescoreScriptTests(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
+    def test_it_runs_from_any_folder_and_checks_library_versions(self):
+        # Fable's engineering review of afcceff: rescore.sh changed to the caller's Git root, not its own, and
+        # accepted any torch and sentencepiece, though the results are compared on the versions the runs used
+        import os
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            fake = tmp / "fake"
+            for name, version in (("torch", "2.7.0"), ("sentencepiece", "0.2.1")):
+                (fake / name).mkdir(parents=True)
+                (fake / name / "__init__.py").write_text(f"__version__ = {version!r}\n")
+            env = dict(os.environ, OUT=str(tmp / "out"), RESCORE_ALLOW_DIRTY="1", PYTHONPATH=str(fake))
+            r = subprocess.run(["bash", str(HERE / "rescore.sh")], cwd=tmp, env=env, capture_output=True, text=True,
+                               timeout=120)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("torch 2.8.0", r.stdout + r.stderr)  # it got past the repository checks to the versions
+            self.assertNotIn("not a git repository", (r.stdout + r.stderr).lower())
+        finally:
+            shutil.rmtree(tmp)
+
     def test_uncommitted_code_is_refused(self):
         # Fable's review of 5c39a94: results made with an uncommitted edit carry the clean commit's hash
         repo = Path(tempfile.mkdtemp())

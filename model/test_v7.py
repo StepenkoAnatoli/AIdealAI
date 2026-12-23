@@ -4,7 +4,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import train
+try:
+    import train
+except ModuleNotFoundError as exc:  # CI's standard-library step runs every test module
+    if exc.name != "torch":
+        raise
+    raise unittest.SkipTest("v7 restart test requires torch") from exc
 
 
 class V7Tests(unittest.TestCase):

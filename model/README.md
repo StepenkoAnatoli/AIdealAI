@@ -270,7 +270,7 @@ FineWeb. Validation loss still not comparable with v6 (corpus changed).
 - From v7-C SFT best, 1,500 steps lr 2e-4, data: 4,000 business-simulator
   tasks + 4,000 verified arithmetic + core dialogues. Modal L4, 134 s,
   ~$0.05 free credits, billed $0. Volume `aidal-v8-a`, app `aidal-v8-a`.
-- Val 0.327 (templated data; not comparable with v7 2.201). **Not a
+- Val 0.327 (templated data; not comparable with v7-C's 2.201, a figure from that run whose record is not in this repository). **Not a
   generalisation measure** (PR #19 audit): every business row is its own split
   group, so validation rows use the same 356 templates as training.
 - Greedy eval: identity/principles exact; arithmetic format learned but
@@ -320,7 +320,11 @@ Arithmetic tool calls generalise; quote list-copying does not yet.
   checked the gold as a substring of the tool result after renaming aliases.
 - quote_tool 1/20 and 0/20: the training template with part prices and labour
   rates that never occur in v8-B training (0 of 20 are training rows); the
-  only partly held-out section. The total had to match to 0.01, but the
+  only partly held-out section. This does not show that copying lists fails to
+  generalise: v8-B's quote rows drew parts from 8 fixed prices, hours from 5
+  values and rates from 3 (`v8b.py`), so the model could learn them as
+  categories rather than copy them, and these prompts use values outside those
+  lists. Any later generator draws every copied number from an open range. The total had to match to 0.01, but the
   scorer first repaired the call: it extracted JSON from surrounding text,
   accepted flat arguments and a `rate` alias, and filled in a missing VAT.
 - identity_principles 2/2: prompts taught word for word.

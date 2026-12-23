@@ -1,4 +1,4 @@
-"""Launch v8-A on Modal L4 free credits: python model/modal_v8.py
+"""Launch v8-B on Modal L4 free credits: python model/modal_v8b.py
 Checks usage guard first; never spends real money (spend limit must be $0
 in dashboard, verified manually before typing FREE)."""
 from pathlib import Path
@@ -36,14 +36,15 @@ def train_v8b():
 
 
 def launch():
+    from modal_guard import check_usage
     workspace = modal.Workspace.from_context()
     summary = workspace.billing.summary()
     print("Workspace:", workspace.name, "billed", summary.billed_cost,
           "metered", summary.metered_cost, flush=True)
-    if summary.billed_cost != 0 or summary.metered_cost > 22:
-        raise SystemExit("Stop: billed nonzero or credit margin too small.")
+    check_usage(summary)
     if input("Confirm spend limit $0 and no other v8 writer. Type FREE: ").strip() != "FREE":
         raise SystemExit("Cancelled")
+    check_usage(workspace.billing.summary())
     with modal.enable_output(), app.run(detach=True):
         call = train_v8b.spawn()
         print("Submitted", call.object_id, flush=True)

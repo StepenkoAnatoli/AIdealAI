@@ -121,11 +121,16 @@ eight random points near them. Three rules keep it strict:
 
 | Labelled set | Rows | False acceptance | False rejection |
 | --- | ---: | --- | --- |
-| Constructed: answers by rule, tool calls by a metamorphic test | 4,548 (1,292 tool calls) | 0/2,548 (95% Wilson CI 0–0.15%), of which 252 tool calls | 0/2,000 (95% Wilson CI 0–0.19%), of which 1,040 tool calls |
+| Constructed: answers by rule, tool calls by a metamorphic test | 4,548 (1,292 tool calls) | 0/2,548 rows, of 114 kinds of wrong reply (95% Wilson upper bound 3.3% per kind), of which 252 tool calls | 0/2,000 rows, of 128 kinds (upper bound 2.9% per kind), of which 1,040 tool calls |
 | Blind review round 3, clear-cut, on the 144 items whose question is unchanged since | 1,337 | 24/981, all right arithmetic (see below) | 20/356, all counts written `9.0` (see below) |
 | Round 3, borderline (the reviewer marked them as depending on how the SPEC is read) | 41 | 7/7 | 20/34 |
 | Blind review round 4 (a new reviewer), clear-cut, on the 48 items regenerated after round 3 | 2,045 | 0/1,408 | 0/637 |
 | Round 4, borderline | 79 | 10/32, all the answer written with 16 or more digits | 0/47 |
+
+The constructed rows are not independent: each kind of wrong or right reply
+(a `variant`) is applied across many items, and rows of one kind pass or fail
+together. So the interval is per kind, not per row; per row it would be 0.15%
+and 0.19%, which overstates what 0 errors shows.
 
 Both sets measure the scorer against a rule for which routes are correct.
 Neither can find a correct route that the rule and the reviewer both missed:
@@ -133,7 +138,9 @@ an independent verification pass found four such routes (adding two stated
 amounts first).
 The constructed set never built them, and the reviewer labelled them wrong.
 They are now named steps. Round 4's reviewer was asked to look for such
-routes. It found 24 cases of four kinds (below), now named steps too.
+routes. It found 24 cases of four kinds (below), now named steps too. No blind
+round has run since the last of these fixes, so nothing yet shows that the
+list of correct routes is complete.
 
 **How the constructed rows are labelled.** The labels do not come from the
 scorer. Answer rows are labelled by rule. For tool calls, the labeler searches
@@ -221,7 +228,21 @@ python model/bench_v3_labels.py sample REPLIES.jsonl --n 60 --out sheet.csv   # 
   languages in round 3 (the committed cases), and round 4's reviewer's own
   keyword rule scored 12 of 12 on its pairs (its extra-number rule 6 of 12). A rule that uses family keywords
   and the number of numbers scores 30 of 48 on the frozen items. v3 measures reasoning only for a model that has not seen these
-  templates. They are kept out of training by the review gate, which refuses all
+  templates. Two limits on what v3 can show (`audit_v3_ceiling.py`,
+  `test_bench_v3.py`):
+  - **A model that only copies stated numbers into one reply passes at most 4
+    of 48 pairs** (48 of 48 base items, 4 of 48 variants), in both languages.
+    44 variants need a number the question does not state (14 − 9 = 5 in
+    `order_needed(36, 5)`), which takes a step one reply has no room for. So
+    v7-C, v8-A and v8-B will score near zero pairs whatever they understand;
+    read their base items (`by_role`) instead. A multi-step model needs its own
+    loop harness and scoring rule, frozen before it is trained.
+  - **The profit family is not held out from v1's training templates.** Its
+    base question is a v1 training template with a new ending: masked for names
+    and numbers, profit items share runs of 8 to 17 words with the training text
+    of `business_tasks.py` and the v8 generator, against 7 or fewer for every
+    other family. v8-A and v8-B trained on that frame, so report their profit
+    pairs (8 of 48) apart. They are kept out of training by the review gate, which refuses all
   v2 and v3 templates and v1's eval templates and names as held-out benchmark text
   even after their wording is approved (`template_review.held_out`;
   `test_datasets.py` makes training scripts go through the gate). The frozen v3
@@ -329,7 +350,7 @@ correct, incorrect, ambiguous or contradictory; only correct should pass):
 
 | Labelled set | Rows | False acceptance | False rejection |
 | --- | ---: | --- | --- |
-| v2 strict, constructed variants of the reference replies | 3,336 | 0/2,618 (95% CI 0–0.1%) | 0/718 (95% CI 0–0.5%) |
+| v2 strict, constructed variants of the reference replies | 3,336 | 0/2,618 rows, of 82 kinds of wrong reply (95% upper bound 4.5% per kind; rows of one kind are not independent) | 0/718 rows, of 15 kinds (upper bound 20.4% per kind) |
 | v1 text rules, fresh hand-written replies (held out from v1's tuning) | 84 | 6/55 = 11% (95% CI 5–22%) | 3/29 = 10% (95% CI 4–26%) |
 | v1 text rules, the replies v1 was tuned on | 68 | 0/43 | 0/25 |
 

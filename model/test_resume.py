@@ -59,6 +59,31 @@ class ResumeTest(unittest.TestCase):
                         self.assertEqual(sc["_last_lr"], [lr * 0.1 for lr in sc["base_lrs"]])
 
 
+    def test_the_seed_is_an_option_and_is_recorded(self):
+        # Fable's ML review of afcceff: train.py hard-coded seed 7, so run-to-run noise could not be measured
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "text.txt"
+            corpus.write_text("\n\n".join(
+                f"Example {i} explains how to count apples and oranges in a basket of fruit."
+                for i in range(100)), encoding="utf-8")
+
+            def run(name, steps, *extra):
+                argv = ["train.py", "--out", tmp, "--name", name, "--corpus", str(corpus),
+                        "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320",
+                        "--steps", str(steps), *extra]
+                with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):
+                    train.main()
+                return torch.load(Path(tmp) / (name + ".pt"), map_location="cpu", weights_only=True)
+
+            default, seven, one = run("default", 2), run("seven", 2, "--seed", "7"), run("one", 2, "--seed", "1")
+            self.assertEqual((default["seed"], seven["seed"], one["seed"]), (7, 7, 1))
+            self.assertTrue(all(torch.equal(default["state"][k], seven["state"][k]) for k in default["state"]))
+            self.assertFalse(all(torch.equal(default["state"][k], one["state"][k]) for k in default["state"]))
+            with self.assertRaisesRegex(ValueError, "seed"):
+                run("one", 1, "--resume", "--seed", "2")
+            self.assertEqual(run("one", 1, "--resume", "--seed", "1")["seed"], 1)
+            self.assertEqual(run("one", 1, "--resume")["seed"], 1)  # a resume keeps the run's seed
+
     def test_best_checkpoint_and_early_stopping(self):
         with tempfile.TemporaryDirectory() as tmp:
             corpus = Path(tmp) / "text.txt"

@@ -38,7 +38,7 @@ def imports(path):
     return names
 
 BENCHMARK_SIDE = {"benchmark.py", "benchmark_v2.py", "benchmark_v3.py", "template_review.py", "tokenizer_report.py",
-                  "rescore_check.py", "freetext_sheet.py", "human_labels.py",
+                  "rescore_check.py", "freetext_sheet.py", "human_labels.py", "audit_v3_ceiling.py",
                   "audit_v8_benchmark.py", "business_templates.py", "business_tasks.py", "business_eval.py"}
 
 

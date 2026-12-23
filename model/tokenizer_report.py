@@ -27,12 +27,15 @@ import business_tasks as bt  # noqa: E402
 PROMPT = "User: {q}\nAidal:"
 
 
+from spm_lines import max_sentence_length  # noqa: E402  (kept here too for tokenizer_report's callers)
+
+
 def train_proxy(text_files, prefix, vocab_size=6000):
     import sentencepiece as spm
     spm.SentencePieceTrainer.train(
         input=",".join(map(str, text_files)), model_prefix=str(prefix), vocab_size=vocab_size,
         model_type="bpe", character_coverage=0.9995, byte_fallback=True,
-        user_defined_symbols=["<|end|>"], minloglevel=2)
+        user_defined_symbols=["<|end|>"], minloglevel=2, max_sentence_length=max_sentence_length(text_files))
     return Path(f"{prefix}.model")
 
 

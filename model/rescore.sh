@@ -7,6 +7,9 @@
 #   bash model/rescore.sh            # all three runs
 #   RUNS="aidal-v8-b:v8-b" bash model/rescore.sh
 set -euo pipefail
+# Work from this script's own repository, wherever it is called from. Relative OUT and CKPT are taken from
+# the repository root.
+cd "$(dirname "$0")/.."
 cd "$(git rev-parse --show-toplevel)"
 # The results must come from the commit recorded in commit.txt, not from uncommitted or untracked code.
 # (RESCORE_ALLOW_DIRTY=1 is for this script's own tests; rescore_check.py refuses such results anyway.)
@@ -26,6 +29,15 @@ mkdir -p "$OUT" "$CKPT"
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
 
 python3 -c "import torch, sentencepiece" || { echo "install CPU torch and sentencepiece first (see RESCORE.md)"; exit 1; }
+# The runs used torch 2.8.0 and sentencepiece 0.2.1; greedy replies are compared exactly, so other versions
+# can differ on near ties.
+python3 -c "
+import sys, torch, sentencepiece
+have = (torch.__version__.split('+')[0], sentencepiece.__version__)
+if have != ('2.8.0', '0.2.1'):
+    sys.exit(f'torch 2.8.0 and sentencepiece 0.2.1 are needed (the versions the runs used); found torch {have[0]}, '
+             f'sentencepiece {have[1]}. See RESCORE.md step 3.')
+" || exit 1
 command -v modal >/dev/null || { echo "install and authenticate the Modal CLI first (see RESCORE.md)"; exit 1; }
 git rev-parse HEAD > "$OUT/commit.txt"
 # v1 pins its own files but not the model code; v2 reports hash it too.
