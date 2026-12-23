@@ -137,6 +137,7 @@ def main():
     ap.add_argument("--layers", type=int, default=8)
     ap.add_argument("--vocab-size", type=int, default=6000)
     ap.add_argument("--name", default="aidal")
+    ap.add_argument("--run", help="the run's name; it must be the one the approved run file names (POLICY.md)")
     ap.add_argument("--muon", action="store_true", help="Muon for 2D weights, AdamW for the rest")
     ap.add_argument("--corpus", help="structured JSONL corpus (preferred), or legacy corpus.txt")
     ap.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
@@ -173,7 +174,7 @@ def main():
         structured = os.path.join(build, "corpus.records.jsonl")
         args.corpus = structured if os.path.exists(structured) else os.path.join(build, "corpus.txt")
     # POLICY.md: only the corpus, tokenizer and parent the owner's run file names, from approved sources
-    policy_gate.require_approved_data(approval, args.corpus, args.tokenizer_from, args.finetune_from)
+    run = policy_gate.require_approved_data(approval, args.corpus, args.tokenizer_from, args.finetune_from, args.run)
     train_text, val_text, split_manifest = prepare(args.corpus, args.out, args.parent_split)
     train_file = os.path.join(args.out, "train-split.txt")
     sp_prefix = os.path.join(args.out, "tokenizer")
@@ -248,6 +249,9 @@ def main():
     print(f"parameters={sum(p.numel() for p in model.parameters())/1e6:.2f}M", flush=True)
     if args.resume:
         ckpt = torch.load(os.path.join(args.out, args.name + ".pt"), map_location="cpu", weights_only=True)
+        if ckpt.get("approved_run_sha256") != policy_gate.run_sha256(run):  # GPT's review of 27eb5a4
+            raise SystemExit("Stop: the checkpoint in --out was not made under this approved run file, so it "
+                             "cannot be resumed under it; start a fresh run or resume with the run file that made it.")
         if ckpt.get("tokenizer_sha256") != token_meta["model_sha256"] or ckpt.get("train_sha256") != train_hash or ckpt.get("validation_sha256") != split_manifest["validation_sha256"]:
             raise ValueError("checkpoint corpus/tokenizer identity mismatch; start a fresh run")
         if (ckpt["ctx"], ckpt.get("dim"), ckpt.get("layers")) != (ctx, args.dim, args.layers):
@@ -397,7 +401,9 @@ def main():
                         "evals_since_best": evals_since_best,
                         "early_stopped": early_stopped,
                         "cuda_rng": torch.cuda.get_rng_state() if device == "cuda" else None,
-                        "rng": torch.get_rng_state(), "py_rng": random.getstate()}
+                        "rng": torch.get_rng_state(), "py_rng": random.getstate(),
+                        "run": args.run, "approved_run_sha256": policy_gate.run_sha256(run),
+                        "parent_sha256": run.get("parent_sha256")}
             checkpoint_path = os.path.join(args.out, args.name + ".pt")
             torch.save(payload, checkpoint_path + ".tmp")
             os.replace(checkpoint_path + ".tmp", checkpoint_path)

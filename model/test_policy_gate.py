@@ -38,8 +38,8 @@ class approved_toy_run:
     the approval, that lock, the corpus and any tokenizer or parent to their hashes, as the owner's would."""
 
     def __init__(self, tmp, corpus, approval="test only: toy model", tokenizer_from=None, finetune_from=None,
-                 statuses=None):
-        self.tmp, self.corpus, self.approval = Path(tmp), corpus, approval
+                 statuses=None, run="test"):
+        self.tmp, self.corpus, self.approval, self.run = Path(tmp), corpus, approval, run
         self.tokenizer_from, self.finetune_from = tokenizer_from, finetune_from
         self.statuses = statuses or {"test:toy": "approved"}
 
@@ -48,7 +48,7 @@ class approved_toy_run:
         lock.write_text(json.dumps({"datasets": {k: {"status": v} for k, v in self.statuses.items()}}), encoding="utf-8")
         self.lock_patch = patch.object(policy_gate, "LOCK_PATH", lock)
         self.lock_patch.start()
-        run = policy_gate.run_file("test", self.approval, self.corpus, self.tokenizer_from, self.finetune_from)
+        run = policy_gate.run_file(self.run, self.approval, self.corpus, self.tokenizer_from, self.finetune_from)
         self.run_path = self.tmp / "approved-run.json"
         self.run_path.write_text(json.dumps(run), encoding="utf-8")
         self.env = patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": self.approval,
@@ -132,13 +132,14 @@ class DataGateTests(unittest.TestCase):
         self.corpus = write_records(self.tmp / "corpus.records.jsonl")
 
     def refused(self, *args, **kwargs):
+        kwargs.setdefault("run", "test")
         with self.assertRaises(SystemExit) as e:
             policy_gate.require_approved_data(*args, **kwargs)
         return str(e.exception)
 
     def test_an_approved_run_passes(self):
         with approved_toy_run(self.tmp, self.corpus) as run:
-            got = policy_gate.require_approved_data(run.approval, self.corpus)
+            got = policy_gate.require_approved_data(run.approval, self.corpus, run="test")
         self.assertEqual(got["corpus_sha256"], policy_gate.sha256_file(self.corpus))
 
     def test_no_run_file_is_refused(self):
@@ -174,6 +175,18 @@ class DataGateTests(unittest.TestCase):
             with self.subTest(source=source), approved_toy_run(self.tmp, corpus, statuses=statuses) as run:
                 self.assertIn(source, self.refused(run.approval, corpus))
 
+    def test_another_run_s_name_is_refused(self):
+        # GPT's review of 27eb5a4: the run file named its run, but nothing checked it, so an approval for v9-C
+        # could start another experiment on the same corpus
+        with approved_toy_run(self.tmp, self.corpus) as run:
+            self.assertIn("run", self.refused(run.approval, self.corpus, run="v9-T"))
+            self.assertIn("run", self.refused(run.approval, self.corpus, run=None))
+
+    def test_the_run_file_hash_is_what_checkpoints_record(self):
+        with approved_toy_run(self.tmp, self.corpus) as run:
+            got = policy_gate.require_approved_data(run.approval, self.corpus, run="test")
+            self.assertEqual(policy_gate.run_sha256(got), policy_gate.sha256_file(run.run_path))
+
     def test_legacy_text_has_no_provenance(self):
         text = self.tmp / "corpus.txt"
         text.write_text("Example one.\n\nExample two.\n", encoding="utf-8")
@@ -190,7 +203,7 @@ class DataGateTests(unittest.TestCase):
             self.assertIn("tokenizer", self.refused(run.approval, self.corpus, tokenizer_from=tok))
             self.assertIn("parent", self.refused(run.approval, self.corpus, finetune_from=parent))
         with approved_toy_run(self.tmp, self.corpus, tokenizer_from=tok, finetune_from=parent) as run:
-            policy_gate.require_approved_data(run.approval, self.corpus, tokenizer_from=tok, finetune_from=parent)
+            policy_gate.require_approved_data(run.approval, self.corpus, tokenizer_from=tok, finetune_from=parent, run="test")
             self.assertIn("tokenizer", self.refused(run.approval, self.corpus, finetune_from=parent))
             (tok / "tokenizer.model").write_bytes(b"another tokenizer")
             self.assertIn("tokenizer", self.refused(run.approval, self.corpus, tokenizer_from=tok,
@@ -226,9 +239,16 @@ class DataGateTests(unittest.TestCase):
         self.assertIn("datasets.lock.json", str(e.exception))
 
     def test_the_notebooks_need_a_pin_with_the_data_gate(self):
+        # GPT's review of 27eb5a4: a mention of the file name (it is also in the error message) is not a guard;
+        # the guard is the loop that stops when the pinned commit lacks a file
         for name in ("Modal.ipynb", "Aidal.ipynb"):
             cells = [c for c in json.loads((HERE / name).read_text(encoding="utf-8"))["cells"] if c["cell_type"] == "code"]
-            self.assertIn("model/datasets.lock.json", "".join(cells[0]["source"]), name)
+            code = "".join(cells[0]["source"])
+            loop = re.search(r"for guard in \(([^)]*)\):\n\s+if not \(repo / guard\)\.exists\(\):[^\n]*\n\s+raise SystemExit", code)
+            self.assertTrue(loop, name)
+            guarded = set(re.findall(r"'([^']+)'", loop.group(1)))
+            self.assertLessEqual({"model/policy_gate.py", "model/datasets.lock.json"}, guarded, name)
+            # the loop is in the first code cell, so it runs before the cells that install, launch or train
 
 
 class TemplateGateTests(unittest.TestCase):

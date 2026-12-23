@@ -6,7 +6,7 @@ Aidal's own parameters are trained here, by its owner. Other models are used onl
 
 ## Where it stands (23 December 2026)
 
-- **v9 is approved (23 December 2026), and re-scoring comes first** ([POLICY.md](POLICY.md)): the existing checkpoints are scored before the control run v9-C starts. `model/train.py`, the launchers and a full corpus build refuse to start without `AIDAL_TRAINING_APPROVED`.
+- **The v9 phase is approved (23 December 2026), and re-scoring comes first; its data and each run still need the owner's approval** ([POLICY.md](POLICY.md)): the existing checkpoints are scored before the control run v9-C starts. `model/train.py`, the launchers and a full corpus build refuse to start without `AIDAL_TRAINING_APPROVED`.
 - **Every checkpoint so far (v0 to v8-B) is a research baseline**, not for distribution: each learned from the knowledge library or from text another model wrote. None of their weights are in this repository.
 - **The next step is re-scoring** v7-C, v8-A and v8-B on CPU with benchmarks v1, v2 and v3 ([model/RESCORE.md](model/RESCORE.md), [HANDOFF.md](HANDOFF.md)). It trains nothing.
 - **The next training phase (v9) is designed and approved** ([research/v9-training-design.md](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/v9-training-design.md)).

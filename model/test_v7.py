@@ -23,7 +23,7 @@ class V7Tests(unittest.TestCase):
             data = write_records(root / "data.jsonl")
 
             def run(folder, *args):
-                argv = ["train.py", "--out", str(root / folder), "--corpus", str(data),
+                argv = ["train.py", "--out", str(root / folder), "--run", "test", "--corpus", str(data),
                         "--ctx", "8", "--dim", "16", "--layers", "1", "--vocab-size", "320",
                         "--steps", "1", *args]
                 with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):

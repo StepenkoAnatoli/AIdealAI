@@ -15,6 +15,7 @@ owner's decision, recorded in the lock. Standard library only.
 
   python3 model/policy_gate.py run-file --run v9-C --corpus <corpus.records.jsonl>
       [--tokenizer-from <folder>] [--finetune-from <checkpoint>] > approved-run.json
+  then train with python3 model/train.py --run v9-C ... and AIDAL_APPROVED_RUN=approved-run.json
 """
 import datetime
 import hashlib
@@ -81,14 +82,20 @@ def run_file(run, approval, corpus, tokenizer_from=None, finetune_from=None):
             "parent_sha256": _parent(finetune_from)}
 
 
-def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=None):
-    """train.py calls this before it reads the corpus, a tokenizer or a parent checkpoint."""
+def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=None, run=None):
+    """train.py calls this before it reads the corpus, a tokenizer or a parent checkpoint. `run` is the
+    name train.py was given (--run); it must be the run file's. Returns the run file, with its own hash,
+    which every checkpoint records so that --resume continues only a checkpoint this run file made."""
     path = os.environ.get(RUN_VAR, "").strip()
     if not path:
         raise SystemExit(f"Stop: no approved data. Set {RUN_VAR} to the run file the owner approved "
                          "(python3 model/policy_gate.py run-file ...; POLICY.md).")
+    name = run
     run = json.loads(Path(path).read_text(encoding="utf-8"))
+    run["run_file_sha256"] = sha256_file(path)
     problems = []
+    if not name or run.get("run") != name:
+        problems.append(f"the run file approves run {run.get('run')!r}, not {name!r} (train.py --run)")
     if run.get("approval") != approval:
         problems.append(f"the run file's approval is not {VAR}'s text")
     if sha256_file(LOCK_PATH) != run.get("lock_sha256"):
@@ -116,6 +123,11 @@ def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=N
     if problems:
         raise SystemExit("Stop: this run's data is not what the owner approved:\n- " + "\n- ".join(problems))
     return run
+
+
+def run_sha256(run):
+    """The hash of the run file require_approved_data read: what a checkpoint records as its approval."""
+    return run["run_file_sha256"]
 
 
 def main():

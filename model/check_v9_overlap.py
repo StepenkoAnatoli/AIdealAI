@@ -2,10 +2,17 @@
 """Find benchmark and evaluation text inside a training corpus, before the owner approves it.
 
 The repository is public, so its benchmark items can turn up in downloaded text; GPT's review of the v9
-plan asked for this check. Every string of six words or more in the evaluation files is a benchmark text.
-A record overlaps if it holds a whole benchmark text, or shares 13 consecutive words with one. Words are
-compared case-folded, with punctuation removed. A match is reported for the owner to look at, not
-removed: a short common phrase can match by chance.
+plan asked for this check. Benchmark texts are every string of three words or more (two with letters)
+in the evaluation data (JSON and JSONL), and every string of six words or more in the Python files under
+eval/ and the modules that define benchmark text (BENCHMARK_MODULES), a template's {placeholders}
+splitting it into its fixed parts. A record
+overlaps if it holds a whole benchmark text of six words or more, shares 13 consecutive words with one,
+or has a line that is exactly a shorter one (after a "User:", "Aidal:", "Customer:" or "Agent:" label).
+Words are compared case-folded, with punctuation removed. A match is reported for the owner to look at;
+`build_v9_english.py build --exclude` leaves it out.
+
+What it cannot see: a paraphrase (the same question in other words), a short item inside a longer
+sentence, items under three words, and a template part under six. Zero matches means none of these kinds of overlap, not no contamination.
 
   python3 model/check_v9_overlap.py model/build/v9-english/corpus.records.jsonl
 
@@ -24,9 +31,15 @@ def norm(text):
     return " ".join(re.sub(r"[^\w\s]", " ", str(text).casefold()).split())
 
 
+BENCHMARK_MODULES = ("bench_v2_templates.py", "bench_v3_templates.py", "bench_v2_freetext_cases.py",
+                     "business_templates.py")  # model/AUTHORSHIP.md: the benchmark text written as Python
+
+
 def benchmark_files():
     model = ROOT / "model"
-    files = sorted(p for p in (model / "eval").rglob("*") if p.suffix in (".json", ".jsonl"))
+    files = sorted(p for p in (model / "eval").rglob("*")
+                   if p.suffix in (".json", ".jsonl", ".py") and "__pycache__" not in p.parts)
+    files += [model / n for n in BENCHMARK_MODULES]
     files += [model / "eval-cases.jsonl"] + [ROOT / n for n in ("general/golden.json", "general/questions.json",
                                                                  "general/model-ab.json", "search/questions.json")]
     return [p for p in files if p.exists()]
@@ -43,17 +56,34 @@ def _strings(value):
             yield from _strings(v)
 
 
+def _python_strings(raw):
+    import ast
+    for node in ast.walk(ast.parse(raw)):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            yield from re.split(r"\{[^{}]*\}", node.value)  # a template's fixed parts
+
+
 def benchmark_texts():
     texts = set()
     for path in benchmark_files():
         raw = path.read_text(encoding="utf-8")
-        values = [json.loads(l) for l in raw.split("\n") if l.strip()] if path.suffix == ".jsonl" else [json.loads(raw)]
-        for v in values:
-            for s in _strings(v):
-                n = norm(s)
-                if len(n.split()) >= SHORT:
-                    texts.add(n)
+        if path.suffix == ".py":
+            strings = _python_strings(raw)
+        else:
+            values = [json.loads(l) for l in raw.split("\n") if l.strip()] if path.suffix == ".jsonl" else [json.loads(raw)]
+            strings = (s for v in values for s in _strings(v))
+        for s in strings:
+            n = norm(s)
+            words = n.split()
+            # a template's fixed parts count only when they are long enough to be a question's own words;
+            # a short item needs three words, two with letters (not "of a", not the number "7 5")
+            if len(words) >= SHORT or (path.suffix != ".py" and len(words) >= 3
+                                       and sum(any(c.isalpha() for c in w) for w in words) >= 2):
+                texts.add(n)
     return sorted(texts)
+
+
+LABEL = re.compile(r"^(?:user|aidal|customer|agent)\s+")
 
 
 def _grams(words, n):
@@ -62,9 +92,12 @@ def _grams(words, n):
 
 def overlaps(corpus, texts):
     """[(record id, the benchmark text it overlaps)] in corpus order."""
-    starts, longs = {}, {}
+    starts, longs, short = {}, {}, set()
     for t in texts:
         w = t.split()
+        if len(w) < SHORT:
+            short.add(t)
+            continue
         starts.setdefault(" ".join(w[:SHORT]), []).append(t)
         for g in _grams(w, LONG):
             longs.setdefault(g, t)
@@ -86,6 +119,8 @@ def overlaps(corpus, texts):
                     break
             if not hit:
                 hit = next((longs[g] for g in _grams(words, LONG) if g in longs), None)
+            if not hit:
+                hit = next((n for n in (LABEL.sub("", norm(l)) for l in r["text"].split("\n")) if n in short), None)
             if hit:
                 found.append((r["id"], hit))
     return found

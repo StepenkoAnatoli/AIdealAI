@@ -45,9 +45,12 @@ function formatGrounding(passages, { maxChars = 2400 } = {}) {
 
 /**
  * Retrieve up to `limit` lessons for a question, or null when nothing plausibly matches.
- * Relevance gate: at least one query content word must appear in the best passage, and its
- * BM25 score must be positive. Without a gate, hybrid search always returns *something*,
- * and irrelevant passages make small models worse, not smarter.
+ * Relevance gate: of the `limit` hits the search returns, only those that share at least one
+ * query content word are kept, in the search's order, so a lower hit can be kept when the first
+ * is dropped; with no `minScore`, the best BM25 score must also be positive. With `minScore`
+ * (neural embedders), hits below it are dropped instead. Nothing kept: null. Without a gate,
+ * hybrid search always returns *something*, and irrelevant passages make small models worse,
+ * not smarter.
  */
 async function ground(searcher, question, { limit = 3, maxChars = 2400, mode = 'hybrid', minScore = null } = {}) {
   if (!searcher || !shouldGround(question)) return null;

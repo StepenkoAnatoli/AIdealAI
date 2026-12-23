@@ -218,7 +218,6 @@
         "44959.txt": "1d623877962dba05307033b940f6c8ab7d546c01e386eded656a1230d8e1430c",
         "52940.txt": "75a0cb87c88f151dde2f39cf606896dfe6194955439a4d3659b550e8bd35cc09",
         "75189.txt": "4feb1033cc2561a7337f36cc9ff4f6aec512c26e8809bce0c2f7037ce13f17d5",
-        "44381.txt": "796cacb2d5bc195725d7d2354926c4b7f8df751b79aa3ce474fc059d779b89c0",
         "16166.txt": "899339a8a9d91d2f26895127dd9083e9dfbe00131f477e16dbb06e7a2015bc5d",
         "21690.txt": "bcf29ec1be0775460abd89d7bb37e7867b84f0d6841cbd99dffcaea338afd948",
         "70261.txt": "0b93014429d7dfbed9e9d74e7edab7f55df0eb1c72151cfa8175779f516ab1b8",
@@ -245,7 +244,6 @@
         "51391.txt": "592c5c07e8976a232424fcc10d35eba45be4070dbacf9f33092263e51292edd2",
         "39432.txt": "4141e1f7dcd4be96458e3c70ebd94a35d12ab439dda0267b609bc951cb66d1b0",
         "66162.txt": "26bf28918513659ef1dcecc5976a8aa34c651cff4825ab5690690e761bc5620c",
-        "60557.txt": "e001d3b06651566a45b97dba0f148a1740f8e3b2d847814ce31b1068fdcd6472",
         "49473.txt": "a412fc56e3c11dee62e5a13dfb36dde338c1c92d56faae9f23be46e0b0852fe2",
         "11527.txt": "b9b428599e8d3709d87a6b67e39e2a2211067c727e012374ab6f01dd4244faab",
         "11097.txt": "664364f7f312c5f265b42791a2b828db7039502a947b5e0c72e71f62b93d261c",
@@ -262,7 +260,6 @@
         "46376.txt": "39dfafb2ee026de9827e5b42a35f85bd00fb537ede96a2e15710d86a90642e89",
         "79656.txt": "0782c873a1c82e8b5d301c0b9d56c4d620334c33758452ab7f8928e910afa815",
         "17117.txt": "96cf190002e7cf98000a672686005a0def03f764108815f678c99593b1b88256",
-        "79806.txt": "679b4708ccb21b2d2938b551301f0d56e17aa8086e9be4e622150fa9a58ec9b2",
         "13141.txt": "1eb1c669e452da5dad3b27c0d6d2c929a3763d77bdd7d6e2957fb2c3516fc19e",
         "49208.txt": "8923312699d96753252afe62e63e49de04778d2014efd1946e07f605691dfedd",
         "21459.txt": "8334e6380cee3e8e6b36c572e2c38a9a3045ba3bb7c41236bcaf54575b6c5cab",
@@ -342,7 +339,10 @@
         "71641.txt": "5208cdba318473c96d7a6c568122aea4289a7625a4db304f8794032a73a458fc",
         "36513.txt": "1a4275258b10f64ebcbce621d7b9598c64157c0f80812191010d63c26e2e0624",
         "38702.txt": "bf4d9d0a9ca3487177ff87a5ab7f687d987b783c52db33b3a7dcfac4e1cf59ab",
-        "13672.txt": "a56911f6f7e6db8232d4366c3e0f73e76f38de6d0c02f31cf4f0dbd2a0b04fb2"
+        "13672.txt": "a56911f6f7e6db8232d4366c3e0f73e76f38de6d0c02f31cf4f0dbd2a0b04fb2",
+        "4583.txt": "a6e4592ad61467f6e2722207bb07450aca8e81835e67d07401ac47026f36af42",
+        "37777.txt": "5d061aee94a3a2bbb8eced0628a4bfb35782531bf27d9d8a1d6d79c450229649",
+        "19416.txt": "a28ae96c89a1fbe1619bb0b9899d39d97c134ef8c6d59263dbddaf6bab223c8a"
       },
       "licence": "Public domain; the Project Gutenberg header, licence and every mention of the name are removed (gutenberg.org/policy/permission.html)",
       "authorship": "Published books by people.",
@@ -360,9 +360,12 @@
         "skipped": {
           "1035": "not on the mirror (HTTP 404)",
           "1630": "not on the mirror (HTTP 404)",
-          "16985": "not public domain in the USA by its record"
+          "16985": "not public domain in the USA by its record",
+          "44381": "dcterms:creator with no death year",
+          "60557": "marcrel:ctb with no death year",
+          "79806": "dcterms:creator with no death year"
         },
-        "rule": "English text; every listed person dead by 1955; public domain in the USA by the book's record; shuffled with the seed, first N kept"
+        "rule": "English text; every person in the catalog's Authors field and every contributor in the book's own record dead by 1955; public domain in the USA by the book's record; shuffled with the seed, first N kept"
       }
     },
     "oasst2": {

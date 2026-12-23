@@ -3,12 +3,14 @@
 
 The owner's decision (23 December 2026): English first, Hebrew later (POLICY.md). Sources:
   oasst2-v9     OASST2's ready messages, Apache-2.0: an English prompt that opens a conversation and its
-                top-ranked English reply, both written by people (synthetic=false), neither deleted nor
-                failed in review, and no reply that speaks as another AI.
+                reply ranked first (rank 0), both recorded as written by people (synthetic=false, no
+                model_name), not deleted and passed in review (review_result=true), and no reply that
+                speaks as another AI.
   abcd-v9       ABCD's 10,042 human-to-human customer-service dialogues (MIT, repository licence):
                 customer and agent turns, the system's action lines left out.
   gutenberg-v9  Project Gutenberg books in English, public domain in the USA by the book's own record,
-                and every listed person (author, editor, translator) dead by 1955, so also free in
+                and every contributor in the catalog and in that record (author, translator, editor,
+                illustrator...) dead by 1955, so also free in
                 Israel, where copyright lasts 70 years after the author's death. The Project Gutenberg
                 header, licence and every line naming it are removed. Books come from the PGLAF mirror,
                 2 seconds apart (gutenberg.org/policy/robot_access.html asks robots not to use the site).
@@ -65,9 +67,9 @@ def oasst2_pairs(path):
                 m = json.loads(line)
                 msgs[m["message_id"]] = m
 
-    def human(m):
-        return (m.get("lang") == "en" and m.get("synthetic") is False and not m.get("deleted")
-                and m.get("review_result") is not False)
+    def human(m):  # each condition must be recorded, not merely absent (GPT's advice on the pending sources)
+        return (m.get("lang") == "en" and m.get("synthetic") is False and m.get("deleted") is False
+                and m.get("review_result") is True and not m.get("model_name"))
 
     for m in msgs.values():
         parent = msgs.get(m.get("parent_id") or "")
@@ -75,7 +77,7 @@ def oasst2_pairs(path):
             continue
         if parent.get("parent_id"):  # a follow-up: its reply would be learnt without the turns before it
             continue
-        if not (human(m) and human(parent)) or (m.get("rank") or 0) != 0:
+        if not (human(m) and human(parent)) or m.get("rank") != 0:  # ranked first, not merely unranked
             continue
         q, a = clean(parent["text"]), clean(m["text"])
         if 10 <= len(q) <= 600 and 20 <= len(a) <= 2400 and not OTHER_AI.search(q + " " + a):
@@ -109,6 +111,28 @@ def eligible(row):
     people = [p for p in (row.get("Authors") or "").split(";") if p.strip()]
     deaths = [_death(p) for p in people]
     return bool(people) and all(d is not None and d <= LAST_DEATH for d in deaths)
+
+
+def contributors_dead_by(rdf, year=LAST_DEATH):
+    """(ok, reason): every contributor in the book's own record (author, translator, editor, illustrator and
+    the other roles) has a death year no later than `year`. A contributor with no year, or named only by
+    reference, is refused, and so is a record with no contributor (GPT's review of 27eb5a4)."""
+    roles = re.findall(r"<(dcterms:creator|marcrel:\w+)>(.*?)</\1>", rdf, re.S)
+    if re.search(r"<(?:dcterms:creator|marcrel:\w+)\s+rdf:resource=", rdf):
+        return False, "a contributor named only by reference"
+    if not roles:
+        return False, "no contributor in its record"
+    for role, block in roles:
+        agents = re.findall(r"<pgterms:agent\b.*?</pgterms:agent>", block, re.S)
+        if not agents:
+            return False, f"{role} without a recorded person"
+        for a in agents:
+            m = re.search(r"<pgterms:deathdate[^>]*>\s*(-?\d+)\s*</pgterms:deathdate>", a)
+            if not m:
+                return False, f"{role} with no death year"
+            if int(m.group(1)) > year:
+                return False, f"{role} died in {m.group(1)}"
+    return True, ""
 
 
 def public_domain_in_the_us(rdf):
@@ -181,7 +205,8 @@ def pin(raw, abcd_clone, books, seed):
     commit = subprocess.check_output(["git", "-C", str(abcd_clone), "rev-parse", "HEAD"], text=True).strip()
     shutil.copyfile(Path(abcd_clone) / "data" / ABCD_FILE, raw / ABCD_FILE)
     d["abcd-v9"].update(revision=commit, files={ABCD_FILE: policy_gate.sha256_file(raw / ABCD_FILE)})
-    catalog = _get(CATALOG, raw / "pg_catalog.csv")
+    kept = raw / "pg_catalog.csv"  # reused when present: a newer catalog would draw other books
+    catalog = kept.read_bytes() if kept.exists() else _get(CATALOG, kept)
     rows = [r for r in csv.DictReader(catalog.decode("utf-8").splitlines()) if eligible(r)]
     order = sorted(r["Text#"] for r in rows)
     random.Random(seed).shuffle(order)
@@ -195,8 +220,13 @@ def pin(raw, abcd_clone, books, seed):
             if not rdf.exists():
                 time.sleep(2)
                 _get(MIRROR.format(n=n, ext="rdf"), rdf)
-            if not public_domain_in_the_us(rdf.read_text(encoding="utf-8", errors="replace")):
+            record = rdf.read_text(encoding="utf-8", errors="replace")
+            if not public_domain_in_the_us(record):
                 skipped[n] = "not public domain in the USA by its record"
+                continue
+            dead, why = contributors_dead_by(record)
+            if not dead:
+                skipped[n] = why
                 continue
             if not txt.exists():
                 time.sleep(2)
@@ -212,8 +242,10 @@ def pin(raw, abcd_clone, books, seed):
         files[f"{n}.txt"] = policy_gate.sha256_file(txt)
     d["gutenberg-v9"].update(revision=f"catalog sha256 {hashlib.sha256(catalog).hexdigest()}", files=files,
                              selection={"eligible": len(rows), "seed": seed, "books": books, "skipped": skipped,
-                                        "rule": "English text; every listed person dead by 1955; public domain in "
-                                                "the USA by the book's record; shuffled with the seed, first N kept"})
+                                        "rule": "English text; every person in the catalog's Authors field and "
+                                                "every contributor in the book's own record dead by 1955; public "
+                                                "domain in the USA by the book's record; shuffled with the seed, "
+                                                "first N kept"})
     _write_lock(lock)
     return {k: len(d[k]["files"]) for k in SOURCES}
 
@@ -284,18 +316,24 @@ def tokens(out, vocab=6000):
     rows = [json.loads(l) for l in (out / "corpus.records.jsonl").read_text(encoding="utf-8").split("\n") if l]
     text = out / "tokenizer-input.txt"
     text.write_text("\n".join(clean(r["text"]) for r in rows) + "\n", encoding="utf-8")
-    spm.SentencePieceTrainer.train(input=str(text), model_prefix=str(out / "count-tokenizer"), vocab_size=vocab,
-                                   model_type="bpe", character_coverage=0.9995, byte_fallback=True,
-                                   user_defined_symbols=["<|end|>"], input_sentence_size=2_000_000,
-                                   shuffle_input_sentence=True, max_sentence_length=1 << 16,
-                                   minloglevel=2)
+    # every line, in file order, so nothing in the training is random (sentencepiece has no seed option)
+    settings = dict(vocab_size=vocab, model_type="bpe", character_coverage=0.9995, byte_fallback=True,
+                    user_defined_symbols=["<|end|>"], input_sentence_size=0, shuffle_input_sentence=False,
+                    max_sentence_length=1 << 16)
+    spm.SentencePieceTrainer.train(input=str(text), model_prefix=str(out / "count-tokenizer"), minloglevel=2,
+                                   **settings)
     sp = spm.SentencePieceProcessor(model_file=str(out / "count-tokenizer.model"))
     result = {s: 0 for s in SOURCES}
     for r in rows:
         result[r["source"]] += len(sp.encode(r["text"]))
+    vocab_list = [(sp.id_to_piece(i), sp.get_score(i)) for i in range(sp.get_piece_size())]
     counts = json.loads((out / "counts.json").read_text(encoding="utf-8"))
-    counts["tokens"] = dict(result, total=sum(result.values()), vocab_size=vocab,
-                            note="a tokenizer trained on this corpus for counting only, not v9-C's")
+    counts["tokens"] = dict(result, total=sum(result.values()), tokenizer={
+        "sentencepiece": spm.__version__, "settings": settings,
+        "vocab_sha256": hashlib.sha256(json.dumps(vocab_list).encode()).hexdigest(),
+        "corpus_sha256": policy_gate.sha256_file(out / "corpus.records.jsonl"),
+        "note": "trained on this corpus for counting only, not v9-C's tokenizer; the vocabulary hash, not the "
+                "model file's (which records its own path), identifies it"})
     (out / "counts.json").write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8")
     text.unlink()
     return counts["tokens"]

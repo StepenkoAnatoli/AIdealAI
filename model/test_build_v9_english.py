@@ -1,6 +1,7 @@
 """The v9-C English corpus builder (build_v9_english.py), offline on small samples. Standard library only."""
 import gzip
 import importlib
+import importlib.util
 import json
 import os
 import tempfile
@@ -58,7 +59,11 @@ class Oasst2Tests(unittest.TestCase):
 
     def test_synthetic_deleted_failed_lower_ranked_and_other_languages_are_dropped(self):
         # Fable's review of #29 (L4): the old filter never looked at `synthetic`
-        bad = [dict(synthetic=True), dict(deleted=True), dict(review_result=False), dict(rank=1), dict(lang="de")]
+        # rank=None: GPT's review of 27eb5a4; only a reply explicitly ranked first is the top-ranked reply
+        bad = [dict(synthetic=True), dict(deleted=True), dict(review_result=False), dict(rank=1), dict(lang="de"),
+               dict(rank=None),
+               # GPT's advice on the pending sources: a review must have passed, and no row may name a model
+               dict(review_result=None), dict(model_name="some-model"), dict(synthetic=None)]
         for extra in bad:
             with self.subTest(**extra):
                 rows = [message("p", None, "prompter", Q), {**message("a", "p", "assistant", A), **extra}]
@@ -119,6 +124,22 @@ class GutenbergTests(unittest.TestCase):
             with self.subTest(**change):
                 self.assertFalse(b.eligible({**ok, **change}))
         self.assertTrue(b.eligible({**ok, "Authors": "Twain, Mark, 1835-1910; Doe, J., 1880-1955 [Editor]"}))
+
+    def test_every_contributor_in_the_book_s_record_must_be_dead_by_1955(self):
+        # GPT's review of 27eb5a4: the catalog's Authors field may not list every translator or editor
+        def agent(year):
+            death = f'<pgterms:deathdate rdf:datatype="x">{year}</pgterms:deathdate>' if year is not None else ""
+            return f'<pgterms:agent rdf:about="a"><pgterms:name>N</pgterms:name>{death}</pgterms:agent>'
+        def record(*roles):
+            return "<rdf:RDF>" + "".join(f"<{r}>{agent(y)}</{r}>" for r, y in roles) + "</rdf:RDF>"
+        self.assertTrue(b.contributors_dead_by(record(("dcterms:creator", 1817), ("marcrel:trl", 1925)))[0])
+        self.assertTrue(b.contributors_dead_by(record(("dcterms:creator", -565)))[0])
+        for rdf in (record(("dcterms:creator", 1817), ("marcrel:trl", 1990)),
+                    record(("dcterms:creator", 1817), ("marcrel:edt", None)),
+                    record(("dcterms:creator", 1817)).replace("</rdf:RDF>", '<marcrel:ill rdf:resource="2009/agents/9"/></rdf:RDF>'),
+                    "<rdf:RDF></rdf:RDF>"):
+            with self.subTest(rdf=rdf[:80]):
+                self.assertFalse(b.contributors_dead_by(rdf)[0])
 
     def test_a_copyrighted_book_is_refused(self):
         self.assertTrue(b.public_domain_in_the_us('<dcterms:rights>Public domain in the USA.</dcterms:rights>'))
@@ -202,6 +223,27 @@ class BuildTests(unittest.TestCase):
         self.assertNotIn("eval/", text)
 
 
+@unittest.skipUnless(importlib.util.find_spec("sentencepiece"), "the token count needs sentencepiece")
+class TokenCountTests(unittest.TestCase):
+    def test_the_count_names_its_tokenizer_and_comes_out_the_same_twice(self):
+        # GPT's review of 27eb5a4: the 36.2M count had no recorded tokenizer version, settings or hash, and
+        # shuffled its input
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        rows = [dict(id=f"r{i}", source=b.SOURCES[i % 3], text=f"Line {i} about apples, pears and the market {i * 7}.")
+                for i in range(3000)]
+        (tmp / "corpus.records.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+        runs = []
+        for _ in range(2):
+            (tmp / "counts.json").write_text("{}")
+            runs.append(b.tokens(tmp, vocab=400))
+        self.assertEqual(runs[0], runs[1])
+        t = runs[0]["tokenizer"]
+        self.assertEqual(t["sentencepiece"], __import__("sentencepiece").__version__)
+        self.assertEqual(len(t["vocab_sha256"]), 64)
+        self.assertFalse(t["settings"]["shuffle_input_sentence"])
+
+
 class PinTests(unittest.TestCase):
     def test_a_book_missing_on_the_mirror_is_skipped_and_downloads_are_reused(self):
         # the first real pin stopped at book 51: one book's file was not on the mirror (HTTP 404)
@@ -219,7 +261,8 @@ class PinTests(unittest.TestCase):
         lock.write_text(json.dumps({"datasets": {s: {"status": "pending", "files": {}} for s in b.SOURCES}}))
         catalog = "Text#,Type,Issued,Title,Language,Authors,Subjects,LoCC,Bookshelves\n" + "".join(
             f"{n},Text,2000-01-01,T{n},en,\"Austen, Jane, 1775-1817\",,,\n" for n in (1, 2, 3))
-        pd = "<dcterms:rights>Public domain in the USA.</dcterms:rights>"
+        pd = ("<dcterms:rights>Public domain in the USA.</dcterms:rights><dcterms:creator><pgterms:agent rdf:about=\"a\">"
+              "<pgterms:deathdate>1817</pgterms:deathdate></pgterms:agent></dcterms:creator>")
         served = []
 
         def get(url, dest=None):
@@ -245,6 +288,7 @@ class PinTests(unittest.TestCase):
         (raw / "gutenberg").mkdir(parents=True)
         (raw / "gutenberg/3.txt").write_text(BOOK, encoding="utf-8")  # downloaded by an earlier, stopped pin
         (raw / "gutenberg/3.rdf").write_text(pd, encoding="utf-8")
+        (raw / "pg_catalog.csv").write_text(catalog, encoding="utf-8")  # the catalog of the first pin, kept
         with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", get), \
                 patch.object(b.time, "sleep", lambda s: None), patch.object(b.random, "Random") as rnd:
             rnd.return_value.shuffle = lambda order: order.sort(key=int)
@@ -253,6 +297,7 @@ class PinTests(unittest.TestCase):
         self.assertEqual(sorted(entry["files"]), ["2.txt", "3.txt"])
         self.assertIn("1", entry["selection"]["skipped"])
         self.assertFalse(any("pg3." in u for u in served), "an earlier download is reused, not fetched again")
+        self.assertNotIn(b.CATALOG, served, "the kept catalog is reused: a new one would reshuffle the books")
         self.assertEqual(got["gutenberg-v9"], 2)
 
 

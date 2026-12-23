@@ -10,7 +10,7 @@ whole-repo review and a GPT review on 23 December 2026. Strict independence was
 chosen as the default because it is the only choice that can be relaxed later
 at no cost, and the next run (v9) is a new pretraining run.
 
-**v9 is approved (23 December 2026).** The owner wrote: "Approve v9 training." The
+**The v9 phase is approved (23 December 2026); its data and each run still need the owner's approval.** The owner wrote: "Approve v9 training." The
 approval covers the v9 phase as its design sets it out ([v9 training design](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/v9-training-design.md)):
 re-score v7-C, v8-A and v8-B first, then the control run v9-C, then only the arms the
 re-scoring points to, one change at a time. It changes none of the data rules below:
@@ -27,10 +27,15 @@ approves it: OASST2 without the rows marked synthetic (Apache-2.0), ABCD's custo
 dialogues (MIT, repository licence), and Project Gutenberg books that are public domain in
 the US and in Israel, with the Gutenberg header, licence and name removed. Not used: Dolly-15k
 (share-alike), MultiWOZ and Taskmaster (their data licences are not stated clearly). v9-C is a
-new baseline with a new English tokenizer, not a repeat of v7-C's recipe. GPT proposed a floor
-of 20 million unique English tokens after cleaning; below it, the run is recorded as a
-small-data trial (a proposal, not yet the owner's decision). No v9 run starts until its corpus
-is built and its run file approved.
+new baseline with a new English tokenizer, not a repeat of v7-C's recipe. GPT proposed a soft
+floor of 20 million deduplicated token occurrences, counted with the recorded counting tokenizer
+(`build_v9_english.py tokens`), plus measures of duplication and diversity; below it, the run is
+recorded as a small-data trial. GPT also advised (23 December 2026): OASST2 approved only with
+every condition recorded explicitly and a manual sample audit; ABCD kept pending until its rights
+holder confirms the data file's licence; Gutenberg approved book by book; v9-C on the natural mix,
+and a business-enriched mix (for example 85/10/5 books/ABCD/OASST2) as a later arm. These are
+proposals and advice, not yet the owner's decisions. No v9 run starts until its corpus is built
+and its run file approved.
 
 This policy takes precedence over older plans. Documents that say otherwise
 ([`research/OWN-MODEL.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/OWN-MODEL.md), [`research/DECISIONS.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/DECISIONS.md) sections 2, 3 and 8,
@@ -46,11 +51,13 @@ two notebooks and `model/vast_v7.sh`. The data is checked where `train.py` reads
 the corpus must be the one the run file in `AIDAL_APPROVED_RUN` names, by hash, every
 record's source must be `approved` in `model/datasets.lock.json`, and a reused tokenizer
 or parent checkpoint must be the one the run file names (`python3 model/policy_gate.py
-run-file` writes it). `model/v7.py`, `v8.py`, `v8b.py` and their Modal launchers refuse
+run-file` writes it), and `train.py --run` must be the run's name in it. Each checkpoint records
+the hash of the run file it was trained under, and `--resume` refuses one made under another. `model/v7.py`, `v8.py`, `v8b.py` and their Modal launchers refuse
 to train: their data is barred. A hash shows which bytes were approved, not that approving
-them was right; that is the owner's decision, recorded in the lock. A full corpus build needs the same
-approval, and the knowledge library comes in only with `--include-library`
-(`model/build-corpus.cjs`). The review sheets check template wording and never
+them was right; that is the owner's decision, recorded in the lock. A full build of the old
+corpus needs the same approval, and the knowledge library comes in only with `--include-library`
+(`model/build-corpus.cjs`). `model/build_v9_english.py` needs none: it builds a corpus for the
+owner to review, and only an approved run file lets `train.py` read it. The review sheets check template wording and never
 make model-written templates trainable (`model/template_review.py`). The
 approval is the owner's statement, not a check of the data: the run's record
 should quote it. The gate is a safety check against training by accident, not
@@ -175,8 +182,9 @@ some a lawyer.
   sources are CC BY-SA or GFDL) with permissive ones; the split, source by source, is
   in [`knowledge/LICENSING.md`](knowledge/LICENSING.md). Lessons also list
   noncommercial and link-only sources as references. **Done 23 December 2026:** each
-  lesson's restricted sources are listed under `further_reading`, apart from the open or
-  mixed ones under `sources`, and `knowledge/tool.cjs check` enforces it. The split went
+  lesson lists only `open` sources under `sources`; noncommercial, link-only, unverified
+  and `mixed` ones (whose licence differs by item, unchecked so far) are under
+  `further_reading`, and `knowledge/tool.cjs check` enforces it. The split went
   by each source's class, not by rereading the lessons, so a similarity check before
   selling the library is still needed. The repository is public, so the library and the
   benchmark items in it can already be read and copied by anyone; making it private would
