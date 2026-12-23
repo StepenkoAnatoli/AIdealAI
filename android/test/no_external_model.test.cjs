@@ -1,0 +1,30 @@
+// The apps run no external model (owner's decision, 23 December 2026): Aidal's own model is not ready, so the
+// phone app keeps the simulation, library and evidence lab, and chat answers only from its local helpers.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const android = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(android, f), 'utf8');
+
+test('the app source downloads, loads and names no external model', () => {
+  for (const f of fs.readdirSync(path.join(android, 'src'))) {
+    const s = read(path.join('src', f));
+    assert.doesNotMatch(s, /qwen/i, `${f} names Qwen`);
+    assert.doesNotMatch(s, /huggingface\.co|\.gguf/i, `${f} downloads model weights`);
+    assert.doesNotMatch(s, /System\.loadLibrary|\bnative\s+[\w<>\[\]]+\s+\w+\s*\(/, `${f} loads a native model library`);
+  }
+  for (const gone of ['Weights', 'LocalAI', 'ChatWeights', 'TrialWeights', 'GoalWeights', 'GoalAdapter'])
+    assert.ok(!fs.existsSync(path.join(android, 'src', gone + '.java')), `src/${gone}.java is still there`);
+});
+
+test('the APK is built without the native llama.cpp engine', () => {
+  assert.ok(!fs.existsSync(path.join(android, 'native')), 'android/native is still there');
+  const build = read('build.sh');
+  assert.doesNotMatch(build, /native\/build\.sh|libaidal|AIDAL_NATIVE_APK/);
+  assert.doesNotMatch(read('AndroidManifest.xml'), /qwen/i);
+  // the only network use was the model download; links open in the phone's browser, which needs no permission
+  assert.doesNotMatch(read('AndroidManifest.xml'), /android\.permission\.INTERNET/);
+  assert.doesNotMatch(read('test/android-check.sh'), /WEIGHTS|java\.library\.path/);
+});

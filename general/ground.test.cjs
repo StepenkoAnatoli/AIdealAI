@@ -170,7 +170,7 @@ const { createServer } = require('./server.cjs');
 let system = '';
 const up = http.createServer((q, s) => { let b = ''; q.on('data', (d) => b += d); q.on('end', () => {
   system = JSON.parse(b).messages[0].content; s.end('{"message":{"content":"ok"}}'); }); });
-up.listen(0, '127.0.0.1', () => { const srv = createServer('http://127.0.0.1:' + up.address().port + '/', 'ollama');
+up.listen(0, '127.0.0.1', () => { const srv = createServer('http://127.0.0.1:' + up.address().port + '/', 'ollama', { model: 'test-model' });
   srv.listen(0, '127.0.0.1', async () => {
     const ask = () => fetch('http://127.0.0.1:' + srv.address().port + '/chat', { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ world: 1, history: [{ role: 'user', content: 'How does photosynthesis make sugar in plants?' }] }) }).then((r) => r.status);

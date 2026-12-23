@@ -1,5 +1,7 @@
 # Aidal 0.002 test record
 
+> **Record of the Qwen3 versions.** Qwen, llama.cpp and the model code were removed from the app in 0.009 (owner's decision, 23 December 2026). Files this page names, such as `android/native/`, the weight and adapter classes and their tests, are in commit 4aa224f and earlier; commands that need them no longer run on a later checkout.
+
 ## Android interface update
 
 - Rendered the native Android views with Robolectric 4.14.1, Android 13 / SDK 33 and native graphics. Checked 320 × 620, 360 × 768, 360 × 810, 412 × 856 and 740 × 360 dp. The [preview](preview.png) combines three 360 × 810 app views. The reply was generated locally by Qwen3 0.6B. The policy was selected manually.

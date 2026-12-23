@@ -1,5 +1,7 @@
 # Android 0.007 preview
 
+> **Record of the Qwen3 versions.** Qwen, llama.cpp and the model code were removed from the app in 0.009 (owner's decision, 23 December 2026). Files this page names, such as `android/native/`, the weight and adapter classes and their tests, are in commit 4aa224f and earlier; commands that need them no longer run on a later checkout.
+
 Install the supplied APK as a new app. Its package is `io.github.stepenkoanatoli.aidal.v7`, version code 10. It uses a new local preview key. Older apps have separate storage, and the preview cannot import their models or chats. Do not remove an earlier installation to try this build.
 
 The APK contains ARM64, ARMv7 and x86-64 libraries. Android 8 or later is required. Only Qwen3 0.6B is offered for download by the 32-bit process. Chat speed and memory requirements vary by device. Open **Knowledge library** or **World** to try the app without downloading a model.

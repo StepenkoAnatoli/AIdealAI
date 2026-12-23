@@ -68,7 +68,7 @@ const goodReply=question=>examples[cases.find(c=>c.vars.question===question).des
 
 test('runner grades every case through an Ollama stand-in',async t=>{
   const {base,requests}=await stand_in(t,goodReply);
-  const {results,summary,error}=await run({ask:m=>chat(m,{endpoint:base+'/api/chat',kind:'ollama'}),log(){}});
+  const {results,summary,error}=await run({ask:m=>chat(m,{endpoint:base+'/api/chat',kind:'ollama',name:'test-model'}),log(){}});
   assert.equal(error,undefined);
   assert.equal(results.length,cases.length);
   assert(results.every(r=>r.pass));
@@ -105,7 +105,7 @@ test('runner stops with a clear message when the model is missing',async t=>{
 test('desktop chat server can use an OpenAI-compatible backend',async t=>{
   const {base,requests}=await stand_in(t,()=>'Valley missed 96 meals.');
   const {createServer}=require('../server.cjs');
-  const app=createServer(base+'/v1/chat/completions','openai');
+  const app=createServer(base+'/v1/chat/completions','openai',{model:'test-model'});
   await new Promise(resolve=>app.listen(0,'127.0.0.1',resolve));
   t.after(()=>app.close());
   const url='http://127.0.0.1:'+app.address().port;

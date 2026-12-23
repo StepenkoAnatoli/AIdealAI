@@ -17,7 +17,7 @@ test('Chat sends paired results, remembers follow-ups and resets on world change
     if(requests.length===4) res.writeHead(404);
     res.end(JSON.stringify({message:{content:'Model reply'}}));
   }));
-  const url=await start(createServer(mock+'/api/chat'));
+  const url=await start(createServer(mock+'/api/chat','ollama',{model:'test-model'}));
   const html=await (await fetch(url)).text();
   const viewer=await fetch(url+'/world.html');
   assert.equal(viewer.status,200);
@@ -45,12 +45,28 @@ test('Chat sends paired results, remembers follow-ups and resets on world change
   assert.equal(fields.send.disabled,false);
 });
 
+test('Without a model set, chat is off and nothing is contacted',async t=>{
+  // Owner's decision, 23 December 2026: no external model by default; Aidal's own model is not ready yet.
+  let contacted=0;
+  const mock=http.createServer((req,res)=>{contacted++;res.end('{}');});
+  await new Promise(r=>mock.listen(0,'127.0.0.1',r));t.after(()=>mock.close());
+  const server=createServer('http://127.0.0.1:'+mock.address().port+'/api/chat','ollama',{model:''});
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
+  const url='http://127.0.0.1:'+server.address().port;
+  const reply=await fetch(url+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({world:{seed:1},history:[{role:'user',content:'Hello'}]})});
+  assert.equal(reply.status,503);
+  assert.match(await reply.text(),/Chat is off.*Aidal's own model.*AIDAL_MODEL/s);
+  assert.equal(contacted,0);
+  assert.doesNotMatch(require('node:fs').readFileSync(require('node:path').join(__dirname,'server.cjs'),'utf8'),/qwen/i);
+});
+
 test('Chat accepts JSON with a charset, and a busy port gives one line of advice',async t=>{
   // Fable's engineering review: "application/json; charset=utf-8" got 415, and a busy port a stack trace
   const mock=http.createServer((req,res)=>res.end(JSON.stringify({message:{content:'ok'}})));
   await new Promise(resolve=>mock.listen(0,'127.0.0.1',resolve));
   t.after(()=>mock.close());
-  const server=createServer('http://127.0.0.1:'+mock.address().port+'/api/chat');
+  const server=createServer('http://127.0.0.1:'+mock.address().port+'/api/chat','ollama',{model:'test-model'});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   t.after(()=>server.close());
   const url='http://127.0.0.1:'+server.address().port;
@@ -78,7 +94,7 @@ test('A chat the browser leaves is cancelled upstream',async t=>{
   const mock=http.createServer((req,res)=>{open++; req.socket.on('close',()=>closed++);});  // never answers
   await new Promise(resolve=>mock.listen(0,'127.0.0.1',resolve));
   t.after(()=>{mock.closeAllConnections(); mock.close();});
-  const server=createServer('http://127.0.0.1:'+mock.address().port+'/api/chat');
+  const server=createServer('http://127.0.0.1:'+mock.address().port+'/api/chat','ollama',{model:'test-model'});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   t.after(()=>server.close());
   const port=server.address().port;

@@ -1,5 +1,7 @@
 # Model comparison · 0.003
 
+> **Record of the Qwen3 versions.** Qwen, llama.cpp and the model code were removed from the app in 0.009 (owner's decision, 23 December 2026). Files this page names, such as `android/native/`, the weight and adapter classes and their tests, are in commit 4aa224f and earlier; commands that need them no longer run on a later checkout.
+
 The same desktop CPU engine ran six checksum-verified Q4_K_M files. Each model saw one fictional starting world, seed 10000, with four forecasts. For each goal, the four policy rows rotated through all letter positions. One point means the selected policy tied for best on the requested metric using only the displayed numbers. Higher education share wins, the three other metrics are minimized.
 
 | Model | Harm | Poverty | Education | Lowest starters | Total / 16 | Same policy in all rotations / 4 goals |

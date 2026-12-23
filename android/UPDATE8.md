@@ -1,5 +1,7 @@
 # Aidal 0.008 preview
 
+> **Record of the Qwen3 versions.** Qwen, llama.cpp and the model code were removed from the app in 0.009 (owner's decision, 23 December 2026). Files this page names, such as `android/native/`, the weight and adapter classes and their tests, are in commit 4aa224f and earlier; commands that need them no longer run on a later checkout.
+
 ## Install and verify
 
 The preview uses a new local signing key and package `io.github.stepenkoanatoli.aidal.v8`, version code 11. It installs alongside older previews. Keep the old app to retain its chats, settings and model files. Download a model again for free-form chat. The library, lab and simulation work without one. No new Android permissions.

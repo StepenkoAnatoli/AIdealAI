@@ -2,7 +2,10 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const model = process.env.AIDAL_MODEL || 'qwen2.5:1.5b';
+// No model by default: Aidal's own model is not ready yet, so chat stays off until AIDAL_MODEL names one
+// (owner's decision, 23 December 2026). The simulation and the world viewer work without it.
+const model = process.env.AIDAL_MODEL || '';
+const OFF = "Chat is off: Aidal's own model is not ready yet. To test chat with a local model, start this server with AIDAL_MODEL set to its name.";
 // AIDAL_API=openai talks to any local OpenAI-compatible server (llama.cpp's llama-server,
 // Magnitude, Strata, LM Studio) instead of Ollama. AIDAL_ENDPOINT overrides the URL.
 const api = process.env.AIDAL_API === 'openai' ? 'openai' : 'ollama';
@@ -15,6 +18,7 @@ Use current data for numbers. Distinguish measured results from guesses. Never c
 // Ask the local model for one reply. Returns the trimmed text or throws an Error whose
 // message is safe to show the person.
 async function chat(messages,{endpoint,kind=api,name=model,timeout=180000,signal}={}) {
+  if(!name) throw Error(OFF);
   endpoint=endpoint||process.env.AIDAL_ENDPOINT||defaults[kind];
   const body = kind==='openai'
     ? {model:name,messages,stream:false,temperature:0.3,max_tokens:512}
@@ -139,7 +143,7 @@ function createServer(endpoint,kind=api,options={}) {
     res.on('close',()=>{ if(!res.writableEnded) gone.abort(); });
     const chat=(list,options)=>askModel(list,{...options,signal:gone.signal});
     try {
-      send(200,JSON.stringify({answer:await chat(messages,{endpoint,kind}),sources}),'application/json');
+      send(200,JSON.stringify({answer:await chat(messages,{endpoint,kind,name:options.model ?? model}),sources}),'application/json');
     } catch(error) {send(503,error.message);}
   });
 }
@@ -150,5 +154,5 @@ if(require.main===module) createServer().on('error',error=>{
   console.error('Port 8787 is already in use: stop the other Aidal server (or the program using that port), then start again.');
   process.exit(1);
 }).listen(8787,'127.0.0.1',()=>{
-  console.log('Aidal · '+model+' via '+api+' · http://127.0.0.1:8787');
+  console.log('Aidal · '+(model?model+' via '+api:'chat off (no model set)')+' · http://127.0.0.1:8787');
 });

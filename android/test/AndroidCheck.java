@@ -1,14 +1,12 @@
 package io.github.stepenkoanatoli.aidal;
 
 import android.app.AlertDialog;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Looper;
 import android.view.*;
 import android.widget.*;
 import java.io.File;
-import java.nio.file.Files;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.*;
@@ -16,7 +14,7 @@ import org.robolectric.annotation.*;
 import org.robolectric.shadows.ShadowAlertDialog;
 import static org.junit.Assert.*;
 
-/** Android 13, JUnit 4, host build of the app's JNI library. */
+/** Android 13, JUnit 4. The app runs no model (owner's decision, 23 December 2026), so these need no weights. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=33,manifest=Config.NONE,qualifiers="w360dp-h760dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -35,7 +33,7 @@ public class AndroidCheck {
         press("Unemployment");press("Next section");press("Previous section");press("Back to library");
         field().setText("כמה זה 7 כפול 9?");press("Search");assertNotNull(find("7 × 9 = 63"));
         field().setText("Translate good night into Hebrew.");press("Search");assertNotNull(find("לילה טוב"));
-        press("Back to chat");assertNotNull(find("Explore without a model"));
+        press("Back to chat");assertNotNull(find("Explore the world"));
         controller.pause().stop().destroy();
     }
     @Test public void recallAcrossSavedChats(){
@@ -94,10 +92,10 @@ public class AndroidCheck {
     @Test public void noModel() {
         var controller=Robolectric.buildActivity(MainActivity.class).setup();
         app=controller.get();idle();
-        assertNotNull(find("Start with a local AI"));
+        assertNotNull(find("Chat is off for now"));assertNull(find("@input"));
+        assertNull(find("Models"));assertNull(find("Ideals"));assertNull(find("Qwen3 0.6B"));
         press("Dark theme");assertTrue(settings().getBoolean("night",false));
-        press("Light theme");press("Models");assertNotNull(find("Qwen3 8B"));
-        press("Chat");press("Explore without a model");assertNull(find("Let AI choose"));
+        press("Light theme");press("World");press("Chat");press("Explore the world");assertNull(find("Let AI choose"));
         press("Change scenario");press("Start River valley");
         press("Choose a policy myself");press("Joint safety pact");assertNotNull(find("Year 1"));
         assertNotNull(find("Independent countries had 20 fewer people in poverty."));
@@ -106,8 +104,6 @@ public class AndroidCheck {
         press("Back to results");press("Choose a policy myself");press("One federation");
         assertNotNull(find("Year 2"));press("Undo last year");assertNotNull(find("You chose Joint safety pact"));
         press("Reset world");confirm();assertNotNull(find("Year 0"));
-        press("Ideals");press("Challenge my assumptions.");assertTrue(field().getText().toString().endsWith("Challenge my assumptions."));
-        press("Save principles");assertTrue(settings().getString("ideals","").endsWith("Challenge my assumptions."));
         controller.pause().stop().destroy();
     }
     @Test public void connectedWorld() throws Exception {
@@ -154,13 +150,9 @@ public class AndroidCheck {
         assertNull(find("Copper"));assertNotNull(find("Northwind"));capture("memory",360,800);
         first.pause().stop().destroy();
         var second=Robolectric.buildActivity(MainActivity.class).setup();app=second.get();idle();
-        Weights w=Weights.ALL[0];
-        try(java.io.RandomAccessFile f=new java.io.RandomAccessFile(w.file(app.getFilesDir()),"rw")){f.setLength(w.size);}
-        press("Models");press("Chat");field().setText("What is my project?");press("Send");
-        assertNotNull(find("Saved memory"));assertNotNull(find("Northwind"));
-        press("New chat");field().setText("Remember my name is Ella");press("Send");confirm();
-        field().setText("What is my name?");press("Send");assertNotNull(find("Ella"));
-        press("Chat history");press("Saved memories");press("Forget project");confirm();
+        press("Chat history");press("Saved memories");assertNotNull(find("Northwind"));
+        field().setText("My name is Ella");press("Review memory");confirm();
+        press("Forget project");confirm();
         assertNull(find("Northwind"));assertNotNull(find("Ella"));
         press("Forget all memories");confirm();assertFalse(settings().contains("personalNotes"));
         second.pause().stop().destroy();
@@ -172,14 +164,13 @@ public class AndroidCheck {
             .put(n==0?"Our dog is named Penny.":"Question "+n)
             .put("Old reply "+n).put("Qwen3 0.6B").put(true));
         settings().edit().putBoolean("saveChats",true).putString("threads",new org.json.JSONArray().put(thread).toString()).apply();
-        Weights w=Weights.ALL[0];
-        try(java.io.RandomAccessFile f=new java.io.RandomAccessFile(w.file(app.getFilesDir()),"rw")){f.setLength(w.size);}
         c.pause().stop().destroy();
+        // A chat saved by an older version, with a model's replies, still opens and reads; there is no box to reply in.
         var launched=Robolectric.buildActivity(MainActivity.class).setup();app=launched.get();idle();
         press("Chat history");press("Our dog is named Penny.");
-        field().setText("What did I call my dog?");press("Send");
-        assertNotNull(find("Penny"));assertNotNull(find("This chat"));
-        assertEquals(21,new Chats(settings()).list.get(0).turns.size());
+        assertNotNull(find("Old reply 0"));assertNotNull(find("Old reply 19"));assertNull(find("@input"));
+        assertNotNull(find("Chat is off until Aidal's own model is ready. Your earlier chats stay here."));
+        assertEquals(20,new Chats(settings()).list.get(0).turns.size());
         assertFalse(settings().contains("personalNotes"));launched.pause().stop().destroy();
     }
     @Test public void limitsAndPersistence(){
@@ -199,72 +190,22 @@ public class AndroidCheck {
         restored.saved=false;restored.store();assertFalse(settings().contains("threads"));
         controller.pause().stop().destroy();
     }
-    @Test public void modelSwitchAndRestart() throws Exception {
-        var c=Robolectric.buildActivity(MainActivity.class).setup();
-        app=c.get();idle();
-        // Sparse size-only fixtures exercise navigation, never inference.
-        for(int i=0;i<2;i++){
-            Weights w=Weights.ALL[i];
-            try(java.io.RandomAccessFile f=new java.io.RandomAccessFile(w.file(app.getFilesDir()),"rw")){
-                f.setLength(w.size);
-            }
-        }
-        press("Models");
-        int first=settings().getInt("model",0)==1?0:1;
-        if(find("Open chat  ·  1.11 GB")!=null)first=0;
-        press("Use model  ·  "+Weights.ALL[first].space());
-        assertNotNull(find("Switch model, "+Weights.ALL[first].label));
-        press("Models");press("Use model  ·  "+Weights.ALL[1-first].space());
-        c.pause().stop().destroy();
-        var next=Robolectric.buildActivity(MainActivity.class).setup();
-        app=next.get();idle();
-        assertNotNull(find("Switch model, "+Weights.ALL[1-first].label));
-        field().setText("Draft");
-        capture("compact-chat",320,290);
-        assertTrue(field().isShown());assertTrue(find("Send").isShown());
-        next.pause().stop().destroy();
-    }
-    @Test public void chatAndVote() throws Exception {
+    @Test public void goalsWithoutModel() throws Exception {
         var controller=Robolectric.buildActivity(MainActivity.class).setup();app=controller.get();idle();
-        Weights w=Weights.ALL[0];
-        Files.createSymbolicLink(w.file(app.getFilesDir()).toPath(),new File(System.getProperty("weights"),w.name).toPath());
-        press("Models");press("Chat adapter  ·  On");press("Chat");press("Models");
-        press("Chat adapter  ·  Off");press("Version  ·  0.007 stable");assertTrue(settings().getBoolean("trial8",false));
-        press("Version  ·  0.008 trial");press("Chat");
-        field().setText("Draft");press("World");press("Chat");
-        assertEquals("Draft",field().getText().toString());field().setText("");
-        String prompt="Do people born poor have less freedom?";
-        press(prompt);finishJob();assertNotNull(find("Qwen3 0.6B · Tuned"));
-        assertNotNull(find("Regenerate reply"));press("Copy reply");
-        String reply=app.getSystemService(ClipboardManager.class).getPrimaryClip().getItemAt(0).getText().toString();
-        assertFalse(reply.isEmpty());assertFalse(reply,reply.contains("Could not finish"));
-        press("Regenerate reply");press("Stop");finishJob();
-        assertNotNull("Stopping a retry must preserve the previous reply",find("Copy reply"));
-        press("Chat history");assertFalse(settings().contains("threads"));
-        press("Save on this phone");assertTrue(settings().contains("threads"));
-        press("New chat");assertNull(find("Copy reply"));press("Chat history");press(prompt);
-        assertNotNull(find("Copy reply"));
-        press("World");field().setText("Reduce hunger");
-        press("Interpret my goal");finishJob();assertNotNull(find("Interpreted as Hunger"));
+        // The word reader reads "End hunger" as Hunger, but "Reduce hunger" as Balance: the user checks the goal.
+        press("World");field().setText("End hunger");
+        press("Read goal offline");finishJob();assertNotNull(find("Interpreted as Hunger"));
         capture("outlook",360,800);
         press("Goal  ·  Hunger");
         ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null,5,5);idle();
         assertNotNull(find("Goal  ·  Health"));
-        press("Back without changes");assertNotNull(find("Year 0"));assertEquals("Reduce hunger",field().getText().toString());
-        field().setText("Reduce hunger");press("Interpret my goal");finishJob();
+        press("Back without changes");assertNotNull(find("Year 0"));assertEquals("End hunger",field().getText().toString());
+        press("Read goal offline");finishJob();
         Outlook projected=new Outlook(new Civilization(42,7));
         press("Run one year  ·  "+Civilization.POLICY[projected.best(3)]);
-        assertNotNull(find("Year 1"));press("Undo last year");
-        press("Change scenario");press("Start River valley");
-        assertNotNull(find("Check the choice yourself"));press("Let AI choose");finishJob();assertNotNull(find("Year 1"));
-        press("Discuss this year");assertTrue(field().getText().toString().contains("Who lost out in year 1?"));
-        field().setText("Which policy did we choose?");press("Send");
-        assertNotNull(find("World record"));
-        assertNotNull(find("Year 1 · Independent countries"));
-        press("Chat history");assertEquals(2,new Chats(settings()).list.size());
-        press("Delete chat");confirm();assertEquals(1,new Chats(settings()).list.size());
-        press("Delete chat");confirm();assertTrue(new Chats(settings()).list.isEmpty());
-        press("Save on this phone");confirm();assertFalse(settings().contains("threads"));
+        assertNotNull(find("Year 1"));assertNull(find("Discuss this year"));press("Undo last year");
+        press("Change scenario");press("Start River valley");assertNull(find("Let AI choose"));
+        press("Choose a policy myself");press("One federation");assertNotNull(find("Year 1"));
         controller.pause().stop().destroy();
     }
     private void capture(String name,int w,int h) throws Exception {
@@ -273,7 +214,7 @@ public class AndroidCheck {
         v.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),
                   View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));
         v.layout(0,0,width,height);
-        if(h>=315)assertTrue(find("Models").isShown());
+        if(h>=315)assertTrue(find("World").isShown());
         if(System.getProperty("screens")!=null){
             android.graphics.Bitmap b=android.graphics.Bitmap.createBitmap(width,height,android.graphics.Bitmap.Config.ARGB_8888);
             v.draw(new android.graphics.Canvas(b));
@@ -286,9 +227,7 @@ public class AndroidCheck {
         var controller=Robolectric.buildActivity(MainActivity.class).setup();
         app=controller.get();idle();
         capture("home",360,800);
-        press("Compare models");capture("guide",320,640);
-        assertNotNull(find("Olmo 3 7B"));assertNotNull(find("12 / 16"));
-        press("Choose a model");press("Chat");press("Explore without a model");
+        press("Explore the world");
         press("Change scenario");press("Start Early industry");
         press("Choose a policy myself");press("Education compact");
         capture("results",360,800);
@@ -297,13 +236,6 @@ public class AndroidCheck {
         assertNotNull(find(Civilization.DESCRIPTIONS[1]));
         press("Change scenario");press("Start Open schools");press("Dark theme");
         capture("schools",412,856);
-        press("Models");
-        Weights w=Weights.ALL[0];
-        try(java.io.RandomAccessFile f=new java.io.RandomAccessFile(w.partial(app.getFilesDir()),"rw")){
-            f.setLength(w.size/2);
-        }
-        press("World");press("Models");assertNotNull(find("50% saved on this phone"));
-        press("Remove Qwen3 0.6B");confirm();finishJob();assertFalse(w.partial(app.getFilesDir()).exists());
         controller.pause().stop().destroy();
     }
     @Test @Config(qualifiers="he-rIL-ldrtl-w320dp-h620dp-xhdpi")
@@ -312,8 +244,7 @@ public class AndroidCheck {
         var controller=Robolectric.buildActivity(MainActivity.class).setup();
         app=controller.get();idle();
         app.findViewById(android.R.id.content).setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        press("Ideals");field().setText("שלום לכולם");capture("rtl",320,620);
-        press("Save principles");assertEquals("שלום לכולם",settings().getString("ideals",""));
+        capture("rtl",320,620);
         press("World");capture("wide",740,360);
         press("Choose a policy myself");press("One federation");assertNotNull(find("Year 1"));
         controller.pause().stop().destroy();

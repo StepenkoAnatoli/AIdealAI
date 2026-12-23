@@ -13,4 +13,4 @@ if [[ -n "${APK:-}" ]]; then
   java -Xmx32m -cp build/check io.github.stepenkoanatoli.aidal.Packaged "$APK"
 fi
 bash test/signer.sh
-node --test test/package_library.test.cjs
+node --test test/package_library.test.cjs test/no_external_model.test.cjs

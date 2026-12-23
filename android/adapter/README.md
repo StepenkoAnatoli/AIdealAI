@@ -1,5 +1,7 @@
 # Aidal 0.005 goal adapter
 
+> **Record of the Qwen3 versions.** Qwen, llama.cpp and the model code were removed from the app in 0.009 (owner's decision, 23 December 2026). Files this page names, such as `android/native/`, the weight and adapter classes and their tests, are in commit 4aa224f and earlier; commands that need them no longer run on a later checkout.
+
 In **Models**, select Qwen3 0.6B. In **World**, start Trading coast, Dry frontier Clinic surge or Rent squeeze. Write a priority in English and tap **Interpret my goal**. Use the goal selector to correct the label. The five-year comparison uses simulation results. Only a separate tap advances the year. **Compare five years** works without a language model.
 
 ## What was trained

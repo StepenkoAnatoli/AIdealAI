@@ -85,13 +85,17 @@ volume, not in this repository.
 - The 31 core dialogues and the v8 training templates have no recorded author.
   They are not used for new training until the owner records who wrote them.
 
-## 6. Products that use external models
+## 6. Products and external models
 
-The Android app (Qwen3 weights with two adapters) and desktop chat (Ollama
-`qwen2.5:1.5b`) are separate products that use external models. They are
-labelled as such and are never presented as running the Aidal model: the Android app
-is named Aidal and says "runs Qwen3" wherever it gives its name and version. `own/`
-is an earlier experiment (a 1.2M-parameter recurrent network), not the Aidal model.
+The apps run no external model (owner's decision, 23 December 2026). The Android app
+(from 0.009) downloads, loads and runs no language model, and its chat is off until
+the Aidal model is ready; versions up to 0.008 ran Qwen3 weights with two adapters.
+The desktop page has no default model: its chat is off unless the person running it
+names a local model in `AIDAL_MODEL` to test with, and it never presents that model as
+Aidal. External models remain allowed as research references and evaluation baselines
+(the founding rule), for example `evals/run.cjs`, which evaluates Qwen2.5 1.5B by
+default. `own/` is an earlier experiment (a 1.2M-parameter recurrent network), not the
+Aidal model.
 
 ## 7. Exceptions
 
@@ -143,8 +147,9 @@ some a lawyer.
   noncommercial and link-only sources as references. Split the class, separate
   further reading from sources used, and run a similarity check before selling
   the library.
-- A THIRD-PARTY-NOTICES file, and a licences screen in the Android app (the
-  llama.cpp and JSON library licences are in the APK but are not shown).
+- A THIRD-PARTY-NOTICES file, and a licences screen in the Android app for the
+  knowledge library's sources (from 0.009 the app holds no third-party code; up to
+  0.008 the llama.cpp and JSON library licences were in the APK but not shown).
 - 11 commits on the branches `agent-profile-v0` and `archive/pr-15-agent-profile-v0`
   (not `main`) carry a personal e-mail address as author, and they are already on
   GitHub. Removing it means deleting or rewriting those branches, which only the

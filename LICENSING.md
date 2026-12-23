@@ -11,8 +11,8 @@ what that covers and what it cannot cover. It is not legal advice; the points ma
 | Aidal: the model code, training and evaluation tools, benchmarks and documentation | Anatoli Stepenko, all rights he holds reserved (parts written mostly by an AI may not be protected by copyright at all: see the lawyer points below). Code written with AI assistants was written at his direction for this project: Anthropic's consumer terms assign to the user whatever rights Anthropic has in Claude's output, and OpenAI's terms likewise assign their rights in the user's own output (not in the same output another user receives). |
 | Model weights trained so far (v0 to v8-B) | Anatoli Stepenko's, but research-only and not for distribution: they learned from data with conditions of their own (POLICY.md section 4). |
 | Future weights (v9 onwards) | Anatoli Stepenko's. To be freely sellable they must be trained only on data he owns or that is licensed for it (POLICY.md sections 2 and 3). |
-| The Android app and desktop page | Anatoli Stepenko's code. They download and run Qwen3 or Qwen2.5 weights, which stay under Apache-2.0 and are not part of this repository. |
-| Third-party code in the app | llama.cpp and its JSON library: MIT, with their notices in the APK. |
+| The Android app and desktop page | Anatoli Stepenko's code. From Android 0.009 they download and run no external model; the desktop chat runs only a local model its user names in `AIDAL_MODEL`. |
+| Third-party code in the app | None from 0.009 (versions up to 0.008 contained llama.cpp and its JSON library, MIT, with their notices in the APK). |
 | Datasets | Each keeps its own licence (model/DATA_MANIFEST.md). |
 | The knowledge library | The lessons are Anatoli Stepenko's text, written with AI help. Text adapted from a share-alike source (27 of the 56 "open" sources are CC BY-SA or GFDL) must stay under that source's licence, so that part cannot be exclusively owned; each lesson lists its sources (knowledge/sources.json). |
 
