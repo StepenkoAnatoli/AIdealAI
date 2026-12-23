@@ -109,3 +109,44 @@ test('a download of the wrong size leaves no file behind, and a stalled one time
     server.close();
   }
 });
+
+test('two files that would share a cache file are refused before anything is fetched', async () => {
+  // GPT's review: two URLs ending in the same name, under one source, wrote the same file
+  let hits = 0;
+  const server = http.createServer((req, res) => { hits++; res.writeHead(200); res.end(req.url); });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'knowledge-'));
+  const lib = { root, sources: { sources: [{ id: 'pd', class: 'open', licence: 'PD', files: [{ url: `${base}/a/data.zip` }, { url: `${base}/b/data.zip` }] }] } };
+  try {
+    await assert.rejects(k.fetchAll(lib, { cacheDir: path.join(root, 'cache') }, () => {}), /same cache file/);
+    assert.equal(hits, 0);
+  } finally {
+    server.close();
+  }
+});
+
+test('a manifest write cut off half way leaves the old manifest readable', async () => {
+  // GPT's review: an interrupted manifest write left truncated JSON, and every later fetch failed
+  const server = http.createServer((req, res) => { res.writeHead(200); res.end('x'); });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'knowledge-'));
+  const cacheDir = path.join(root, 'cache');
+  const manifest = path.join(cacheDir, 'manifest.json');
+  const lib = (name) => ({ root, sources: { sources: [{ id: 'pd', class: 'open', licence: 'PD', files: [{ url: `${base}/${name}`, bytes: 1 }] }] } });
+  const real = fs.writeFileSync;
+  try {
+    await k.fetchAll(lib('a.txt'), { cacheDir }, () => {});
+    fs.writeFileSync = (file, data, ...rest) => {
+      if (String(file).startsWith(manifest)) { real(file, String(data).slice(0, 5)); throw new Error('cut off'); }
+      return real(file, data, ...rest);
+    };
+    await assert.rejects(k.fetchAll(lib('b.txt'), { cacheDir }, () => {}), /cut off/);
+    fs.writeFileSync = real;
+    assert.ok(JSON.parse(fs.readFileSync(manifest, 'utf8'))[`${base}/a.txt`]);
+  } finally {
+    fs.writeFileSync = real;
+    server.close();
+  }
+});

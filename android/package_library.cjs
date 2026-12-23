@@ -53,8 +53,9 @@ for (const id of ids) {
   links.forEach(string);
 }
 const out=bytes();
-fs.writeFileSync(outPath,out);
+fs.writeFileSync(outPath+'.part',out);
+fs.renameSync(outPath+'.part',outPath);  // a cut-off write leaves the old file whole
 console.log(rows.length,'sections',postings.size,'terms',out.length,'bytes');
 }
-module.exports={writer};
+module.exports={writer,main};
 if(require.main===module)main(process.argv[2]);

@@ -16,11 +16,13 @@ ensure_signer() {
         (
             umask 077
             mkdir -p "$keys"
-            python3 -c 'import secrets; print(secrets.token_hex(32))' > "$keys/password"
+            # a temporary keystore from a cut-off build is never used: keytool would refuse it
+            rm -f "$keys/aidealai.p12.part"
+            python3 -c 'import secrets; print(secrets.token_hex(32))' > "$keys/password" || exit 1
             keytool -genkeypair -noprompt -keystore "$keys/aidealai.p12.part" -storetype PKCS12 \
                 -storepass:file "$keys/password" -alias aidealai -keyalg RSA -keysize 3072 \
-                -validity 10950 -dname "CN=AIdealAI Android App"
+                -validity 10950 -dname "CN=AIdealAI Android App" || { rm -f "$keys/aidealai.p12.part"; exit 1; }
             mv "$keys/aidealai.p12.part" "$keys/aidealai.p12"
-        )
+        ) || return 1
     fi
 }

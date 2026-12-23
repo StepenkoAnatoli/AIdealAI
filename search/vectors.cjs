@@ -11,6 +11,8 @@ function readVectors(file, count) {
   const d = buf.readUInt32LE(0), n = buf.readUInt32LE(4);
   if (n !== count || d < 1 || buf.length !== 8 + 4 * d * n) return null;
   const all = new Float32Array(new Uint8Array(buf.subarray(8)).buffer);
+  if (!all.every(Number.isFinite)) return null;  // NaN or infinity: recompute
+  // The width needs no separate check: the count must match and the size fixes width * count.
   return Array.from({ length: n }, (_, i) => all.slice(i * d, (i + 1) * d));
 }
 

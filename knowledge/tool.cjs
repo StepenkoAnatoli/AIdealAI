@@ -299,6 +299,15 @@ async function fetchAll(lib, opts = {}, log = console.log) {
   const todo = plan(lib, opts);
   const manifestPath = path.join(cache, 'manifest.json');
   const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : {};
+  const owner = new Map();  // cache file -> the URL that writes it
+  for (const s of todo) {
+    if (!SAFE_ID.test(s.id || '')) throw new Error(`${s.id}: unsafe source id`);
+    for (const f of s.files) {
+      const dest = path.join(s.id, cacheName(f.url));
+      if (owner.has(dest) && owner.get(dest) !== f.url) throw new Error(`${owner.get(dest)} and ${f.url} would write the same cache file ${dest}`);
+      owner.set(dest, f.url);
+    }
+  }
   for (const s of todo) {
     for (const f of s.files) {
       if (!SAFE_ID.test(s.id || '')) throw new Error(`${s.id}: unsafe source id`);
@@ -314,7 +323,8 @@ async function fetchAll(lib, opts = {}, log = console.log) {
       if (wrong) { fs.rmSync(got.tmp, { force: true }); throw new Error(`${f.url}: ${wrong}`); }
       fs.renameSync(got.tmp, dest);
       manifest[f.url] = { source: s.id, licence: s.licence, file: path.relative(cache, dest), bytes: got.bytes, sha256: got.sha256, fetched: new Date().toISOString() };
-      fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 1));
+      fs.writeFileSync(manifestPath + '.part', JSON.stringify(manifest, null, 1));
+      fs.renameSync(manifestPath + '.part', manifestPath);  // a cut-off write leaves the old manifest
       log(`fetched ${s.id}/${name} ${got.bytes} bytes sha256 ${got.sha256}`);
     }
   }

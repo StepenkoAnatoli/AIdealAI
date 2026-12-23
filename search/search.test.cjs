@@ -149,3 +149,16 @@ test('the vector cache refuses a cut-off or mismatched file', () => {
     writeVectors(file, vectors);
   }
 });
+
+test('the vector cache refuses vectors that are not finite numbers', () => {
+  // GPT's review: a cache holding NaN or infinity passed the size checks
+  const { readVectors } = require('./vectors.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vectors-'));
+  const file = path.join(dir, 'v.f32');
+  for (const bits of [0x7fc00000, 0x7f800000, 0xff800000]) {  // NaN, +infinity, -infinity
+    const buf = Buffer.alloc(16);
+    buf.writeUInt32LE(2, 0); buf.writeUInt32LE(1, 4); buf.writeFloatLE(0.5, 8); buf.writeUInt32LE(bits, 12);
+    fs.writeFileSync(file, buf);
+    assert.strictEqual(readVectors(file, 1), null, bits.toString(16));
+  }
+});
