@@ -175,6 +175,13 @@ def main():
         args.corpus = structured if os.path.exists(structured) else os.path.join(build, "corpus.txt")
     # POLICY.md: only the corpus, tokenizer and parent the owner's run file names, from approved sources
     run = policy_gate.require_approved_data(approval, args.corpus, args.tokenizer_from, args.finetune_from, args.run)
+    # the data's credits and licences go with the model: inside every checkpoint and beside it (DATA_NOTICE.md)
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "DATA_NOTICE.md"), encoding="utf-8") as f:
+        data_notice = f.read()
+    os.makedirs(args.out, exist_ok=True)
+    with open(os.path.join(args.out, "DATA_NOTICE.md.tmp"), "w", encoding="utf-8") as f:
+        f.write(data_notice)
+    os.replace(os.path.join(args.out, "DATA_NOTICE.md.tmp"), os.path.join(args.out, "DATA_NOTICE.md"))
     train_text, val_text, split_manifest = prepare(args.corpus, args.out, args.parent_split)
     train_file = os.path.join(args.out, "train-split.txt")
     sp_prefix = os.path.join(args.out, "tokenizer")
@@ -403,7 +410,7 @@ def main():
                         "cuda_rng": torch.cuda.get_rng_state() if device == "cuda" else None,
                         "rng": torch.get_rng_state(), "py_rng": random.getstate(),
                         "run": args.run, "approved_run_sha256": policy_gate.run_sha256(run),
-                        "parent_sha256": run.get("parent_sha256")}
+                        "parent_sha256": run.get("parent_sha256"), "data_notice": data_notice}
             checkpoint_path = os.path.join(args.out, args.name + ".pt")
             torch.save(payload, checkpoint_path + ".tmp")
             os.replace(checkpoint_path + ".tmp", checkpoint_path)

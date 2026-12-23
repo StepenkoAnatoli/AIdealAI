@@ -58,3 +58,16 @@ class CloudTests(TestCase):
             self.assertIn("no longer trains", str(e.exception))
             run.assert_not_called()
             ctx.assert_not_called()
+
+class LauncherFilesTests(TestCase):
+    def test_a_launcher_that_ships_train_py_ships_the_data_notice_it_reads(self):
+        # train.py reads model/DATA_NOTICE.md to put the data credits in every checkpoint (GPT's review of 783475b)
+        import ast
+        for name in ("modal_v7.py", "modal_v8.py", "modal_v8b.py"):
+            with self.subTest(launcher=name):
+                tree = ast.parse((Path(__file__).parent / name).read_text(encoding="utf-8"))
+                files = next(ast.literal_eval(n.value) for n in tree.body
+                             if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "FILES")
+                self.assertIn("model/train.py", files)
+                self.assertIn("model/DATA_NOTICE.md", files)
+

@@ -133,35 +133,102 @@ class DialogueSourceTests(unittest.TestCase):
             self.assertEqual(list(b.multiwoz_dialogues(path)), [
                 ("SNG0001.json", "Customer: I need a taxi to the station.\nAgent: What time would you like to leave?")])
 
-    def test_a_git_source_is_pinned_to_its_commit_and_files(self):
+    def test_speakers_with_no_side_or_an_unknown_label_are_not_dialogues(self):
+        # GPT's review of 783475b: ASSISTANT-only dialogues and unknown speaker labels were not tested
+        with tempfile.TemporaryDirectory() as tmp:
+            tm, mw = Path(tmp) / "tm.json", Path(tmp) / "mw.json"
+            tm.write_text(json.dumps([
+                {"conversation_id": "a", "utterances": [{"speaker": "ASSISTANT", "text": "Hello, how can I help?"},
+                                                         {"speaker": "ASSISTANT", "text": "Still there?"}]},
+                {"conversation_id": "b", "utterances": [{"speaker": "WIZARD", "text": "Hi."},
+                                                         {"speaker": "USER", "text": "Book a table."}]},
+                {"conversation_id": "c", "utterances": [{"speaker": "user", "text": "lower case"},
+                                                         {"speaker": "ASSISTANT", "text": "Sure."}]}]))
+            mw.write_text(json.dumps([{"dialogue_id": "d", "turns": [{"speaker": "SYSTEM", "utterance": "Hello."}]}]))
+            self.assertEqual(list(b.taskmaster_dialogues(tm)), [])
+            self.assertEqual(list(b.multiwoz_dialogues(mw)), [])
+
+    def test_an_id_taskmaster_gives_several_dialogues_is_numbered_by_file_order(self):
+        # found by the uniqueness check on the pinned woz-dialogs.json: one conversation_id, six different dialogues
+        turn = lambda t: [{"speaker": "USER", "text": t}, {"speaker": "ASSISTANT", "text": "Sure."}]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "woz-dialogs.json"
+            path.write_text(json.dumps([{"conversation_id": "dlg-x", "utterances": turn("First.")},
+                                        {"conversation_id": "dlg-y", "utterances": turn("Other.")},
+                                        {"conversation_id": "dlg-x", "utterances": turn("Second.")}]))
+            self.assertEqual([i for i, _ in b.taskmaster_dialogues(path)], ["dlg-x#1", "dlg-y", "dlg-x#2"])
+
+    def _repo(self, files):
         import subprocess
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(__import__("shutil").rmtree, tmp, True)
         clone = tmp / "src"
-        (clone / "data").mkdir(parents=True)
-        (clone / "data/a.json").write_text("[1]")
+        for name, text in files.items():
+            (clone / name).parent.mkdir(parents=True, exist_ok=True)
+            (clone / name).write_text(text)
         env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull}
         git = ["git", "-C", str(clone), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false"]
         subprocess.run(["git", "init", "-q", str(clone)], check=True)
         subprocess.run(git + ["add", "-A"], check=True, env=env)
         subprocess.run(git + ["commit", "-q", "-m", "t"], check=True, env=env)
+        commit = lambda: subprocess.run(git + ["commit", "-q", "-am", "newer"], check=True, env=env)
         head = subprocess.check_output(["git", "-C", str(clone), "rev-parse", "HEAD"], text=True).strip()
-        raw = tmp / "raw"
+        return tmp, clone, head, commit
+
+    def test_a_git_source_is_pinned_to_its_commit_and_files(self):
+        tmp, clone, head, commit = self._repo({"data/a.json": "[1]", "data/b.json": "[2]", "data/x/c.json": "[3]"})
+        dest = tmp / "raw/src"
         entry = {"status": "pending", "files": {}}
-        b._pin_clone(entry, clone, ["data/a.json"], raw / "src")
+        b._pin_clone(entry, clone, "data/*.json", dest)
         self.assertEqual(entry["revision"], head)
-        self.assertEqual(entry["files"], {"data/a.json": policy_gate.sha256_file(clone / "data/a.json")})
-        self.assertEqual((raw / "src/data/a.json").read_text(), "[1]")
+        sha = lambda t: __import__("hashlib").sha256(t.encode()).hexdigest()
+        self.assertEqual(entry["files"], {"data/a.json": sha("[1]"), "data/b.json": sha("[2]")},
+                         "the pattern matches files at its own depth only")
+        self.assertEqual((dest / "data/a.json").read_text(), "[1]")
         before = json.dumps(entry)
-        (clone / "data/a.json").write_text("[2]")  # edited at the pinned commit
+        b._pin_clone(entry, clone, "data/*.json", dest)
+        self.assertEqual(json.dumps(entry), before, "pinning again changes nothing")
+        (clone / "data/a.json").write_text("[2]")
+        commit()  # a newer commit
         with self.assertRaises(SystemExit) as e:
-            b._pin_clone(entry, clone, ["data/a.json"], raw / "src")
-        self.assertIn("a.json", str(e.exception))
-        subprocess.run(git + ["commit", "-q", "-am", "newer"], check=True, env=env)  # a newer commit
-        with self.assertRaises(SystemExit) as e:
-            b._pin_clone(entry, clone, ["data/a.json"], raw / "src")
+            b._pin_clone(entry, clone, "data/*.json", dest)
         self.assertIn("pinned commit", str(e.exception))
         self.assertEqual(json.dumps(entry), before, "a refusal leaves the entry as it was")
+
+    def test_the_first_pin_takes_the_files_from_the_commit_not_the_working_tree(self):
+        # GPT's review of 783475b: an edited or untracked file was copied and recorded under HEAD's commit
+        tmp, clone, head, _ = self._repo({"data/a.json": "[1]"})
+        (clone / "data/a.json").write_text("[edited, not committed]")
+        (clone / "data/new.json").write_text("[untracked]")
+        entry = {"status": "pending", "files": {}}
+        b._pin_clone(entry, clone, "data/*.json", tmp / "raw/src")
+        self.assertEqual(sorted(entry["files"]), ["data/a.json"])
+        self.assertEqual((tmp / "raw/src/data/a.json").read_text(), "[1]")
+        self.assertEqual(entry["files"]["data/a.json"], policy_gate.sha256_file(tmp / "raw/src/data/a.json"))
+
+    def test_a_refused_pin_keeps_the_valid_local_copy(self):
+        # GPT's review of 783475b: the clone's file replaced the valid copy before its hash was compared
+        tmp, clone, head, commit = self._repo({"data/a.json": "[1]"})
+        dest = tmp / "raw/src"
+        entry = {"status": "pending", "files": {}}
+        b._pin_clone(entry, clone, "data/*.json", dest)
+        good = dict(entry, files=dict(entry["files"]))
+        for case in ("other recorded bytes", "other recorded files", "newer commit"):
+            with self.subTest(case=case):
+                entry = json.loads(json.dumps(good))
+                if case == "other recorded bytes":
+                    entry["files"]["data/a.json"] = "0" * 64
+                elif case == "other recorded files":
+                    entry["files"]["data/gone.json"] = "0" * 64
+                else:
+                    (clone / "data/a.json").write_text("[2]")
+                    commit()
+                before = json.dumps(entry)
+                with self.assertRaises(SystemExit):
+                    b._pin_clone(entry, clone, "data/*.json", dest)
+                self.assertEqual(json.dumps(entry), before)
+                self.assertEqual((dest / "data/a.json").read_text(), "[1]", "the valid copy is kept")
+                self.assertEqual(sorted(p.name for p in (dest / "data").iterdir()), ["a.json"], "no temporary file left")
 
     def test_the_new_sources_are_in_the_lock_and_pending(self):
         lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))["datasets"]
@@ -313,6 +380,47 @@ class BuildTests(unittest.TestCase):
             self.build()
         self.assertIn("1342", str(e.exception))
 
+    def test_a_changed_dialogue_file_is_refused(self):
+        # GPT's review of 783475b: raw-file corruption after pinning was tested for the other sources only
+        for name in ("taskmaster1/TM-1-2019/self-dialogs.json", "multiwoz22/data/MultiWOZ_2.2/train/dialogues_001.json"):
+            with self.subTest(file=name):
+                path = self.raw / name
+                good = path.read_bytes()
+                path.write_bytes(good.replace(b"station", b"airport").replace(b"pizzas", b"salads"))
+                with self.assertRaises(SystemExit) as e:
+                    self.build()
+                self.assertIn(Path(name).name, str(e.exception))
+                path.write_bytes(good)
+
+    def test_a_record_id_seen_twice_stops_the_build(self):
+        # GPT's review of 783475b: uniqueness was assumed; deduplication compares texts, not IDs
+        name = "data/MultiWOZ_2.2/train/dialogues_001.json"
+        mw = self.raw / "multiwoz22" / name
+        rows = json.loads(mw.read_text())
+        rows.append({"dialogue_id": "SNG1.json", "turns": [
+            {"speaker": "USER", "utterance": "A different request, same ID."}, {"speaker": "SYSTEM", "utterance": "Noted."}]})
+        mw.write_text(json.dumps(rows))
+        self.lock["datasets"]["multiwoz22-v9"]["files"][name] = policy_gate.sha256_file(mw)
+        self.lock_path.write_text(json.dumps(self.lock), encoding="utf-8")
+        with self.assertRaises(SystemExit) as e:
+            self.build()
+        self.assertIn("multiwoz22:dialogues_001:SNG1.json", str(e.exception))
+
+    def test_every_record_names_a_locked_file_and_dialogues_are_their_own_group(self):
+        self.build()
+        rows = [json.loads(l) for l in (self.tmp / "out/corpus.records.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len({r["id"] for r in rows}), len(rows))
+        allowed = b.locked_refs(self.lock["datasets"])
+        for r in rows:
+            self.assertTrue(r["source_refs"] and set(r["source_refs"]) <= allowed[r["source"]], r["id"])
+            if r["source"] in ("abcd-v9", "taskmaster1-v9", "multiwoz22-v9"):
+                self.assertEqual(r["group"], r["id"])
+        stray = lambda n, body: [dict(id=f"gutenberg:{n}:0", source="gutenberg-v9", group=f"gutenberg:{n}", repeat=1,
+                                      source_refs=["Project Gutenberg ebook 99999"], text="x")]
+        with patch.object(b, "book_records", stray), self.assertRaises(SystemExit) as e:
+            self.build()
+        self.assertIn("gutenberg:1342:0", str(e.exception))
+
     def test_an_unpinned_source_is_refused(self):
         self.lock["datasets"]["abcd-v9"]["files"] = {}
         self.lock_path.write_text(json.dumps(self.lock), encoding="utf-8")
@@ -357,8 +465,9 @@ class PinTests(unittest.TestCase):
         (clone / "data").mkdir(parents=True)
         (clone / "data" / b.ABCD_FILE).write_bytes(b"abcd")
         subprocess.run(["git", "init", "-q", str(clone)], check=True)
+        subprocess.run(["git", "-C", str(clone), "add", "-A"], check=True)  # pin reads ABCD's file from the commit
         subprocess.run(["git", "-C", str(clone), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false",
-                        "commit", "-q", "--allow-empty", "-m", "t"], check=True, env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull})
+                        "commit", "-q", "-m", "t"], check=True, env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull})
         lock = tmp / "datasets.lock.json"
         catalog = "Text#,Type,Issued,Title,Language,Authors,Subjects,LoCC,Bookshelves\n" + "".join(
             f"{n},Text,2000-01-01,T{n},en,\"Austen, Jane, 1775-1817\",,,\n" for n in (1, 2, 3))
@@ -453,8 +562,9 @@ class PinTests(unittest.TestCase):
         (clone / "data").mkdir(parents=True)
         (clone / "data" / b.ABCD_FILE).write_bytes(b"abcd")
         subprocess.run(["git", "init", "-q", str(clone)], check=True)
+        subprocess.run(["git", "-C", str(clone), "add", "-A"], check=True)  # pin reads ABCD's file from the commit
         subprocess.run(["git", "-C", str(clone), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false",
-                        "commit", "-q", "--allow-empty", "-m", "t"], check=True, env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull})
+                        "commit", "-q", "-m", "t"], check=True, env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull})
         catalog = "Text#,Type,Issued,Title,Language,Authors,Subjects,LoCC,Bookshelves\n7,Text,2000-01-01,T7,en,\"Austen, Jane, 1775-1817\",,,\n"
         pd = ("<dcterms:rights>Public domain in the USA.</dcterms:rights><dcterms:creator><pgterms:agent rdf:about=\"a\">"
               "<pgterms:deathdate>1817</pgterms:deathdate></pgterms:agent></dcterms:creator>")
@@ -507,7 +617,8 @@ class PinTests(unittest.TestCase):
         env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull}
         subprocess.run(["git", "init", "-q", str(clone)], check=True)
         git = ["git", "-C", str(clone), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false"]
-        subprocess.run(git + ["commit", "-q", "--allow-empty", "-m", "t"], check=True, env=env)
+        subprocess.run(git + ["add", "-A"], check=True, env=env)
+        subprocess.run(git + ["commit", "-q", "-m", "t"], check=True, env=env)
         head = subprocess.check_output(["git", "-C", str(clone), "rev-parse", "HEAD"], text=True).strip()
         raw = tmp / "raw"
         raw.mkdir()
@@ -547,7 +658,10 @@ class PinTests(unittest.TestCase):
                     (raw / b.OASST2_FILE).unlink()  # gone, and fetched again as other bytes
                     getter = lambda url, dest=None: get(url, dest, oasst=b"other bytes")
                 elif change == "abcd-file":
-                    data.write_bytes(b"abcd, edited but not committed")
+                    # the commit's bytes are read, so the lock recording other bytes for that commit is refused
+                    pinned = json.loads(lock.read_text())
+                    pinned["datasets"]["abcd-v9"]["files"][b.ABCD_FILE] = sha(b"other bytes").hexdigest()
+                    lock.write_text(json.dumps(pinned))
                     getter = get
                 else:
                     data.write_bytes(b"abcd")
@@ -561,8 +675,67 @@ class PinTests(unittest.TestCase):
                 self.assertEqual(lock.read_bytes(), before, "the lock keeps the pinned versions")
                 if change == "abcd-file":
                     self.assertIn("not the pinned file", str(e.exception))
+                    self.assertEqual(data.read_bytes(), b"abcd")
+                    lock.write_text(json.dumps({"datasets": datasets}))
                 if change == "oasst":
                     (raw / b.OASST2_FILE).write_bytes(b"oasst")
+
+    def test_a_refused_dialogue_source_leaves_the_lock_byte_identical(self):
+        # GPT's review of 783475b: the helper kept its entry, but a failed multi-source pin was not tested
+        import subprocess
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull}
+
+        def repo(name, files):
+            clone = tmp / name
+            for f, data in files.items():
+                (clone / f).parent.mkdir(parents=True, exist_ok=True)
+                (clone / f).write_bytes(data)
+            git = ["git", "-C", str(clone), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false"]
+            subprocess.run(["git", "init", "-q", str(clone)], check=True)
+            subprocess.run(git + ["add", "-A"], check=True, env=env)
+            subprocess.run(git + ["commit", "-q", "-m", "t"], check=True, env=env)
+            return clone, git
+        abcd, _ = repo("abcd", {f"data/{b.ABCD_FILE}": b"abcd"})
+        tm, _ = repo("tm", {"TM-1-2019/self-dialogs.json": b"[]", "TM-1-2019/woz-dialogs.json": b"[]"})
+        mw, mw_git = repo("mw", {"data/MultiWOZ_2.2/train/dialogues_001.json": b"[]"})
+        raw = tmp / "raw"
+        raw.mkdir()
+        (raw / b.OASST2_FILE).write_bytes(b"oasst")
+        sha = lambda data: __import__("hashlib").sha256(data).hexdigest()
+        head = lambda c: subprocess.check_output(["git", "-C", str(c), "rev-parse", "HEAD"], text=True).strip()
+        datasets = {s: {"status": "pending", "files": {}} for s in b.SOURCES}
+        datasets["oasst2-v9"].update(revision="rev1", files={b.OASST2_FILE: sha(b"oasst")})
+        datasets["abcd-v9"].update(revision=head(abcd), files={b.ABCD_FILE: sha(b"abcd")})
+        lock = tmp / "datasets.lock.json"
+        lock.write_text(json.dumps({"datasets": datasets}))
+        stop = SystemExit("gutenberg reached")
+
+        def get(url, dest=None):
+            if url == b.CATALOG:
+                raise stop
+            raise AssertionError(f"no download expected: {url}")
+        clones = {"taskmaster1-v9": tm, "multiwoz22-v9": mw}
+        args = dict(books=1, seed=9, clones=clones)
+        with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", get), self.assertRaises(SystemExit) as e:
+            b.pin(raw, abcd, **args)
+        self.assertEqual(str(e.exception), "gutenberg reached")
+        # record the two dialogue sources as a finished pin would have, then move MultiWOZ to a newer commit
+        datasets["taskmaster1-v9"].update(revision=head(tm), files={"TM-1-2019/self-dialogs.json": sha(b"[]"),
+                                                                    "TM-1-2019/woz-dialogs.json": sha(b"[]")})
+        datasets["multiwoz22-v9"].update(revision=head(mw), files={"data/MultiWOZ_2.2/train/dialogues_001.json": sha(b"[]")})
+        lock.write_text(json.dumps({"datasets": datasets}))
+        before = lock.read_bytes()
+        (mw / "data/MultiWOZ_2.2/train/dialogues_001.json").write_bytes(b"[1]")
+        subprocess.run(mw_git + ["commit", "-q", "-am", "newer"], check=True, env=env)
+        (abcd / "data" / b.ABCD_FILE).write_bytes(b"abcd, edited but not committed")
+        with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", get), self.assertRaises(SystemExit) as e:
+            b.pin(raw, abcd, **args)
+        self.assertIn("pinned commit", str(e.exception))
+        self.assertEqual(lock.read_bytes(), before, "the lock is byte-identical after the refusal")
+        self.assertEqual((raw / b.ABCD_FILE).read_bytes(), b"abcd", "ABCD comes from the commit, not the working tree")
+        self.assertEqual((raw / "multiwoz22/data/MultiWOZ_2.2/train/dialogues_001.json").read_bytes(), b"[]")
 
     def test_a_kept_record_with_no_recorded_hash_is_fetched_again(self):
         tmp = Path(tempfile.mkdtemp())
@@ -583,6 +756,23 @@ class PinTests(unittest.TestCase):
             text = b._kept(raw / "gutenberg/5.rdf", b.MIRROR.format(n=5, ext="rdf"), None)
         self.assertEqual(len(served), 1)
         self.assertIn("1990", text)
+
+
+class NoticeTests(unittest.TestCase):
+    def test_the_data_notice_credits_every_v9_source_with_its_licence_and_changes(self):
+        # GPT's review of 783475b: CC BY 4.0 needs a credit that ships with the model, with the source, the
+        # licence and the changes made; a credit string in the lock is not that
+        notice = (Path(b.__file__).with_name("DATA_NOTICE.md")).read_text(encoding="utf-8")
+        lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))["datasets"]
+        for source in b.SOURCES:
+            with self.subTest(source=source):
+                self.assertIn(f"`{source}`", notice)
+                if lock[source].get("revision"):
+                    self.assertIn(lock[source]["revision"].removeprefix("catalog sha256 ")[:12], notice)
+        self.assertIn(lock["taskmaster1-v9"]["credit"], notice)
+        self.assertIn("https://creativecommons.org/licenses/by/4.0/", notice)
+        self.assertIn("https://github.com/google-research-datasets/Taskmaster", notice)
+        self.assertIn("Changes made", notice)
 
 
 class EvidenceTests(unittest.TestCase):

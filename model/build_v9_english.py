@@ -25,7 +25,9 @@ The owner's decision (23 December 2026): English first, Hebrew later (POLICY.md)
       downloads each source at a fixed revision and records the revision and file hashes in
       datasets.lock.json; the statuses stay "pending" until the owner approves them. A source
       already pinned keeps its revision, and every file must match its recorded hash, whether
-      kept on disk or fetched again; to pin a newer version, remove its hashes from the lock first
+      kept on disk or fetched again; to pin a newer version, remove its hashes from the lock first.
+      Files from a clone (ABCD, Taskmaster-1, MultiWOZ) are read from its commit, not its working tree,
+      and checked before any copy on disk is replaced
   python3 model/build_v9_english.py build --raw model/build/v9-english/raw --out model/build/v9-english
       checks every file against the lock and writes corpus.records.jsonl and counts.json; then
       python3 model/check_v9_overlap.py <corpus>, and build again with --exclude <overlap.json>
@@ -36,7 +38,9 @@ The owner's decision (23 December 2026): English first, Hebrew later (POLICY.md)
 It reads no benchmark text. Standard library only, except `tokens` (sentencepiece).
 """
 import argparse
+import collections
 import csv
+import fnmatch
 import gzip
 import hashlib
 import json
@@ -116,11 +120,17 @@ def _turns(pairs):
 
 
 def taskmaster_dialogues(path):
-    """(conversation id, text) from a Taskmaster-1 file; turns with no speaker are left out."""
-    for d in json.loads(Path(path).read_text(encoding="utf-8")):
+    """(conversation id, text) from a Taskmaster-1 file; turns with no speaker are left out. An id the file
+    gives to several dialogues (woz-dialogs.json at the pinned commit has one used six times) is numbered
+    #1, #2... in file order, so every record keeps an id of its own."""
+    rows = json.loads(Path(path).read_text(encoding="utf-8"))
+    uses, seen = collections.Counter(d["conversation_id"] for d in rows), collections.Counter()
+    for d in rows:
+        cid = d["conversation_id"]
+        seen[cid] += 1
         text = _turns((u.get("speaker"), u.get("text", "")) for u in d["utterances"])
         if text:
-            yield d["conversation_id"], text
+            yield (f"{cid}#{seen[cid]}" if uses[cid] > 1 else cid), text
 
 
 def multiwoz_dialogues(path):
@@ -249,26 +259,56 @@ def _kept(path, url, recorded):
 
 
 
-def _pin_clone(entry, clone, files, dest):
-    """Copy `files` from a git clone into `dest` and record its commit and their hashes in `entry`. Once
-    pinned, the clone must be at the pinned commit and every file must be the pinned one; a refusal leaves
-    `entry` as it was."""
+def _git(clone, *args):
     import subprocess
-    commit = subprocess.check_output(["git", "-C", str(clone), "rev-parse", "HEAD"], text=True).strip()
+    return subprocess.check_output(["git", "-C", str(clone), *args])
+
+
+def _committed(clone, commit, files):
+    """{name: bytes} of `files` (a list, or a pattern whose * stays within one folder) as committed at `commit`:
+    from the commit itself, never the working tree, so an edited or untracked file cannot be recorded under it."""
+    if isinstance(files, str):
+        names = _git(clone, "ls-tree", "-r", "--name-only", "-z", commit).decode().split("\0")
+        files = sorted(n for n in names if n and fnmatch.fnmatchcase(n, files) and n.count("/") == files.count("/"))
+    import subprocess
+    blobs = {}
+    for name in files:
+        try:
+            blobs[name] = _git(clone, "cat-file", "blob", f"{commit}:{name}")
+        except subprocess.CalledProcessError:
+            raise SystemExit(f"Stop: {name} is not in {clone} at commit {commit[:12]}; commit it or check out the commit that has it.")
+    return blobs
+
+
+def _place(path, data):
+    """Write `data` to `path` through a temporary file, so a failure never leaves a half-written copy."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_bytes(data)
+    os.replace(tmp, path)
+
+
+def _pin_clone(entry, clone, files, dest):
+    """Copy `files` (a list or a pattern) as committed at the clone's HEAD into `dest`, and record the commit
+    and their hashes in `entry`. Once pinned, the clone must be at the pinned commit and its files must be the
+    pinned ones. Everything is checked before anything is written, so a refusal leaves `entry` and the copies
+    already in `dest` as they were."""
+    commit = _git(clone, "rev-parse", "HEAD").decode().strip()
     recorded = entry.get("files") or {}
     if recorded and entry.get("revision") != commit:
         raise SystemExit(f"Stop: {clone} is at {commit[:12]}, not the pinned commit {str(entry.get('revision'))[:12]}; "
                          "check that commit out, or remove the source's hashes from the lock to pin a new one.")
-    if recorded and set(recorded) != set(files):
+    blobs = _committed(clone, commit, files)
+    hashes = {name: hashlib.sha256(data).hexdigest() for name, data in blobs.items()}
+    if not hashes:
+        raise SystemExit(f"Stop: {clone} has none of the files at {commit[:12]}.")
+    if recorded and set(recorded) != set(hashes):
         raise SystemExit(f"Stop: {clone} has other files than the pinned ones.")
-    hashes = {}
-    for name in files:
-        target = Path(dest) / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(Path(clone) / name, target)
-        hashes[name] = policy_gate.sha256_file(target)
+    for name in hashes:
         if recorded and hashes[name] != recorded[name]:
             raise SystemExit(f"Stop: {name} at the pinned commit is not the pinned file.")
+    for name, data in blobs.items():
+        _place(Path(dest) / name, data)
     entry.update(revision=commit, files=hashes)
 
 
@@ -289,21 +329,19 @@ def pin(raw, abcd_clone, books, seed, clones=None):
     raw.mkdir(parents=True, exist_ok=True)
     _kept(raw / OASST2_FILE, f"https://huggingface.co/datasets/{OASST2_REPO}/resolve/{rev}/{OASST2_FILE}", recorded)
     o.update(revision=rev, files={OASST2_FILE: policy_gate.sha256_file(raw / OASST2_FILE)})
-    import subprocess
     a = d["abcd-v9"]
-    commit = subprocess.check_output(["git", "-C", str(abcd_clone), "rev-parse", "HEAD"], text=True).strip()
+    commit = _git(abcd_clone, "rev-parse", "HEAD").decode().strip()
     recorded = (a.get("files") or {}).get(ABCD_FILE)
     if recorded and a.get("revision") != commit:
         raise SystemExit(f"Stop: the ABCD clone is at {commit[:12]}, not the pinned commit {str(a.get('revision'))[:12]}; "
                          "check that commit out, or remove ABCD's hash from the lock to pin a new one.")
-    shutil.copyfile(Path(abcd_clone) / "data" / ABCD_FILE, raw / ABCD_FILE)
-    if recorded and policy_gate.sha256_file(raw / ABCD_FILE) != recorded:
+    data = _committed(abcd_clone, commit, [f"data/{ABCD_FILE}"])[f"data/{ABCD_FILE}"]  # the commit's bytes
+    if recorded and hashlib.sha256(data).hexdigest() != recorded:
         raise SystemExit(f"Stop: {ABCD_FILE} at the pinned commit is not the pinned file.")
-    a.update(revision=commit, files={ABCD_FILE: policy_gate.sha256_file(raw / ABCD_FILE)})
+    _place(raw / ABCD_FILE, data)
+    a.update(revision=commit, files={ABCD_FILE: hashlib.sha256(data).hexdigest()})
     for source, clone in (clones or {}).items():
         folder, _, files = CLONES[source]
-        if isinstance(files, str):
-            files = sorted(str(p.relative_to(clone)) for p in Path(clone).glob(files))
         _pin_clone(d[source], clone, files, raw / folder)
     entry = d["gutenberg-v9"]
     old_files, old_meta = entry.get("files", {}), entry.get("metadata", {})
@@ -380,6 +418,29 @@ def _verified(raw, lock):
         raise SystemExit("Stop: the downloads are not the locked files:\n- " + "\n- ".join(problems))
 
 
+def locked_refs(lock):
+    """{source: the source_refs a record may name}: each one a file the lock pins for that source."""
+    refs = {"oasst2-v9": {f"{OASST2_REPO}@{lock['oasst2-v9'].get('revision')}/{n}" for n in lock["oasst2-v9"].get("files", {})},
+            "abcd-v9": {f"asappresearch/abcd@{lock['abcd-v9'].get('revision')}/data/{n}" for n in lock["abcd-v9"].get("files", {})},
+            "gutenberg-v9": {f"Project Gutenberg ebook {n.split('.')[0]}" for n in lock["gutenberg-v9"].get("files", {})}}
+    for source, (_, repo, _) in CLONES.items():
+        refs[source] = {f"{repo}@{lock[source].get('revision')}/{n}" for n in lock[source].get("files", {})}
+    return refs
+
+
+def _unique_and_locked(records, lock):
+    """Every record ID once, and every record traced to a file the lock pins for its source."""
+    seen, twice = set(), set()
+    for r in records:
+        (twice if r["id"] in seen else seen).add(r["id"])
+    if twice:
+        raise SystemExit("Stop: record IDs seen more than once: " + ", ".join(sorted(twice)[:10]))
+    allowed = locked_refs(lock)
+    stray = [r["id"] for r in records if not r["source_refs"] or not set(r["source_refs"]) <= allowed.get(r["source"], set())]
+    if stray:
+        raise SystemExit("Stop: records that name no file the lock pins: " + ", ".join(stray[:10]))
+
+
 def build(raw, out, exclude=None):
     """exclude: check_v9_overlap.py's report; the records it found are left out."""
     raw, out = Path(raw), Path(out)
@@ -405,6 +466,7 @@ def build(raw, out, exclude=None):
                                     source_refs=[f"{repo}@{lock[source]['revision']}/{name}"], text=text + "\n<|end|>"))
     for name in sorted(lock["gutenberg-v9"]["files"], key=lambda s: int(s.split(".")[0])):
         records.extend(book_records(name.split(".")[0], gutenberg_body((raw / "gutenberg" / name).read_text(encoding="utf-8", errors="replace"))))
+    _unique_and_locked(records, lock)
     seen, kept, dropped = set(), [], 0
     excluded = [r["id"] for r in records if r["id"] in leave_out]
     records = [r for r in records if r["id"] not in leave_out]
