@@ -3,8 +3,8 @@ title: Genetics and Evolution
 subject: 0511/biology
 order: 2
 levels: [2, 3, 6]
-sources: [libretexts, wikipedia-en]
-further_reading: [openstax-biology, mit-ocw]
+sources: [wikipedia-en]
+further_reading: [openstax-biology, mit-ocw, libretexts]
 ---
 # Genetics and Evolution
 

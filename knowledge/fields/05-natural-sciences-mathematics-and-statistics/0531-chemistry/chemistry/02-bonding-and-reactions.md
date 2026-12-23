@@ -3,8 +3,8 @@ title: Bonding and Reactions
 subject: 0531/chemistry
 order: 2
 levels: [3, 6]
-sources: [libretexts, wikipedia-en]
-further_reading: [pubchem, mit-ocw]
+sources: [wikipedia-en]
+further_reading: [pubchem, mit-ocw, libretexts]
 ---
 # Bonding and Reactions
 

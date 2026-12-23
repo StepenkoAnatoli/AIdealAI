@@ -3,8 +3,8 @@ title: What artificial intelligence is
 subject: 0613/artificial-intelligence
 order: 1
 levels: [3, 6]
-sources: [wikipedia-en, d2l, arxiv]
-further_reading: [artint-3e, mit-ocw]
+sources: [wikipedia-en, d2l]
+further_reading: [artint-3e, mit-ocw, arxiv]
 ---
 # What artificial intelligence is
 

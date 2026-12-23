@@ -3,7 +3,8 @@ title: A collection of jokes
 subject: 0232/humour-and-comedy
 order: 4
 levels: [1, 2, 3, 6]
-sources: [wikipedia-en, wiktionary, wikisource, wikibooks, internet-archive]
+sources: [wikipedia-en, wiktionary, wikisource, wikibooks]
+further_reading: [internet-archive]
 ---
 # A collection of jokes
 

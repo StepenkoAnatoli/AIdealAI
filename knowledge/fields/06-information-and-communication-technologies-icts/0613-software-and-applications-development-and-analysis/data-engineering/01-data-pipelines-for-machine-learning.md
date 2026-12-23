@@ -3,7 +3,8 @@ title: Data pipelines for machine learning
 subject: 0613/data-engineering
 order: 1
 levels: [6, 7]
-sources: [python-docs, arxiv, wikipedia-en, openintro-statistics]
+sources: [python-docs, wikipedia-en, openintro-statistics]
+further_reading: [arxiv]
 ---
 # Data pipelines for machine learning
 

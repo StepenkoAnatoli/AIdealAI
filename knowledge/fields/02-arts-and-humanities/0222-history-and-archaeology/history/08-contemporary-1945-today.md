@@ -3,8 +3,8 @@ title: The Contemporary World, 1945 to Today
 subject: 0222/history
 order: 8
 levels: [2, 3, 6]
-sources: [owid, maddison-2023, wikipedia-en, wikisource]
-further_reading: [openstax-world-history-2, udhr]
+sources: [maddison-2023, wikipedia-en, wikisource]
+further_reading: [openstax-world-history-2, udhr, owid]
 ---
 # The Contemporary World, 1945 to Today
 

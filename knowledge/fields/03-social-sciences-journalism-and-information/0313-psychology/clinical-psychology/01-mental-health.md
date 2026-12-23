@@ -3,8 +3,8 @@ title: Mental Health
 subject: 0313/clinical-psychology
 order: 1
 levels: [3, 6]
-sources: [medlineplus, wikipedia-en]
-further_reading: [openstax-psychology, who-publications]
+sources: [wikipedia-en]
+further_reading: [openstax-psychology, who-publications, medlineplus]
 ---
 # Mental Health
 

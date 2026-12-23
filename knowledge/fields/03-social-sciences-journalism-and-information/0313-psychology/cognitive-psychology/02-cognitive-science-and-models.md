@@ -3,8 +3,8 @@ title: Cognitive Science and Models of the Mind
 subject: 0313/cognitive-psychology
 order: 2
 levels: [7, 8]
-sources: [wikipedia-en, arxiv, d2l]
-further_reading: [sep]
+sources: [wikipedia-en, d2l]
+further_reading: [sep, arxiv]
 ---
 # Cognitive Science and Models of the Mind
 

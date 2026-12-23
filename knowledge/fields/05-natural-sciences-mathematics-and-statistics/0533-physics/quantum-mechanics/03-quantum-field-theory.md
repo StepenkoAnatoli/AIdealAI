@@ -3,8 +3,8 @@ title: Quantum Field Theory
 subject: 0533/quantum-mechanics
 order: 3
 levels: [7, 8]
-sources: [arxiv, wikipedia-en]
-further_reading: [nist-codata]
+sources: [wikipedia-en]
+further_reading: [nist-codata, arxiv]
 ---
 # Quantum Field Theory
 

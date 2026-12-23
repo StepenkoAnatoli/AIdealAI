@@ -3,8 +3,8 @@ title: The psychology and neuroscience of humour
 subject: 0232/humour-and-comedy
 order: 6
 levels: [6, 7]
-sources: [wikipedia-en, internet-archive]
-further_reading: [sep, statpearls]
+sources: [wikipedia-en]
+further_reading: [sep, statpearls, internet-archive]
 ---
 # The psychology and neuroscience of humour
 

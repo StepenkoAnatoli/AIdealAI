@@ -3,8 +3,8 @@ title: Methods in Cognitive Neuroscience
 subject: 0313/neuroscience-and-behaviour
 order: 2
 levels: [6, 7]
-sources: [wikipedia-en, openintro-statistics, arxiv]
-further_reading: [sep]
+sources: [wikipedia-en, openintro-statistics]
+further_reading: [sep, arxiv]
 ---
 # Methods in Cognitive Neuroscience
 

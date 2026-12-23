@@ -3,7 +3,8 @@ title: Writing and telling jokes
 subject: 0232/humour-and-comedy
 order: 3
 levels: [3, 6]
-sources: [wikipedia-en, wikibooks, wikisource, perseus, internet-archive]
+sources: [wikipedia-en, wikibooks, wikisource, perseus]
+further_reading: [internet-archive]
 ---
 # Writing and telling jokes
 

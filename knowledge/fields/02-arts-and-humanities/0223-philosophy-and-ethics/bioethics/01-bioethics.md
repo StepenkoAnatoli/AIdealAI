@@ -3,8 +3,8 @@ title: Bioethics
 subject: 0223/bioethics
 order: 1
 levels: [6, 7]
-sources: [wikipedia-en, medlineplus]
-further_reading: [sep, iep]
+sources: [wikipedia-en]
+further_reading: [sep, iep, medlineplus]
 ---
 # Bioethics
 

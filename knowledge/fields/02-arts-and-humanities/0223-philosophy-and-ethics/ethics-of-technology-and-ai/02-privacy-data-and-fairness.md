@@ -3,8 +3,8 @@ title: Privacy, data and fairness
 subject: 0223/ethics-of-technology-and-ai
 order: 2
 levels: [6, 7]
-sources: [eur-lex, arxiv, wikipedia-en]
-further_reading: [sep, iep]
+sources: [eur-lex, wikipedia-en]
+further_reading: [sep, iep, arxiv]
 ---
 # Privacy, data and fairness
 

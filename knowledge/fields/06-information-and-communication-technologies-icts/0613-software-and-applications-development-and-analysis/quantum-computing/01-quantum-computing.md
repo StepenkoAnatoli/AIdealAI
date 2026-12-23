@@ -3,8 +3,8 @@ title: Quantum computing
 subject: 0613/quantum-computing
 order: 1
 levels: [6, 7]
-sources: [arxiv, wikipedia-en, python-docs]
-further_reading: [mit-ocw, feynman-lectures]
+sources: [wikipedia-en, python-docs]
+further_reading: [mit-ocw, feynman-lectures, arxiv]
 ---
 # Quantum computing
 

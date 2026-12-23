@@ -3,8 +3,8 @@ title: Honest advice and sycophancy
 subject: 0223/ethics-of-technology-and-ai
 order: 5
 levels: [3, 6, 7, 8]
-sources: [arxiv, wikipedia-en]
-further_reading: [sep]
+sources: [wikipedia-en]
+further_reading: [sep, arxiv]
 ---
 # Honest advice and sycophancy
 

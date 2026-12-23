@@ -3,7 +3,8 @@ title: Humour for children
 subject: 0232/humour-and-comedy
 order: 8
 levels: [1, 2]
-sources: [wikipedia-simple, wiktionary, wikisource, wikibooks, internet-archive]
+sources: [wikipedia-simple, wiktionary, wikisource, wikibooks]
+further_reading: [internet-archive]
 ---
 # Humour for children
 

@@ -3,7 +3,8 @@ title: Agents, tools, memory and the Model Context Protocol
 subject: 0613/ai-engineering
 order: 3
 levels: [6, 7]
-sources: [arxiv, wikipedia-en, python-docs, d2l]
+sources: [wikipedia-en, python-docs, d2l]
+further_reading: [arxiv]
 ---
 # Agents, tools, memory and the Model Context Protocol
 

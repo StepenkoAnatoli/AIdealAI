@@ -3,8 +3,8 @@ title: Planets and Exoplanets
 subject: 0533/planetary-science
 order: 1
 levels: [3, 6]
-sources: [nasa, light-and-matter, arxiv, wikipedia-en]
-further_reading: [openstax-university-physics, nist-codata]
+sources: [nasa, light-and-matter, wikipedia-en]
+further_reading: [openstax-university-physics, nist-codata, arxiv]
 ---
 # Planets and Exoplanets
 

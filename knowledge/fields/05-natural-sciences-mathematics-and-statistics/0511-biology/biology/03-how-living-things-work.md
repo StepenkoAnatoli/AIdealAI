@@ -3,8 +3,8 @@ title: How Living Things Work
 subject: 0511/biology
 order: 3
 levels: [2, 3, 6]
-sources: [libretexts, wikipedia-en]
-further_reading: [openstax-biology, openstax-anatomy, mit-ocw]
+sources: [wikipedia-en]
+further_reading: [openstax-biology, openstax-anatomy, mit-ocw, libretexts]
 ---
 # How Living Things Work
 

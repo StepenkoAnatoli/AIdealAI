@@ -3,8 +3,8 @@ title: Emotions and Motivation
 subject: 0313/emotions-and-motivation
 order: 1
 levels: [3, 6, 7]
-sources: [medlineplus, wikipedia-en]
-further_reading: [openstax-psychology, who-publications, yale-oyc]
+sources: [wikipedia-en]
+further_reading: [openstax-psychology, who-publications, yale-oyc, medlineplus]
 ---
 # Emotions and Motivation
 

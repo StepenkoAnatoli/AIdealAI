@@ -3,8 +3,8 @@ title: AI that helps people
 subject: 0223/ethics-of-technology-and-ai
 order: 1
 levels: [3, 6, 7]
-sources: [arxiv, wikipedia-en]
-further_reading: [sep, udhr, iep]
+sources: [wikipedia-en]
+further_reading: [sep, udhr, iep, arxiv]
 ---
 # AI that helps people
 

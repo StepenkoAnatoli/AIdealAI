@@ -3,8 +3,8 @@ title: Humour studies as a research field
 subject: 0232/humour-and-comedy
 order: 10
 levels: [7, 8]
-sources: [arxiv, wikipedia-en, internet-archive, wikisource]
-further_reading: [sep]
+sources: [wikipedia-en, wikisource]
+further_reading: [sep, arxiv, internet-archive]
 ---
 # Humour studies as a research field
 

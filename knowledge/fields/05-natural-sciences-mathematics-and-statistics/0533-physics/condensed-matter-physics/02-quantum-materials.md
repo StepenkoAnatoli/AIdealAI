@@ -3,8 +3,8 @@ title: Quantum Materials
 subject: 0533/condensed-matter-physics
 order: 2
 levels: [7, 8]
-sources: [arxiv, wikipedia-en, light-and-matter]
-further_reading: [nist-codata]
+sources: [wikipedia-en, light-and-matter]
+further_reading: [nist-codata, arxiv]
 ---
 # Quantum Materials
 

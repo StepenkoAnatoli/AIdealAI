@@ -3,8 +3,8 @@ title: The mathematics of cryptography
 subject: 0541/cryptography-maths
 order: 1
 levels: [6]
-sources: [proofwiki, arxiv, wikipedia-en, wikibooks]
-further_reading: [mit-ocw]
+sources: [proofwiki, wikipedia-en, wikibooks]
+further_reading: [mit-ocw, arxiv]
 ---
 # The mathematics of cryptography
 

@@ -3,7 +3,8 @@ title: Training large models
 subject: 0613/deep-learning
 order: 1
 levels: [7, 8]
-sources: [arxiv, d2l, wikipedia-en, python-docs]
+sources: [d2l, wikipedia-en, python-docs]
+further_reading: [arxiv]
 ---
 # Training large models
 

@@ -3,7 +3,8 @@ title: Evaluation, observability and LLMOps
 subject: 0613/ai-engineering
 order: 4
 levels: [6, 7, 8]
-sources: [arxiv, openintro-statistics, python-docs, wikipedia-en]
+sources: [openintro-statistics, python-docs, wikipedia-en]
+further_reading: [arxiv]
 ---
 # Evaluation, observability and LLMOps
 

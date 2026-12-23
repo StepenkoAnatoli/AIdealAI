@@ -3,8 +3,8 @@ title: International Trade and Development
 subject: 0311/economics
 order: 5
 levels: [3, 6]
-sources: [gutenberg-ricardo, maddison-2023, owid, world-bank-wdi]
-further_reading: [openstax-macro, core-econ]
+sources: [gutenberg-ricardo, maddison-2023, world-bank-wdi]
+further_reading: [openstax-macro, core-econ, owid]
 ---
 # International Trade and Development
 

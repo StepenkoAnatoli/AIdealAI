@@ -3,7 +3,8 @@ title: Reinforcement learning
 subject: 0613/reinforcement-learning
 order: 1
 levels: [6, 7, 8]
-sources: [d2l, arxiv, wikipedia-en, python-docs]
+sources: [d2l, wikipedia-en, python-docs]
+further_reading: [arxiv]
 ---
 # Reinforcement learning
 

@@ -3,8 +3,8 @@ title: Computational humour
 subject: 0232/humour-and-comedy
 order: 7
 levels: [7, 8]
-sources: [arxiv, wikipedia-en, d2l]
-further_reading: [udl]
+sources: [wikipedia-en, d2l]
+further_reading: [udl, arxiv]
 ---
 # Computational humour
 

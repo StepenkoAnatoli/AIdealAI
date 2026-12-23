@@ -3,8 +3,8 @@ title: Curves, surfaces and manifolds
 subject: 0541/differential-geometry
 order: 1
 levels: [6, 7]
-sources: [wikipedia-en, proofwiki, light-and-matter, arxiv]
-further_reading: [nlab]
+sources: [wikipedia-en, proofwiki, light-and-matter]
+further_reading: [nlab, arxiv]
 ---
 # Curves, surfaces and manifolds
 

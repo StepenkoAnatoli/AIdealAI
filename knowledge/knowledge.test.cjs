@@ -12,13 +12,15 @@ test('the library passes its own check', () => {
   assert.deepStrictEqual(k.check(k.load()), []);
 });
 
-test('a lesson draws only on open or mixed sources; restricted ones are further reading', () => {
+test('a lesson draws only on open sources; the others are further reading', () => {
   // Fable's review of #29 (M4): 167 of 188 lessons listed a noncommercial, link-only or unverified source
   // beside the ones they drew on, so nothing separated what a lesson used from what it pointed to
   const lib = k.load();
   const lesson = k.lessons(lib).find((l) => l.fm);
   const restricted = lib.sources.sources.find((s) => s.class === 'noncommercial').id;
   const open = lib.sources.sources.find((s) => s.class === 'open').id;
+  // GPT's review of 27eb5a4: mixed sources need each item's licence checked, which no lesson records yet
+  const mixed = lib.sources.sources.find((s) => s.class === 'mixed').id;
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'knowledge-'));
   try {
     fs.cpSync(lib.root, root, { recursive: true });
@@ -31,6 +33,7 @@ test('a lesson draws only on open or mixed sources; restricted ones are further 
     assert.deepStrictEqual(problems(withMeta([open], null)), []);
     assert.match(problems(withMeta([open, restricted], []))[0], new RegExp(`${restricted}.*further_reading`));
     assert.match(problems(withMeta([open], ['no-such-source']))[0], /unknown source no-such-source/);
+    assert.match(problems(withMeta([open, mixed], []))[0], new RegExp(`${mixed}.*further_reading`));
     assert.match(problems(withMeta([], []))[0], /no sources/);
     assert.deepStrictEqual(problems(withMeta([], [restricted])), [], 'a lesson may rest on further reading only');
   } finally {

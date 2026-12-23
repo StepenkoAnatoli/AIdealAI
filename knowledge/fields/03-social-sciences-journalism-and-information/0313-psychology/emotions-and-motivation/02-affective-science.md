@@ -3,8 +3,8 @@ title: Affective Science
 subject: 0313/emotions-and-motivation
 order: 2
 levels: [7, 8]
-sources: [wikipedia-en, eur-lex, arxiv]
-further_reading: [sep]
+sources: [wikipedia-en, eur-lex]
+further_reading: [sep, arxiv]
 ---
 # Affective Science
 

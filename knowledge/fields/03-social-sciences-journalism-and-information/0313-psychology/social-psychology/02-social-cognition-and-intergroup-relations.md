@@ -3,8 +3,8 @@ title: Social Cognition and Intergroup Relations
 subject: 0313/social-psychology
 order: 2
 levels: [7, 8]
-sources: [wikipedia-en, openintro-statistics, arxiv]
-further_reading: [sep]
+sources: [wikipedia-en, openintro-statistics]
+further_reading: [sep, arxiv]
 ---
 # Social Cognition and Intergroup Relations
 
