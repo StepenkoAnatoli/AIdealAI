@@ -27,7 +27,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 commit = "7821cd20412cd1fc938b0ef10b371b5b3876ad66"
-source = f"https://codeload.github.com/StepenkoAnatoli/AIdealAI/zip/{commit}"
+source = f"https://codeload.github.com/StepenkoAnatoli/Aidal/zip/{commit}"
 if ARCHIVE:
     raw = Path(ARCHIVE).read_bytes()
 else:
@@ -83,7 +83,7 @@ for row in s["revisions"]:
     print(row["year"], "| first archive", row["release"], "vs 2026 |",
           row["added"], "added and", row["removed"], "removed among", row["matched"], "pairs.")'''
 
-SOURCES = """[Method and limits](https://github.com/StepenkoAnatoli/AIdealAI/blob/main/world/STABILITY.md) · [Original public data and checksums](https://github.com/StepenkoAnatoli/AIdealAI/blob/7821cd20412cd1fc938b0ef10b371b5b3876ad66/world/sources.json)
+SOURCES = """[Method and limits](https://github.com/StepenkoAnatoli/Aidal/blob/main/world/STABILITY.md) · [Original public data and checksums](https://github.com/StepenkoAnatoli/Aidal/blob/7821cd20412cd1fc938b0ef10b371b5b3876ad66/world/sources.json)
 
 Adapted from [World Development Indicators](https://datatopics.worldbank.org/world-development-indicators/wdi-archives.html), World Bank, FAO, IMF, UNHCR and contributing agencies, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and [World Bank terms](https://data.worldbank.org/summary-terms-of-use). Values are rounded, grouped into windows and transformed for training. No endorsement is implied."""
 

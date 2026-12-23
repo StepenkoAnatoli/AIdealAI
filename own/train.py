@@ -3,6 +3,7 @@
 
 No pretrained checkpoint is loaded. Weights start at random.
 """
+import os
 import json
 import random
 import re
@@ -191,6 +192,13 @@ def evaluate(model, vocab, inv):
     return scores, shown
 
 
+def save(obj, path):
+    """torch.save to a temporary name and rename, so a cut-off save leaves the committed model.pt whole."""
+    tmp = path.with_name(path.name + ".part")
+    torch.save(obj, tmp)
+    os.replace(tmp, path)
+
+
 def main():
     torch.manual_seed(7)
     torch.set_num_threads(2)
@@ -216,7 +224,7 @@ def main():
         history.append({"epoch": epoch + 1, "loss": round(loss, 4), "skipped": skipped})
         print(f"epoch {epoch + 1} loss {loss:.4f} skipped {skipped}", flush=True)
     scores, shown = evaluate(model, vocab, inv)
-    torch.save({"vocab": vocab, "dim": 128, "hidden": 256, "state": model.state_dict()}, HERE / "model.pt")
+    save({"vocab": vocab, "dim": 128, "hidden": 256, "state": model.state_dict()}, HERE / "model.pt")
     result = {
         "parameters": sum(p.numel() for p in model.parameters()),
         "vocab": len(vocab),

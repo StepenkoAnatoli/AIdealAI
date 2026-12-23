@@ -30,7 +30,7 @@ On the previously seen 80-item benchmark the same comparison gave 19, [62](old-t
 
 ## Offline option
 
-[PR #4](https://github.com/StepenkoAnatoli/AIdealAI/pull/4) contributed a [naive Bayes reader](../src/GoalWords.java). Tap **Read goal offline** in a connected world without a downloaded model. It uses words, adjacent word pairs and four-character fragments from 400 original training and 80 development examples. Run `python3 adapter/examples.py` from android/ to embed them. The reader is separate from both Qwen adapters. If the reader recognizes no words or fragments, the app suggests rephrasing or choosing a goal manually.
+[PR #4](https://github.com/StepenkoAnatoli/Aidal/pull/4) contributed a [naive Bayes reader](../src/GoalWords.java). Tap **Read goal offline** in a connected world without a downloaded model. It uses words, adjacent word pairs and four-character fragments from 400 original training and 80 development examples. Run `python3 adapter/examples.py` from android/ to embed them. The reader is separate from both Qwen adapters. If the reader recognizes no words or fragments, the app suggests rephrasing or choosing a goal manually.
 
 | Benchmark | Word reader only | 0.005 with proposed tie-break | 0.005 as shipped with Qwen |
 | --- | ---: | ---: | ---: |

@@ -55,17 +55,9 @@ java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -source 8 -target 
 (cd "$tmp" && zip -q -X -9 app.apk lib/*/libaideal.so)
 "$tools/zipalign" -f 4 "$tmp/app.apk" "$tmp/aligned.apk"
 
-# Create a unique local signer once. Never ship these files as application assets.
-if [[ ! -e "$keys/aidealai.p12" && ! -e "$keys/password" ]]; then
-    (
-        umask 077
-        mkdir -p "$keys"
-        python3 -c 'import secrets; print(secrets.token_hex(32))' > "$keys/password"
-        keytool -genkeypair -noprompt -keystore "$keys/aidealai.p12" -storetype PKCS12 \
-            -storepass:file "$keys/password" -alias aidealai -keyalg RSA -keysize 3072 \
-            -validity 10950 -dname "CN=AIdealAI Android App"
-    )
-fi
+# Create a unique local signer once (android/signer.sh). Never ship these files as application assets.
+source ./signer.sh  # build.sh has changed to its own folder above
+ensure_signer "$keys"
 apk="$out/AIdealAI-0.008${suffix}.apk"
 "$tools/apksigner" sign --ks "$keys/aidealai.p12" --ks-key-alias aidealai \
     --ks-pass "file:$keys/password" --v4-signing-enabled false --out "$apk" "$tmp/aligned.apk"

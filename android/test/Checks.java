@@ -8,6 +8,9 @@ import java.util.concurrent.CancellationException;
 public final class Checks {
     static void check(boolean ok) { if(!ok) throw new AssertionError(); }
     public static void main(String[] args) throws Exception {
+        // Fable's security review of 05cd184: downloads used resolve/main, so a re-upload upstream would break
+        // every shipped APK's pinned hash. Each model is fetched at a fixed commit.
+        for(Weights w:Weights.ALL)check(w.url.matches("https://huggingface\\.co/[^/]+/[^/]+/resolve/[0-9a-f]{40}/[^/]+\\.gguf"));
         Weights tiny=new Weights("fixture","fixture",3,"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
         File dir=Files.createTempDirectory("aidealai").toFile();
         try {

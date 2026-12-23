@@ -1,6 +1,7 @@
 // Reproduce the original scenario draws and evaluate two additional seed ranges.
 const fs=require('node:fs');
-const html=fs.readFileSync('index.html','utf8');
+const page=require('node:path').join(__dirname,'index.html');  // the page beside this script, from any folder
+const html=fs.readFileSync(page,'utf8');
 const code=html.split('<script>')[1].split('const labels=')[0];
 const {simulate,random,forecast,weights,features,decide,options}=Function(code+
   ';return {simulate,random,forecast,weights,features,decide,options}')();
@@ -81,8 +82,9 @@ console.log("Original comparison, seeds 10000-10399"); evaluate(test);
 console.log("Development, seeds 20000-20399"); evaluate(fresh);
 console.log("Audit, seeds 30000-30499"); evaluate(audit);
 if(process.argv.includes('--write')){
-  fs.writeFileSync('index.html',html.replace(/^const weights = .*; \/\/ learned parameters$/m,
+  fs.writeFileSync(page+'.part',html.replace(/^const weights = .*; \/\/ learned parameters$/m,
     'const weights = '+JSON.stringify(net)+'; // learned parameters'));
+  fs.renameSync(page+'.part',page);  // a cut-off write leaves the old page whole
 } else if(JSON.stringify(weights)!==JSON.stringify(net)){
   throw Error('Weights differ. Use node train.cjs --write to replace them.');
 }

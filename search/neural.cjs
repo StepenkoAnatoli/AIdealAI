@@ -40,7 +40,8 @@ async function load(model, models, open) {
 
 /** Sentence vectors: mean pooling and unit length, as sentence-transformers does for this model. */
 async function miniLM({ models, model = MINILM, batch = 32, cache = path.join(__dirname, 'build') } = {}) {
-  const { pipeline } = await transformers(models);
+  const lib = await transformers(models);
+  const { pipeline } = lib;
   const extract = await load(model, models, () => pipeline('feature-extraction', model, { dtype: 'fp32' }));
   const embed = async (texts) => {
     const out = [];
@@ -55,18 +56,15 @@ async function miniLM({ models, model = MINILM, batch = 32, cache = path.join(__
     name: 'all-MiniLM-L6-v2',
     // Library vectors take a minute or two on a CPU, so they are kept in search/build/ by content hash.
     async embedDocs(texts) {
-      const key = crypto.createHash('sha256').update(model).update(JSON.stringify(texts)).digest('hex').slice(0, 16);
-      const file = path.join(cache, `vectors-${key}.f32`);
-      if (fs.existsSync(file)) {
-        const all = new Float32Array(new Uint8Array(fs.readFileSync(file)).buffer);
-        const d = all.length / texts.length;
-        if (Number.isInteger(d)) return texts.map((_, i) => all.slice(i * d, (i + 1) * d));
-      }
+      // the weights' fingerprint is in the key, so other weights under the same name are embedded again
+      const weights = modelFingerprint(model, [models, lib.env && lib.env.cacheDir]);
+      const key = crypto.createHash('sha256').update(model).update(weights).update(JSON.stringify(texts)).digest('hex').slice(0, 16);
+      const file = path.join(cache, `vectors-${key}.v2.f32`);  // v2: with a header; older files are not read
+      const width = (await embed([texts[0] || ' ']))[0].length;  // the model's own width, from one short probe
+      const cached = readVectors(file, texts.length, width);
+      if (cached) return cached;
       const vectors = await embed(texts);
-      fs.mkdirSync(cache, { recursive: true });
-      const flat = new Float32Array(vectors.reduce((n, v) => n + v.length, 0));
-      let o = 0; for (const v of vectors) { flat.set(v, o); o += v.length; }
-      fs.writeFileSync(file, Buffer.from(flat.buffer));
+      writeVectors(file, vectors);
       return vectors;
     },
     async embedQuery(text) { return (await embed([text]))[0]; },
