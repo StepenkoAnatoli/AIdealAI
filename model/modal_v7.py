@@ -4,7 +4,7 @@ from pathlib import Path
 import modal
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ("model/policy_gate.py", "model/v7.py", "model/train.py", "model/corpus_split.py",
+FILES = ("model/policy_gate.py", "model/v7.py", "model/train.py", "model/DATA_NOTICE.md", "model/corpus_split.py",
          "model/generate.py", "model/build-instruction-data.py",
          "model/build-corpus.cjs", "search/search.cjs")
 app = modal.App("aidal-v7-c")

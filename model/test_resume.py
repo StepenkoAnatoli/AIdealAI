@@ -148,6 +148,10 @@ class CudaRngTests(unittest.TestCase):
                 train.main()
             saved = torch.load(Path(tmp) / "aidal.pt", map_location="cpu", weights_only=True)
             self.assertEqual(saved["run"], "test")
+            # GPT's review of 783475b: the data credits must go with the model, so they go in every checkpoint
+            notice = (Path(train.__file__).with_name("DATA_NOTICE.md")).read_text(encoding="utf-8")
+            self.assertEqual(saved["data_notice"], notice)
+            self.assertEqual((Path(tmp) / "DATA_NOTICE.md").read_text(encoding="utf-8"), notice)
             with approved_toy_run(tmp, corpus, approval="test only: a second toy run", run="other"), \
                     patch.object(sys, "argv", argv("other", "--resume")), patch("train.os.cpu_count", return_value=1), \
                     self.assertRaises(SystemExit) as e:

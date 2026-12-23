@@ -15,7 +15,7 @@ def corpus(path, texts):
 
 class OverlapTests(unittest.TestCase):
     def test_every_benchmark_file_is_read(self):
-        names = {str(p.relative_to(ov.ROOT)) for p in ov.benchmark_files()}
+        names = {p.relative_to(ov.ROOT).as_posix() for p in ov.benchmark_files()}
         for name in ("model/eval/aidal-business-eval-v1.jsonl", "model/eval/v2/strict-en.jsonl",
                      "model/eval/v3/numeric-en.jsonl", "model/eval-cases.jsonl", "general/golden.json",
                      "search/questions.json"):
@@ -38,11 +38,11 @@ class CoverageTests(unittest.TestCase):
     could never match."""
 
     def test_the_python_benchmark_definitions_are_read(self):
-        names = {str(p.relative_to(ov.ROOT)) for p in ov.benchmark_files()}
+        names = {p.relative_to(ov.ROOT).as_posix() for p in ov.benchmark_files()}
         for name in ("model/bench_v2_templates.py", "model/bench_v3_templates.py", "model/bench_v2_freetext_cases.py",
                      "model/business_templates.py"):
             self.assertIn(name, names)
-        every_eval_file = {str(p.relative_to(ov.ROOT)) for p in (ov.ROOT / "model/eval").rglob("*")
+        every_eval_file = {p.relative_to(ov.ROOT).as_posix() for p in (ov.ROOT / "model/eval").rglob("*")
                            if p.suffix in (".json", ".jsonl", ".py") and "__pycache__" not in p.parts}
         self.assertEqual(every_eval_file - names, set())
 
