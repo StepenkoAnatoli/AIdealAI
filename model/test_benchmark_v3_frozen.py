@@ -19,7 +19,6 @@ V3_FILES = {
     "bench_v3_labels.py": "7571cbb1933bccbb69f19613aff26a8decf75bd2e7d84d4225e758bb25b521b2",
     "eval/v3/MANIFEST.json": "45e27a6f21cc781211309781c458213b86ed5fed8fb9df806751bba592aed746",
     "eval/v3/adversarial/README.md": "5ddef9d07398cd7c76afae922692c3e480457762e6a23abaa338a03b5af09c2f",
-    "eval/v3/adversarial/__pycache__/shortcuts.cpython-313.pyc": "89876e7ef84ca191b2598c3e7f88a7ef25b69e1efbeb812c8108d317fd1f4c9d",
     "eval/v3/adversarial/round3-cases.jsonl": "a4283a1d601a4efaefe1b6181550ba766c375aad5a4b97e02a1abc219326863f",
     "eval/v3/adversarial/round4-SPEC.md": "e6e0e78f4be882cf644eb6a86bd7c01f342906689c512302e2b9585f33ff5303",
     "eval/v3/adversarial/round4-cases.jsonl": "be908219cdaaf195fa51c2b7936cca0543b77949a9e91c68a4210b74c6c2999d",

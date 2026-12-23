@@ -66,6 +66,14 @@ class Oasst2Tests(unittest.TestCase):
         rows = [{**message("p", None, "prompter", Q), "synthetic": True}, message("a", "p", "assistant", A)]
         self.assertEqual(self.pairs(rows), [], "a synthetic prompt is dropped too")
 
+    def test_a_follow_up_prompt_is_dropped(self):
+        # the first build: 8,125 of 12,698 pairs answered a follow-up ("Is that where avatar got its ideas
+        # from?") without the turns before it, so the reply would be learnt without its context
+        rows = [message("p", None, "prompter", Q), message("a", "p", "assistant", A),
+                message("p2", "a", "prompter", "And how long does bread keep in the freezer then?"),
+                message("a2", "p2", "assistant", "About three months, sliced, in a sealed bag with the air pressed out.")]
+        self.assertEqual([x[0] for x in self.pairs(rows)], ["a"])
+
     def test_replies_that_speak_as_another_ai_are_dropped(self):
         for a in ("As an AI language model, I cannot keep bread fresh for you, sorry about that.",
                   "ChatGPT would tell you to keep the bread in a cloth bag at room temperature."):
@@ -163,6 +171,18 @@ class BuildTests(unittest.TestCase):
         self.assertTrue((self.tmp / "out/corpus.records.jsonl").read_bytes().isascii())
         self.assertEqual(json.loads((self.tmp / "out/counts.json").read_text())["corpus_sha256"],
                          policy_gate.sha256_file(self.tmp / "out/corpus.records.jsonl"))
+
+    def test_records_the_overlap_check_found_are_left_out(self):
+        first = self.build()
+        rows = [json.loads(l) for l in (self.tmp / "out/corpus.records.jsonl").read_text(encoding="utf-8").splitlines()]
+        report = self.tmp / "overlap.json"
+        target = next(r["id"] for r in rows if r["source"] == "abcd-v9")  # one with no duplicate to take its place
+        report.write_text(json.dumps({"matches": [{"id": target, "benchmark_text": "x"}]}))
+        with patch.object(policy_gate, "LOCK_PATH", self.lock_path):
+            counts = b.build(self.raw, self.tmp / "out", exclude=report)
+        self.assertEqual(sum(counts["records"].values()), sum(first["records"].values()) - 1)
+        self.assertEqual(counts["excluded_benchmark_overlap"], [target])
+        self.assertNotIn(target, (self.tmp / "out/corpus.records.jsonl").read_text(encoding="utf-8"))
 
     def test_a_download_that_is_not_the_locked_file_is_refused(self):
         (self.raw / "gutenberg/1342.txt").write_text(BOOK.replace("April", "March"), encoding="utf-8")

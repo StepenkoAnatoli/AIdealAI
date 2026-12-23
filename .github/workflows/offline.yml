@@ -16,6 +16,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - uses: actions/setup-python@v5  # the runner image's own python3 is 3.14; the repository says 3.13
+        with:
+          python-version: '3.13'
       - name: Check the knowledge library, its search and library grounding
         run: |
           node knowledge/tool.cjs check

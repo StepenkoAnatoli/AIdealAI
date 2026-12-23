@@ -2,9 +2,9 @@
 """Build v9-C's English corpus from the three sources model/datasets.lock.json lists for it.
 
 The owner's decision (23 December 2026): English first, Hebrew later (POLICY.md). Sources:
-  oasst2-v9     OASST2's ready messages, Apache-2.0: an English prompt and its top-ranked English reply,
-                both written by people (synthetic=false), neither deleted nor failed in review, and
-                no reply that speaks as another AI.
+  oasst2-v9     OASST2's ready messages, Apache-2.0: an English prompt that opens a conversation and its
+                top-ranked English reply, both written by people (synthetic=false), neither deleted nor
+                failed in review, and no reply that speaks as another AI.
   abcd-v9       ABCD's 10,042 human-to-human customer-service dialogues (MIT, repository licence):
                 customer and agent turns, the system's action lines left out.
   gutenberg-v9  Project Gutenberg books in English, public domain in the USA by the book's own record,
@@ -17,7 +17,9 @@ The owner's decision (23 December 2026): English first, Hebrew later (POLICY.md)
       downloads each source at a fixed revision and records the revision and file hashes in
       datasets.lock.json; the statuses stay "pending" until the owner approves them
   python3 model/build_v9_english.py build --raw model/build/v9-english/raw --out model/build/v9-english
-      checks every file against the lock and writes corpus.records.jsonl and counts.json
+      checks every file against the lock and writes corpus.records.jsonl and counts.json; then
+      python3 model/check_v9_overlap.py <corpus>, and build again with --exclude <overlap.json>
+      if it found benchmark text
   python3 model/build_v9_english.py tokens --out model/build/v9-english
       trains a 6,000-piece tokenizer on the corpus as train.py would, and counts its tokens per source
 
@@ -70,6 +72,8 @@ def oasst2_pairs(path):
     for m in msgs.values():
         parent = msgs.get(m.get("parent_id") or "")
         if m.get("role") != "assistant" or not parent or parent.get("role") != "prompter":
+            continue
+        if parent.get("parent_id"):  # a follow-up: its reply would be learnt without the turns before it
             continue
         if not (human(m) and human(parent)) or (m.get("rank") or 0) != 0:
             continue
@@ -229,8 +233,10 @@ def _verified(raw, lock):
         raise SystemExit("Stop: the downloads are not the locked files:\n- " + "\n- ".join(problems))
 
 
-def build(raw, out):
+def build(raw, out, exclude=None):
+    """exclude: check_v9_overlap.py's report; the records it found are left out."""
     raw, out = Path(raw), Path(out)
+    leave_out = {m["id"] for m in json.loads(Path(exclude).read_text(encoding="utf-8"))["matches"]} if exclude else set()
     lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))["datasets"]
     _verified(raw, lock)
     records = []
@@ -245,6 +251,8 @@ def build(raw, out):
     for name in sorted(lock["gutenberg-v9"]["files"], key=lambda s: int(s.split(".")[0])):
         records.extend(book_records(name.split(".")[0], gutenberg_body((raw / "gutenberg" / name).read_text(encoding="utf-8", errors="replace"))))
     seen, kept, dropped = set(), [], 0
+    excluded = [r["id"] for r in records if r["id"] in leave_out]
+    records = [r for r in records if r["id"] not in leave_out]
     for r in records:
         key = hashlib.sha256(clean(r["text"]).lower().encode()).hexdigest()
         if key in seen:
@@ -262,7 +270,8 @@ def build(raw, out):
     counts = {"records": {s: sum(r["source"] == s for r in kept) for s in SOURCES},
               "words": {s: sum(len(r["text"].split()) for r in kept if r["source"] == s) for s in SOURCES},
               "characters": {s: sum(len(r["text"]) for r in kept if r["source"] == s) for s in SOURCES},
-              "duplicates_dropped": dropped, "corpus_sha256": policy_gate.sha256_file(corpus),
+              "duplicates_dropped": dropped, "excluded_benchmark_overlap": excluded,
+              "corpus_sha256": policy_gate.sha256_file(corpus),
               "lock_sha256": policy_gate.sha256_file(policy_gate.LOCK_PATH)}
     (out / "counts.json").write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8")
     return counts
@@ -303,13 +312,14 @@ def main():
     q = sub.add_parser("build")
     q.add_argument("--raw", required=True)
     q.add_argument("--out", required=True)
+    q.add_argument("--exclude", help="check_v9_overlap.py's overlap.json: leave its records out")
     t = sub.add_parser("tokens")
     t.add_argument("--out", required=True)
     args = ap.parse_args()
     if args.command == "pin":
         print(json.dumps(pin(args.raw, args.abcd, args.books, args.seed)))
     elif args.command == "build":
-        print(json.dumps(build(args.raw, args.out), indent=2))
+        print(json.dumps(build(args.raw, args.out, args.exclude), indent=2))
     else:
         print(json.dumps(tokens(args.out), indent=2))
 
