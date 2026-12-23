@@ -50,19 +50,19 @@ async function embedder(model, dtype = 'q8') {
       const dir = path.join(__dirname, 'build');
       // v2: a header, a check for NaN and an atomic write (search/vectors.cjs); older files are not read
       const file = path.join(dir, `vectors-${key}.v2.f32`);
-      const cached = readVectors(file, texts.length);
+      const probe = await embed([texts[0]]);
+      const dims = probe[0].length;  // the model's own width: a cache of another width is recomputed
+      const cached = readVectors(file, texts.length, dims);
       if (cached) return { vectors: cached, cached: true, ms: 0 };
       const t0 = Date.now();
       // Checkpoint every 160 passages so an OOM/restart resumes instead of restarting.
       const part = file + '.part';
-      const probe = await embed([texts[0]]);
-      const dims = probe[0].length;
       let vectors = [];
       // The checkpoint has the same header; its count says how many vectors it holds.
       const head = fs.existsSync(part) ? fs.readFileSync(part).subarray(0, 8) : Buffer.alloc(0);
       const held = head.length === 8 ? head.readUInt32LE(4) : 0;
-      const resumed = held && held <= texts.length ? readVectors(part, held) : null;
-      if (resumed && resumed[0].length === dims) {
+      const resumed = held && held <= texts.length ? readVectors(part, held, dims) : null;
+      if (resumed) {
         vectors = resumed;
         console.error(`  resuming from checkpoint: ${vectors.length}/${texts.length}`);
       }

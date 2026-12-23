@@ -62,9 +62,13 @@ test('embeddingModel recomputes a cut-off or corrupt vector cache', async () => 
       assert.deepEqual(got, good, label);
       assert.ok(stub.calls() > before, `${label}: recomputed`);
     }
+    // the owner's review of bd3d7e4: a valid cache of another width was used
+    const { writeVectors } = require(path.join(dir, 'search/vectors.cjs'));
+    writeVectors(file, texts.map(() => Float32Array.from([1, 0, 0, 0])));
+    assert.deepEqual((await e.embedDocs(texts)).map((v) => [...v]), good, 'a cache of another width is recomputed');
     const before = stub.calls();
     await e.embedDocs(texts);
-    assert.equal(stub.calls(), before, 'a whole cache is read, not recomputed');
+    assert.ok(stub.calls() - before <= 1, 'a whole cache is read, not recomputed (one short probe for the width)');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -89,6 +93,13 @@ test('the bake-off recomputes a cut-off vector cache instead of crashing or read
       assert.deepEqual(run(), first, `cut to ${cut} bytes`);
       assert.deepEqual(fs.readFileSync(file), whole, `cut to ${cut} bytes: the cache is whole again`);
     }
+    // a valid cache of another width (4 instead of the stand-in's 8) is recomputed too
+    const count = whole.readUInt32LE(4), narrow = Buffer.alloc(8 + 16 * count);
+    narrow.writeUInt32LE(4, 0); narrow.writeUInt32LE(count, 4);
+    for (let i = 0; i < count; i++) narrow.writeFloatLE(1, 8 + 16 * i);
+    fs.writeFileSync(file, narrow);
+    assert.deepEqual(run(), first, 'another width');
+    assert.deepEqual(fs.readFileSync(file), whole, 'another width: the cache is whole again');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
