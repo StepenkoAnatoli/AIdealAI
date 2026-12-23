@@ -1,16 +1,12 @@
 # Working in Aidal
 
 ## Checks
-From the repository root, as CI runs them (Node 24, Java 21):
+This repository holds only the Aidal model (owner's decision, 23 December 2026). From the repository root, as CI runs them (Node 24, Python 3.13; `.github/workflows/offline.yml`):
 
 ```bash
-bash android/test/check.sh
 node knowledge/tool.cjs check
-node --test knowledge/knowledge.test.cjs search/search.test.cjs
-bash android/test/tools.sh
-node test.cjs
-node android/test_questions.cjs
-node --test chat.test.cjs evals/evals.test.cjs general/ground.test.cjs
+node --test knowledge/knowledge.test.cjs search/search.test.cjs general/ground.test.cjs
+cd model && python3 -m unittest discover -s . -p 'test_*.py' && python3 benchmark.py --null-check > /dev/null && python3 benchmark_v2.py null-check > /dev/null && python3 benchmark_v3.py null-check > /dev/null && python3 template_review.py check && node --test test_build_corpus.cjs
 ```
 
 ## How to work

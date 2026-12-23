@@ -1,4 +1,4 @@
-name: Offline simulation and recorded choices
+name: Aidal model, library and benchmarks
 on:
   pull_request:
   push:
@@ -13,25 +13,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Check model files, simulation, learner and recorded choices
-        run: bash android/test/check.sh
-      - name: Check lesson search and reasoning
+      - name: Check the knowledge library, its search and library grounding
         run: |
           node knowledge/tool.cjs check
-          node --test knowledge/knowledge.test.cjs search/search.test.cjs
-          bash android/test/tools.sh
-      - name: Check dashboard, questions and offline chat fixture
-        run: |
-          node test.cjs
-          node android/test_questions.cjs
-          node --test chat.test.cjs evals/evals.test.cjs general/ground.test.cjs speech/speech.test.cjs
+          node --test knowledge/knowledge.test.cjs search/search.test.cjs general/ground.test.cjs
       - name: Check Aidal business tasks, tools and benchmarks v1, v2 and v3 (standard library only)
         working-directory: model
         run: |

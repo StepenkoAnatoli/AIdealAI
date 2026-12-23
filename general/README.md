@@ -1,10 +1,11 @@
 # General questions, grounded in the library
 
-Aidal's main idea stays: editable principles and the fictional world. This folder is
-the first step of the December 2026 general-AI expansion (see
-[`../research/DECISIONS.md`](../research/DECISIONS.md)): a small local model cannot
-memorise what GPT/Claude memorised, but it can read. Before desktop chat replies to a
-general question, the offline knowledge library is searched (hybrid BM25 + LSA from
+This folder grounds answers in the knowledge library, the first step of the December
+2026 general-AI research (see [`../research/DECISIONS.md`](../research/DECISIONS.md)): a
+small model cannot memorise what GPT/Claude memorised, but it can read. It was written
+for the desktop chat, which was removed with the other non-model parts on 23 December
+2026 (commit 4aa224f and earlier); `ground.cjs` and its tests stay for Aidal's own
+answers. Before a reply to a general question, the offline knowledge library is searched (hybrid BM25 + LSA from
 [`../search/`](../search/README.md), no dependency, no download) and the best passages
 are given to the model with citation discipline:
 
@@ -34,10 +35,10 @@ That failure is the point of measuring. The bake-off that followed is in
 [`BAKEOFF.md`](BAKEOFF.md): on a 127-question EN/HE golden set, BGE-M3 (desktop,
 569 MB) reaches Hebrew Recall@1 0.65 vs 0.06 for BM25+LSA, and an abstention
 threshold of 0.52 keeps false-grounding near 1/13; multilingual-e5-small (118 MB)
-is the phone candidate at threshold 0.82. Neural grounding is opt-in on desktop
-(`AIDAL_EMBED=Xenova/bge-m3 node server.cjs`); without it, BM25+LSA and no
-download. Hebrew questions can now ground through the multilingual embedder;
-Android wiring and on-device tests are still to do.
+was the phone candidate at threshold 0.82. Neural grounding was opt-in in the desktop
+chat (`AIDAL_EMBED`); without it, BM25+LSA and no download. Hebrew questions can
+ground through the multilingual embedder. The desktop chat and the phone app were
+removed on 23 December 2026, so nothing uses grounding by default now.
 
 ## Checks
 
