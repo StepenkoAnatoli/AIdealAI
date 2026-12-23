@@ -15,7 +15,7 @@ are given to the model with citation discipline:
 
 Greetings and simulation-number questions are not grounded: the world JSON is
 authoritative for village numbers, and library passages would only confuse them.
-Set `AIDEAL_LIBRARY=off` to disable grounding. Any library failure falls back to plain
+Grounding is off by default; set `AIDEAL_LIBRARY=on` (or configure a neural embedder with `AIDEAL_EMBED`) to turn it on. Any library failure falls back to plain
 chat; grounding is an aid, never a single point of failure.
 
 ## Measured, not claimed

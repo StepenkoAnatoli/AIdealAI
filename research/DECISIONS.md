@@ -69,6 +69,8 @@ verifier + eval gates outside the model (schema, citations, accounting, safety f
 
 ## 2. Model tiers (candidates, gated by §6 evals)
 
+> **Superseded (23 December 2026).** Aidal is now a model trained from scratch with its own parameters ([POLICY.md](../POLICY.md), [model/README.md](../model/README.md)). This section (adapters on an open base model, distillation from teacher models) no longer applies. It is kept as history and authorises no training.
+
 Full table and evidence: `models-inference-training.md` §1. Licences spot-checked on
 Hugging Face 2026-12-20. `models.json` mirrors this.
 
@@ -96,6 +98,8 @@ Speech: ivrit-ai Whisper-turbo for Hebrew STT, Kokoro for English TTS; Android H
 TTS is the weakest link (Piper is now GPL with per-voice licence chains — audit first).
 
 ## 3. Training: adapters and preference data, not a foundation model
+
+> **Superseded (23 December 2026).** Aidal is now a model trained from scratch with its own parameters ([POLICY.md](../POLICY.md), [model/README.md](../model/README.md)). This section (adapters on an open base model, distillation from teacher models) no longer applies. It is kept as history and authorises no training.
 
 - Canonical stack TRL + PEFT (Apache-2.0); LLaMA-Factory for experiments; Unsloth
   Core only (its Studio/MoE kernels are AGPL).
@@ -176,6 +180,8 @@ where the learned choice loses (the fixed shared buffer still beats our learned 
   separate services or pattern-only unless we accept share-alike deliberately.
 
 ## 8. Roadmap
+
+> **Superseded (23 December 2026).** Aidal is now a model trained from scratch with its own parameters ([POLICY.md](../POLICY.md), [model/README.md](../model/README.md)). This section (adapters on an open base model, distillation from teacher models) no longer applies. It is kept as history and authorises no training.
 
 **P0 — general brain, grounded (next):** neural embeddings + reranker bake-off wired
 into `general/` and Android; EN/HE grounding golden set; model-tier A/B under §6

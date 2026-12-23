@@ -1,4 +1,6 @@
-# AIdeal's own model
+# own/: an early recurrent-network experiment (not Aidal)
+
+> An earlier experiment, not Aidal. Aidal is the TinyLM in `model/` ([POLICY.md](../POLICY.md)).
 
 A two-layer recurrent network trained from random weights. No Qwen, llama.cpp, or other pretrained checkpoint is loaded. The saved file is `model.pt` (1,228,402 parameters, hidden size 256, vocabulary built only from this training text).
 

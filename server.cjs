@@ -40,8 +40,8 @@ async function chat(messages,{endpoint,kind=api,name=model,timeout=180000}={}) {
   return answer;
 }
 
-// General questions are grounded in the offline knowledge library (general/ground.cjs)
-// before the model replies. Built once, lazily; AIDEAL_LIBRARY=off disables it, and any
+// General questions can be grounded in the offline knowledge library (general/ground.cjs)
+// before the model replies; off unless AIDEAL_LIBRARY=on or AIDEAL_EMBED is set. Built once, lazily, and any
 // failure falls back to ungrounded chat rather than breaking the conversation.
 let libraryPromise=null, libraryFailureShown=false;
 function librarySearcher(){

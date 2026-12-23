@@ -1,5 +1,7 @@
 # AIdealAI 0.008 preview
 
+> This app runs Qwen3 weights with two adapters through llama.cpp. It is a separate product that uses an external model and does not run Aidal, the model trained from scratch in `model/` ([POLICY.md](../POLICY.md)).
+
 [Build and test 0.008](UPDATE8.md) · [Earlier preview](PREVIEW.md) · [Benchmark](COMPARISON.md)
 
 ## Previous stable release 0.002

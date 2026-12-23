@@ -1,5 +1,7 @@
 # AIdealAI research: general-assistant products/UX, knowledge & datasets, simulation/policy
 
+> **Superseded for Aidal's training (23 December 2026).** [POLICY.md](../POLICY.md) keeps model-written, synthetic, distilled and machine-translated text out of Aidal's training, and Aidal takes no adapters or base weights. Its suggestions of teacher-generated, translated or adapter data do not apply to Aidal; the product and simulation notes stand. It is kept as history and authorises no training.
+
 **Date / snapshot:** 20 Dec 2026. Live web, GitHub and Hugging Face sources checked in Dec 2026.
 Stars, downloads, releases and licences below are dated snapshots, not guarantees.
 **Re-pin the exact repo/dataset revision and re-read its LICENSE / dataset card at download time.**

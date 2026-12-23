@@ -1,0 +1,10 @@
+{
+  "benchmark": "aidal-business-benchmark-v2",
+  "files": {
+    "freetext-en.jsonl": "5ccd7c0c3ad2c157b85fbaec24c5b43bb48e1bcc17251e74fd13663048454ae5",
+    "freetext-he.jsonl": "5cad3713d91d7e6b4c0146d8f13b7d54a1f0089dd8a6e9a43ee25d79b89909fd",
+    "scorer-labels.jsonl": "0ff5a1b16e68844b1d25b73cf5c55bdce11027b0b629eca80d33235af3060886",
+    "strict-en.jsonl": "1208c3f2a416ebcf691380dc6d2f12d1261688a538a2584ce9136f59976fe2b8",
+    "strict-he.jsonl": "a5f059e95c09ee706ed127502838efa0999cdcb3972c843e34b678f2be6da10d"
+  }
+}

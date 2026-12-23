@@ -7,6 +7,12 @@ open-source-licensed work from GitHub and Hugging Face that we can use, copy or 
 This repo's own rule is stricter and wins: only material whose licence allows commercial
 use, with its source recorded (see `CLAUDE.md` and `knowledge/README.md`).
 
+For Aidal, the project's own model, [POLICY.md](../POLICY.md) (23 December 2026) is
+stricter again and wins over every document here: no other model's output enters its
+training. Reports below that recommend adapters, distillation, synthetic or translated
+training data are marked superseded for Aidal; their notes on the apps, which use
+external models, still apply.
+
 ## What was screened
 
 `screened.csv` is the auditable record: **2,959 deduplicated entries** screened on
@@ -21,9 +27,9 @@ Licence classes in the CSV:
 
 | Class | Count | Meaning for AIdealAI |
 | --- | ---: | --- |
-| `permissive` | 2,056 | MIT/Apache-2.0/BSD/CC-BY/CC0/ODC-BY/MPL/EPL etc. Copy/adapt allowed with attribution and notices. Still check the actual licence file before copying. |
+| `permissive` | 2,057 | MIT/Apache-2.0/BSD/CC-BY/CC0/ODC-BY/MPL/EPL etc. Copy/adapt allowed with attribution and notices. Still check the actual licence file before copying. |
 | `copyleft` | 168 | GPL/AGPL/CC-BY-SA. Commercial use allowed, but distributing derivatives carries share-alike obligations. Pattern-only unless we deliberately accept the obligations for a separate component. |
-| `restricted-or-unknown` | 735 | No licence, `NOASSERTION`, non-commercial, or a custom licence (Llama, older Gemma, OpenRAIL, fair-code…). Do not copy. Some may be usable as a separately downloaded model under their own terms; that is a different decision, recorded per item. |
+| `restricted-or-unknown` | 734 | No licence, `NOASSERTION`, non-commercial, or a custom licence (Llama, older Gemma, OpenRAIL, fair-code…). Do not copy. Some may be usable as a separately downloaded model under their own terms; that is a different decision, recorded per item. |
 
 A licence tag is a lead, not proof. Several traps found in this pass are listed in
 `DECISIONS.md` §7: permissive-looking families with one research-only size, datasets
@@ -50,6 +56,19 @@ Three shortlist reports, each with candidate tables (URL, licence, fit, adopt/ad
   order of work for the business simulator: the JavaScript reference engine, a
   determinism contract shared with a Rust prototype, and the performance
   comparison on the existing engine and then on the business engine. Plan only.
+
+Later reports (22 December 2026 unless marked):
+
+- [`OWN-MODEL.md`](OWN-MODEL.md) — the first plan for a model of our own (superseded by POLICY.md).
+- [`external-research-v8.md`](external-research-v8.md) — commercially usable resources for v8
+  (superseded for Aidal's training).
+- [`hebrew-tokenizer-and-data.md`](hebrew-tokenizer-and-data.md) — a bilingual tokenizer
+  measurement and Hebrew data licences (superseded in part).
+- [`business-simulator-evaluation.md`](business-simulator-evaluation.md) — how a future
+  simulator should measure Aidal (design only).
+- [`v9-training-design.md`](v9-training-design.md) — the next training phase (design only;
+  nothing trained).
+- [`reuse-matrix.md`](reuse-matrix.md) — what can be reused from the owner's other projects.
 
 [`DECISIONS.md`](DECISIONS.md) is the synthesis: the architecture we will build, model
 tiers, what we adopt/adapt/reject, the eval gates a change must pass, and the roadmap.
