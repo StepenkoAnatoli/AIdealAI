@@ -13,7 +13,7 @@ const rows = [
     text: 'Rinse rice, add water, cover, and let it rest after cooking.' },
 ];
 
-// Fable's security review of 05cd184: embeddingModel (used by the server when AIDAL_EMBED is set) and the
+// Fable's security review of 05cd184: embeddingModel (the neural embedder in search/neural.cjs) and the
 // bake-off read a header-less vector cache, so a cut-off or corrupt file gave wrong widths, NaN, or a crash.
 const fs = require('node:fs');
 const os = require('node:os');
@@ -154,64 +154,6 @@ for (const name of ['existsSync', 'readFileSync', 'rmSync', 'openSync', 'statSyn
   }
 });
 
-test('a library that fails to load is reported once and tried again later', () => {
-  // Fable's security review of 05cd184: the failure was cached for the server's life and never reported
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'server-'));
-  try {
-    for (const f of ['server.cjs', 'search/search.cjs', 'search/neural.cjs', 'search/vectors.cjs', 'general/ground.cjs']) {
-      fs.mkdirSync(path.join(dir, path.dirname(f)), { recursive: true });
-      fs.copyFileSync(path.join(__dirname, '..', f), path.join(dir, f));
-    }
-    fs.symlinkSync(path.join(__dirname, '..', 'knowledge'), path.join(dir, 'knowledge'));
-    const script = `
-const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
-const logs = []; console.error = (...a) => logs.push(a.join(' '));
-const { createServer } = require('./server.cjs');
-let system = '';
-const up = http.createServer((q, s) => { let b = ''; q.on('data', (d) => b += d); q.on('end', () => {
-  system = JSON.parse(b).messages[0].content; s.end('{"message":{"content":"ok"}}'); }); });
-up.listen(0, '127.0.0.1', () => { const srv = createServer('http://127.0.0.1:' + up.address().port + '/', 'ollama');
-  srv.listen(0, '127.0.0.1', async () => {
-    const ask = () => fetch('http://127.0.0.1:' + srv.address().port + '/chat', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ world: 1, history: [{ role: 'user', content: 'How does photosynthesis make sugar in plants?' }] }) }).then((r) => r.status);
-    const out = { first: await ask(), groundedFirst: /Library passages/.test(system), logs: [] };
-    out.second = await ask(); out.logsAfterTwo = logs.length;
-    require('./install-stand-in.cjs')();
-    out.third = await ask(); out.groundedThird = /Library passages/.test(system); out.logs = logs;
-    process.stdout.write(JSON.stringify(out)); process.exit(0);
-  }); });`;
-    fs.writeFileSync(path.join(dir, 'run.cjs'), script);
-    fs.writeFileSync(path.join(dir, 'install-stand-in.cjs'), `module.exports = () => {
-  const mod = require('path').join(__dirname, 'node_modules/@huggingface/transformers');
-  require('fs').mkdirSync(mod, { recursive: true });
-  require('fs').writeFileSync(require('path').join(mod, 'package.json'), '{"name":"@huggingface/transformers","main":"index.js"}');
-  require('fs').writeFileSync(require('path').join(mod, 'index.js'), ${JSON.stringify(`exports.env = {};
-exports.pipeline = async () => async (texts) => { const d = 8, data = new Float32Array(texts.length * d);
-  texts.forEach((t, r) => { for (let i = 0; i < d; i++) data[r * d + i] = ((t.charCodeAt(i % t.length) % 7) + 1) / 10; });
-  return { dims: [texts.length, d], data }; };`)});
-};`);
-    const run = (retry) => {
-      fs.rmSync(path.join(dir, 'node_modules'), { recursive: true, force: true });
-      return JSON.parse(execFileSync(process.execPath, ['run.cjs'], { cwd: dir, env: { ...process.env,
-        AIDAL_EMBED: 'intfloat/multilingual-e5-small', AIDAL_GROUND_THRESHOLD: '0', AIDAL_LIBRARY_RETRY_MS: retry },
-        timeout: 120000 }).toString());
-    };
-    const out = run('0');
-    assert.equal(out.first, 200);
-    assert.equal(out.second, 200);
-    assert.equal(out.logsAfterTwo, 1, 'reported once, not on every request');
-    assert.match(out.logs[0], /library/i);
-    assert.equal(out.third, 200);
-    assert.ok(out.groundedThird, 'tried again once Transformers.js was installed');
-    // GPT's review of e2058af: every question retried the load; now a failure waits before the next try
-    const waited = run('600000');
-    assert.equal(waited.third, 200);
-    assert.ok(!waited.groundedThird, 'not tried again within the wait');
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
-});
-
 test('grounds a general question in library passages with citations', async () => {
   const searcher = await Searcher.create(rows);
   const g = await ground(searcher, 'How does a wing make lift?');
@@ -223,10 +165,9 @@ test('grounds a general question in library passages with citations', async () =
   assert.match(g.prompt, /do not invent/i);
 });
 
-test('does not ground greetings, simulation-number questions, or no-overlap questions', async () => {
+test('does not ground greetings or no-overlap questions', async () => {
   const searcher = await Searcher.create(rows);
   assert.equal(shouldGround('Hello!'), false);
-  assert.equal(shouldGround('How many missed meals were there in Valley?'), false);
   assert.equal(await ground(searcher, 'Explain quantum chromodynamics lattice gauge theory'), null);
 });
 
@@ -246,10 +187,12 @@ test('abstains below a score threshold and grounds Hebrew questions', async () =
   assert.equal(g, null);
 });
 
-test('ordinary drought/village questions ground; simulation intent does not', () => {
+test('shouldGround does not exclude drought, village or simulation questions', () => {
+  // GPT's review of 3bc3e2e: the exclusion for the fictional world's numbers outlived the world, which was removed
   assert.equal(shouldGround('What causes drought?'), true);
   assert.equal(shouldGround('How do villages store grain?'), true);
-  assert.equal(shouldGround('In the simulation, how many missed meals in Valley seed 3?'), false);
+  assert.equal(shouldGround('How many missed meals were there in Valley?'), true);
+  assert.equal(shouldGround('In the simulation, how many missed meals in Valley seed 3?'), true);
 });
 
 test('grounding returns a resolvable source mapping for citations', async () => {

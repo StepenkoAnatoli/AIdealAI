@@ -12,9 +12,9 @@ at no cost: no training is approved, and the next run (v9) is a new
 pretraining run.
 
 This policy takes precedence over older plans. Documents that say otherwise
-(`research/OWN-MODEL.md`, `research/DECISIONS.md` sections 2, 3 and 8,
-`research/models-inference-training.md`, `research/external-research-v8.md`,
-`research/hebrew-tokenizer-and-data.md`, `research/products-data-simulation.md`,
+([`research/OWN-MODEL.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/OWN-MODEL.md), [`research/DECISIONS.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/DECISIONS.md) sections 2, 3 and 8,
+[`research/models-inference-training.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/models-inference-training.md), [`research/external-research-v8.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/external-research-v8.md),
+[`research/hebrew-tokenizer-and-data.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/hebrew-tokenizer-and-data.md), [`research/products-data-simulation.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/products-data-simulation.md),
 `general/MODEL-AB.md` and the Run section of `model/README.md`) are kept for
 history and are marked superseded.
 
@@ -85,13 +85,14 @@ volume, not in this repository.
 - The 31 core dialogues and the v8 training templates have no recorded author.
   They are not used for new training until the owner records who wrote them.
 
-## 6. Products that use external models
+## 6. This repository is the model
 
-The Android app (Qwen3 weights with two adapters) and desktop chat (Ollama
-`qwen2.5:1.5b`) are separate products that use external models. They are
-labelled as such and are never presented as running the Aidal model: the Android app
-is named Aidal and says "runs Qwen3" wherever it gives its name and version. `own/`
-is an earlier experiment (a 1.2M-parameter recurrent network), not the Aidal model.
+This repository holds only the Aidal model (owner's decision, 23 December 2026). The
+Android app and the desktop chat, which ran external models (Qwen3 weights with two
+adapters, and Ollama `qwen2.5:1.5b`), were removed, together with the world models, the
+earlier `own/` recurrent network, speech input and the chat-model evals; they remain in
+the history at commit 4aa224f and earlier. External models appear here only as research
+references and evaluation baselines (for example `general/model-ab.cjs`).
 
 ## 7. Exceptions
 
@@ -135,16 +136,16 @@ some a lawyer.
     library, the benchmark text and the code written with Claude or GPT. Which
     terms apply depends on the account used.
   - Who owns code and lessons written with AI assistants.
-- Who wrote the 31 core dialogues, the v8 templates and the Android adapter
-  text (`android/dialogue/`, `android/adapter/`). If a model drafted them,
-  section 2 applies to the adapters too.
+- Who wrote the 31 core dialogues and the v8 templates. (The Android adapter text,
+  `android/dialogue/` and `android/adapter/`, was removed with the app on 23 December
+  2026.)
 - The knowledge library's "open" class mixes share-alike licences (27 of its 56
   sources are CC BY-SA or GFDL) with permissive ones. Lessons also list
   noncommercial and link-only sources as references. Split the class, separate
   further reading from sources used, and run a similarity check before selling
   the library.
-- A THIRD-PARTY-NOTICES file, and a licences screen in the Android app (the
-  llama.cpp and JSON library licences are in the APK but are not shown).
+- A THIRD-PARTY-NOTICES file for the knowledge library's sources and the datasets
+  in `model/DATA_MANIFEST.md`.
 - 11 commits on the branches `agent-profile-v0` and `archive/pr-15-agent-profile-v0`
   (not `main`) carry a personal e-mail address as author, and they are already on
   GitHub. Removing it means deleting or rewriting those branches, which only the

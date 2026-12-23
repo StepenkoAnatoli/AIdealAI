@@ -70,8 +70,9 @@ Findings:
 - **Not measured:** Qwen3-Embedding-0.6B and bge-reranker-v2-m3. Both were started
   and stopped (OOM / ~240 of 2,039 passages in 25 min on this CPU); they remain
   candidates, not results. Re-run on a bigger machine before claiming anything.
-- Thresholds live in `server.cjs` `groundOptions()` (model-aware, overridable with
-  `AIDAL_GROUND_THRESHOLD`).
+- Thresholds lived in the desktop chat's `server.cjs` `groundOptions()` (model-aware,
+  overridable with `AIDAL_GROUND_THRESHOLD`); that server was removed on 23 December
+  2026 (commit 4aa224f and earlier).
 
 Model licences: e5-small MIT, BGE-M3 MIT, Qwen3-Embedding
 Apache-2.0, MiniLM Apache-2.0 (MS MARCO training-data caveat in `search/README.md`),

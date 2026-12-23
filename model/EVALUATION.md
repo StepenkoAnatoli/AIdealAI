@@ -397,7 +397,7 @@ python model/benchmark_v2.py score REPLIES.jsonl --lang en      # saved strict r
   calls.
 - **Hebrew results measure the tokenizer.** With an English-only stand-in
   tokenizer, only 14 of the 180 Hebrew strict items fit the 256-token context with
-  their reference reply (`research/hebrew-tokenizer-and-data.md`). With the same
+  their reference reply ([`research/hebrew-tokenizer-and-data.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/hebrew-tokenizer-and-data.md)). With the same
   stand-in, every English item fits, the longest with 9 tokens to spare, but some
   leave less than a full 80-token reply. Each run records the prompt length per item.
 - **Decision choices cover the appliance trade only.** Safety advice is

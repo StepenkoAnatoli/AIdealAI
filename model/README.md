@@ -294,7 +294,7 @@ FineWeb. Validation loss still not comparable with v6 (corpus changed).
   unseen quote emitted memorised ILS template; gravity answered vaccines.
 - Conclusion: do not teach arithmetic by memorisation at 12.58M. Next is
   tool-call training (one-line JSON) + deterministic calculator execution,
-  per research/external-research-v8.md.
+  per [research/external-research-v8.md](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/external-research-v8.md).
 
 ## v8-B tool-call fine-tune (Modal, 2026-12-22)
 
@@ -452,12 +452,12 @@ Details in [EVALUATION.md](EVALUATION.md#business-benchmark-v2-2026-12-22-frozen
 - **Text provenance:** Claude-written, Hebrew unreviewed, evaluation only, listed
   for review in `review/templates.csv`. A test checks that no training script
   imports it unless the script calls the approval gate.
-- **Research:** [Hebrew tokenizer and data](../research/hebrew-tokenizer-and-data.md)
+- **Research:** [Hebrew tokenizer and data](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/hebrew-tokenizer-and-data.md)
   (8,000 pieces with about 25% Hebrew cuts Hebrew from 9.9 to 2.2 tokens per word
   at English's current cost) and
-  [simulator evaluation design](../research/business-simulator-evaluation.md).
+  [simulator evaluation design](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/business-simulator-evaluation.md).
   Nothing was trained.
-- **Next training phase:** [v9 design](../research/v9-training-design.md):
+- **Next training phase:** [v9 design](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/v9-training-design.md):
   a bilingual tokenizer, multi-step tool use and business capabilities, as runs
   that change one thing at a time. Design only; which change comes first waits
   for the re-scoring results.
