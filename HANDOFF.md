@@ -1,10 +1,14 @@
 # Aidal training handoff for Muse AI
 
 Muse AI is the agent the owner hands runs to. It works separately from the sessions that
-wrote this repository and shares none of their access: it needs its own Modal or Colab
-account, and nothing here grants one.
+wrote this repository and shares none of their access, and nothing here grants any. The
+checkpoints are only on the owner's Modal volumes and Drive: for re-scoring, the owner signs
+in to the owner's workspace on the machine that runs it ([model/RESCORE.md](model/RESCORE.md)
+step 5), and Muse AI uses only that read access.
 
 **23 December 2026 · v9 is approved by the owner ([POLICY.md](POLICY.md)). The order does not change: re-score first ([model/RESCORE.md](model/RESCORE.md), now with a second decoding column at penalty 1.0 beside the frozen one), then the control run v9-C, then the arms the re-scoring points to ([v9 design](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/v9-training-design.md)). Each run quotes the approval in `AIDAL_TRAINING_APPROVED` and in its record.**
+
+**23 December 2026 · English first.** v9-C trains on English only; Hebrew is a later phase (owner's decision, [POLICY.md](POLICY.md)). Its candidate data, OASST2 without synthetic rows, ABCD and public-domain Gutenberg books, is `pending` in [`model/datasets.lock.json`](model/datasets.lock.json). `train.py` refuses a corpus the owner's run file does not name or whose sources the lock does not approve, and `v7.py`, `v8.py` and `v8b.py` no longer train (their data is barred). Build the corpus with `model/build_v9_english.py` and send the owner its counts and run file to approve; do not start v9-C before that.
 
 **22 December 2026 · Before any further training, re-score v7-C, v8-A and v8-B on CPU with `bash model/rescore.sh`; follow [model/RESCORE.md](model/RESCORE.md) step by step. Use benchmark v3 for numeric results and v2's decision and free-text tracks for the rest; v1 and v2 are frozen.**
 
@@ -12,7 +16,7 @@ account, and nothing here grants one.
 
 **21 December 2026 · GPU run complete: 5,000/5,000 steps on free Colab T4, final/best val 3.882, Drive persistence verified. See model/README.md.**
 
-Until it is merged, work on [PR #19](https://github.com/StepenkoAnatoli/Aidal/pull/19), branch `research/model-ab`; after the owner merges it, on `main`. Keep [PR #17](https://github.com/StepenkoAnatoli/Aidal/pull/17) for research. Check the live branch before editing. Leave merging to the owner. **23 December 2026:** training is gated on the owner's written approval ([POLICY.md](POLICY.md)); re-scoring needs no approval, since it trains nothing.
+Work on a branch from `main` ([PR #17](https://github.com/StepenkoAnatoli/Aidal/pull/17) and [PR #19](https://github.com/StepenkoAnatoli/Aidal/pull/19) were merged on 23 December 2026). Check the live branch before editing. Leave merging to the owner. **23 December 2026:** training is gated on the owner's written approval ([POLICY.md](POLICY.md)); re-scoring needs no approval, since it trains nothing.
 
 ## Start here (current)
 

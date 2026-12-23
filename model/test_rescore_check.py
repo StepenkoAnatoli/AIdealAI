@@ -193,10 +193,12 @@ def build(out, runs=rc.RUNS, params=rc.PARAMETERS, sp=None, tk=TK, ck=CK, ck_dir
                     "checkpoint": ckpt, "lang": "en"}
             over = sum(r["truncated"] for r in rows)
             if name == "v2":
-                report = dict(meta, decoding={"method": bench_decode.METHOD, "prompt": b.PROMPT, "strict_new_tokens": 80},
+                report = dict(meta, decoding={"method": bench_decode.METHOD, "code_sha256": bench_decode.decoder_sha256(),
+                                             "prompt": b.PROMPT, "strict_new_tokens": 80},
                               strict=b.score_replies(items, replies), strict_prompts_over_context=over)
             else:
-                report = dict(meta, decoding={"method": bench_decode.METHOD, "prompt": b.PROMPT, "new_tokens": 80},
+                report = dict(meta, decoding={"method": bench_decode.METHOD, "code_sha256": bench_decode.decoder_sha256(),
+                                             "prompt": b.PROMPT, "new_tokens": 80},
                               numeric=b.score_replies(items, replies), prompts_over_context=over)
             _dump(d / f"p1.0/{name}/report-en.json", report)
     import bench_v2_labels
@@ -207,6 +209,18 @@ def build(out, runs=rc.RUNS, params=rc.PARAMETERS, sp=None, tk=TK, ck=CK, ck_dir
                                 out / f"grading-{lang}")
     bench_v2_labels.sample(last / "v2/strict-en.replies.jsonl", "en", 60, out / "label-sample-en.csv")
     bench_v3_labels.sample(last / "v3/numeric-en.replies.jsonl", 60, out / "label-sample-v3-en.csv")
+
+
+class RescoreDocTests(unittest.TestCase):
+    def test_rescore_md_gives_the_pass_line_the_checker_prints(self, text=None):
+        # Fable's review of #29 (M1): the second column added two reply files per run, and RESCORE.md still
+        # gave the old count, so a correct run would have looked like a failure
+        text = text if text is not None else (rc.HERE / "RESCORE.md").read_text(encoding="utf-8")
+        n, per, total = len(rc.RUNS), 2 + 5 * len(rc.LINES), 2 + sum(rc.LINES.values())
+        flat = " ".join(text.split())
+        self.assertIn(f"rescore output complete: {n} runs; {n * per} of {n * total} replies regenerated", flat)
+        self.assertIn(f"({5 * len(rc.LINES)} per run", flat)
+        self.assertIn(f"other {total - per} of each run's {total} replies", flat)
 
 
 class RescoreCheckTests(unittest.TestCase):
@@ -345,6 +359,16 @@ class RescoreCheckTests(unittest.TestCase):
                 problems = rc.check(self.out)
                 self.assertTrue(any(f"v8-b/{rel}" in p for p in problems), problems)
                 self.assertEqual(exit_code(), 1)
+
+    def test_the_second_column_records_the_decoder_that_wrote_it(self):
+        # Fable's review of #29 (L8): the p1.0 reports hashed the frozen modules but not bench_decode.py itself
+        import hashlib
+        want = hashlib.sha256((rc.HERE / "bench_decode.py").read_bytes()).hexdigest()
+        for name in ("v2", "v3"):
+            report = json.loads((self.out / f"v8-b/p1.0/{name}/report-en.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["decoding"]["code_sha256"], want, name)
+        self.edit_json("v8-b/p1.0/v3/report-en.json", ["decoding", "code_sha256"], "0" * 64)
+        self.assertTrue(any("v8-b/p1.0/v3/report-en.json" in p and "decoding" in p for p in rc.check(self.out)))
 
     def test_second_column_replies_are_scored_again(self):
         self.edit_replies("v7-c-sft/p1.0/v3/numeric-en.replies.jsonl", set_={"passed": True})

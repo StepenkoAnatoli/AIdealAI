@@ -1,6 +1,6 @@
 # Aidal v7-C on a single GPU
 
-**Do not train (23 December 2026).** No training is approved until the re-scoring results are in; see [HANDOFF.md](../HANDOFF.md) and [POLICY.md](../POLICY.md). This page is kept as the record of how the run was made.
+**Do not train from this page (23 December 2026).** v9 is approved, but re-scoring comes first and this page's run used data POLICY.md now bars: v7.py, v8.py and v8b.py refuse to train, and train.py trains only on a corpus whose sources model/datasets.lock.json approves. See [HANDOFF.md](../HANDOFF.md) and [POLICY.md](../POLICY.md). This page is kept as the record of how the run was made.
 
 All three paths run the same v7.py, with up to 24,000 steps from scratch and
 1,500 dialogue steps. No v6 weights are needed. FineWeb is removed in phase

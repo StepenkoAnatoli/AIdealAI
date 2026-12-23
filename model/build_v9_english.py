@@ -1,0 +1,318 @@
+#!/usr/bin/env python3
+"""Build v9-C's English corpus from the three sources model/datasets.lock.json lists for it.
+
+The owner's decision (23 December 2026): English first, Hebrew later (POLICY.md). Sources:
+  oasst2-v9     OASST2's ready messages, Apache-2.0: an English prompt and its top-ranked English reply,
+                both written by people (synthetic=false), neither deleted nor failed in review, and
+                no reply that speaks as another AI.
+  abcd-v9       ABCD's 10,042 human-to-human customer-service dialogues (MIT, repository licence):
+                customer and agent turns, the system's action lines left out.
+  gutenberg-v9  Project Gutenberg books in English, public domain in the USA by the book's own record,
+                and every listed person (author, editor, translator) dead by 1955, so also free in
+                Israel, where copyright lasts 70 years after the author's death. The Project Gutenberg
+                header, licence and every line naming it are removed. Books come from the PGLAF mirror,
+                2 seconds apart (gutenberg.org/policy/robot_access.html asks robots not to use the site).
+
+  python3 model/build_v9_english.py pin --raw model/build/v9-english/raw --abcd /path/to/abcd/clone
+      downloads each source at a fixed revision and records the revision and file hashes in
+      datasets.lock.json; the statuses stay "pending" until the owner approves them
+  python3 model/build_v9_english.py build --raw model/build/v9-english/raw --out model/build/v9-english
+      checks every file against the lock and writes corpus.records.jsonl and counts.json
+  python3 model/build_v9_english.py tokens --out model/build/v9-english
+      trains a 6,000-piece tokenizer on the corpus as train.py would, and counts its tokens per source
+
+It reads no benchmark text. Standard library only, except `tokens` (sentencepiece).
+"""
+import argparse
+import csv
+import gzip
+import hashlib
+import json
+import os
+import random
+import re
+import shutil
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import policy_gate
+
+OASST2_REPO = "OpenAssistant/oasst2"
+OASST2_FILE = "2023-11-05_oasst2_ready.messages.jsonl.gz"
+ABCD_FILE = "abcd_v1.1.json.gz"
+CATALOG = "https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv"
+MIRROR = "https://gutenberg.pglaf.org/cache/epub/{n}/pg{n}.{ext}"
+LAST_DEATH = 1955  # dead by 1955: 70 years after the death have passed by the end of 2025
+CHUNK = 6000
+SOURCES = ("oasst2-v9", "abcd-v9", "gutenberg-v9")
+OTHER_AI = re.compile(r"\b(as an ai|i am an ai|i'm an ai|language model|chatgpt|gpt-?\d|openai|anthropic|claude)\b", re.I)
+
+
+def clean(text):
+    return " ".join(str(text).split())
+
+
+def oasst2_pairs(path):
+    """(reply id, prompt, reply) for each English prompt and its top-ranked human English reply."""
+    msgs = {}
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                m = json.loads(line)
+                msgs[m["message_id"]] = m
+
+    def human(m):
+        return (m.get("lang") == "en" and m.get("synthetic") is False and not m.get("deleted")
+                and m.get("review_result") is not False)
+
+    for m in msgs.values():
+        parent = msgs.get(m.get("parent_id") or "")
+        if m.get("role") != "assistant" or not parent or parent.get("role") != "prompter":
+            continue
+        if not (human(m) and human(parent)) or (m.get("rank") or 0) != 0:
+            continue
+        q, a = clean(parent["text"]), clean(m["text"])
+        if 10 <= len(q) <= 600 and 20 <= len(a) <= 2400 and not OTHER_AI.search(q + " " + a):
+            yield m["message_id"], q, a
+
+
+def abcd_dialogues(path):
+    """(conversation id, text) with the customer's and agent's turns; the action lines are the system's."""
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        data = json.load(f)
+    for split in ("train", "dev", "test"):
+        for c in data[split]:
+            turns = [f"{who.capitalize()}: {clean(text)}" for who, text in c["original"] if who in ("customer", "agent")]
+            if turns:
+                yield str(c["convo_id"]), "\n".join(turns)
+
+
+def _death(person):
+    """The death year of one catalog person ("Austen, Jane, 1775-1817 [Editor]"), BCE as negative, or None."""
+    person = re.sub(r"\[[^\]]*\]", "", person).strip()
+    m = re.search(r",\s*[^,]*-\s*(\d{1,4})\??\s*(BCE)?\s*$", person)
+    if not m:
+        return None
+    return -int(m.group(1)) if m.group(2) else int(m.group(1))
+
+
+def eligible(row):
+    """An English text whose every listed person died by LAST_DEATH (unknown years are refused)."""
+    if row.get("Type") != "Text" or row.get("Language") != "en":
+        return False
+    people = [p for p in (row.get("Authors") or "").split(";") if p.strip()]
+    deaths = [_death(p) for p in people]
+    return bool(people) and all(d is not None and d <= LAST_DEATH for d in deaths)
+
+
+def public_domain_in_the_us(rdf):
+    m = re.search(r"<dcterms:rights>([^<]*)</dcterms:rights>", rdf)
+    return bool(m) and m.group(1).strip() == "Public domain in the USA."
+
+
+START = re.compile(r"^\*\*\* ?START OF (?:THE|THIS) PROJECT GUTENBERG E-?BOOK.*$", re.I | re.M)
+END = re.compile(r"^\*\*\* ?END OF (?:THE|THIS) PROJECT GUTENBERG E-?BOOK.*$", re.I | re.M)
+
+
+def gutenberg_body(text):
+    """The book between Project Gutenberg's start and end markers, without any line that names it."""
+    start, end = START.search(text), END.search(text)
+    if not start or not end or end.start() < start.end():
+        raise ValueError("no Project Gutenberg start and end markers")
+    body = text[start.end():end.start()]
+    lines = [l for l in body.splitlines() if "gutenberg" not in l.lower()]
+    return "\n".join(lines).strip()
+
+
+def book_records(n, body):
+    """Records of at most CHUNK characters, whole paragraphs where they fit, all in the book's group."""
+    pieces = []
+    for para in re.split(r"\n\s*\n", body):
+        para = clean(para)
+        while len(para) > CHUNK:
+            cut = para.rfind(" ", 0, CHUNK)
+            cut = cut if cut > 0 else CHUNK
+            pieces.append(para[:cut])
+            para = para[cut:].strip()
+        if para:
+            pieces.append(para)
+    chunks, current = [], ""
+    for p in pieces:
+        if current and len(current) + 2 + len(p) > CHUNK:
+            chunks.append(current)
+            current = p
+        else:
+            current = f"{current}\n\n{p}" if current else p
+    if current:
+        chunks.append(current)
+    return [dict(id=f"gutenberg:{n}:{k}", source="gutenberg-v9", group=f"gutenberg:{n}", repeat=1,
+                 source_refs=[f"Project Gutenberg ebook {n}"], text=t) for k, t in enumerate(chunks)]
+
+
+def _get(url, dest=None):
+    with urllib.request.urlopen(url, timeout=120) as r:
+        data = r.read()
+    if dest:
+        Path(dest).parent.mkdir(parents=True, exist_ok=True)
+        Path(dest).write_bytes(data)
+    return data
+
+
+def _write_lock(lock):
+    tmp = policy_gate.LOCK_PATH.with_suffix(".tmp")
+    tmp.write_text(json.dumps(lock, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp, policy_gate.LOCK_PATH)
+
+
+def pin(raw, abcd_clone, books, seed):
+    raw = Path(raw)
+    lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))
+    d = lock["datasets"]
+    rev = json.loads(_get(f"https://huggingface.co/api/datasets/{OASST2_REPO}"))["sha"]
+    _get(f"https://huggingface.co/datasets/{OASST2_REPO}/resolve/{rev}/{OASST2_FILE}", raw / OASST2_FILE)
+    d["oasst2-v9"].update(revision=rev, files={OASST2_FILE: policy_gate.sha256_file(raw / OASST2_FILE)})
+    import subprocess
+    commit = subprocess.check_output(["git", "-C", str(abcd_clone), "rev-parse", "HEAD"], text=True).strip()
+    shutil.copyfile(Path(abcd_clone) / "data" / ABCD_FILE, raw / ABCD_FILE)
+    d["abcd-v9"].update(revision=commit, files={ABCD_FILE: policy_gate.sha256_file(raw / ABCD_FILE)})
+    catalog = _get(CATALOG, raw / "pg_catalog.csv")
+    rows = [r for r in csv.DictReader(catalog.decode("utf-8").splitlines()) if eligible(r)]
+    order = sorted(r["Text#"] for r in rows)
+    random.Random(seed).shuffle(order)
+    files, skipped = {}, {}
+    books_dir = raw / "gutenberg"
+    for n in order:
+        if len(files) >= books:
+            break
+        rdf, txt = books_dir / f"{n}.rdf", books_dir / f"{n}.txt"
+        try:  # a stopped pin is resumed: files already downloaded are reused, not fetched again
+            if not rdf.exists():
+                time.sleep(2)
+                _get(MIRROR.format(n=n, ext="rdf"), rdf)
+            if not public_domain_in_the_us(rdf.read_text(encoding="utf-8", errors="replace")):
+                skipped[n] = "not public domain in the USA by its record"
+                continue
+            if not txt.exists():
+                time.sleep(2)
+                _get(MIRROR.format(n=n, ext="txt"), txt)
+        except urllib.error.HTTPError as e:
+            skipped[n] = f"not on the mirror (HTTP {e.code})"
+            continue
+        try:
+            gutenberg_body(txt.read_text(encoding="utf-8", errors="replace"))
+        except ValueError as e:
+            skipped[n] = str(e)
+            continue
+        files[f"{n}.txt"] = policy_gate.sha256_file(txt)
+    d["gutenberg-v9"].update(revision=f"catalog sha256 {hashlib.sha256(catalog).hexdigest()}", files=files,
+                             selection={"eligible": len(rows), "seed": seed, "books": books, "skipped": skipped,
+                                        "rule": "English text; every listed person dead by 1955; public domain in "
+                                                "the USA by the book's record; shuffled with the seed, first N kept"})
+    _write_lock(lock)
+    return {k: len(d[k]["files"]) for k in SOURCES}
+
+
+def _verified(raw, lock):
+    problems = []
+    for source in SOURCES:
+        entry = lock.get(source, {})
+        if not entry.get("files"):
+            problems.append(f"{source}: not pinned (run `pin`)")
+            continue
+        for name, sha in entry["files"].items():
+            path = raw / ("gutenberg/" + name if source == "gutenberg-v9" else name)
+            if not path.exists() or policy_gate.sha256_file(path) != sha:
+                problems.append(f"{source}: {name} is not the file the lock records")
+    if problems:
+        raise SystemExit("Stop: the downloads are not the locked files:\n- " + "\n- ".join(problems))
+
+
+def build(raw, out):
+    raw, out = Path(raw), Path(out)
+    lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))["datasets"]
+    _verified(raw, lock)
+    records = []
+    for mid, q, a in oasst2_pairs(raw / OASST2_FILE):
+        records.append(dict(id=f"oasst2:{mid}", source="oasst2-v9", group=f"oasst2:{hashlib.sha256(q.lower().encode()).hexdigest()}",
+                            repeat=1, source_refs=[f"{OASST2_REPO}@{lock['oasst2-v9']['revision']}/{OASST2_FILE}"],
+                            text=f"User: {q}\nAidal: {a}\n<|end|>"))
+    for cid, text in abcd_dialogues(raw / ABCD_FILE):
+        records.append(dict(id=f"abcd:{cid}", source="abcd-v9", group=f"abcd:{cid}", repeat=1,
+                            source_refs=[f"asappresearch/abcd@{lock['abcd-v9']['revision']}/data/{ABCD_FILE}"],
+                            text=text + "\n<|end|>"))
+    for name in sorted(lock["gutenberg-v9"]["files"], key=lambda s: int(s.split(".")[0])):
+        records.extend(book_records(name.split(".")[0], gutenberg_body((raw / "gutenberg" / name).read_text(encoding="utf-8", errors="replace"))))
+    seen, kept, dropped = set(), [], 0
+    for r in records:
+        key = hashlib.sha256(clean(r["text"]).lower().encode()).hexdigest()
+        if key in seen:
+            dropped += 1
+            continue
+        seen.add(key)
+        kept.append(r)
+    out.mkdir(parents=True, exist_ok=True)
+    corpus = out / "corpus.records.jsonl"
+    tmp = corpus.with_suffix(".tmp")
+    with tmp.open("w", encoding="utf-8") as f:
+        for r in kept:
+            f.write(json.dumps(r) + "\n")  # ASCII: corpus_split reads with splitlines(), which also splits on U+2028
+    os.replace(tmp, corpus)
+    counts = {"records": {s: sum(r["source"] == s for r in kept) for s in SOURCES},
+              "words": {s: sum(len(r["text"].split()) for r in kept if r["source"] == s) for s in SOURCES},
+              "characters": {s: sum(len(r["text"]) for r in kept if r["source"] == s) for s in SOURCES},
+              "duplicates_dropped": dropped, "corpus_sha256": policy_gate.sha256_file(corpus),
+              "lock_sha256": policy_gate.sha256_file(policy_gate.LOCK_PATH)}
+    (out / "counts.json").write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8")
+    return counts
+
+
+def tokens(out, vocab=6000):
+    """Tokens per source under a tokenizer trained on this corpus with train.py's settings."""
+    import sentencepiece as spm
+    out = Path(out)
+    rows = [json.loads(l) for l in (out / "corpus.records.jsonl").read_text(encoding="utf-8").split("\n") if l]
+    text = out / "tokenizer-input.txt"
+    text.write_text("\n".join(clean(r["text"]) for r in rows) + "\n", encoding="utf-8")
+    spm.SentencePieceTrainer.train(input=str(text), model_prefix=str(out / "count-tokenizer"), vocab_size=vocab,
+                                   model_type="bpe", character_coverage=0.9995, byte_fallback=True,
+                                   user_defined_symbols=["<|end|>"], input_sentence_size=2_000_000,
+                                   shuffle_input_sentence=True, max_sentence_length=1 << 16,
+                                   minloglevel=2)
+    sp = spm.SentencePieceProcessor(model_file=str(out / "count-tokenizer.model"))
+    result = {s: 0 for s in SOURCES}
+    for r in rows:
+        result[r["source"]] += len(sp.encode(r["text"]))
+    counts = json.loads((out / "counts.json").read_text(encoding="utf-8"))
+    counts["tokens"] = dict(result, total=sum(result.values()), vocab_size=vocab,
+                            note="a tokenizer trained on this corpus for counting only, not v9-C's")
+    (out / "counts.json").write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8")
+    text.unlink()
+    return counts["tokens"]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("pin")
+    p.add_argument("--raw", required=True)
+    p.add_argument("--abcd", required=True, help="a clone of github.com/asappresearch/abcd")
+    p.add_argument("--books", type=int, default=300)
+    p.add_argument("--seed", type=int, default=9)
+    q = sub.add_parser("build")
+    q.add_argument("--raw", required=True)
+    q.add_argument("--out", required=True)
+    t = sub.add_parser("tokens")
+    t.add_argument("--out", required=True)
+    args = ap.parse_args()
+    if args.command == "pin":
+        print(json.dumps(pin(args.raw, args.abcd, args.books, args.seed)))
+    elif args.command == "build":
+        print(json.dumps(build(args.raw, args.out), indent=2))
+    else:
+        print(json.dumps(tokens(args.out), indent=2))
+
+
+if __name__ == "__main__":
+    main()

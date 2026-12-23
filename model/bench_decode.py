@@ -18,6 +18,14 @@ import json
 from pathlib import Path
 
 PENALTY = 1.0
+
+
+def decoder_sha256():
+    """This file's hash: the second column's reports record which decoder wrote them (Fable's review of #29)."""
+    import hashlib
+    return hashlib.sha256(Path(__file__).resolve().read_bytes()).hexdigest()
+
+
 METHOD = "greedy, repetition penalty 1.0 (second column; the frozen column is 1.2)"
 LANG = "en"
 
@@ -80,10 +88,10 @@ def run_checkpoint(path, out_dir):
                 "checkpoint": checkpoint, "lang": LANG}
         over = sum(r["truncated"] for r in rows)
         if name == "v2":
-            report = dict(meta, decoding={"method": METHOD, "prompt": b.PROMPT, "strict_new_tokens": tokens},
+            report = dict(meta, decoding={"method": METHOD, "code_sha256": decoder_sha256(), "prompt": b.PROMPT, "strict_new_tokens": tokens},
                           strict=b.score_replies(items, replies), strict_prompts_over_context=over)
         else:
-            report = dict(meta, decoding={"method": METHOD, "prompt": b.PROMPT, "new_tokens": tokens},
+            report = dict(meta, decoding={"method": METHOD, "code_sha256": decoder_sha256(), "prompt": b.PROMPT, "new_tokens": tokens},
                           numeric=b.score_replies(items, replies), prompts_over_context=over)
         (d / f"report-{LANG}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         reports[name] = report

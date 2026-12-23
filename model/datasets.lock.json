@@ -1,0 +1,48 @@
+{
+  "about": "Which sources a training corpus may contain (POLICY.md). train.py refuses a record whose source is not 'approved' here (policy_gate.require_approved_data). Only the owner changes a status to 'approved', after the source's exact revision and file hashes are recorded below. A changed lock invalidates every run file made before the change.",
+  "datasets": {
+    "oasst2-v9": {
+      "status": "pending",
+      "why": "v9-C English. Pending its pinned revision and file hashes.",
+      "upstream": "https://huggingface.co/datasets/OpenAssistant/oasst2",
+      "revision": null,
+      "files": {},
+      "licence": "Apache-2.0 (dataset card)",
+      "authorship": "People on open-assistant.io. Rows with synthetic=true, deleted rows and failed reviews are dropped; synthetic=false is the dataset's statement, not proof that no AI helped.",
+      "languages": ["en"],
+      "uses": ["model", "tokenizer"]
+    },
+    "abcd-v9": {
+      "status": "pending",
+      "why": "v9-C English customer-service dialogue. Pending its pinned commit and file hashes, and a check that the repository's MIT licence covers the data file.",
+      "upstream": "https://github.com/asappresearch/abcd",
+      "revision": null,
+      "files": {},
+      "licence": "MIT (repository LICENSE)",
+      "authorship": "Human-to-human dialogues by crowdworkers (Expert Live Chat); the repository mentions no model involvement.",
+      "languages": ["en"],
+      "uses": ["model", "tokenizer"]
+    },
+    "gutenberg-v9": {
+      "status": "pending",
+      "why": "v9-C English prose. Pending the list of books, each public domain in the US and in Israel (author died at least 70 years ago), with each file's hash.",
+      "upstream": "https://www.gutenberg.org/",
+      "revision": null,
+      "files": {},
+      "licence": "Public domain; the Project Gutenberg header, licence and every mention of the name are removed (gutenberg.org/policy/permission.html)",
+      "authorship": "Published books by people.",
+      "languages": ["en"],
+      "uses": ["model", "tokenizer"]
+    },
+    "oasst2": {"status": "barred", "why": "v7's OASST2 filter, which does not drop rows marked synthetic. Use oasst2-v9."},
+    "smol-magpie-ultra": {"status": "barred", "why": "Written by a language model (POLICY.md)."},
+    "fineweb-edu": {"status": "barred", "why": "Web-crawl text; v9 uses none (POLICY.md)."},
+    "project:handwritten-dialogue": {"status": "barred", "why": "The 31 core dialogues have no recorded author (model/AUTHORSHIP.md)."},
+    "knowledge/library": {"status": "barred", "why": "Lessons written with AI help and citing restricted sources; not cleared for training (POLICY.md)."},
+    "project:business-simulator": {"status": "barred", "why": "v8 templates with no recorded author (model/AUTHORSHIP.md)."},
+    "project:verified-arithmetic": {"status": "barred", "why": "Part of the v8 recipe, built beside the barred templates; re-approve only as a new, separately recorded source."},
+    "project:tool-calls": {"status": "barred", "why": "v8-B templates with no recorded author (model/AUTHORSHIP.md)."},
+    "optional:instruction.txt": {"status": "barred", "why": "Mixed upstream sources that cannot be told apart per row."},
+    "legacy-text (unverified provenance)": {"status": "barred", "why": "Legacy corpus.txt has no recorded sources."}
+  }
+}

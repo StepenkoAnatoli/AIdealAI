@@ -1,0 +1,240 @@
+"""The v9-C English corpus builder (build_v9_english.py), offline on small samples. Standard library only."""
+import gzip
+import importlib
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import policy_gate
+
+b = importlib.import_module("build_v9_english")
+
+Q = "How do I keep my bread from going stale so quickly at home?"
+A = "Keep it in a cloth bag at room temperature, and freeze the slices you will not eat within two days."
+
+
+def oasst(path, rows):
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        f.write("\n".join(json.dumps(r) for r in rows) + "\n")
+    return path
+
+
+def message(mid, parent, role, text, **extra):
+    return dict(message_id=mid, parent_id=parent, role=role, lang="en", text=text, synthetic=False,
+                deleted=False, review_result=True, rank=0 if role == "assistant" else None, **extra)
+
+
+BOOK = """The Project Gutenberg eBook of A Test Book
+
+This ebook is for the use of anyone anywhere in the United States and most other parts of the world.
+
+*** START OF THE PROJECT GUTENBERG EBOOK A TEST BOOK ***
+
+CHAPTER I.
+
+It was a bright cold day in April, and the market opened early for the farmers.
+
+Produced by volunteers at Project Gutenberg.
+
+The farmers sold their apples by the basket and counted the coins twice.
+
+*** END OF THE PROJECT GUTENBERG EBOOK A TEST BOOK ***
+
+Section 1. General Terms of Use and Redistributing Project Gutenberg-tm electronic works
+"""
+
+
+class Oasst2Tests(unittest.TestCase):
+    def pairs(self, rows):
+        with tempfile.TemporaryDirectory() as tmp:
+            return list(b.oasst2_pairs(oasst(Path(tmp) / "o.jsonl.gz", rows)))
+
+    def test_a_human_pair_is_kept(self):
+        self.assertEqual(self.pairs([message("p", None, "prompter", Q), message("a", "p", "assistant", A)]),
+                         [("a", Q, A)])
+
+    def test_synthetic_deleted_failed_lower_ranked_and_other_languages_are_dropped(self):
+        # Fable's review of #29 (L4): the old filter never looked at `synthetic`
+        bad = [dict(synthetic=True), dict(deleted=True), dict(review_result=False), dict(rank=1), dict(lang="de")]
+        for extra in bad:
+            with self.subTest(**extra):
+                rows = [message("p", None, "prompter", Q), {**message("a", "p", "assistant", A), **extra}]
+                self.assertEqual(self.pairs(rows), [])
+        rows = [{**message("p", None, "prompter", Q), "synthetic": True}, message("a", "p", "assistant", A)]
+        self.assertEqual(self.pairs(rows), [], "a synthetic prompt is dropped too")
+
+    def test_replies_that_speak_as_another_ai_are_dropped(self):
+        for a in ("As an AI language model, I cannot keep bread fresh for you, sorry about that.",
+                  "ChatGPT would tell you to keep the bread in a cloth bag at room temperature."):
+            rows = [message("p", None, "prompter", Q), message("a", "p", "assistant", a)]
+            self.assertEqual(self.pairs(rows), [], a)
+
+
+class AbcdTests(unittest.TestCase):
+    def test_turns_are_kept_and_actions_dropped(self):
+        data = {"train": [{"convo_id": 7, "original": [
+            ["customer", "Hi, I want to return a shirt I bought last week."],
+            ["agent", "Sure, may I have your full name, please?"],
+            ["action", "Searching the FAQ pages ..."],
+            ["customer", "Joe Smith."]]}], "dev": [], "test": []}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "abcd.json.gz"
+            with gzip.open(path, "wt", encoding="utf-8") as f:
+                json.dump(data, f)
+            self.assertEqual(list(b.abcd_dialogues(path)), [("7", "Customer: Hi, I want to return a shirt I bought "
+                                                              "last week.\nAgent: Sure, may I have your full name, "
+                                                              "please?\nCustomer: Joe Smith.")])
+
+
+class GutenbergTests(unittest.TestCase):
+    def test_the_header_licence_and_every_mention_of_the_name_are_removed(self):
+        text = b.gutenberg_body(BOOK)
+        self.assertIn("bright cold day in April", text)
+        self.assertIn("counted the coins twice", text)
+        self.assertNotIn("Gutenberg", text)
+        self.assertNotIn("General Terms", text)
+        self.assertNotIn("anyone anywhere", text)
+
+    def test_a_file_without_the_markers_is_refused(self):
+        with self.assertRaises(ValueError):
+            b.gutenberg_body("Just some text with no start or end markers.")
+
+    def test_eligibility_needs_every_person_dead_by_1955_and_english_text(self):
+        ok = {"Text#": "1", "Type": "Text", "Language": "en", "Authors": "Austen, Jane, 1775-1817"}
+        self.assertTrue(b.eligible(ok))
+        for change in ({"Authors": "Orwell, George, 1903-1950; Someone, A., 1920-1990 [Translator]"},
+                       {"Authors": "Unknown"}, {"Authors": "Doe, Jane, 1900-"}, {"Authors": ""},
+                       {"Language": "fr"}, {"Language": "en; fr"}, {"Type": "Sound"}):
+            with self.subTest(**change):
+                self.assertFalse(b.eligible({**ok, **change}))
+        self.assertTrue(b.eligible({**ok, "Authors": "Twain, Mark, 1835-1910; Doe, J., 1880-1955 [Editor]"}))
+
+    def test_a_copyrighted_book_is_refused(self):
+        self.assertTrue(b.public_domain_in_the_us('<dcterms:rights>Public domain in the USA.</dcterms:rights>'))
+        self.assertFalse(b.public_domain_in_the_us('<dcterms:rights>Copyrighted. Read the copyright notice inside '
+                                                   'this book for details.</dcterms:rights>'))
+        self.assertFalse(b.public_domain_in_the_us('<rdf:RDF></rdf:RDF>'))
+
+    def test_books_are_cut_into_records_of_one_group(self):
+        body = "\n\n".join(f"Paragraph {i} " + "word " * 300 for i in range(20))
+        records = b.book_records("1342", body)
+        self.assertGreater(len(records), 1)
+        self.assertEqual({r["group"] for r in records}, {"gutenberg:1342"})
+        self.assertTrue(all(len(r["text"]) <= b.CHUNK for r in records))
+        self.assertEqual(" ".join(" ".join(r["text"].split()) for r in records), " ".join(body.split()))
+
+
+class BuildTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, self.tmp, True)
+        self.raw = self.tmp / "raw"
+        (self.raw / "gutenberg").mkdir(parents=True)
+        oasst(self.raw / b.OASST2_FILE, [message("p", None, "prompter", Q), message("a", "p", "assistant", A),
+                                         message("p2", None, "prompter", Q), message("a2", "p2", "assistant", A)])
+        with gzip.open(self.raw / "abcd_v1.1.json.gz", "wt", encoding="utf-8") as f:
+            json.dump({"train": [{"convo_id": 1, "original": [["customer", "Hello, my order never arrived."],
+                                                               ["agent", "I am sorry, let me check that."]]}],
+                       "dev": [], "test": []}, f)
+        (self.raw / "gutenberg/1342.txt").write_text(BOOK, encoding="utf-8")
+        sha = policy_gate.sha256_file
+        self.lock = {"datasets": {
+            "oasst2-v9": {"status": "pending", "revision": "r1", "files": {b.OASST2_FILE: sha(self.raw / b.OASST2_FILE)}},
+            "abcd-v9": {"status": "pending", "revision": "c1", "files": {"abcd_v1.1.json.gz": sha(self.raw / "abcd_v1.1.json.gz")}},
+            "gutenberg-v9": {"status": "pending", "revision": "catalog", "files": {"1342.txt": sha(self.raw / "gutenberg/1342.txt")}}}}
+        self.lock_path = self.tmp / "datasets.lock.json"
+        self.lock_path.write_text(json.dumps(self.lock), encoding="utf-8")
+
+    def build(self):
+        with patch.object(policy_gate, "LOCK_PATH", self.lock_path):
+            return b.build(self.raw, self.tmp / "out")
+
+    def test_the_corpus_has_only_the_three_sources_and_no_duplicates(self):
+        counts = self.build()
+        rows = [json.loads(l) for l in (self.tmp / "out/corpus.records.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual({r["source"] for r in rows}, {"oasst2-v9", "abcd-v9", "gutenberg-v9"})
+        self.assertEqual(sum(r["source"] == "oasst2-v9" for r in rows), 1, "the same pair twice is kept once")
+        self.assertEqual(counts["records"], {"oasst2-v9": 1, "abcd-v9": 1, "gutenberg-v9": 1})
+        self.assertEqual(counts["duplicates_dropped"], 1)
+        self.assertTrue(all(set(r) >= {"id", "source", "group", "text", "repeat", "source_refs"} for r in rows))
+        self.assertTrue((self.tmp / "out/corpus.records.jsonl").read_bytes().isascii())
+        self.assertEqual(json.loads((self.tmp / "out/counts.json").read_text())["corpus_sha256"],
+                         policy_gate.sha256_file(self.tmp / "out/corpus.records.jsonl"))
+
+    def test_a_download_that_is_not_the_locked_file_is_refused(self):
+        (self.raw / "gutenberg/1342.txt").write_text(BOOK.replace("April", "March"), encoding="utf-8")
+        with self.assertRaises(SystemExit) as e:
+            self.build()
+        self.assertIn("1342.txt", str(e.exception))
+
+    def test_an_unpinned_source_is_refused(self):
+        self.lock["datasets"]["abcd-v9"]["files"] = {}
+        self.lock_path.write_text(json.dumps(self.lock), encoding="utf-8")
+        with self.assertRaises(SystemExit) as e:
+            self.build()
+        self.assertIn("abcd-v9", str(e.exception))
+
+    def test_the_builder_reads_no_benchmark_text(self):
+        text = (Path(b.__file__)).read_text(encoding="utf-8")
+        self.assertNotIn("eval/", text)
+
+
+class PinTests(unittest.TestCase):
+    def test_a_book_missing_on_the_mirror_is_skipped_and_downloads_are_reused(self):
+        # the first real pin stopped at book 51: one book's file was not on the mirror (HTTP 404)
+        import subprocess
+        import urllib.error
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        clone = tmp / "abcd"
+        (clone / "data").mkdir(parents=True)
+        (clone / "data" / b.ABCD_FILE).write_bytes(b"abcd")
+        subprocess.run(["git", "init", "-q", str(clone)], check=True)
+        subprocess.run(["git", "-C", str(clone), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false",
+                        "commit", "-q", "--allow-empty", "-m", "t"], check=True, env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull})
+        lock = tmp / "datasets.lock.json"
+        lock.write_text(json.dumps({"datasets": {s: {"status": "pending", "files": {}} for s in b.SOURCES}}))
+        catalog = "Text#,Type,Issued,Title,Language,Authors,Subjects,LoCC,Bookshelves\n" + "".join(
+            f"{n},Text,2000-01-01,T{n},en,\"Austen, Jane, 1775-1817\",,,\n" for n in (1, 2, 3))
+        pd = "<dcterms:rights>Public domain in the USA.</dcterms:rights>"
+        served = []
+
+        def get(url, dest=None):
+            served.append(url)
+            if "/api/datasets/" in url:
+                data = json.dumps({"sha": "rev1"}).encode()
+            elif url.endswith(b.OASST2_FILE):
+                data = b"oasst"
+            elif url == b.CATALOG:
+                data = catalog.encode()
+            elif url.endswith(".rdf"):
+                data = pd.encode()
+            elif url.endswith("pg1.txt"):
+                raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+            else:
+                data = BOOK.encode()
+            if dest:
+                Path(dest).parent.mkdir(parents=True, exist_ok=True)
+                Path(dest).write_bytes(data)
+            return data
+
+        raw = tmp / "raw"
+        (raw / "gutenberg").mkdir(parents=True)
+        (raw / "gutenberg/3.txt").write_text(BOOK, encoding="utf-8")  # downloaded by an earlier, stopped pin
+        (raw / "gutenberg/3.rdf").write_text(pd, encoding="utf-8")
+        with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", get), \
+                patch.object(b.time, "sleep", lambda s: None), patch.object(b.random, "Random") as rnd:
+            rnd.return_value.shuffle = lambda order: order.sort(key=int)
+            got = b.pin(raw, clone, books=2, seed=9)
+        entry = json.loads(lock.read_text())["datasets"]["gutenberg-v9"]
+        self.assertEqual(sorted(entry["files"]), ["2.txt", "3.txt"])
+        self.assertIn("1", entry["selection"]["skipped"])
+        self.assertFalse(any("pg3." in u for u in served), "an earlier download is reused, not fetched again")
+        self.assertEqual(got["gutenberg-v9"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

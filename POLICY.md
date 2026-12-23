@@ -16,7 +16,21 @@ re-score v7-C, v8-A and v8-B first, then the control run v9-C, then only the arm
 re-scoring points to, one change at a time. It changes none of the data rules below:
 no external model's output, no web-crawl text (open items), and no quarantined text
 ([`model/AUTHORSHIP.md`](model/AUTHORSHIP.md)). Each run sets `AIDAL_TRAINING_APPROVED`
-to a line that quotes this approval, and its record keeps that line.
+to a line that quotes this approval and `AIDAL_APPROVED_RUN` to the run file the owner
+approved (below), and its record keeps both.
+
+**English first (23 December 2026).** The owner wrote: "Focus for now on English and later
+on on Hebrew." v9-C is an English-only run; the Hebrew tokenizer and Hebrew data are a later
+phase. Its candidate data is listed in [`model/datasets.lock.json`](model/datasets.lock.json),
+each source `pending` until its exact revision and file hashes are recorded and the owner
+approves it: OASST2 without the rows marked synthetic (Apache-2.0), ABCD's customer-service
+dialogues (MIT, repository licence), and Project Gutenberg books that are public domain in
+the US and in Israel, with the Gutenberg header, licence and name removed. Not used: Dolly-15k
+(share-alike), MultiWOZ and Taskmaster (their data licences are not stated clearly). v9-C is a
+new baseline with a new English tokenizer, not a repeat of v7-C's recipe. GPT proposed a floor
+of 20 million unique English tokens after cleaning; below it, the run is recorded as a
+small-data trial (a proposal, not yet the owner's decision). No v9 run starts until its corpus
+is built and its run file approved.
 
 This policy takes precedence over older plans. Documents that say otherwise
 ([`research/OWN-MODEL.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/OWN-MODEL.md), [`research/DECISIONS.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/DECISIONS.md) sections 2, 3 and 8,
@@ -28,7 +42,13 @@ history and are marked superseded.
 **How it is enforced:** every way to train refuses to start without the owner's
 written approval in `AIDAL_TRAINING_APPROVED` (`model/policy_gate.py`):
 `model/train.py`, the Modal launchers (locally and again inside the job), the
-two notebooks and `model/vast_v7.sh`. A full corpus build needs the same
+two notebooks and `model/vast_v7.sh`. The data is checked where `train.py` reads it:
+the corpus must be the one the run file in `AIDAL_APPROVED_RUN` names, by hash, every
+record's source must be `approved` in `model/datasets.lock.json`, and a reused tokenizer
+or parent checkpoint must be the one the run file names (`python3 model/policy_gate.py
+run-file` writes it). `model/v7.py`, `v8.py`, `v8b.py` and their Modal launchers refuse
+to train: their data is barred. A hash shows which bytes were approved, not that approving
+them was right; that is the owner's decision, recorded in the lock. A full corpus build needs the same
 approval, and the knowledge library comes in only with `--include-library`
 (`model/build-corpus.cjs`). The review sheets check template wording and never
 make model-written templates trainable (`model/template_review.py`). The
@@ -140,8 +160,8 @@ some a lawyer.
     the dataset, not the pages in it, and Common Crawl's terms leave the pages'
     copyright to the user, and a crawl can also hold model-written pages.
     **Decided 23 December 2026** (GPT's recommendation, accepted by the owner):
-    v9 uses no FineWeb or other web-crawl text. The v9 Hebrew tokenizer and Hebrew
-    pretraining therefore need another source, which is open.
+    v9 uses no FineWeb or other web-crawl text. Hebrew comes after English (owner,
+    23 December 2026), and its source is open.
   - The AI vendors' terms on using their services or outputs to build
     competing models. They may reach beyond training data, to the knowledge
     library, the benchmark text and the code written with Claude or GPT. Which
@@ -154,9 +174,13 @@ some a lawyer.
 - The knowledge library's "open" class mixes share-alike licences (27 of its 56
   sources are CC BY-SA or GFDL) with permissive ones; the split, source by source, is
   in [`knowledge/LICENSING.md`](knowledge/LICENSING.md). Lessons also list
-  noncommercial and link-only sources as references. Split the class, separate
-  further reading from sources used, and run a similarity check before selling
-  the library.
+  noncommercial and link-only sources as references. **Done 23 December 2026:** each
+  lesson's restricted sources are listed under `further_reading`, apart from the open or
+  mixed ones under `sources`, and `knowledge/tool.cjs check` enforces it. The split went
+  by each source's class, not by rereading the lessons, so a similarity check before
+  selling the library is still needed. The repository is public, so the library and the
+  benchmark items in it can already be read and copied by anyone; making it private would
+  limit that from now on but would not change any licence.
 - A THIRD-PARTY-NOTICES file for the knowledge library's sources and the datasets
   in `model/DATA_MANIFEST.md`.
 - 11 commits on the branches `agent-profile-v0` and `archive/pr-15-agent-profile-v0`

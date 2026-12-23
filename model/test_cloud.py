@@ -37,13 +37,24 @@ class CloudTests(TestCase):
 
     @skipUnless(find_spec("modal"), "optional Modal SDK")
     def test_no_remote_launch_without_checks(self):
+        # Fable's review of #29 (H1): check_usage moved into modal_guard, so this test failed once modal was
+        # installed (RESCORE.md step 4), and its second half stopped at the approval before what it tested
+        import os
+        import modal_guard
         import modal_v7 as runner
-        for billed, used in [(1, 1), (0, 23), (0, -1)]:
-            with self.assertRaises(SystemExit):
-                runner.check_usage(SimpleNamespace(billed_cost=billed, metered_cost=used))
-        with patch.object(runner.modal.Workspace, "from_context") as ctx, \
-                patch("builtins.input", return_value="no"), patch.object(runner.app, "run") as run:
+        import policy_gate
+        with patch.dict(os.environ, {"AIDAL_MODAL_DASHBOARD_CHECKED": policy_gate.today()}):
+            for billed, used in [(1, 1), (0, 23), (0, -1)]:
+                with self.assertRaises(SystemExit):
+                    modal_guard.check_usage(SimpleNamespace(billed_cost=billed, metered_cost=used))
+            modal_guard.check_usage(SimpleNamespace(billed_cost=0, metered_cost=1))
+        # with every check that used to stop it passed, the v7 launcher still refuses: its data is barred
+        env = {"AIDAL_TRAINING_APPROVED": "owner: test", "AIDAL_MODAL_DASHBOARD_CHECKED": policy_gate.today()}
+        with patch.dict(os.environ, env), patch.object(runner.modal.Workspace, "from_context") as ctx, \
+                patch("builtins.input", return_value="FREE"), patch.object(runner.app, "run") as run:
             ctx.return_value.billing.summary.return_value = SimpleNamespace(billed_cost=0, metered_cost=1)
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(SystemExit) as e:
                 runner.launch()
+            self.assertIn("no longer trains", str(e.exception))
             run.assert_not_called()
+            ctx.assert_not_called()

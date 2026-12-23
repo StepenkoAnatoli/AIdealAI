@@ -12,6 +12,7 @@ import sys
 
 import torch
 from corpus_split import file_sha256, normal
+import policy_gate
 from generate import generate, load
 
 filters = importlib.import_module("build-instruction-data")
@@ -253,6 +254,7 @@ def evaluate(folder, destination):
 
 
 def run(root):
+    policy_gate.refuse_historical("v7.py")
     out, sft = root / "v7-c", root / "v7-c-sft"
     out.mkdir(parents=True, exist_ok=True)
     corpus, dialogue = prepare(out)

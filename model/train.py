@@ -5,7 +5,6 @@ A small subword transformer language model trained only on material this repo
 has rights to use (see build-corpus.cjs). This is a seed: it proves the full
 own-model pipeline (corpus -> tokenizer -> training -> weights -> generation ->
 eval) that scales to adapters/distillation/bigger runs in research/OWN-MODEL.md (PR #19's research, kept as a reference).
-It is not a replacement for the phone engine yet, and MODEL-AB.md says so plainly.
 
   node model/build-corpus.cjs
   python3 model/train.py [--steps 1500] [--out model/build]
@@ -125,7 +124,7 @@ def cuda_rng_to_restore(ckpt, device):
 
 
 def main():
-    policy_gate.require_training_approval()  # POLICY.md: no run without the owner's written approval
+    approval = policy_gate.require_training_approval()  # POLICY.md: no run without the owner's written approval
     ap = argparse.ArgumentParser()
     ap.add_argument("--steps", type=int, default=1500, help="additional steps this invocation")
     ap.add_argument("--schedule-steps", type=int, help="total LR schedule length, defaults to first run's --steps. "
@@ -173,6 +172,8 @@ def main():
         build = os.path.join(os.path.dirname(__file__), "build")
         structured = os.path.join(build, "corpus.records.jsonl")
         args.corpus = structured if os.path.exists(structured) else os.path.join(build, "corpus.txt")
+    # POLICY.md: only the corpus, tokenizer and parent the owner's run file names, from approved sources
+    policy_gate.require_approved_data(approval, args.corpus, args.tokenizer_from, args.finetune_from)
     train_text, val_text, split_manifest = prepare(args.corpus, args.out, args.parent_split)
     train_file = os.path.join(args.out, "train-split.txt")
     sp_prefix = os.path.join(args.out, "tokenizer")

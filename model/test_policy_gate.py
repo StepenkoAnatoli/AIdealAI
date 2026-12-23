@@ -23,6 +23,44 @@ def _calls(node, name):
             and (getattr(n.func, "attr", None) == name or getattr(n.func, "id", None) == name)]
 
 
+def write_records(path, source="test:toy", n=100,
+                  text="Example {i} explains how to count apples and oranges in a basket of fruit."):
+    """A structured corpus of n toy records from one source, as the builders write them."""
+    path = Path(path)
+    path.write_text("".join(json.dumps(dict(id=f"{source}:{i}", source=source, group=f"{source}:{i}",
+                                            text=text.format(i=i), repeat=1, source_refs=["test"])) + "\n"
+                            for i in range(n)), encoding="utf-8")
+    return path
+
+
+class approved_toy_run:
+    """For the training tests: a lock that approves only the source `test:toy`, and a run file that binds
+    the approval, that lock, the corpus and any tokenizer or parent to their hashes, as the owner's would."""
+
+    def __init__(self, tmp, corpus, approval="test only: toy model", tokenizer_from=None, finetune_from=None,
+                 statuses=None):
+        self.tmp, self.corpus, self.approval = Path(tmp), corpus, approval
+        self.tokenizer_from, self.finetune_from = tokenizer_from, finetune_from
+        self.statuses = statuses or {"test:toy": "approved"}
+
+    def __enter__(self):
+        lock = self.tmp / "datasets.lock.json"
+        lock.write_text(json.dumps({"datasets": {k: {"status": v} for k, v in self.statuses.items()}}), encoding="utf-8")
+        self.lock_patch = patch.object(policy_gate, "LOCK_PATH", lock)
+        self.lock_patch.start()
+        run = policy_gate.run_file("test", self.approval, self.corpus, self.tokenizer_from, self.finetune_from)
+        self.run_path = self.tmp / "approved-run.json"
+        self.run_path.write_text(json.dumps(run), encoding="utf-8")
+        self.env = patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": self.approval,
+                                           "AIDAL_APPROVED_RUN": str(self.run_path)})
+        self.env.start()
+        return self
+
+    def __exit__(self, *exc):
+        self.env.stop()
+        self.lock_patch.stop()
+
+
 class GateTests(unittest.TestCase):
     def test_training_needs_a_written_approval(self):
         for env in ({}, {"AIDAL_TRAINING_APPROVED": ""}, {"AIDAL_TRAINING_APPROVED": "   "}):
@@ -81,6 +119,116 @@ class GateTests(unittest.TestCase):
             # the pinned commit is the record of the old run; it must not run without the current guards
             self.assertIn("policy_gate.py", "".join("".join(c["source"]) for c in cells), name)
         self.assertRegex((HERE / "vast_v7.sh").read_text(encoding="utf-8"), r'AIDAL_TRAINING_APPROVED:\?')
+
+
+class DataGateTests(unittest.TestCase):
+    """Fable's review of #29 (M2): once AIDAL_TRAINING_APPROVED was set, build-corpus.cjs wrote the quarantined
+    dialogues and v7.py, v8.py and v8b.py trained on data the policy bars, because the gate accepted any
+    non-empty text. train.py now trains only on a corpus the owner's run file names, from approved sources."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, self.tmp, True)
+        self.corpus = write_records(self.tmp / "corpus.records.jsonl")
+
+    def refused(self, *args, **kwargs):
+        with self.assertRaises(SystemExit) as e:
+            policy_gate.require_approved_data(*args, **kwargs)
+        return str(e.exception)
+
+    def test_an_approved_run_passes(self):
+        with approved_toy_run(self.tmp, self.corpus) as run:
+            got = policy_gate.require_approved_data(run.approval, self.corpus)
+        self.assertEqual(got["corpus_sha256"], policy_gate.sha256_file(self.corpus))
+
+    def test_no_run_file_is_refused(self):
+        with approved_toy_run(self.tmp, self.corpus) as run, patch.dict(os.environ, {"AIDAL_APPROVED_RUN": ""}):
+            self.assertIn("AIDAL_APPROVED_RUN", self.refused(run.approval, self.corpus))
+
+    def test_an_approval_of_yes_is_not_this_run_s(self):
+        with approved_toy_run(self.tmp, self.corpus):
+            self.assertIn("approval", self.refused("yes", self.corpus))
+
+    def test_one_changed_byte_in_the_corpus_is_refused(self):
+        with approved_toy_run(self.tmp, self.corpus) as run:
+            data = self.corpus.read_bytes()
+            self.corpus.write_bytes(data.replace(b"Example 7 ", b"Example 8 ", 1))
+            self.assertIn("corpus", self.refused(run.approval, self.corpus))
+
+    def test_another_corpus_is_refused(self):
+        other = write_records(self.tmp / "other.jsonl", n=99)
+        with approved_toy_run(self.tmp, self.corpus) as run:
+            self.assertIn("corpus", self.refused(run.approval, other))
+
+    def test_a_changed_lock_is_refused(self):
+        with approved_toy_run(self.tmp, self.corpus) as run:
+            policy_gate.LOCK_PATH.write_text(json.dumps({"datasets": {"test:toy": {"status": "approved"},
+                                                                      "fineweb-edu": {"status": "approved"}}}))
+            self.assertIn("datasets.lock.json", self.refused(run.approval, self.corpus))
+
+    def test_unapproved_and_unknown_sources_are_refused(self):
+        for source, statuses in (("project:handwritten-dialogue", {"project:handwritten-dialogue": "barred"}),
+                                 ("oasst2-v9", {"oasst2-v9": "pending"}),
+                                 ("knowledge/library", {})):
+            corpus = write_records(self.tmp / f"{source.replace('/', '_')}.jsonl", source=source)
+            with self.subTest(source=source), approved_toy_run(self.tmp, corpus, statuses=statuses) as run:
+                self.assertIn(source, self.refused(run.approval, corpus))
+
+    def test_legacy_text_has_no_provenance(self):
+        text = self.tmp / "corpus.txt"
+        text.write_text("Example one.\n\nExample two.\n", encoding="utf-8")
+        with approved_toy_run(self.tmp, text) as run:
+            self.assertIn("JSONL", self.refused(run.approval, text))
+
+    def test_a_tokenizer_or_parent_the_run_does_not_name_is_refused(self):
+        tok = self.tmp / "tok"
+        tok.mkdir()
+        (tok / "tokenizer.model").write_bytes(b"a tokenizer")
+        parent = self.tmp / "parent.pt"
+        parent.write_bytes(b"a checkpoint")
+        with approved_toy_run(self.tmp, self.corpus) as run:  # approved: a new tokenizer, from scratch
+            self.assertIn("tokenizer", self.refused(run.approval, self.corpus, tokenizer_from=tok))
+            self.assertIn("parent", self.refused(run.approval, self.corpus, finetune_from=parent))
+        with approved_toy_run(self.tmp, self.corpus, tokenizer_from=tok, finetune_from=parent) as run:
+            policy_gate.require_approved_data(run.approval, self.corpus, tokenizer_from=tok, finetune_from=parent)
+            self.assertIn("tokenizer", self.refused(run.approval, self.corpus, finetune_from=parent))
+            (tok / "tokenizer.model").write_bytes(b"another tokenizer")
+            self.assertIn("tokenizer", self.refused(run.approval, self.corpus, tokenizer_from=tok,
+                                                    finetune_from=parent))
+
+    def test_train_py_checks_the_data_before_reading_it(self):
+        tree = ast.parse((HERE / "train.py").read_text(encoding="utf-8"))
+        main = next(f for f in tree.body if isinstance(f, ast.FunctionDef) and f.name == "main")
+        gate = _calls(main, "require_approved_data")
+        reads = _calls(main, "prepare") + _calls(main, "load")
+        self.assertEqual(len(gate), 1)
+        self.assertTrue(reads and gate[0].lineno < min(c.lineno for c in reads))
+
+    def test_the_repository_lock_approves_nothing_yet_and_bars_the_quarantined_sources(self):
+        lock = json.loads((HERE / "datasets.lock.json").read_text(encoding="utf-8"))["datasets"]
+        self.assertFalse([k for k, v in lock.items() if v["status"] == "approved"])
+        for source in ("project:handwritten-dialogue", "knowledge/library", "fineweb-edu", "smol-magpie-ultra",
+                       "oasst2", "project:business-simulator", "project:verified-arithmetic", "project:tool-calls"):
+            self.assertEqual(lock[source]["status"], "barred", source)
+        for source in ("oasst2-v9", "abcd-v9", "gutenberg-v9"):
+            self.assertEqual(lock[source]["status"], "pending", source)
+
+    def test_the_old_launchers_refuse_to_train(self):
+        import importlib
+        for name in ("v7.py", "v8.py", "v8b.py", *LAUNCHERS):
+            tree = ast.parse((HERE / name).read_text(encoding="utf-8"))
+            entry = [f for f in tree.body if isinstance(f, ast.FunctionDef) and f.name in ("run", "launch")]
+            main = [n for n in tree.body if isinstance(n, ast.If) and "__main__" in ast.unparse(n.test)]
+            first = next(n for n in (entry or main)[0].body if not isinstance(n, (ast.Import, ast.ImportFrom)))
+            self.assertTrue(_calls(first, "refuse_historical"), f"{name}: refuse first")
+        with self.assertRaises(SystemExit) as e:
+            policy_gate.refuse_historical("v7.py")
+        self.assertIn("datasets.lock.json", str(e.exception))
+
+    def test_the_notebooks_need_a_pin_with_the_data_gate(self):
+        for name in ("Modal.ipynb", "Aidal.ipynb"):
+            cells = [c for c in json.loads((HERE / name).read_text(encoding="utf-8"))["cells"] if c["cell_type"] == "code"]
+            self.assertIn("model/datasets.lock.json", "".join(cells[0]["source"]), name)
 
 
 class TemplateGateTests(unittest.TestCase):

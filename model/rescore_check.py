@@ -552,7 +552,9 @@ def _report_problems(d, reports, parameters, model, problems):
         plain = {k: v for k, v in decoding.items() if k != "freetext_new_tokens"}
         fixed[f"p1.0/{name}/report-en.json"] = {"benchmark": b.BENCHMARK, "manifest": manifest,
                                                 "code_sha256": b.code_sha256(),
-                                                "decoding": dict(plain, method=bench_decode.METHOD), "lang": "en"}
+                                                "decoding": dict(plain, method=bench_decode.METHOD,
+                                                            code_sha256=bench_decode.decoder_sha256()),
+                                                "lang": "en"}
     for name, values in fixed.items():
         saved = reports.get(name)
         if not isinstance(saved, dict):

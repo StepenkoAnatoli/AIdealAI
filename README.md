@@ -25,7 +25,7 @@ Aidal's own parameters are trained here, by its owner. Other models are used onl
 
 ## Research (reference)
 
-The research is not part of this repository. It stays in its pull requests, kept open as references:
+The research is not part of this repository. It stays in its pull requests: #22 and #23 are kept open as references; #17 and #19 were merged on 23 December 2026, before the research was removed from `main`, so their documents are at commit 1ba79bf (below) and in their pull requests:
 
 | Pull request | Research |
 | --- | --- |

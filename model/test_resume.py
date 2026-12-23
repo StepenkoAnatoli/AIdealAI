@@ -15,28 +15,15 @@ except ModuleNotFoundError as exc:
     raise unittest.SkipTest("resume integration requires torch and sentencepiece") from exc
 
 
-# train.py refuses to run without the owner's approval (POLICY.md); these tests train toy models only
-_approval = None
-
-
-def setUpModule():
-    global _approval
-    import os
-    _approval = patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": "test only: toy model"})
-    _approval.start()
-
-
-def tearDownModule():
-    _approval.stop()
+# train.py trains only an approved run (POLICY.md); these tests approve toy runs on a toy source
+from test_policy_gate import approved_toy_run, write_records
 
 
 class ResumeTest(unittest.TestCase):
     def test_resume(self):
         with tempfile.TemporaryDirectory() as tmp:
-            corpus = Path(tmp) / "text.txt"
-            corpus.write_text("\n\n".join(
-                f"Example {i} explains how to count apples and oranges in a basket of fruit."
-                for i in range(100)), encoding="utf-8")
+            corpus = write_records(Path(tmp) / "text.jsonl")
+            self.enterContext(approved_toy_run(tmp, corpus))
 
             def run(name, steps, *extra):
                 argv = ["train.py", "--out", tmp, "--name", name, "--corpus", str(corpus),
@@ -77,10 +64,8 @@ class ResumeTest(unittest.TestCase):
     def test_the_seed_is_an_option_and_is_recorded(self):
         # Fable's ML review of afcceff: train.py hard-coded seed 7, so run-to-run noise could not be measured
         with tempfile.TemporaryDirectory() as tmp:
-            corpus = Path(tmp) / "text.txt"
-            corpus.write_text("\n\n".join(
-                f"Example {i} explains how to count apples and oranges in a basket of fruit."
-                for i in range(100)), encoding="utf-8")
+            corpus = write_records(Path(tmp) / "text.jsonl")
+            self.enterContext(approved_toy_run(tmp, corpus))
 
             def run(name, steps, *extra):
                 argv = ["train.py", "--out", tmp, "--name", name, "--corpus", str(corpus),
@@ -101,10 +86,8 @@ class ResumeTest(unittest.TestCase):
 
     def test_best_checkpoint_and_early_stopping(self):
         with tempfile.TemporaryDirectory() as tmp:
-            corpus = Path(tmp) / "text.txt"
-            corpus.write_text("\n\n".join(
-                f"Example {i} explains how to count apples and oranges in a basket of fruit."
-                for i in range(100)), encoding="utf-8")
+            corpus = write_records(Path(tmp) / "text.jsonl")
+            self.enterContext(approved_toy_run(tmp, corpus))
             argv = ["train.py", "--out", tmp, "--name", "early", "--corpus", str(corpus),
                     "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320",
                     "--steps", "300", "--schedule-steps", "300",
@@ -152,6 +135,24 @@ class CudaRngTests(unittest.TestCase):
         self.assertIsNone(train.cuda_rng_to_restore({"device": "cpu"}, "cuda"))
         self.assertIsNone(train.cuda_rng_to_restore({}, "cuda"))
         self.assertIsNone(train.cuda_rng_to_restore({"device": "cuda"}, "cpu"))
+
+    def test_train_py_refuses_barred_data_even_with_the_approval_set(self):
+        # Fable's review of #29 (M2): with the approval set, the core dialogues trained; against the
+        # repository's own lock, their run file approved, train.py now stops before reading them
+        import json
+        import os
+        import policy_gate
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = write_records(Path(tmp) / "corpus.records.jsonl", source="project:handwritten-dialogue")
+            approval = 'owner, 23 December 2026: "Approve v9 training."'
+            run_path = Path(tmp) / "approved-run.json"
+            run_path.write_text(json.dumps(policy_gate.run_file("v9-C", approval, corpus)), encoding="utf-8")
+            argv = ["train.py", "--out", tmp, "--corpus", str(corpus), "--steps", "1"]
+            with patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": approval, "AIDAL_APPROVED_RUN": str(run_path)}), \
+                    patch.object(sys, "argv", argv), self.assertRaises(SystemExit) as e:
+                train.main()
+            self.assertIn("project:handwritten-dialogue", str(e.exception))
+            self.assertFalse((Path(tmp) / "split-manifest.json").exists())  # stopped before reading the corpus
 
     def test_train_py_refuses_without_the_owners_approval(self):
         import os
