@@ -61,10 +61,11 @@ async function miniLM({ models, model = MINILM, batch = 32, cache = path.join(__
       const key = crypto.createHash('sha256').update(model).update(weights).update(JSON.stringify(texts)).digest('hex').slice(0, 16);
       const file = path.join(cache, `vectors-${key}.v2.f32`);  // v2: with a header; older files are not read
       const width = (await embed([texts[0] || ' ']))[0].length;  // the model's own width, from one short probe
-      const cached = readVectors(file, texts.length, width);
+      // without a fingerprint the weights are unknown, so nothing is read from or written to the cache
+      const cached = weights ? readVectors(file, texts.length, width) : null;
       if (cached) return cached;
       const vectors = await embed(texts);
-      writeVectors(file, vectors);
+      if (weights) writeVectors(file, vectors);
       return vectors;
     },
     async embedQuery(text) { return (await embed([text]))[0]; },

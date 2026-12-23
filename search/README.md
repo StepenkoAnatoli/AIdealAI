@@ -28,7 +28,7 @@ node search/eval.cjs --neural
 node search/search.cjs "..." --neural          # hybrid + reranker
 ```
 
-The first run downloads about 90 MB (MiniLM) and 280 MB (reranker) from Hugging Face. Library vectors are kept in `search/build/` after the first run. Everything runs on the CPU. `--models DIR` loads copies you already downloaded, with no network.
+The first run downloads about 90 MB (MiniLM) and 280 MB (reranker) from Hugging Face. Library vectors are kept in `search/build/` after the first run, keyed by a hash of the model's files; if those files are not found on disk (in `--models DIR` or Transformers.js's download cache), nothing is cached and the library is embedded again on each run. Everything runs on the CPU. `--models DIR` loads copies you already downloaded, with no network.
 
 ## Results
 
