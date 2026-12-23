@@ -113,6 +113,16 @@ class Muon(torch.optim.Optimizer):
                 if transposed: X = X.T
                 p.add_(X.to(p.dtype), alpha=-group["lr"] * max(1.0, p.size(0) / p.size(1)) ** 0.5)
 
+def cuda_rng_to_restore(ckpt, device):
+    """The CUDA random state to restore on resume, or None when there is none to restore.
+    A CUDA checkpoint resumed on CUDA must carry it, or the run would go on from another random stream."""
+    if device != "cuda" or ckpt.get("device", "cpu") != "cuda":
+        return None
+    if ckpt.get("cuda_rng") is None:
+        raise ValueError("this CUDA checkpoint has no CUDA random state, so resuming on CUDA would not continue the run")
+    return ckpt["cuda_rng"]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--steps", type=int, default=1500, help="additional steps this invocation")
@@ -310,8 +320,9 @@ def main():
                 raise ValueError("checkpoint optimizer and scheduler are out of sync")
         torch.set_rng_state(ckpt["rng"])
         random.setstate(ckpt["py_rng"])
-        if device == "cuda" and ckpt.get("cuda_rng") is not None:
-            torch.cuda.set_rng_state(ckpt["cuda_rng"])
+        cuda_state = cuda_rng_to_restore(ckpt, device)
+        if cuda_state is not None:
+            torch.cuda.set_rng_state(cuda_state)
         if device != ckpt.get("device", "cpu"):
             print("Device changed. Continuation may differ numerically.", flush=True)
 

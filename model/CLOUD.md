@@ -23,8 +23,10 @@ workspace printed by the script. Verify Starter includes $30 compute credit
 this month with at least $8 left and set the **spend limit** to **$0**
 before confirming. This affects the entire workspace. If unavailable, stop.
 The usage budget is a separate pre-credit limit. The SDK checks current
-metered usage and billed cost, but cannot verify the grant or spend limit.
-The confirmation is a manual check, not a billing guarantee.
+metered usage and billed cost, but cannot verify the grant or spend limit,
+so the launchers refuse to start until you record that you checked both
+today: `export AIDAL_MODAL_DASHBOARD_CHECKED=YYYY-MM-DD` (today's UTC date).
+That and the confirmation are manual checks, not a billing guarantee.
 
 One L4 with four CPU cores and 32 GiB RAM runs for up to three hours per
 invocation. The $8 margin is conservative at current rates. Interruptions

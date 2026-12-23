@@ -2,6 +2,7 @@
 import collections
 import json
 import re
+import itertools
 import unittest
 from decimal import Decimal
 from fractions import Fraction
@@ -577,6 +578,23 @@ class CopyOnlyCeilingTests(unittest.TestCase):
             c = audit.ceiling(lang)
             self.assertEqual((c["items"]["base"], c["items"]["variant"], c["pairs"]), ("48/48", "4/48", "4/48"), lang)
             self.assertEqual(c["passable_pairs"], ["v3:inventory:04", "v3:inventory:05", "v3:quote:02", "v3:quote:03"])
+
+    def test_parts_lists_repeat_prices_and_have_any_length(self):
+        # GPT's review of 31921d5: the audit tried at most two different prices, so [10, 10] or three parts never ran
+        import audit_v3_ceiling as audit
+        from decimal import Decimal as D
+        got = set(audit.parts_lists([D(10), D(25)], D(0), D(45)))
+        brute = {c for n in range(1, 5) for c in itertools.combinations_with_replacement([D(10), D(25)], n) if sum(c) <= 45}
+        self.assertEqual(got, brute)
+        self.assertIn((D(10), D(10)), got)
+        self.assertIn((D(10), D(10), D(10), D(10)), got)
+        self.assertEqual(set(audit.parts_lists([D(10), D(25)], D(35), D(35))), {(D(10), D(25))})
+        self.assertRaises(ValueError, lambda: list(audit.parts_lists([D(0), D(10)], D(0), D(30))))
+
+    def test_vat_rates_include_zero_and_only_what_the_tool_accepts(self):
+        import audit_v3_ceiling as audit
+        from decimal import Decimal as D
+        self.assertEqual(audit.vat_rates([D(0), D("0.18"), D(1), D(18), D("1.18")]), [D(0), D("0.18")])
 
     def test_the_audit_finds_the_reference_call(self):
         import audit_v3_ceiling as audit

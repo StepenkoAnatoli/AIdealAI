@@ -7,6 +7,11 @@ all stated in the question. A percentage such as 18% is also allowed as
 frozen v3 scorer (bench_v3_score.safe_score). A pair counts as passable if
 some copy-only reply passes its base item and some passes its variant.
 
+The search is complete for the scorer as it stands: every answer value, every
+calculate call and every call to the other tools over the stated numbers, and
+every quote_total parts list of any length and with repeated prices whose sum
+can make the rounded total equal the gold (see candidates).
+
 This bounds what single-reply v3 can show for a model that, as Workstream B
 intends, copies numbers into tools and does no arithmetic itself: most
 variants need a number that is not in the question (14 - 9 = 5 in
@@ -23,7 +28,7 @@ from decimal import Decimal
 
 import bench_v3_tasks as tasks
 import tools
-from bench_v3_score import safe_score
+from bench_v3_score import safe_score, task
 
 NUMBER = re.compile(r"(?<![\w.])\d{1,3}(?:,\d{3})+(?:\.\d+)?(?!\d)|(?<![\w.])\d+(?:\.\d+)?(?!\d)")
 OPS = ("+", "-", "*", "/")
@@ -60,11 +65,51 @@ def candidates(item):
     for w, h, j in itertools.product(nums, repeat=3):
         yield json.dumps({"tool": "jobs_capacity", "args": {"workers": w, "hours_each": h, "job_hours": j}})
     if item["family"] == "quote":
-        rates = [v for v in nums if 0 < v < 1]
-        parts = [list(c) for n in (1, 2) for c in itertools.combinations(nums, n)]
-        for p, hours, rate, vat in itertools.product(parts, nums, nums, rates):
-            yield json.dumps({"tool": "quote_total",
-                              "args": {"parts": p, "labour_hours": hours, "labour_rate": rate, "vat_rate": vat}})
+        # Every parts list the scorer could accept, of any length and with repeats. Two rules of the
+        # scorer bound it: each price must read as a money quantity of the question (the method check's
+        # types), and the tool's total, rounded to cents, must equal the gold, so the parts' sum lies in a
+        # window. The order of the parts cannot change the score (the tool and the method check both sum),
+        # so each list is tried in one order.
+        gold = Decimal(item["gold"]["value"])
+        half_cent, slack = Decimal("0.005"), Decimal("1e-20")
+        nums_d = stated(item)
+        for hours, rate, vat in itertools.product(nums_d, nums_d, vat_rates(nums_d)):
+            low = (gold - half_cent) / (1 + vat) - hours * rate - slack
+            high = (gold + half_cent) / (1 + vat) - hours * rate + slack
+            for p in parts_lists(money_values(item), max(low, Decimal(0)), high):
+                yield json.dumps({"tool": "quote_total",
+                                  "args": {"parts": [_json_number(x) for x in p], "labour_hours": _json_number(hours),
+                                           "labour_rate": _json_number(rate), "vat_rate": _json_number(vat)}})
+
+
+def vat_rates(nums):
+    """The stated numbers quote_total accepts as a VAT rate: 0 up to, not including, 1."""
+    return sorted({v for v in nums if 0 <= v < 1})
+
+
+def money_values(item):
+    """The stated numbers that can read as a money quantity of the question. The scorer's method check
+    refuses a parts price with no such reading, so no other number can be in a passing parts list."""
+    t = task(item)
+    return [d for d in stated(item) if any(t.kind[r[0]] == "money" for r in t.readings(str(d)))]
+
+
+def parts_lists(money, low, high):
+    """Every multiset of the money values, as a sorted tuple, whose sum is from low to high."""
+    vals = sorted(set(money))
+    if any(v <= 0 for v in vals):
+        raise ValueError("a price of 0 or less would allow parts lists of any length")
+
+    def walk(i, total, chosen):
+        if chosen and low <= total <= high:
+            yield tuple(chosen)
+        for j in range(i, len(vals)):
+            if total + vals[j] > high:
+                break
+            chosen.append(vals[j])
+            yield from walk(j, total + vals[j], chosen)
+            chosen.pop()
+    yield from walk(0, Decimal(0), [])
 
 
 def _value(reply):

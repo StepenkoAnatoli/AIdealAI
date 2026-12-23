@@ -116,3 +116,25 @@ class ResumeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CudaRngTests(unittest.TestCase):
+    """GPT's review of 31921d5: a CUDA checkpoint without its CUDA random state resumed on CUDA anyway,
+    so the run went on from a different random stream with no message."""
+
+    def test_a_cuda_checkpoint_resumed_on_cuda_needs_its_cuda_state(self):
+        try:
+            import train
+        except ImportError:
+            self.skipTest("torch is not installed")
+        state = object()
+        self.assertIs(train.cuda_rng_to_restore({"device": "cuda", "cuda_rng": state}, "cuda"), state)
+        with self.assertRaisesRegex(ValueError, "CUDA random state"):
+            train.cuda_rng_to_restore({"device": "cuda"}, "cuda")
+        with self.assertRaisesRegex(ValueError, "CUDA random state"):
+            train.cuda_rng_to_restore({"device": "cuda", "cuda_rng": None}, "cuda")
+        # nothing to restore: a CPU checkpoint, or a CUDA one resumed on the CPU (train.py warns about the device)
+        self.assertIsNone(train.cuda_rng_to_restore({"device": "cpu"}, "cuda"))
+        self.assertIsNone(train.cuda_rng_to_restore({}, "cuda"))
+        self.assertIsNone(train.cuda_rng_to_restore({"device": "cuda"}, "cpu"))
+
