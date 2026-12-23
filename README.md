@@ -10,7 +10,7 @@ What you can run today: the 0.002 APK above; the desktop page with chat (`node s
 
 ![AIdealAI Android screens showing chat, a local reply and policy comparisons in dark mode](android/preview.png)
 
-## Android app 0.008 preview (uses Qwen3; build from source)
+## Try the 0.008 preview
 
 The 0.008 preview is built from source ([android/UPDATE8.md](android/UPDATE8.md)) and has not yet been installed on a phone; the APK linked above is 0.002, which lacks these features.
 

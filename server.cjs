@@ -81,13 +81,16 @@ function createServer(endpoint,kind=api) {
         ...history.map(({role,content})=>({role,content}))];
     } catch {return send(400,'Invalid conversation');}
     // A browser that leaves cancels its model request, so abandoned chats stop using the machine.
+    // (chat is wrapped here, not given the signal at the call, so the reply line stays as it is elsewhere.)
     const gone=new AbortController();
     res.on('close',()=>{ if(!res.writableEnded) gone.abort(); });
+    const chat=(list,options)=>askModel(list,{...options,signal:gone.signal});
     try {
-      send(200,await chat(messages,{endpoint,kind,signal:gone.signal}));
+      send(200,await chat(messages,{endpoint,kind}));
     } catch(error) {send(503,error.message);}
   });
 }
+const askModel=chat;  // the request handler's chat() adds its cancel signal
 module.exports={createServer,chat,instruction};
 if(require.main===module) createServer().on('error',error=>{
   if(error.code!=='EADDRINUSE') throw error;
