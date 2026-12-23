@@ -57,7 +57,8 @@ async function miniLM({ models, model = MINILM, batch = 32, cache = path.join(__
     async embedDocs(texts) {
       const key = crypto.createHash('sha256').update(model).update(JSON.stringify(texts)).digest('hex').slice(0, 16);
       const file = path.join(cache, `vectors-${key}.v2.f32`);  // v2: with a header; older files are not read
-      const cached = readVectors(file, texts.length);
+      const width = (await embed([texts[0] || ' ']))[0].length;  // the model's own width, from one short probe
+      const cached = readVectors(file, texts.length, width);
       if (cached) return cached;
       const vectors = await embed(texts);
       writeVectors(file, vectors);

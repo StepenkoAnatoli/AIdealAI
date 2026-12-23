@@ -162,3 +162,46 @@ test('the vector cache refuses vectors that are not finite numbers', () => {
     assert.strictEqual(readVectors(file, 1), null, bits.toString(16));
   }
 });
+
+test('the vector cache writes through its own temporary file, and refuses a wrong width', () => {
+  // The owner's review of bd3d7e4: every writer used the same .part name, so two writers could interfere;
+  // and a structurally valid cache of the wrong width was accepted
+  const { readVectors, writeVectors } = require('./vectors.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vectors-'));
+  const file = path.join(dir, 'v.f32');
+  fs.mkdirSync(file + '.part');  // another writer's name is taken (here by a folder, so a shared name fails)
+  fs.writeFileSync(path.join(file + '.part', 'other'), 'x');
+  const vectors = [Float32Array.from([1, 2, 3, 4]), Float32Array.from([4, 3, 2, 1])];
+  writeVectors(file, vectors);
+  assert.deepEqual(readVectors(file, 2).map((v) => [...v]), vectors.map((v) => [...v]));
+  assert.ok(fs.existsSync(path.join(file + '.part', 'other')), "the other writer's file is untouched");
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['v.f32', 'v.f32.part'], 'no temporary file is left');
+  assert.equal(readVectors(file, 2, 4).length, 2);
+  assert.strictEqual(readVectors(file, 2, 8), null, 'a 4-wide cache is refused where 8 are expected');
+});
+
+test('miniLM refuses a cached file of another width', async () => {
+  // The owner's review of bd3d7e4: a structurally valid cache of the wrong width was used
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'minilm-'));
+  try {
+    const mod = path.join(dir, 'node_modules/@huggingface/transformers');
+    fs.mkdirSync(mod, { recursive: true });
+    fs.writeFileSync(path.join(mod, 'package.json'), '{"name":"@huggingface/transformers","main":"index.js"}');
+    fs.writeFileSync(path.join(mod, 'index.js'), `let calls = 0; exports.calls = () => calls; exports.env = {};
+exports.pipeline = async () => async (texts) => { calls++; const d = 8, data = new Float32Array(texts.length * d).fill(0.5);
+  return { dims: [texts.length, d], data }; };`);
+    for (const f of ['neural.cjs', 'vectors.cjs', 'search.cjs']) fs.copyFileSync(path.join(__dirname, f), path.join(dir, f));
+    const { miniLM } = require(path.join(dir, 'neural.cjs'));
+    const { writeVectors } = require(path.join(dir, 'vectors.cjs'));
+    const cache = path.join(dir, 'cache');
+    const m = await miniLM({ cache });
+    const texts = ['alpha one', 'beta two'];
+    await m.embedDocs(texts);
+    const file = path.join(cache, fs.readdirSync(cache).find((n) => n.endsWith('.f32')));
+    writeVectors(file, [Float32Array.from([1, 0, 0, 0]), Float32Array.from([0, 1, 0, 0])]);  // valid, but 4 wide
+    const got = await m.embedDocs(texts);
+    assert.deepEqual(got.map((v) => v.length), [8, 8]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

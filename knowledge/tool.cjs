@@ -287,9 +287,11 @@ function download(url, dest, o = {}) {
     const fail = (e) => {
       if (done) return;
       finish();
-      if (out) out.destroy();
-      fs.rmSync(tmp, { force: true });
-      reject(e.message.includes(url) ? e : new Error(`${url}: ${e.message}`));
+      const error = e.message.includes(url) ? e : new Error(`${url}: ${e.message}`);
+      // The stream opens its file asynchronously, so remove the .part only once the stream has closed:
+      // removed earlier, a late open would create it again.
+      const clean = () => { fs.rmSync(tmp, { force: true }); reject(error); };
+      if (out && !out.closed) { out.once('close', clean); out.destroy(); } else clean();
     };
     const mod = url.startsWith('http://') ? require('http') : require('https');
     const req = mod.get(url, { headers: { 'user-agent': 'AIdealAI-knowledge-fetch/1' } }, (res) => {
