@@ -21,7 +21,7 @@ From the repository root set JAVA_HOME and run `WORLDS=1 bash android/test/ballo
 
 Learn.java fits 16 linear weights using normalized forecast columns and a known goal ID. It uses 1,200 training seeds from 20000 and 500 separate evaluation seeds from 40000 across all three scenarios. It matched 500, 488, 500 and 495 of 500 respectively. Always choosing independence matched 0, 146, 0 and 178. A direct comparison is exact and simpler. This experiment has privileged structured inputs and is not a language model or an ethical ranking.
 
-After check.sh run `java -cp android/build/check io.github.stepenkoanatoli.aidealai.Export > worlds.json`. The 500 new forecast records yielded 7,176 training and 800 held-out preference examples in the companion data compiler. No chat model was fine-tuned.
+After check.sh run `java -cp android/build/check io.github.stepenkoanatoli.aidal.Export > worlds.json`. The 500 new forecast records yielded 7,176 training and 800 held-out preference examples in the companion data compiler. No chat model was fine-tuned.
 
 ## Follow-up on position bias
 

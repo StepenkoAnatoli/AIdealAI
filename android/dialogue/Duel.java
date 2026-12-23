@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 import java.io.*;
 import java.util.*;
 /** Identical prompts and seed. Require the requested short answer, no model judge. */

@@ -1,4 +1,4 @@
-# World indicators · AIdealAI experiment 02
+# World indicators · Aidal experiment 02
 
 Can historical data help a small research team decide which changes deserve a closer look? This experiment compares annual patterns across food, health services, water and electricity. It does not diagnose illness, predict famine or determine eligibility for aid.
 
@@ -8,7 +8,7 @@ Open **[Review gaps](REACH.md)** to see which confirmed increases each method ga
 
 [Run the hunger model on CPU or GPU](https://colab.research.google.com/github/StepenkoAnatoli/Aidal/blob/main/world/HungerGPU.ipynb) · [See what changed after retraining and data revisions](STABILITY.md). The new notebook verifies the archived inputs and checks its results against a CPU reference.
 
-[Run the original single-release notebook in Colab](https://colab.research.google.com/github/StepenkoAnatoli/Aidal/blob/main/world/AIdealAI.ipynb). It includes the CSVs and visible Python training code. Run all cells on CPU or choose an available free GPU runtime. No external API keys or dataset downloads are required. Colab limits vary. The notebook always computes a CPU reference. On a CUDA runtime with compatible CuPy, it also fits on GPU and checks the result against CPU. A NumPy backend means CPU. A GPU is optional for this small dataset.
+[Run the original single-release notebook in Colab](https://colab.research.google.com/github/StepenkoAnatoli/Aidal/blob/main/world/Aidal.ipynb). It includes the CSVs and visible Python training code. Run all cells on CPU or choose an available free GPU runtime. No external API keys or dataset downloads are required. Colab limits vary. The notebook always computes a CPU reference. On a CUDA runtime with compatible CuPy, it also fits on GPU and checks the result against CPU. A NumPy backend means CPU. A GPU is optional for this small dataset.
 
 ## What to test on the ground
 

@@ -18,7 +18,7 @@ const answers = model.labels.map(label => {
 function array(rows) {
   return '{'+rows.map(v => Array.isArray(v) ? array(v) : JSON.stringify(v)).join(',')+'}';
 }
-writeFileSync(process.argv[2], `package io.github.stepenkoanatoli.aidealai;
+writeFileSync(process.argv[2], `package io.github.stepenkoanatoli.aidal;
 final class Model {
     static final String[] words = ${array(model.words)};
     static final double[] bias = ${array(model.bias)};

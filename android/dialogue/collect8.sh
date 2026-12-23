@@ -10,7 +10,7 @@ python3 dialogue/public_eval.py "$sources/oasst.gz"
 python3 dialogue/extend8.py "$sources"
 javac -encoding UTF-8 -d build/dialogue src/{Weights,ChatWeights,LocalAI}.java dialogue/{Collect,Sample,Probe}.java
 args=(-Dthreads=1 -Dcorpus=train8 -Djava.library.path="$PWD/build/host" -cp build/dialogue)
-runner=io.github.stepenkoanatoli.aidealai.Collect
+runner=io.github.stepenkoanatoli.aidal.Collect
 count=$(wc -l < build/train8.tsv)
 pids=()
 for i in 0 1 2 3;do

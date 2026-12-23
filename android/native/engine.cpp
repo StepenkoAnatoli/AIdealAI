@@ -84,7 +84,7 @@ void report(JNIEnv *env, const std::exception &error) {
     if (!env->ExceptionCheck()) env->ThrowNew(env->FindClass("java/lang/IllegalStateException"), error.what());
 }
 }
-#define API(name) Java_io_github_stepenkoanatoli_aidealai_LocalAI_##name
+#define API(name) Java_io_github_stepenkoanatoli_aidal_LocalAI_##name
 extern "C" JNIEXPORT jlong JNICALL API(open)(JNIEnv *env, jclass, jbyteArray path, jint threads) {
     try {
         static std::once_flag init;

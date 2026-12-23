@@ -1,6 +1,6 @@
 # General-AI research · December 2026
 
-Goal set by the owner: keep AIdealAI's main idea — a local AI with editable principles,
+Goal set by the owner: keep Aidal's main idea — a local AI with editable principles,
 asking how a society can prevent cruelty and give people born into poverty more freedom —
 and expand it into a much more general AI, as good and smart as GPT or Claude, using only
 open-source-licensed work from GitHub and Hugging Face that we can use, copy or adapt.
@@ -25,7 +25,7 @@ they only decided what got a closer look.
 
 Licence classes in the CSV:
 
-| Class | Count | Meaning for AIdealAI |
+| Class | Count | Meaning for Aidal |
 | --- | ---: | --- |
 | `permissive` | 2,057 | MIT/Apache-2.0/BSD/CC-BY/CC0/ODC-BY/MPL/EPL etc. Copy/adapt allowed with attribution and notices. Still check the actual licence file before copying. |
 | `copyleft` | 168 | GPL/AGPL/CC-BY-SA. Commercial use allowed, but distributing derivatives carries share-alike obligations. Pattern-only unless we deliberately accept the obligations for a separate component. |

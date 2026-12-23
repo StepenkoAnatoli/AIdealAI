@@ -1,4 +1,4 @@
-# Decisions: AIdealAI as a general AI
+# Decisions: Aidal as a general AI
 
 Synthesis of the December 2026 screen (2,959 GitHub/Hugging Face entries, see
 [`README.md`](README.md)) and the three deep dives beside this file. Decisions are

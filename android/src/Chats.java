@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 
 import android.content.SharedPreferences;
 import org.json.JSONArray;

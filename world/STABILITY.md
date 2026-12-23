@@ -1,4 +1,4 @@
-# How stable are AIdealAI’s hunger warnings?
+# How stable are Aidal’s hunger warnings?
 
 [Run in Colab](https://colab.research.google.com/github/StepenkoAnatoli/Aidal/blob/main/world/HungerGPU.ipynb) · [Notebook for Kaggle](HungerGPU.ipynb) · [Full results](stability.json) · [Original experiment](HUNGER.md)
 

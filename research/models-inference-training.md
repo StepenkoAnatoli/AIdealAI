@@ -1,4 +1,4 @@
-# AIdealAI — Models, Inference, Training/Fine-tuning Research
+# Aidal — Models, Inference, Training/Fine-tuning Research
 
 > **Superseded for Aidal's training (23 December 2026).** [POLICY.md](../POLICY.md) keeps model-written, synthetic, distilled and machine-translated text out of Aidal's training, and Aidal takes no adapters or base weights. Its training recommendations (adapters on open bases, SFT on teacher outputs) do not apply to Aidal; the model and engine notes still serve the apps, which use external models (POLICY.md section 6). It is kept as history and authorises no training.
 
@@ -14,7 +14,7 @@
 
 A local 4–8B model **cannot equal frontier GPT/Claude on raw reasoning**, and in Dec 2026 that is still true despite large small-model gains (Qwen3.5-9B vendor GPQA-Diamond 81.7; Qwen3.8-27B vendor SWE-bench Pro 61.7). Frontier systems combine far more parameters/active compute, better data, RL at scale, and tool infrastructure. Claiming parity in the README would be false and easily falsified by users.
 
-Where AIdealAI *can* close much of the practical gap — and be genuinely superior on its own axes:
+Where Aidal *can* close much of the practical gap — and be genuinely superior on its own axes:
 
 1. **Privacy/offline/Hebrew-first:** no frontier API offers offline, on-device, Hebrew-specialist + editable principles. That is a real, defensible superiority, not a benchmark claim.
 2. **Retrieval grounding:** Qwen3-Embedding + BGE-M3 hybrid + Qwen3-Reranker over the offline EN/HE library and opt-in memory attacks hallucination, the small model's worst failure, better than +2B parameters.
@@ -26,14 +26,14 @@ Where AIdealAI *can* close much of the practical gap — and be genuinely superi
 
 Positioning decision: *"as useful as possible locally, private, Hebrew+English, principles you control"* — not "smarter than GPT/Claude."
 
-## 1. DECISIONS for AIdealAI
+## 1. DECISIONS for Aidal
 
 ### 1.1 Default model tiers by RAM (all Apache-2.0 unless noted)
 
 | Tier | Default | Quant / size | Notes |
 |---|---|---|---|
 | Android 4–6 GB RAM | Qwen3.5-0.8B (router/draft/general-lite) **or** DictaLM-3.0-1.7B-Instruct Q3_K_M (0.94 GB) for Hebrew-first | Q4_K_M ~0.53 GB / Q3–Q4 0.94–1.11 GB | 0.8B is not a full assistant; set expectations, rely on retrieval |
-| **Android 6–8 GB (likely default)** | **Qwen3.5-2B Q4_K_M (~1.28 GB)** — A/B vs **Gemma 4 E2B-it** (LiteRT-LM ~2.58 GB, Apache-2.0) | Q4_K_M / LiteRT INT4 | Decide by AIdealAI's own Hebrew + tool-call + thermal test (§8); no published Hebrew scores exist for either |
+| **Android 6–8 GB (likely default)** | **Qwen3.5-2B Q4_K_M (~1.28 GB)** — A/B vs **Gemma 4 E2B-it** (LiteRT-LM ~2.58 GB, Apache-2.0) | Q4_K_M / LiteRT INT4 | Decide by Aidal's own Hebrew + tool-call + thermal test (§8); no published Hebrew scores exist for either |
 | Android Hebrew mode (any tier) | **DictaLM-3.0-1.7B-Instruct/Thinking Q4_K_M (1.11 GB)** as second model | Q4_K_M, plain Qwen3 arch | Strongest Hebrew evidence at this size; weak absolute generation — ground with retrieval |
 | Android 8–12 GB / flagship | Qwen3.5-4B Q4_K_M (~2.8 GB) or Gemma 4 E4B-it (QAT/LiteRT ~3.4–3.65 GB, image+audio) | Q4_K_M / official QAT Q4_0 | Disable thinking by default for latency; vision tower is overhead if text-only |
 | Android 12 GB+ / desktop 16 GB | Qwen3.5-9B Q4_K_M (~5.68 GB) | Q4_K_M, cap ctx 32K | Best sub-10B generalist in Dec-2026 sources; native vision |
@@ -186,7 +186,7 @@ Also screened: LitGPT (Apache-2.0, learning), torchtune (BSD-3, unmaintained —
 1. **Family ≠ license.** Qwen2.5-3B/72B and Qwen2.5-VL-3B/72B are research/custom while siblings are Apache-2.0; Gemma 4 is Apache-2.0 while Gemma 3/3n/EmbeddingGemma are Gemma Terms; Ministral 3 (2512) Apache-2.0 vs 2024 Ministral research; DictaLM-3.0-1.7B/24B Apache-2.0 vs Nemotron-12B NVIDIA license; DeepSeek-R1/V4.1-Flash MIT vs V3 custom; GLM-5.3-Flash MIT vs flagship custom. Ollama/HF tags sometimes mislabel (Qwen2.5-VL-3B shown Apache). Pin repo+revision+LICENSE hash per shipped file, including GGUF re-uploads.
 2. **Root license ≠ tree.** Unsloth (AGPL Studio/MoE kernels), Axolotl (Community integrations), TensorRT-LLM (NVIDIA dirs), Piper (GPL engine, per-voice data), F5-TTS (MIT code/NC weights), sherpa-onnx runtime vs per-model licenses.
 3. **Non-OSI frontier temptation:** Kimi K3.1 Pro, Ergo, Hy4, Mistral Large 4, MiniMax, Llama 4 lead Dec-2026 open-weight rankings under modified/custom licenses with revenue/MaaS clauses. Using them even as teachers may restrict derivative training — do not, under the open-source-only rule. MIT/Apache teachers above are sufficient.
-4. **Hebrew is unproven for every new generalist.** Language-count marketing, English perplexity, and English imatrix calibration all silently degrade Hebrew. Gate every default change on AIdealAI's own EN/HE eval (§8).
+4. **Hebrew is unproven for every new generalist.** Language-count marketing, English perplexity, and English imatrix calibration all silently degrade Hebrew. Gate every default change on Aidal's own EN/HE eval (§8).
 5. **New-arch risk:** Qwen3.5 (`qwen35`), Gemma 4 PLE embeddings (stored ≫ effective params — RAM by stored), Qwen4 (2 weeks old, MTP module already replaced 7 Dec). Keep Qwen3 fallback shippable; benchmark Vulkan/OpenCL per SoC; thermal throttling on sustained decode.
 6. **Quantization quality:** Q4_K_M floor for tool use; below Q4 only imatrix IQ with bilingual calibration; re-evaluate refusal/principles behaviour post-quantization.
 7. **Data/teacher-output licensing:** Apache trainer ≠ licensed dataset/teacher. Document provenance for every SFT/DPO/distillation dataset; synthetic data from NC/custom models contaminates the result.

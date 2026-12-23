@@ -11,7 +11,7 @@ Every source trained on, with licence. Rule: commercial-use licences only.
 
 | Source | Licence | What we take | Filter |
 | --- | --- | --- | --- |
-| AIdealAI knowledge library (`knowledge/`) | per-source, recorded in `knowledge/sources.json` | 2,039 passages | as published |
+| Aidal knowledge library (`knowledge/`) | per-source, recorded in `knowledge/sources.json` | 2,039 passages | as published |
 | FineWeb-Edu sample-10BT slice (`fetch-fineweb.py`) | ODC-BY (attribution) | 4,000 English educational docs, int_score>=3 | 200-1500 tokens/doc |
 | Hand-written dialogues (`build-corpus.cjs`) | ours | principles/name/knowledge Q&A, EN | repeated x40 in training only |
 | OpenAssistant/oasst2 | Apache-2.0 | human instruction replies | English, rank 0, Q 10-300 chars, A 20-800 chars |

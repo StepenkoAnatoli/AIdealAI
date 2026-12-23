@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 
 import android.app.ActivityManager;
 import android.app.AlertDialog;
@@ -170,7 +170,7 @@ public final class MainActivity extends Studio {
         else if(page==HISTORY) tool(h,"back","Back to chat",()->show(CHAT));
         else{logo(h,34);gap(h,10);}
         LinearLayout brand=put(h,stack(false),0,WRAP,0);
-        TextView name=text(brand,page==HISTORY?"Conversations":page==NOTES?"Memory":subpage?"World":"AIdealAI",20,ink,true,0);
+        TextView name=text(brand,page==HISTORY?"Conversations":page==NOTES?"Memory":subpage?"World":"Aidal",20,ink,true,0);
         name.setLetterSpacing(-.035f); name.setTypeface(Typeface.DEFAULT_BOLD);ellipsis(name);
         if(page==CHAT&&ready()){
             TextView choice=text(brand,model().label+(compactPhone()?"":"  ·  Local"),12,accent,true,1);
@@ -389,7 +389,7 @@ public final class MainActivity extends Studio {
     }
     private TextView response(String engine){
         LinearLayout r=row(body,20);logo(r,25);gap(r,8);
-        text(r,"AIdealAI",15,ink,true,0);
+        text(r,"Aidal",15,ink,true,0);
         put(r,type(engine,12,muted,false),WRAP,WRAP,0);
         TextView t=text(body,"",16,ink,false,10);t.setLineSpacing(dp(6),1);t.setTextIsSelectable(true);return t;
     }
@@ -406,7 +406,7 @@ public final class MainActivity extends Studio {
     private void answerTools(Chats.Turn turn,boolean latest){
         LinearLayout r=row(body,0);
         tool(r,"copy","Copy reply",()->{
-            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("AIdealAI",turn.answer));
+            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Aidal",turn.answer));
             if(Build.VERSION.SDK_INT<33)say("Copied");
         });
         tool(r,"book","Find lesson",()->openLibrary(turn.question));
@@ -639,7 +639,7 @@ public final class MainActivity extends Studio {
                 sub(body,"No model needed. Try one goal in English, such as “Reduce poverty”. Check the suggested label.",9);
                 action(body,"star","Read goal offline",false,12,()->plan(true));
             } else if(selected==0&&now.coupled){
-                sub(body,"AIdealAI adapter  ·  Describe your priority in English. Check the interpretation before running a year.",9);
+                sub(body,"Aidal adapter  ·  Describe your priority in English. Check the interpretation before running a year.",9);
                 action(body,"star","Interpret my goal",true,12,()->plan(true));
             } else {
                 if(selected==0){
@@ -941,7 +941,7 @@ public final class MainActivity extends Studio {
         title(body,"Five-year outlook");
         sub(body,"Years "+(society.year()+1)+"–"+(society.year()+5)+"   ·   "+Civilization.SETTINGS[society.setting]+"   ·   Seed "+seed,6);
         if(adapted){
-            caption(body,wordsOnly?"OFFLINE WORD MATCH":"AIDEALAI  /  QWEN3 0.6B",15);
+            caption(body,wordsOnly?"OFFLINE WORD MATCH":"AIDAL  /  QWEN3 0.6B",15);
             text(body,"“"+goal.trim()+"”",16,ink,false,6);
             text(body,"Interpreted as "+GoalAdapter.LABELS[interpreted],16,accent,true,8);
             sub(body,wordsOnly?"Matched by wording only. Review the goal below.":close?"Two goals scored close together. Check the interpretation.":"Check the goal before running the year.",5);
@@ -1144,7 +1144,7 @@ public final class MainActivity extends Studio {
             });
             if(w.file(dir).exists()||w.partial(dir).exists())tool(actions,"delete","Remove "+w.label,()->remove(i));
         }
-        sub(body,"AIdealAI 0.008  ·  Qwen3  ·  Q4_K_M\nModels from Qwen and Unsloth on Hugging Face. Local inference by llama.cpp.",20);
+        sub(body,"Aidal 0.008  ·  Qwen3  ·  Q4_K_M\nModels from Qwen and Unsloth on Hugging Face. Local inference by llama.cpp.",20);
     }
     private void select(int i){
         if(i!=selected)worker.execute(this::unload);

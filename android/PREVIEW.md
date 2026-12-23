@@ -1,6 +1,6 @@
 # Android 0.007 preview
 
-Install the supplied APK as a new app. Its package is `io.github.stepenkoanatoli.aidealai.v7`, version code 10. It uses a new local preview key. Older apps have separate storage, and the preview cannot import their models or chats. Do not remove an earlier installation to try this build.
+Install the supplied APK as a new app. Its package is `io.github.stepenkoanatoli.aidal.v7`, version code 10. It uses a new local preview key. Older apps have separate storage, and the preview cannot import their models or chats. Do not remove an earlier installation to try this build.
 
 The APK contains ARM64, ARMv7 and x86-64 libraries. Android 8 or later is required. Only Qwen3 0.6B is offered for download by the 32-bit process. Chat speed and memory requirements vary by device. Open **Knowledge library** or **World** to try the app without downloading a model.
 
@@ -12,7 +12,7 @@ SDK signature checks succeeded for API 26, 28, 33, 35 and 36. API 26 warned that
 
 On the same Android 13 AOSP x86-64 emulator, 0.006 failed with `INSTALL_FAILED_NO_MATCHING_ABIS` and the signed 0.007 preview installed successfully. The initial launch command exceeded its wait time. The home screen rendered behind a System UI timeout dialog. Several Android services stalled on this software-only emulator. Treat this as an install and initial render check. It does not establish normal phone performance. Android's generic installation error cannot identify the cause on an individual phone.
 
-For a more specific installation result on your own trusted Android test device, run `adb install -r AIdealAI-0.007.apk` with Android platform tools. Record the exact INSTALL_FAILED code. Do not disable device protections. A phone must have room for the app, working storage and any model downloaded later.
+For a more specific installation result on your own trusted Android test device, run `adb install -r Aidal-0.007.apk` with Android platform tools. Record the exact INSTALL_FAILED code. Do not disable device protections. A phone must have room for the app, working storage and any model downloaded later.
 
 Set `APK` to the absolute APK path when running `bash android/test/tools.sh` to include the package checks. A separate host check opened the actual APK lesson asset with a 32 MB Java heap. It found 173 of the 188 exact lesson titles first and all 188 in the top ten. This title check is easier than the question set below. A randomized check of 10,000 integer budget comparisons passed.
 

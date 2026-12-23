@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 import java.util.*;
 import java.nio.file.*;
 import java.nio.charset.StandardCharsets;

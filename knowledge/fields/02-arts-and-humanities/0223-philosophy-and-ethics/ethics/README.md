@@ -3,7 +3,7 @@
 
 0223 Philosophy and ethics. Levels: Primary, Lower secondary, Upper secondary, Bachelor's or equivalent, Master's or equivalent, Doctoral or equivalent.
 
-Central to AIdealAI's ideals: compassion, equal worth, prevention of violence.
+Central to Aidal's ideals: compassion, equal worth, prevention of violence.
 
 ## Lessons
 

@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -12,7 +12,7 @@ public final class Checks {
         // every shipped APK's pinned hash. Each model is fetched at a fixed commit.
         for(Weights w:Weights.ALL)check(w.url.matches("https://huggingface\\.co/[^/]+/[^/]+/resolve/[0-9a-f]{40}/[^/]+\\.gguf"));
         Weights tiny=new Weights("fixture","fixture",3,"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
-        File dir=Files.createTempDirectory("aidealai").toFile();
+        File dir=Files.createTempDirectory("aidal").toFile();
         try {
             Files.write(tiny.partial(dir).toPath(),new byte[]{97,98,99});
             check(tiny.install(dir,()->false,s->{}).equals(tiny.file(dir)));

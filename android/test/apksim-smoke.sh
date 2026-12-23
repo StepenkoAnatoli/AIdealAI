@@ -7,8 +7,8 @@
 #   curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
 #   bash android/test/apksim-smoke.sh [path-to.apk]
 set -euo pipefail
-APK="${1:-android/releases/AIdealAI-1.0.1.apk}"
-PKG="io.github.stepenkoanatoli.aidealai"
+APK="${1:-android/releases/Aidal-1.0.1.apk}"
+PKG="io.github.stepenkoanatoli.aidal"
 PORT="${APKSIM_PORT:-5585}"
 ADB="${ADB:-adb}"
 export ANDROID_CLI_APKSIM=1

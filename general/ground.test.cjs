@@ -13,7 +13,7 @@ const rows = [
     text: 'Rinse rice, add water, cover, and let it rest after cooking.' },
 ];
 
-// Fable's security review of 05cd184: embeddingModel (used by the server when AIDEAL_EMBED is set) and the
+// Fable's security review of 05cd184: embeddingModel (used by the server when AIDAL_EMBED is set) and the
 // bake-off read a header-less vector cache, so a cut-off or corrupt file gave wrong widths, NaN, or a crash.
 const fs = require('node:fs');
 const os = require('node:os');
@@ -193,7 +193,7 @@ exports.pipeline = async () => async (texts) => { const d = 8, data = new Float3
     const run = (retry) => {
       fs.rmSync(path.join(dir, 'node_modules'), { recursive: true, force: true });
       return JSON.parse(execFileSync(process.execPath, ['run.cjs'], { cwd: dir, env: { ...process.env,
-        AIDEAL_EMBED: 'intfloat/multilingual-e5-small', AIDEAL_GROUND_THRESHOLD: '0', AIDEAL_LIBRARY_RETRY_MS: retry },
+        AIDAL_EMBED: 'intfloat/multilingual-e5-small', AIDAL_GROUND_THRESHOLD: '0', AIDAL_LIBRARY_RETRY_MS: retry },
         timeout: 120000 }).toString());
     };
     const out = run('0');

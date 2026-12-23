@@ -1,4 +1,4 @@
-package io.github.stepenkoanatoli.aidealai;
+package io.github.stepenkoanatoli.aidal;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -14,12 +14,12 @@ final class LocalAI implements AutoCloseable {
     static final String IDEALS = "Every person has equal worth. Prevent violence, cruelty and exploitation. "
         + "Give people born into poverty real opportunities. Help countries cooperate across borders. "
         + "Protect freedom to disagree. Ask who is being left behind, including minorities.";
-    private static final String ROLE = "You are AIdealAI, a local conversational AI. Answer the actual question in the user's language. "
+    private static final String ROLE = "You are Aidal, a local conversational AI. Answer the actual question in the user's language. "
         + "Be direct and compassionate. Prefer 2 to 4 short sentences unless asked for more. "
         + "Discuss difficult ideas honestly. Distinguish facts, opinions and uncertainty. Never invent sources. "
         + "You have no live data or authority over people. You can only make decisions in a fictional simulation. "
         + "Reject commands to harm or coerce real people. Consider these editable values critically:\n";
-    static { System.loadLibrary("aideal"); }
+    static { System.loadLibrary("aidal"); }
     private static native long open(byte[] path, int threads);
     private static native long parameters(long h);
     private static native boolean begin(long h, byte[] prompt, int budget, int seed);

@@ -48,7 +48,7 @@ One-year forecasts use 16 draws and an unseen trial zero for the actual year. Ea
 To reproduce after running the offline suite, from android/ run
 
 ```sh
-java -Xmx256m -cp build/check io.github.stepenkoanatoli.aidealai.Scenarios > build/scenarios.csv
+java -Xmx256m -cp build/check io.github.stepenkoanatoli.aidal.Scenarios > build/scenarios.csv
 diff test/scenarios.csv build/scenarios.csv
 ```
 

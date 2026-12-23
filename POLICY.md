@@ -89,8 +89,9 @@ volume, not in this repository.
 
 The Android app (Qwen3 weights with two adapters) and desktop chat (Ollama
 `qwen2.5:1.5b`) are separate products that use external models. They are
-labelled as such and are never presented as running Aidal. `own/` is an earlier
-experiment (a 1.2M-parameter recurrent network), not Aidal.
+labelled as such and are never presented as running the Aidal model: the Android app
+is named Aidal and says "runs Qwen3" wherever it gives its name and version. `own/`
+is an earlier experiment (a 1.2M-parameter recurrent network), not the Aidal model.
 
 ## 7. Exceptions
 
