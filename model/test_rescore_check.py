@@ -427,6 +427,31 @@ class RescoreCheckTests(unittest.TestCase):
         finally:
             shutil.rmtree(outside)
 
+    def test_folders_rescore_sh_does_not_make_are_refused(self):
+        # GPT's inputs on b926c6f: empty extra folders, at the top and inside a run
+        for extra in ("unexpected", "v8-b/unexpected/nested"):
+            shutil.rmtree(self.out)
+            self.out.mkdir()
+            build(self.out)
+            (self.out / extra).mkdir(parents=True)
+            problems = rc.check(self.out)
+            self.assertTrue(any("unexpected folders" in p and extra.split("/")[0] in p for p in problems),
+                            (extra, problems))
+
+    def test_a_results_folder_that_is_a_link_is_refused(self):
+        # GPT's input on b926c6f: mv OUT OUT-real; ln -s OUT-real OUT
+        import os
+        real = Path(str(self.out) + "-real")
+        try:
+            self.out.rename(real)
+            os.symlink(real, self.out)
+            problems = rc.check(self.out)
+            self.assertTrue(problems and all("symbolic link" in p for p in problems), problems)
+        finally:
+            if self.out.is_symlink():
+                self.out.unlink()
+            real.rename(self.out)
+
     def test_a_run_named_twice_is_refused(self):
         # Fable's input: --runs v8-b v8-b v8-b on a one-run folder
         shutil.rmtree(self.out)

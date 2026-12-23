@@ -655,6 +655,11 @@ def _tree_problems(out, runs):
     have = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
     extra = sorted(have - want)
     problems = []
+    folders = {str(Path(name).parent) for name in want} - {"."}  # every folder that holds a results file
+    folders |= {str(parent) for f in list(folders) for parent in Path(f).parents} - {"."}
+    odd = sorted({p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_dir()} - folders)
+    if odd:
+        problems.append("unexpected folders in the results folder (rescore.sh does not make them): " + ", ".join(odd))
     weights = [p for p in extra if p.endswith((".pt", ".part")) or p.endswith("tokenizer.model")]
     if weights:
         problems.append("weights or tokenizers must not be in the results folder: " + ", ".join(weights))
@@ -829,6 +834,8 @@ def check(out, runs=RUNS, parameters=PARAMETERS, checkpoints=None, regenerate=0,
     info = {} if info is None else info
     info.update(regenerated=0, replies=len(runs) * (len(b1.TAUGHT) + sum(LINES.values())),
                 seed=seed if seed is not None else secrets.randbelow(10 ** 6), seed_given=seed is not None)
+    if out.is_symlink():  # os.walk would follow it without saying so
+        return [f"{out} is a symbolic link; give the results folder itself, not a symbolic link to it"]
     if not out.is_dir():
         return [f"no such folder: {out}"]
     links = _links(out)

@@ -151,8 +151,9 @@ and torch version that made the results before concluding anything.
 
 It checks:
 - the folder holds exactly the files `rescore.sh` writes (the tree below):
-  nothing extra, such as a summary or another language's report, and no
-  symbolic links, to files or folders, checked before any file is read;
+  nothing extra, such as a summary, another language's report or an empty
+  folder, and no symbolic links, to files or folders, the results folder itself
+  included, checked before any file is read;
 - every reply file holds each frozen benchmark item exactly once, as JSON lines
   (split on line feeds only, so a reply may contain any character). Each line
   has exactly the fields its benchmark writes, and the fields copied from the
