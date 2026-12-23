@@ -11,7 +11,7 @@ python3 -c "import json; s=json.load(open('knowledge/sources.json'))['sources'];
 | Group | Sources | What it allows |
 | --- | ---: | --- |
 | open: permissive | 29 | Permissive: reuse with attribution where the licence asks for it, including commercially and in closed works. |
-| open: share-alike | 27 | Share-alike (CC BY-SA, GFDL): text adapted from these may be sold, but must stay available under the same licence; it cannot be distributed exclusively under all-rights-reserved terms. |
+| open: share-alike | 27 | Share-alike (CC BY-SA, GFDL): commercial reuse and adaptation are allowed. Adapted text that is shared or distributed must carry the same licence (or one it names as compatible), with attribution and the licence's other conditions, so it cannot be distributed under all-rights-reserved terms. |
 | mixed | 9 | Mixed: the licence differs by item, document or period. Check each item before use. |
 | unverified | 5 | Unverified: the licence is not confirmed. Do not use until it is. |
 | noncommercial | 23 | Noncommercial: never in a product that is sold. Reference only. |

@@ -269,9 +269,11 @@ class RescoreCheckTests(unittest.TestCase):
         self.assertIn("1.0", bench_decode.METHOD)
 
     def test_every_corruption_of_the_second_column_is_refused(self):
-        # GPT's review of #29: delete, duplicate and edit each p1.0 file; each must be a problem, and the
-        # command line must exit 1.
-        import subprocess, sys
+        # GPT's reviews of #29: delete, duplicate and edit each p1.0 file; each corruption must change the file,
+        # be a problem, and make the command line exit 1 on its own.
+        import contextlib
+        import io
+        import sys
         replies = ("p1.0/v2/strict-en.replies.jsonl", "p1.0/v3/numeric-en.replies.jsonl")
         reports = (("p1.0/v2/report-en.json", "strict"), ("p1.0/v3/report-en.json", "numeric"))
 
@@ -285,30 +287,56 @@ class RescoreCheckTests(unittest.TestCase):
                     return [k] + inner
             return None
 
+        def lines(rel):
+            return (self.out / "v8-b" / rel).read_text(encoding="utf-8").split("\n")[:-1]
+
+        def write(rel, rows):
+            (self.out / "v8-b" / rel).write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+        def toggle_one_score(rel):
+            rows = [json.loads(l) for l in lines(rel)]
+            before = rows[0]["passed"]
+            rows[0]["passed"] = not before
+            write(rel, [json.dumps(r) for r in rows])
+            self.assertIsNot(json.loads(lines(rel)[0])["passed"], before)
+
+        def bump_count(rel, section):
+            data = json.loads((self.out / "v8-b" / rel).read_text(encoding="utf-8"))
+            keys = [section] + first_number(data[section])
+            node = data
+            for k in keys[:-1]:
+                node = node[k]
+            before = node[keys[-1]]
+            self.edit_json(f"v8-b/{rel}", keys, before + 1)
+            node = json.loads((self.out / "v8-b" / rel).read_text(encoding="utf-8"))
+            for k in keys:
+                node = node[k]
+            self.assertEqual(node, before + 1)
+
         def corruptions():
             for rel in replies:
-                lines = lambda: (self.out / "v8-b" / rel).read_text(encoding="utf-8").split("\n")[:-1]
                 yield rel, "deleted", lambda rel=rel: (self.out / "v8-b" / rel).unlink()
-                yield rel, "a line twice", lambda rel=rel, lines=lines: (self.out / "v8-b" / rel).write_text(
-                    "\n".join(lines() + lines()[:1]) + "\n", encoding="utf-8")
-                yield rel, "a line missing", lambda rel=rel, lines=lines: (self.out / "v8-b" / rel).write_text(
-                    "\n".join(lines()[1:]) + "\n", encoding="utf-8")
-                yield rel, "a score edited", lambda rel=rel: self.edit_replies(f"v8-b/{rel}", set_={"passed": True})
+                yield rel, "a line twice", lambda rel=rel: write(rel, lines(rel) + lines(rel)[:1])
+                yield rel, "a line missing", lambda rel=rel: write(rel, lines(rel)[1:])
+                yield rel, "one score flipped", lambda rel=rel: toggle_one_score(rel)
             for rel, section in reports:
                 yield rel, "deleted", lambda rel=rel: (self.out / "v8-b" / rel).unlink()
-
-                def bump(rel=rel, section=section):
-                    data = json.loads((self.out / "v8-b" / rel).read_text(encoding="utf-8"))
-                    keys = [section] + first_number(data[section])
-                    node = data
-                    for k in keys[:-1]:
-                        node = node[k]
-                    self.edit_json(f"v8-b/{rel}", keys, node[keys[-1]] + 1)
-                yield rel, "a count edited", bump
+                yield rel, "a count edited", lambda rel=rel, section=section: bump_count(rel, section)
             yield "p1.0/extra.json", "an extra file", lambda: (self.out / "v8-b" / "p1.0/extra.json").write_text("{}")
+
+        def exit_code():
+            argv, sys.argv = sys.argv, ["rescore_check.py", str(self.out)]
+            try:
+                with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as done:
+                    rc.main()
+            finally:
+                sys.argv = argv
+            return done.exception.code
 
         clean = self.out.with_name(self.out.name + "-clean")
         shutil.copytree(self.out, clean)
+        self.addCleanup(shutil.rmtree, clean, True)
+        self.assertEqual(exit_code(), 0)
         for rel, what, corrupt in corruptions():
             with self.subTest(file=rel, corruption=what):
                 shutil.rmtree(self.out)
@@ -316,10 +344,7 @@ class RescoreCheckTests(unittest.TestCase):
                 corrupt()
                 problems = rc.check(self.out)
                 self.assertTrue(any(f"v8-b/{rel}" in p for p in problems), problems)
-        r = subprocess.run([sys.executable, str(rc.HERE / "rescore_check.py"), str(self.out)],
-                           capture_output=True, text=True)
-        self.assertEqual(r.returncode, 1, r.stdout[-300:])
-        shutil.rmtree(clean)
+                self.assertEqual(exit_code(), 1)
 
     def test_second_column_replies_are_scored_again(self):
         self.edit_replies("v7-c-sft/p1.0/v3/numeric-en.replies.jsonl", set_={"passed": True})
@@ -1086,6 +1111,39 @@ class RegenerationTests(unittest.TestCase):
             if r["id"] == target:
                 r["reply"] += " (edited)"
         _write(path, rows)
+        self.assertTrue(any(rel in p and "regenerat" in p and target in p for p in self.check()))
+
+    def test_a_changed_stop_reason_in_the_second_column_is_caught(self):
+        rel = "p1.0/v2/strict-en.replies.jsonl"
+        target = self.sampled(rel)[0]["id"]
+        path = self.out / "v8-b" / rel
+        rows = list(map(json.loads, path.read_text(encoding="utf-8").split("\n")[:-1]))
+        for r in rows:
+            if r["id"] == target:
+                r["stop"] = "end" if r["stop"] == "limit" else "limit"
+        _write(path, rows)
+        self.assertTrue(any(rel in p and "regenerat" in p and target in p for p in self.check()))
+
+    def test_a_made_up_second_column_reply_scored_consistently_is_caught(self):
+        # GPT's review of #29: re-scoring cannot catch a reply whose scores and report were made to match it;
+        # only regenerating it from the checkpoint can.
+        import benchmark_v3 as b3
+        rel = "p1.0/v3/numeric-en.replies.jsonl"
+        target = rc.regeneration_sample("v8-b", rel, rc.expected_ids(rel), self.N, self.SEED)[0]
+        path = self.out / "v8-b" / rel
+        items = {x["id"]: x for x in b3.tasks.load("en")}
+        rows = [json.loads(l) for l in path.read_text(encoding="utf-8").split("\n") if l]
+        for r in rows:
+            if r["id"] == target:
+                r["reply"] += " (made up)"
+                r["passed"], r["category"], r["reason"] = b3.safe_score(items[target], r["reply"])[:3]
+        _write(path, rows)
+        report = self.out / "v8-b" / "p1.0/v3/report-en.json"
+        data = json.loads(report.read_text(encoding="utf-8"))
+        data["numeric"] = b3.score_replies(list(items.values()), {r["id"]: r["reply"] for r in rows})
+        report.write_text(json.dumps(data), encoding="utf-8")
+        without = rc.check(self.out, runs=self.RUN, parameters=0, checkpoints=self.ck, regenerate=0)
+        self.assertFalse(any(rel in p or "p1.0/v3/report" in p for p in without), without)
         self.assertTrue(any(rel in p and "regenerat" in p and target in p for p in self.check()))
 
     def test_the_reported_size_must_be_the_checkpoint_s(self):
