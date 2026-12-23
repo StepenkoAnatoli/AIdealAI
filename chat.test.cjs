@@ -47,17 +47,35 @@ test('Chat sends paired results, remembers follow-ups and resets on world change
 
 test('Without a model set, chat is off and nothing is contacted',async t=>{
   // Owner's decision, 23 December 2026: no external model by default; Aidal's own model is not ready yet.
-  let contacted=0;
-  const mock=http.createServer((req,res)=>{contacted++;res.end('{}');});
-  await new Promise(r=>mock.listen(0,'127.0.0.1',r));t.after(()=>mock.close());
-  const server=createServer('http://127.0.0.1:'+mock.address().port+'/api/chat','ollama',{model:''});
-  await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
-  const url='http://127.0.0.1:'+server.address().port;
-  const reply=await fetch(url+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({world:{seed:1},history:[{role:'user',content:'Hello'}]})});
-  assert.equal(reply.status,503);
-  assert.match(await reply.text(),/Chat is off.*Aidal's own model.*AIDAL_MODEL/s);
-  assert.equal(contacted,0);
+  // GPT's review of 46b960d: test the real default (AIDAL_MODEL unset, no override), and check that the library
+  // search, which can download an embedding model, does not run either.
+  const {spawn}=require('node:child_process');
+  const script=`
+const http=require('node:http');
+let contacted=0, searched=0;
+const mock=http.createServer((req,res)=>{contacted++;res.end('{}');});
+mock.listen(0,'127.0.0.1',()=>{
+  const {createServer}=require('./server.cjs');
+  const server=createServer('http://127.0.0.1:'+mock.address().port+'/api/chat','ollama',
+    {searcher:{search:async()=>{searched++;return [];}}});
+  server.listen(0,'127.0.0.1',async()=>{
+    const reply=await fetch('http://127.0.0.1:'+server.address().port+'/chat',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({world:{seed:1},history:[{role:'user',content:'How does photosynthesis make sugar in plants?'}]})});
+    process.stdout.write(JSON.stringify({status:reply.status,text:await reply.text(),contacted,searched}));
+    process.exit(0);
+  });
+});`;
+  const env={...process.env,AIDAL_LIBRARY:'on',AIDAL_EMBED:'intfloat/multilingual-e5-small'};
+  delete env.AIDAL_MODEL;
+  const child=spawn(process.execPath,['-e',script],{cwd:__dirname,env});
+  let out='';child.stdout.on('data',d=>out+=d);
+  await new Promise(r=>child.on('close',r));
+  const result=JSON.parse(out);
+  assert.equal(result.status,503);
+  assert.match(result.text,/Chat is off.*Aidal's own model.*AIDAL_MODEL/s);
+  assert.equal(result.contacted,0,'the model server was contacted');
+  assert.equal(result.searched,0,'the library was searched');
   assert.doesNotMatch(require('node:fs').readFileSync(require('node:path').join(__dirname,'server.cjs'),'utf8'),/qwen/i);
 });
 

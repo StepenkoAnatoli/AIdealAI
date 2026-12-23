@@ -1,5 +1,6 @@
 // The apps run no external model (owner's decision, 23 December 2026): Aidal's own model is not ready, so the
-// phone app keeps the simulation, library and evidence lab, and chat answers only from its local helpers.
+// phone app keeps the simulation, library and evidence lab, and chat is off. The local helpers (sums, the
+// phrasebook, evidence answers) still work from library search.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -29,10 +30,13 @@ test('the APK is built without the native llama.cpp engine', () => {
   assert.doesNotMatch(read('test/android-check.sh'), /WEIGHTS|java\.library\.path/);
 });
 
-test('the current docs link only to files that exist', () => {
+test('the docs link only to files that exist', () => {
   // GPT's review of 13f22e0: search/README.md still linked to the removed android/src/LocalAI.java
   const root = path.join(android, '..');
-  const docs = ['README.md', 'POLICY.md', 'LICENSING.md', 'android/README.md', 'search/README.md'];
+  // GPT's review of 46b960d: the Android records (RESULTS.md, adapter/README.md) linked to deleted files too
+  const walk = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? (e.name === 'build' ? [] : walk(path.join(d, e.name))) : e.name.endsWith('.md') ? [path.join(d, e.name)] : []);
+  const docs = ['README.md', 'POLICY.md', 'LICENSING.md', 'search/README.md', ...walk('android')];
   for (const doc of docs) {
     const text = fs.readFileSync(path.join(root, doc), 'utf8');
     for (const [, target] of text.matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)) {

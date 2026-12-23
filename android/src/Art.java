@@ -49,7 +49,6 @@ final class Art {
                 case "send":s="M 12 20 L 12 4 M 5 11 L 12 4 L 19 11";break;
                 case "stop":s="M 6 6 L 18 6 L 18 18 L 6 18 Z";break;
                 case "plus":s="M 12 4 L 12 20 M 4 12 L 20 12";break;
-                case "new":s="M 11 4 L 6 4 Q 3 4 3 7 L 3 18 Q 3 21 6 21 L 17 21 Q 20 21 20 18 L 20 13 M 9 15 L 10 11 L 19 2 L 22 5 L 13 14 Z";break;
                 case "copy":s="M 8 8 L 21 8 L 21 21 L 8 21 Z M 4 16 L 3 16 L 3 3 L 16 3 L 16 4";break;
                 case "again":s="M 3 4 L 3 9 L 8 9 M 21 20 L 21 15 L 16 15 M 3 9 C 6 1 16 0 21 8 M 21 15 C 18 23 8 24 3 16";break;
                 case "delete":s="M 3 6 L 21 6 M 6 6 L 7 21 L 17 21 L 18 6 M 9 6 L 9 3 L 15 3 L 15 6 M 10 10 L 10 17 M 14 10 L 14 17";break;

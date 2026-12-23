@@ -16,7 +16,7 @@ The first release sets a baseline for conversation and simulated decisions. We r
 
 ## Did the model follow a changed goal?
 
-[Priorities.java](test/Priorities.java) uses the same initial world for each goal. We scored whether the model chose the lowest forecast harm, the lowest forecast poverty or the highest education budget when explicitly asked to prioritize each one. The correct answers for these narrow tasks come from the ballot itself. Other values may conflict with the stated goal. This test cannot decide what is ethically right.
+[Priorities.java](https://github.com/StepenkoAnatoli/Aidal/blob/4aa224f/android/test/Priorities.java) uses the same initial world for each goal. We scored whether the model chose the lowest forecast harm, the lowest forecast poverty or the highest education budget when explicitly asked to prioritize each one. The correct answers for these narrow tasks come from the ballot itself. Other values may conflict with the stated goal. This test cannot decide what is ethically right.
 
 | Model | Minimize harm | Minimize poverty | Maximize education spending | Matches |
 | --- | --- | --- | --- | ---: |
@@ -30,7 +30,7 @@ The models saw only one starting world and one fixed policy order. Three questio
 
 ## Was the conversation grounded?
 
-- In [Exercise.java](test/Exercise.java) we named an imaginary town Luma. The 1.7B, 4B and 8B models recalled its name. The 0.6B model repeated “OK.” instead.
+- In [Exercise.java](https://github.com/StepenkoAnatoli/Aidal/blob/4aa224f/android/test/Exercise.java) we named an imaginary town Luma. The 1.7B, 4B and 8B models recalled its name. The 0.6B model repeated “OK.” instead.
 - In a separate test we edited the instructions to name an imaginary country Cedar. All four followed that instruction.
 - The first chat implementation let 4B mistake an alternative for the policy it enacted. We repeated the chosen policy explicitly in the context. All four then identified their last decision on that example. Other answers can still be wrong.
 - The app handles the decision separately from the explanation. The model can select only one of four fictional options. The simulator calculates the results and shows alternatives even if the model describes them inaccurately.

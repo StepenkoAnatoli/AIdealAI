@@ -138,6 +138,16 @@ public class AndroidCheck {
         press("Reset world");confirm();assertNotNull(find(Civilization.DESCRIPTIONS[5]));
         controller.pause().stop().destroy();
     }
+    @Test public void noWayIntoChat() {
+        // GPT's review of 46b960d: New chat, the recall switch and the memory help still pointed at chat, which is off
+        var controller=Robolectric.buildActivity(MainActivity.class).setup();app=controller.get();idle();
+        press("Chat history");assertNull(find("New chat"));
+        press("Save on this phone");assertTrue(settings().getBoolean("saveChats",false));
+        assertNull(find("Recall across saved chats"));
+        press("Saved memories");
+        assertNotNull(find("Use “My project is Orion” or “Project = Orion”."));
+        controller.pause().stop().destroy();
+    }
     @Test public void memoryAcrossRestarts() throws Exception {
         var first=Robolectric.buildActivity(MainActivity.class).setup();app=first.get();idle();
         press("Chat history");press("Saved memories");field().setText("My project is Copper");

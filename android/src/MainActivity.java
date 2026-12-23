@@ -159,7 +159,6 @@ public final class MainActivity extends Studio {
         }
         if(page==CHAT)tool(h,"book","Open library",()->openLibrary(""));
         if(page==CHAT)tool(h,"history","Chat history",()->{hideKeys();show(HISTORY);});
-        if(page==HISTORY)tool(h,"new","New chat",this::newChat);
         tool(h,night?"sun":"moon",night?"Light theme":"Dark theme",()->{
             int y=scroll.getScrollY();palette(!night);setTheme(dialogThemeForControls());
             prefs.edit().putBoolean("night",night).apply();show(page);
@@ -361,7 +360,7 @@ public final class MainActivity extends Studio {
         input=field(noteDraft,"My name is Maya",3,225);
         put(entry,input,FULL,WRAP,5);
         action(entry,"star","Review memory",true,8,()->reviewNote(input.getText().toString()));
-        sub(entry,"Use “My project is Orion” or “Project = Orion”. You can also type “Remember my project is Orion” in chat.",10);
+        sub(entry,"Use “My project is Orion” or “Project = Orion”.",10);
         if(!chats.memory.saved.isEmpty()){
             caption(body,"ON THIS PHONE",19);
             ArrayList<String> keys=new ArrayList<>(chats.memory.saved.keySet());
@@ -415,15 +414,7 @@ public final class MainActivity extends Studio {
                 confirm("Remove saved history?","Chats will stay in this session only. Saved memories are separate.","Remove",()->{chats.saved=false;chats.store();show(HISTORY);});
             }else{chats.saved=true;chats.store();show(HISTORY);}
         });
-        if(chats.saved){
-            LinearLayout recall=row(save,9);
-            text(recall,"Recall across saved chats",16,ink,true,0);
-            Switch enable=put(recall,new Switch(this),WRAP,48,0);
-            enable.setChecked(chats.recallHistory);enable.setContentDescription("Recall across saved chats");
-            enable.setOnClickListener(v->{chats.recallHistory=enable.isChecked();chats.store();});
-            sub(save,"Look for answers to direct questions about you in your older messages. Forgetting a note leaves old conversations intact.",5);
-        }
-        action(body,"new","New chat",true,16,this::newChat);
+        // Recall across saved chats answered questions in chat, which is off; its stored setting is kept for when it returns.
         if(chats.list.isEmpty()){sub(body,"Your conversations will appear here.",24);return;}
         caption(body,"RECENT CHATS",24);
         for(Chats.Thread t:chats.list){

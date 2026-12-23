@@ -112,6 +112,9 @@ function createServer(endpoint,kind=api,options={}) {
     // "application/json", with or without parameters such as "; charset=utf-8"
     if((req.headers['content-type']||'').split(';')[0].trim().toLowerCase()!=='application/json')
       return send(415,'Expected JSON');
+    // No model, no chat: answer before reading the conversation, so the library search (which can download an
+    // embedding model) does not run either.
+    if(!(options.model ?? model)) return send(503,OFF);
     let messages;
     try {
       let body='';
