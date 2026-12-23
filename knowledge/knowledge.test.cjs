@@ -195,3 +195,21 @@ test('a redirect may not leave https', () => {
   assert.equal(k.redirectAllowed('http://127.0.0.1/x', 'http://127.0.0.1/y'), true);
   assert.equal(k.redirectAllowed('https://a.org/x', 'file:///etc/passwd'), false);
 });
+
+test('a cached file must still meet the current source list', async () => {
+  // GPT's review of 6e5b38c: a cached file was kept on its old manifest hash after sources.json changed
+  const server = http.createServer((req, res) => { res.writeHead(200); res.end('good'); });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'knowledge-'));
+  const cacheDir = path.join(root, 'cache');
+  const lib = (file) => ({ root, sources: { sources: [{ id: 'pd', class: 'open', licence: 'PD', files: [{ url: `${base}/a.txt`, ...file }] }] } });
+  try {
+    await k.fetchAll(lib({ bytes: 4 }), { cacheDir }, () => {});
+    const said = [];
+    await assert.rejects(k.fetchAll(lib({ bytes: 4, sha256: '0'.repeat(64) }), { cacheDir }, (m) => said.push(m)), /sha256 mismatch/);
+    assert.ok(!said.some((m) => /^have /.test(m)), 'the cached file was not taken as current');
+  } finally {
+    server.close();
+  }
+});

@@ -353,10 +353,12 @@ async function fetchAll(lib, opts = {}, log = console.log) {
       const size = f.bytes || f.bytes_approx;
       if (opts.dryRun) { log(`would fetch ${s.id}: ${f.url} (${size ? `${(size / 1e6).toFixed(1)} MB` : 'size unknown'})`); continue; }
       if (manifest[f.url] && fs.existsSync(dest)) {
-        if (crypto.createHash('sha256').update(fs.readFileSync(dest)).digest('hex') === manifest[f.url].sha256) {
+        const have = crypto.createHash('sha256').update(fs.readFileSync(dest)).digest('hex');
+        // the file must match what was fetched and what the source list asks for now
+        if (have === manifest[f.url].sha256 && (!f.sha256 || have === f.sha256) && (!f.bytes || fs.statSync(dest).size === f.bytes)) {
           log(`have ${s.id}/${name}`); continue;
         }
-        log(`${s.id}/${name} changed on disk since it was fetched; fetching it again`);
+        log(`${s.id}/${name} changed on disk, or no longer matches sources.json; fetching it again`);
       }
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       // the exact size if the list gives one; otherwise at most twice the approximate size

@@ -10,7 +10,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { readVectors, writeVectors } = require('./vectors.cjs');
+const { readVectors, writeVectors, modelFingerprint } = require('./vectors.cjs');
 
 const MINILM = 'Xenova/all-MiniLM-L6-v2'; // ONNX copy of sentence-transformers/all-MiniLM-L6-v2, Apache-2.0
 const RERANKER = 'Xenova/bge-reranker-base'; // ONNX copy of BAAI/bge-reranker-base, MIT
@@ -40,7 +40,8 @@ async function load(model, models, open) {
 
 /** Sentence vectors: mean pooling and unit length, as sentence-transformers does for this model. */
 async function miniLM({ models, model = MINILM, batch = 32, cache = path.join(__dirname, 'build') } = {}) {
-  const { pipeline } = await transformers(models);
+  const lib = await transformers(models);
+  const { pipeline } = lib;
   const extract = await load(model, models, () => pipeline('feature-extraction', model, { dtype: 'fp32' }));
   const embed = async (texts) => {
     const out = [];
@@ -55,7 +56,9 @@ async function miniLM({ models, model = MINILM, batch = 32, cache = path.join(__
     name: 'all-MiniLM-L6-v2',
     // Library vectors take a minute or two on a CPU, so they are kept in search/build/ by content hash.
     async embedDocs(texts) {
-      const key = crypto.createHash('sha256').update(model).update(JSON.stringify(texts)).digest('hex').slice(0, 16);
+      // the weights' fingerprint is in the key, so other weights under the same name are embedded again
+      const weights = modelFingerprint(model, [models, lib.env && lib.env.cacheDir]);
+      const key = crypto.createHash('sha256').update(model).update(weights).update(JSON.stringify(texts)).digest('hex').slice(0, 16);
       const file = path.join(cache, `vectors-${key}.v2.f32`);  // v2: with a header; older files are not read
       const width = (await embed([texts[0] || ' ']))[0].length;  // the model's own width, from one short probe
       const cached = readVectors(file, texts.length, width);

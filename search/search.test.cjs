@@ -205,3 +205,35 @@ exports.pipeline = async () => async (texts) => { calls++; const d = 8, data = n
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('miniLM does not reuse vectors made by other weights under the same name', async () => {
+  // GPT's review of 6e5b38c: the cache key was the model's name, so replaced weights reused old vectors
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'minilm-'));
+  try {
+    const mod = path.join(dir, 'node_modules/@huggingface/transformers');
+    fs.mkdirSync(mod, { recursive: true });
+    fs.writeFileSync(path.join(mod, 'package.json'), '{"name":"@huggingface/transformers","main":"index.js"}');
+    fs.writeFileSync(path.join(mod, 'index.js'), `let calls = 0; exports.calls = () => calls; exports.env = {};
+exports.pipeline = async () => async (texts) => { calls++; const d = 8, data = new Float32Array(texts.length * d).fill(0.5);
+  return { dims: [texts.length, d], data }; };`);
+    for (const f of ['neural.cjs', 'vectors.cjs', 'search.cjs']) fs.copyFileSync(path.join(__dirname, f), path.join(dir, f));
+    const stub = require(path.join(mod, 'index.js'));
+    const models = path.join(dir, 'models');
+    const weights = path.join(models, 'Xenova/all-MiniLM-L6-v2/onnx/model.onnx');
+    fs.mkdirSync(path.dirname(weights), { recursive: true });
+    fs.writeFileSync(weights, 'first weights');
+    const { miniLM } = require(path.join(dir, 'neural.cjs'));
+    const cache = path.join(dir, 'cache');
+    const texts = ['alpha one', 'beta two'];
+    await (await miniLM({ models, cache })).embedDocs(texts);
+    let before = stub.calls();
+    await (await miniLM({ models, cache })).embedDocs(texts);
+    assert.equal(stub.calls() - before, 1, 'same weights: read from the cache (one probe)');
+    fs.writeFileSync(weights, 'other, newer weights');
+    before = stub.calls();
+    await (await miniLM({ models, cache })).embedDocs(texts);
+    assert.equal(stub.calls() - before, 2, 'new weights: embedded again');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
