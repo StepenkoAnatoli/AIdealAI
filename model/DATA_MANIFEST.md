@@ -202,7 +202,7 @@ are used only to measure the scorers.
 
 ## Hebrew data (research only)
 
-`research/hebrew-tokenizer-and-data.md` lists Hebrew sources with the licence each
+[`research/hebrew-tokenizer-and-data.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/hebrew-tokenizer-and-data.md) lists Hebrew sources with the licence each
 card states. Nothing from them is in any corpus. The tokenizer measurement there
 read one FineWeb-2 `heb_Hebr` test shard (ODC-By 1.0) to train throwaway
 tokenizers; no model was trained.

@@ -13,7 +13,7 @@ const rows = [
     text: 'Rinse rice, add water, cover, and let it rest after cooking.' },
 ];
 
-// Fable's security review of 05cd184: embeddingModel (used by the server when AIDAL_EMBED is set) and the
+// Fable's security review of 05cd184: embeddingModel (the neural embedder in search/neural.cjs) and the
 // bake-off read a header-less vector cache, so a cut-off or corrupt file gave wrong widths, NaN, or a crash.
 const fs = require('node:fs');
 const os = require('node:os');
@@ -187,7 +187,7 @@ test('abstains below a score threshold and grounds Hebrew questions', async () =
   assert.equal(g, null);
 });
 
-test('drought, village and meal questions ground like any other', () => {
+test('shouldGround does not exclude drought, village or simulation questions', () => {
   // GPT's review of 3bc3e2e: the exclusion for the fictional world's numbers outlived the world, which was removed
   assert.equal(shouldGround('What causes drought?'), true);
   assert.equal(shouldGround('How do villages store grain?'), true);

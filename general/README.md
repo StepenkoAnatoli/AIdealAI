@@ -2,7 +2,7 @@
 
 This folder holds `ground.cjs`, a standalone component that finds library passages for a
 question, the first step of the December 2026 general-AI research (see
-[`../research/DECISIONS.md`](../research/DECISIONS.md)): a small model cannot memorise
+[`../research/DECISIONS.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/DECISIONS.md)): a small model cannot memorise
 what GPT/Claude memorised, but it can read. Nothing in the repository calls it yet except
 its tests (`ground.test.cjs`) and its evaluation (`eval.cjs`). The desktop chat it was
 written for was removed on 23 December 2026, with the other non-model parts (commit
@@ -36,10 +36,8 @@ That failure is the point of measuring. The bake-off that followed is in
 [`BAKEOFF.md`](BAKEOFF.md): on a 127-question EN/HE golden set, BGE-M3 (desktop,
 569 MB) reaches Hebrew Recall@1 0.65 vs 0.06 for BM25+LSA, and an abstention
 threshold of 0.52 keeps false-grounding near 1/13; multilingual-e5-small (118 MB)
-was the phone candidate at threshold 0.82. Neural grounding was opt-in in the desktop
-chat (`AIDAL_EMBED`); without it, BM25+LSA and no download. Hebrew questions can
-ground through the multilingual embedder. The desktop chat and the phone app were
-removed on 23 December 2026, so nothing uses grounding by default now.
+was the phone candidate at threshold 0.82. With a multilingual embedder, Hebrew questions
+can ground too; without one, BM25+LSA and no download.
 
 ## Checks
 

@@ -1,6 +1,6 @@
 # Aidal
 
-*Aidal is a language model trained from scratch. This repository is the model: its code, tokenizer, training, data rules, benchmarks and research. It belongs to Anatoli Stepenko ([LICENSE](LICENSE)).*
+*Aidal is a language model trained from scratch. This repository is the model: its code, tokenizer, training, data rules and benchmarks. It belongs to Anatoli Stepenko ([LICENSE](LICENSE)).*
 
 Aidal's own parameters are trained here, by its owner. Other models are used only as research references and evaluation baselines, never as its weights ([POLICY.md](POLICY.md)). Its purpose is business work in Hebrew and English, and it is measured on business benchmarks ([model/EVALUATION.md](model/EVALUATION.md)).
 
@@ -9,7 +9,7 @@ Aidal's own parameters are trained here, by its owner. Other models are used onl
 - **Training is stopped** until the owner approves a run in writing ([POLICY.md](POLICY.md)). `model/train.py`, the launchers and a full corpus build refuse to start without `AIDAL_TRAINING_APPROVED`.
 - **Every checkpoint so far (v0 to v8-B) is a research baseline**, not for distribution: each learned from the knowledge library or from text another model wrote. None of their weights are in this repository.
 - **The next step is re-scoring** v7-C, v8-A and v8-B on CPU with benchmarks v1, v2 and v3 ([model/RESCORE.md](model/RESCORE.md), [HANDOFF.md](HANDOFF.md)). It trains nothing.
-- **The next training phase (v9) is designed, not approved** ([research/v9-training-design.md](research/v9-training-design.md)).
+- **The next training phase (v9) is designed, not approved** ([research/v9-training-design.md](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/v9-training-design.md)).
 - The largest configuration trained, v2, has 12,575,680 parameters: 8 layers, width 320, context 256 and a 6,000-piece SentencePiece vocabulary ([model/README.md](model/README.md)).
 
 ## What is here
@@ -20,9 +20,21 @@ Aidal's own parameters are trained here, by its owner. Other models are used onl
 | [`knowledge/`](knowledge/README.md) | The offline knowledge library: 188 lessons in 87 of 580 subjects, English, for retrieval and evaluation. It is not approved for training ([POLICY.md](POLICY.md)) |
 | [`search/`](search/README.md) | Search over the library: BM25, LSA and optional neural embeddings and reranking |
 | [`general/`](general/README.md) | Grounding questions in the library, the embedding bake-off, and the reference A/B that sets the bar Aidal must beat ([general/MODEL-AB.md](general/MODEL-AB.md)) |
-| [`research/`](research/README.md) | Research and plans: Aidal's own model, the v9 training design, compute, the Business Simulator, and the screened open-source sources |
 
 [POLICY.md](POLICY.md) says what Aidal may learn from. [LICENSING.md](LICENSING.md) says who owns what. [HANDOFF.md](HANDOFF.md) is the current work order.
+
+## Research (reference)
+
+The research is not part of this repository. It stays in its pull requests, kept open as references:
+
+| Pull request | Research |
+| --- | --- |
+| [#17](https://github.com/StepenkoAnatoli/Aidal/pull/17) | General AI: 2,959 open-source sources screened, the architecture decisions, the Business Simulator plan and its Rust and JavaScript studies |
+| [#19](https://github.com/StepenkoAnatoli/Aidal/pull/19) | Aidal's own model: the v9 training design, the Hebrew tokenizer and data, the business-simulator evaluation design and the reuse matrix (the model code itself is in `model/`) |
+| [#22](https://github.com/StepenkoAnatoli/Aidal/pull/22) | Aidal as a business assistant: what was screened, the ranked plan and a CPU pilot |
+| [#23](https://github.com/StepenkoAnatoli/Aidal/pull/23) | Where to train Aidal: free GPUs now, the cheapest strong GPUs later |
+
+Links from this repository's documents to a research file point at commit 1ba79bf, the last commit of this branch that holds them all ([index](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/README.md)).
 
 ## Checks
 

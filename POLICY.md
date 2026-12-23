@@ -12,9 +12,9 @@ at no cost: no training is approved, and the next run (v9) is a new
 pretraining run.
 
 This policy takes precedence over older plans. Documents that say otherwise
-(`research/OWN-MODEL.md`, `research/DECISIONS.md` sections 2, 3 and 8,
-`research/models-inference-training.md`, `research/external-research-v8.md`,
-`research/hebrew-tokenizer-and-data.md`, `research/products-data-simulation.md`,
+([`research/OWN-MODEL.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/OWN-MODEL.md), [`research/DECISIONS.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/DECISIONS.md) sections 2, 3 and 8,
+[`research/models-inference-training.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/models-inference-training.md), [`research/external-research-v8.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/external-research-v8.md),
+[`research/hebrew-tokenizer-and-data.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/hebrew-tokenizer-and-data.md), [`research/products-data-simulation.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/products-data-simulation.md),
 `general/MODEL-AB.md` and the Run section of `model/README.md`) are kept for
 history and are marked superseded.
 

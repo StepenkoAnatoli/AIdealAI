@@ -4,7 +4,7 @@
 A small subword transformer language model trained only on material this repo
 has rights to use (see build-corpus.cjs). This is a seed: it proves the full
 own-model pipeline (corpus -> tokenizer -> training -> weights -> generation ->
-eval) that scales to adapters/distillation/bigger runs in research/OWN-MODEL.md.
+eval) that scales to adapters/distillation/bigger runs in research/OWN-MODEL.md (PR #19's research, kept as a reference).
 It is not a replacement for the phone engine yet, and MODEL-AB.md says so plainly.
 
   node model/build-corpus.cjs

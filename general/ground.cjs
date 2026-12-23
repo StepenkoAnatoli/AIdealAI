@@ -8,7 +8,7 @@
 // imported document) must never be able to steer the model by containing commands.
 //
 // Written for this repo; no third-party code copied. Design follows the widely used
-// retrieve-then-cite pattern (see research/DECISIONS.md for the sources screened).
+// retrieve-then-cite pattern (see research/DECISIONS.md in PR #17, kept open as a reference).
 const { tokenize } = require('../search/search.cjs');
 
 const GREETING = /^(hi|hello|hey|thanks|thank you|bye|good (morning|afternoon|evening|night)|שלום|תודה|היי)[\s!.]*$/i;

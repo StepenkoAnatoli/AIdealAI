@@ -2,7 +2,7 @@
 
 **22 December 2026 · Before any further training, re-score v7-C, v8-A and v8-B on CPU with `bash model/rescore.sh`; follow [model/RESCORE.md](model/RESCORE.md) step by step. Use benchmark v3 for numeric results and v2's decision and free-text tracks for the rest; v1 and v2 are frozen.**
 
-**22 December 2026 · Do not train until the re-scoring results are in. The next training phase is designed, not approved: [research/v9-training-design.md](research/v9-training-design.md).**
+**22 December 2026 · Do not train until the re-scoring results are in. The next training phase is designed, not approved: [research/v9-training-design.md](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/v9-training-design.md).**
 
 **21 December 2026 · GPU run complete: 5,000/5,000 steps on free Colab T4, final/best val 3.882, Drive persistence verified. See model/README.md.**
 
