@@ -1,13 +1,14 @@
 # Who owns what
 
 The owner of this repository is **Anatoli Stepenko** (GitHub: StepenkoAnatoli).
-[LICENSE](LICENSE) reserves all rights: nobody may copy, use or sell any part of it
-without his written permission. This page lists what that covers and what it cannot
-cover. It is not legal advice; the points marked "lawyer" need one before a sale.
+[LICENSE](LICENSE) reserves all the rights he holds in it, subject to third-party
+licences, applicable law and the terms of the services used: without his written
+permission nobody may copy, use or sell any part he holds rights in. This page lists
+what that covers and what it cannot cover. It is not legal advice; the points marked "lawyer" need one before a sale.
 
 | Part | Owner and status |
 | --- | --- |
-| Aidal: the model code, training and evaluation tools, benchmarks and documentation | Anatoli Stepenko, all rights reserved. Code written with AI assistants was written at his direction for this project: Anthropic's consumer terms assign to the user whatever rights Anthropic has in Claude's output, and OpenAI's terms likewise assign their rights in the user's own output (not in the same output another user receives). |
+| Aidal: the model code, training and evaluation tools, benchmarks and documentation | Anatoli Stepenko, all rights he holds reserved (parts written mostly by an AI may not be protected by copyright at all: see the lawyer points below). Code written with AI assistants was written at his direction for this project: Anthropic's consumer terms assign to the user whatever rights Anthropic has in Claude's output, and OpenAI's terms likewise assign their rights in the user's own output (not in the same output another user receives). |
 | Model weights trained so far (v0 to v8-B) | Anatoli Stepenko's, but research-only and not for distribution: they learned from data with conditions of their own (POLICY.md section 4). |
 | Future weights (v9 onwards) | Anatoli Stepenko's. To be freely sellable they must be trained only on data he owns or that is licensed for it (POLICY.md sections 2 and 3). |
 | The Android app and desktop page | Anatoli Stepenko's code. They download and run Qwen3 or Qwen2.5 weights, which stay under Apache-2.0 and are not part of this repository. |

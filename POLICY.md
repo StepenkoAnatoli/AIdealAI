@@ -102,13 +102,16 @@ change what Aidal is requires the owner to revise the founding rule instead.
 
 ## 8. Ownership
 
-Aidal belongs to Anatoli Stepenko, the owner of this repository
-([LICENSE](LICENSE), all rights reserved; [LICENSING.md](LICENSING.md) lists the
-parts and what a licence cannot cover). AI assistants (Claude, GPT and Codex) are
+Aidal belongs to Anatoli Stepenko, the owner of this repository, to the extent he
+holds the rights in it ([LICENSE](LICENSE) reserves them, subject to third-party
+licences, applicable law and the providers' terms; [LICENSING.md](LICENSING.md) lists
+the parts and what a licence cannot cover). AI assistants (Claude, GPT and Codex) are
 tools he directs: they review the work and write benchmarks, evaluation tools,
 documentation and, at his request, fixes to the training code. What they write for
-this project is his under their providers' terms. Aidal's parameters are trained
-by him alone, from data section 3 allows.
+this project is his under their providers' terms, as far as those terms and the law
+allow. Aidal's parameters are trained by him alone. The checkpoints trained so far (v0
+to v8-B) learned from data that section 3 does not allow, so they stay research-only
+(section 4); training from v9 onwards uses only data section 3 allows.
 
 ## Open, for the owner
 
