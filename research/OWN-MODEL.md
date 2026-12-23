@@ -1,5 +1,7 @@
 # Path to our own model
 
+> **Superseded (23 December 2026).** Aidal is now a model trained from scratch with its own parameters ([POLICY.md](../POLICY.md), [model/README.md](../model/README.md)). The plan below (adapters on an open base model, distillation from teacher models) no longer applies. It is kept as history and authorises no training.
+
 Owner's question (2026-12-20): can't we create our own model instead of using other
 models? Answer recorded here so the decision is auditable, not just a chat opinion.
 

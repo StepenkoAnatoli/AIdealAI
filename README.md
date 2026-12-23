@@ -8,6 +8,18 @@ AIdealAI is a local conversational AI for exploring that question. Talk about an
 
 ![AIdealAI Android screens showing chat, a local reply and policy comparisons in dark mode](android/preview.png)
 
+## What is what
+
+- **The Android app and desktop chat** answer with external models: Qwen3 weights
+  with two adapters on Android, Ollama `qwen2.5:1.5b` on desktop. They do not run
+  Aidal.
+- **Aidal** is the project's own language model, a 12.6M-parameter TinyLM trained
+  from scratch (`model/`, PR #19). It is research and is not shipped in any app
+  yet. The rules for what it may learn from are in [POLICY.md](POLICY.md); the
+  current work is in [HANDOFF.md](HANDOFF.md).
+- **`own/`** is an earlier experiment (a 1.2M-parameter recurrent network), not
+  Aidal.
+
 ## Try the 0.008 preview
 
 - Open **Evidence lab** on the welcome screen or in the library. Switch to Hebrew with **עברית**. Compare two years, check missing observations, explore prices and try twelve bilingual case exercises. In library search or ordinary chat try **poverty in Israel**, **עוני בישראל** or **from 20% to 25%**.
@@ -169,8 +181,9 @@ model will not equal frontier GPT/Claude on raw reasoning; the aim is superiorit
 a local AI can earn it: offline privacy, checkable citations, editable principles,
 Hebrew-first, and verified actions.
 
-First step, on desktop: general questions are grounded in the offline library with
-citations before the model replies (`AIDEAL_LIBRARY=off` disables it). Measured on 20
+First step, on desktop: general questions can be grounded in the offline library with
+citations before the model replies. It is off by default (it grounded all three known
+library gaps in unrelated lessons); set `AIDEAL_LIBRARY=on` to turn it on. Measured on 20
 general questions, the expected lesson was first for 10 of 17 covered questions and in
 the top three for 15; three known library gaps were still grounded in unrelated lessons,
 which is why a neural reranker is next. See [general](general/README.md).

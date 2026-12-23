@@ -16,7 +16,9 @@ benchmarks v1, v2 and v3, **before any further GPU training**.
 1. You need Python 3.11 to 3.13, Node 24, Git and Bash. Node runs part of the
    tests. torch 2.8.0 has wheels for Python 3.9 to 3.13 only, on PyPI and on the
    CPU index, so Python 3.14 will not work.
-2. Check out the head of PR #19 (branch `research/model-ab`).
+2. Check out the exact commit the owner names in the handoff message
+   (`git checkout <commit>` on branch `research/model-ab`, PR #19), not just the
+   branch's head. `rescore.sh` records it in `commit.txt`.
 3. Install CPU PyTorch 2.8 and SentencePiece 0.2.1, the versions the runs used.
    The tests below need them:
 
@@ -35,8 +37,22 @@ benchmarks v1, v2 and v3, **before any further GPU training**.
    python3 model/benchmark_v3.py null-check > /dev/null && echo "null checks ok"
    ```
 
-5. Authenticate the Modal CLI to the owner's workspace (`modal token new`). Only
+5. The owner signs in to the Modal workspace with a token that expires:
+   `python3 -m pip install modal==1.7.1`, then `modal token new --expires-in 6h`
+   (as in `CLOUD.md`), and checks that the workspace's spend limit is $0. Only
    read access to these volumes is needed. Never write to them.
+
+**This is evaluation only.** Do not train, fine-tune, merge, upload or publish
+the checkpoints, and delete the downloaded copies when the results are sent.
+v7-C, v8-A and v8-B are research baselines, not for distribution
+([POLICY.md](../POLICY.md)).
+
+**Before the operator starts, the owner records the checkpoints' hashes.** The
+owner downloads the six files once (`modal volume get VOLUME FILE LOCAL`, as
+`rescore.sh` does), runs `sha256sum` on them and sends the six lines with the
+commit. After the run, the owner checks that each run's `files.sha256` holds
+the same hashes: the checker proves the results come from the files in the
+folder, and only this step proves those files are the owner's runs.
 
 ## Checkpoint locations
 
@@ -94,7 +110,7 @@ bash model/rescore.sh
 
 | What you see | What to do |
 | --- | --- |
-| "does not match MANIFEST.json" or a null check fails | Stop. The checkout is not the reviewed head; check out the PR #19 head again. Do not edit benchmark files |
+| "does not match MANIFEST.json" or a null check fails | Stop. The checkout is not the commit the owner named; check it out again. Do not edit benchmark files |
 | "install CPU torch…" or "install and authenticate the Modal CLI…" | Do step 3 or 5 of section 1 |
 | A download is cut off | The script stops and leaves only a `.part` file. Run the same command again |
 | "has grading keys from an earlier run" | That folder's grading sheets may already be with graders. Set `OUT=model/build/rescore-YYYYMMDD-2` and run again, then use that folder name below |

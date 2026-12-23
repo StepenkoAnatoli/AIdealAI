@@ -1,5 +1,7 @@
 # AIdeal's own model
 
+> An earlier experiment, not Aidal. Aidal is the TinyLM in `model/` ([POLICY.md](../POLICY.md)).
+
 A two-layer recurrent network trained from random weights. No Qwen, llama.cpp, or other pretrained checkpoint is loaded. The saved file is `model.pt` (1,228,402 parameters, hidden size 256, vocabulary built only from this training text).
 
 The fictional-world idea is unchanged: four policies, invented residents, and no authority over real people. The same network also practices ordinary help: how to start a hard choice, what a decision note should contain, yes/no comparisons, and when to say it does not know.

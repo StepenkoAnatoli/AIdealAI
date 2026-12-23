@@ -121,6 +121,12 @@ v8-A and v8-B were fine-tuned from v7-C. Whether the clause binds a model traine
 Apache-licensed redistribution is a legal question this manifest does not
 answer; decide it before publishing any of these weights.
 
+**Status under [POLICY.md](../POLICY.md) (23 December 2026):** v7-C, v8-A and
+v8-B are research baselines only, not for distribution. New training uses no
+external model's output, so v9 drops Smol-Magpie-Ultra. The 31 core dialogues
+and the v8 training templates have no recorded author; they are not used for
+new training until the owner records who wrote them.
+
 ## Benchmark v3 text (2026-12-22)
 
 `bench_v3_templates.py` (numeric contrast-pair questions, distractor sentences and

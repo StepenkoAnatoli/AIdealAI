@@ -192,9 +192,14 @@ node --test model/test_build_corpus.cjs
   session moved mid-run, training completed server-side and resumed
   from Drive checkpoints.
 
-## v7-c · planned, no GPU results
+## v7-c · trained; a research baseline, not for distribution
 
-Use the current notebook below instead of the historical v2 handoff.
+**Do not train (23 December 2026).** No training is approved until the re-scoring results are in; see [HANDOFF.md](../HANDOFF.md) and [POLICY.md](../POLICY.md). This page is kept as the record of how the run was made.
+
+v7-C was trained from this section's plan; its checkpoint is on the owner's
+Modal volume `aidal-v7-c` and is one of the three being re-scored
+(`RESCORE.md`). Its run record (steps, validation loss, checkpoint hash) is not
+in this repository. The notebook below is the one it used.
 Option C keeps capacity fixed while increasing the external dialogue pool
 and doubling the step budget. This changes the distribution and schedule,
 so it cannot isolate model size or data volume. More question types may

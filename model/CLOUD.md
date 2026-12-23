@@ -1,5 +1,7 @@
 # Aidal v7-C on a single GPU
 
+**Do not train (23 December 2026).** No training is approved until the re-scoring results are in; see [HANDOFF.md](../HANDOFF.md) and [POLICY.md](../POLICY.md). This page is kept as the record of how the run was made.
+
 All three paths run the same v7.py, with up to 24,000 steps from scratch and
 1,500 dialogue steps. No v6 weights are needed. FineWeb is removed in phase
 two, so the dialogue records inherit their original train or validation
