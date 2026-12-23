@@ -12,13 +12,10 @@
 const { tokenize } = require('../search/search.cjs');
 
 const GREETING = /^(hi|hello|hey|thanks|thank you|bye|good (morning|afternoon|evening|night)|שלום|תודה|היי)[\s!.]*$/i;
-// The fictional world JSON is authoritative for simulation numbers; library passages about
-// real villages/meals would only confuse grounding there.
-const SIMULATION = /\b(simulation|simulated|missed meals|sharing rule|seed \d+)\b|\b(village|valley|hill)\b[^?]*\b(meals|seed|sharing|drought year)\b/i;
 
 function shouldGround(question) {
   const q = String(question || '').trim();
-  if (!q || GREETING.test(q) || SIMULATION.test(q)) return false;
+  if (!q || GREETING.test(q)) return false;
   // Need at least two content words for retrieval to mean anything. Hebrew words count:
   // the library tokenizer is English, but a multilingual embedder can still retrieve.
   const hebrew = q.match(/[\u0590-\u05FF]{2,}/g) || [];

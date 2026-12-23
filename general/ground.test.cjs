@@ -165,10 +165,9 @@ test('grounds a general question in library passages with citations', async () =
   assert.match(g.prompt, /do not invent/i);
 });
 
-test('does not ground greetings, simulation-number questions, or no-overlap questions', async () => {
+test('does not ground greetings or no-overlap questions', async () => {
   const searcher = await Searcher.create(rows);
   assert.equal(shouldGround('Hello!'), false);
-  assert.equal(shouldGround('How many missed meals were there in Valley?'), false);
   assert.equal(await ground(searcher, 'Explain quantum chromodynamics lattice gauge theory'), null);
 });
 
@@ -188,10 +187,12 @@ test('abstains below a score threshold and grounds Hebrew questions', async () =
   assert.equal(g, null);
 });
 
-test('ordinary drought/village questions ground; simulation intent does not', () => {
+test('drought, village and meal questions ground like any other', () => {
+  // GPT's review of 3bc3e2e: the exclusion for the fictional world's numbers outlived the world, which was removed
   assert.equal(shouldGround('What causes drought?'), true);
   assert.equal(shouldGround('How do villages store grain?'), true);
-  assert.equal(shouldGround('In the simulation, how many missed meals in Valley seed 3?'), false);
+  assert.equal(shouldGround('How many missed meals were there in Valley?'), true);
+  assert.equal(shouldGround('In the simulation, how many missed meals in Valley seed 3?'), true);
 });
 
 test('grounding returns a resolvable source mapping for citations', async () => {
