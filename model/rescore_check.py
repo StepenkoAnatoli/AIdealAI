@@ -31,6 +31,7 @@ import csv
 import functools
 import hashlib
 import json
+import os
 import random
 import re
 import secrets
@@ -636,6 +637,17 @@ OUT_FILES = ("commit.txt", "code.sha256", "v1-null-check.json", "v2-null-check.j
              "label-sample-en.csv", "label-sample-v3-en.csv")
 
 
+def _links(out):
+    """Symbolic links anywhere in the folder, found without following any: rescore.sh writes
+    ordinary files and folders, and a link could point the checker at files from elsewhere."""
+    found = []
+    for root, dirs, files in os.walk(out, followlinks=False):
+        for name in dirs + files:
+            if os.path.islink(os.path.join(root, name)):
+                found.append(Path(root, name).relative_to(out).as_posix())
+    return sorted(found)
+
+
 def _tree_problems(out, runs):
     """Only the files rescore.sh writes: anything else (a summary, another language's report,
     weights) is not part of the results."""
@@ -819,6 +831,9 @@ def check(out, runs=RUNS, parameters=PARAMETERS, checkpoints=None, regenerate=0,
                 seed=seed if seed is not None else secrets.randbelow(10 ** 6), seed_given=seed is not None)
     if not out.is_dir():
         return [f"no such folder: {out}"]
+    links = _links(out)
+    if links:  # before anything is read through them
+        return [f"symbolic links are not results rescore.sh writes; replace them with the files: {', '.join(links)}"]
     if len(set(runs)) != len(runs):
         return ["--runs names a run twice: " + " ".join(runs)]
     dirty = _dirty()

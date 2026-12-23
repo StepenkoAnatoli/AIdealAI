@@ -400,6 +400,33 @@ class RescoreCheckTests(unittest.TestCase):
         self.assertTrue(any("expected 12575680" in p for p in rc.check(self.out)))
         self.assertEqual(rc.check(self.out, parameters=0), [])
 
+    def test_symbolic_links_are_refused_before_anything_is_read(self):
+        # GPT's input on a36085e: commit.txt replaced by a link to an identical copy outside the folder;
+        # also a linked run folder and a link to a folder of the run's own files
+        import os
+        outside = Path(tempfile.mkdtemp())
+        try:
+            for change in ("file", "run folder", "sub folder"):
+                shutil.rmtree(self.out)
+                self.out.mkdir()
+                build(self.out)
+                if change == "file":
+                    shutil.copy(self.out / "commit.txt", outside / "commit.txt")
+                    (self.out / "commit.txt").unlink()
+                    os.symlink(outside / "commit.txt", self.out / "commit.txt")
+                elif change == "run folder":
+                    shutil.rmtree(outside / "v8-b", ignore_errors=True)
+                    shutil.move(str(self.out / "v8-b"), str(outside / "v8-b"))
+                    os.symlink(outside / "v8-b", self.out / "v8-b")
+                else:
+                    shutil.rmtree(outside / "v3", ignore_errors=True)
+                    shutil.move(str(self.out / "v8-a" / "v3"), str(outside / "v3"))
+                    os.symlink(outside / "v3", self.out / "v8-a" / "v3")
+                problems = rc.check(self.out)
+                self.assertTrue(problems and all("symbolic link" in p for p in problems), (change, problems))
+        finally:
+            shutil.rmtree(outside)
+
     def test_a_run_named_twice_is_refused(self):
         # Fable's input: --runs v8-b v8-b v8-b on a one-run folder
         shutil.rmtree(self.out)
