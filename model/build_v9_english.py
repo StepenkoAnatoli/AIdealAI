@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build v9-C's English corpus from the three sources model/datasets.lock.json lists for it.
+"""Build v9-C's English corpus from the five sources model/datasets.lock.json lists for it.
 
 The owner's decision (23 December 2026): English first, Hebrew later (POLICY.md). Sources:
   oasst2-v9     OASST2's ready messages, Apache-2.0: an English prompt that opens a conversation and its
@@ -15,8 +15,13 @@ The owner's decision (23 December 2026): English first, Hebrew later (POLICY.md)
                 Israel, where copyright lasts 70 years after the author's death. The Project Gutenberg
                 header, licence and every line naming it are removed. Books come from the PGLAF mirror,
                 2 seconds apart (gutenberg.org/policy/robot_access.html asks robots not to use the site).
+  taskmaster1-v9  Taskmaster-1's self-dialogs and spoken dialogs (CC BY 4.0, Google LLC), copied from a
+                clone at a pinned commit; turns with no speaker are left out. Added by the owner, 23 December.
+  multiwoz22-v9 MultiWOZ 2.2's dialogues, utterances only (which licence covers the data is open: MIT
+                toolkit, Apache 2.0 on the author's card), copied from a clone at a pinned commit.
 
-  python3 model/build_v9_english.py pin --raw model/build/v9-english/raw --abcd /path/to/abcd/clone
+  python3 model/build_v9_english.py pin --raw model/build/v9-english/raw --abcd /path/to/abcd/clone \
+      --taskmaster /path/to/Taskmaster/clone --multiwoz /path/to/multiwoz/clone
       downloads each source at a fixed revision and records the revision and file hashes in
       datasets.lock.json; the statuses stay "pending" until the owner approves them. A source
       already pinned keeps its revision, and every file must match its recorded hash, whether
@@ -53,7 +58,11 @@ CATALOG = "https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv"
 MIRROR = "https://gutenberg.pglaf.org/cache/epub/{n}/pg{n}.{ext}"
 LAST_DEATH = 1955  # dead by 1955: 70 years after the death have passed by the end of 2025
 CHUNK = 6000
-SOURCES = ("oasst2-v9", "abcd-v9", "gutenberg-v9")
+SOURCES = ("oasst2-v9", "abcd-v9", "gutenberg-v9", "taskmaster1-v9", "multiwoz22-v9")
+# the sources pinned from a git clone at a fixed commit: their folder under raw/ and the files taken
+CLONES = {"taskmaster1-v9": ("taskmaster1", "google-research-datasets/Taskmaster",
+                             ["TM-1-2019/self-dialogs.json", "TM-1-2019/woz-dialogs.json"]),
+          "multiwoz22-v9": ("multiwoz22", "budzianowski/multiwoz", "data/MultiWOZ_2.2/*/dialogues_*.json")}
 OTHER_AI = re.compile(r"\b(as an ai|i am an ai|i'm an ai|language model|chatgpt|gpt-?\d|openai|anthropic|claude)\b", re.I)
 
 
@@ -96,6 +105,31 @@ def abcd_dialogues(path):
             turns = [f"{who.capitalize()}: {clean(text)}" for who, text in c["original"] if who in ("customer", "agent")]
             if turns:
                 yield str(c["convo_id"]), "\n".join(turns)
+
+
+def _turns(pairs):
+    """Customer/Agent lines; empty when either side never speaks, since that is not a dialogue."""
+    lines = [f"{'Customer' if who == 'USER' else 'Agent'}: {clean(text)}" for who, text in pairs
+             if who in ("USER", "ASSISTANT", "SYSTEM") and clean(text)]
+    sides = {line.split(":", 1)[0] for line in lines}
+    return "\n".join(lines) if sides == {"Customer", "Agent"} else ""
+
+
+def taskmaster_dialogues(path):
+    """(conversation id, text) from a Taskmaster-1 file; turns with no speaker are left out."""
+    for d in json.loads(Path(path).read_text(encoding="utf-8")):
+        text = _turns((u.get("speaker"), u.get("text", "")) for u in d["utterances"])
+        if text:
+            yield d["conversation_id"], text
+
+
+def multiwoz_dialogues(path):
+    """(dialogue id, text) from a MultiWOZ 2.2 file: the utterances only, not the dialogue-act annotations
+    (dialog_acts.json, partly filled in by a T5 model and checked by people)."""
+    for d in json.loads(Path(path).read_text(encoding="utf-8")):
+        text = _turns((t.get("speaker"), t.get("utterance", "")) for t in d["turns"])
+        if text:
+            yield d["dialogue_id"], text
 
 
 def _death(person):
@@ -215,13 +249,36 @@ def _kept(path, url, recorded):
 
 
 
+def _pin_clone(entry, clone, files, dest):
+    """Copy `files` from a git clone into `dest` and record its commit and their hashes in `entry`. Once
+    pinned, the clone must be at the pinned commit and every file must be the pinned one; a refusal leaves
+    `entry` as it was."""
+    import subprocess
+    commit = subprocess.check_output(["git", "-C", str(clone), "rev-parse", "HEAD"], text=True).strip()
+    recorded = entry.get("files") or {}
+    if recorded and entry.get("revision") != commit:
+        raise SystemExit(f"Stop: {clone} is at {commit[:12]}, not the pinned commit {str(entry.get('revision'))[:12]}; "
+                         "check that commit out, or remove the source's hashes from the lock to pin a new one.")
+    if recorded and set(recorded) != set(files):
+        raise SystemExit(f"Stop: {clone} has other files than the pinned ones.")
+    hashes = {}
+    for name in files:
+        target = Path(dest) / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(Path(clone) / name, target)
+        hashes[name] = policy_gate.sha256_file(target)
+        if recorded and hashes[name] != recorded[name]:
+            raise SystemExit(f"Stop: {name} at the pinned commit is not the pinned file.")
+    entry.update(revision=commit, files=hashes)
+
+
 def _write_lock(lock):
     tmp = policy_gate.LOCK_PATH.with_suffix(".tmp")
     tmp.write_text(json.dumps(lock, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(tmp, policy_gate.LOCK_PATH)
 
 
-def pin(raw, abcd_clone, books, seed):
+def pin(raw, abcd_clone, books, seed, clones=None):
     raw = Path(raw)
     lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))
     d = lock["datasets"]
@@ -243,6 +300,11 @@ def pin(raw, abcd_clone, books, seed):
     if recorded and policy_gate.sha256_file(raw / ABCD_FILE) != recorded:
         raise SystemExit(f"Stop: {ABCD_FILE} at the pinned commit is not the pinned file.")
     a.update(revision=commit, files={ABCD_FILE: policy_gate.sha256_file(raw / ABCD_FILE)})
+    for source, clone in (clones or {}).items():
+        folder, _, files = CLONES[source]
+        if isinstance(files, str):
+            files = sorted(str(p.relative_to(clone)) for p in Path(clone).glob(files))
+        _pin_clone(d[source], clone, files, raw / folder)
     entry = d["gutenberg-v9"]
     old_files, old_meta = entry.get("files", {}), entry.get("metadata", {})
     kept = raw / "pg_catalog.csv"  # reused when its bytes are the recorded ones: a newer catalog draws other books
@@ -298,7 +360,8 @@ def _verified(raw, lock):
             problems.append(f"{source}: not pinned (run `pin`)")
             continue
         for name, sha in entry["files"].items():
-            path = raw / ("gutenberg/" + name if source == "gutenberg-v9" else name)
+            path = raw / ("gutenberg/" + name if source == "gutenberg-v9" else
+                          f"{CLONES[source][0]}/{name}" if source in CLONES else name)
             if not path.exists() or policy_gate.sha256_file(path) != sha:
                 problems.append(f"{source}: {name} is not the file the lock records")
             if source != "gutenberg-v9":
@@ -332,6 +395,14 @@ def build(raw, out, exclude=None):
         records.append(dict(id=f"abcd:{cid}", source="abcd-v9", group=f"abcd:{cid}", repeat=1,
                             source_refs=[f"asappresearch/abcd@{lock['abcd-v9']['revision']}/data/{ABCD_FILE}"],
                             text=text + "\n<|end|>"))
+    for source, parse in (("taskmaster1-v9", taskmaster_dialogues), ("multiwoz22-v9", multiwoz_dialogues)):
+        folder, repo, _ = CLONES[source]
+        short = source.removesuffix("-v9")
+        for name in sorted(lock[source]["files"]):
+            for did, text in parse(raw / folder / name):
+                key = f"{short}:{Path(name).stem}:{did}"
+                records.append(dict(id=key, source=source, group=key, repeat=1,
+                                    source_refs=[f"{repo}@{lock[source]['revision']}/{name}"], text=text + "\n<|end|>"))
     for name in sorted(lock["gutenberg-v9"]["files"], key=lambda s: int(s.split(".")[0])):
         records.extend(book_records(name.split(".")[0], gutenberg_body((raw / "gutenberg" / name).read_text(encoding="utf-8", errors="replace"))))
     seen, kept, dropped = set(), [], 0
@@ -397,6 +468,8 @@ def main():
     p = sub.add_parser("pin")
     p.add_argument("--raw", required=True)
     p.add_argument("--abcd", required=True, help="a clone of github.com/asappresearch/abcd")
+    p.add_argument("--taskmaster", required=True, help="a clone of github.com/google-research-datasets/Taskmaster")
+    p.add_argument("--multiwoz", required=True, help="a clone of github.com/budzianowski/multiwoz")
     p.add_argument("--books", type=int, default=300)
     p.add_argument("--seed", type=int, default=9)
     q = sub.add_parser("build")
@@ -407,7 +480,8 @@ def main():
     t.add_argument("--out", required=True)
     args = ap.parse_args()
     if args.command == "pin":
-        print(json.dumps(pin(args.raw, args.abcd, args.books, args.seed)))
+        print(json.dumps(pin(args.raw, args.abcd, args.books, args.seed,
+                             {"taskmaster1-v9": args.taskmaster, "multiwoz22-v9": args.multiwoz})))
     elif args.command == "build":
         print(json.dumps(build(args.raw, args.out, args.exclude), indent=2))
     else:

@@ -671,6 +671,64 @@
         "19416.rdf": "4657c82f8cd82cab596709f269ad5887202975decc575c094e1b88c6a8abe205"
       }
     },
+    "taskmaster1-v9": {
+      "status": "pending",
+      "why": "v9-C English task dialogue (owner, 23 December 2026). Pending the owner's approval.",
+      "upstream": "https://github.com/google-research-datasets/Taskmaster (TM-1-2019)",
+      "revision": "d92cb6af3005f1dc09c39e75e7daf4a04905e00b",
+      "files": {
+        "TM-1-2019/self-dialogs.json": "1e590ed0ccee279e40c2fb9e083d3b9417477c6bfe35ce5b2277167698dd858d",
+        "TM-1-2019/woz-dialogs.json": "cd3bc4e968487315d412c044d30af2bf0a4b33c3ef8b74c589f1e1fa832bf72f"
+      },
+      "licence": "CC BY 4.0, stated in TM-1-2019/README.md: 'made available under the Creative Commons Attribution 4.0 License'; the Hugging Face card says the same",
+      "credit": "Taskmaster-1 by Bill Byrne, Karthik Krishnamoorthi, Chinnadhurai Sankar, Arvind Neelakantan, Amit Dubey, Kyu-Young Kim and Andy Cedilnik, Google LLC, CC BY 4.0",
+      "authorship": "People: self-dialogs written whole by crowdworkers; spoken Wizard-of-Oz dialogs with trained call-centre operators as the assistant (typed) and crowdworkers as users (transcribed from recordings and checked by people; the transcription method is not stated). Turns with no speaker are left out.",
+      "languages": [
+        "en"
+      ],
+      "uses": [
+        "model",
+        "tokenizer"
+      ]
+    },
+    "multiwoz22-v9": {
+      "status": "pending",
+      "why": "v9-C English task dialogue (owner, 23 December 2026). Pending the owner's approval and a decision on which licence covers the dialogues.",
+      "upstream": "https://github.com/budzianowski/multiwoz (data/MultiWOZ_2.2)",
+      "revision": "fe0c8e65cfcd8462bd33c86e35f21addc84ca82b",
+      "files": {
+        "data/MultiWOZ_2.2/dev/dialogues_001.json": "e7ddb563e4da5766ea820cc826dead77e7ca219c19b761e218d62d9c999a252e",
+        "data/MultiWOZ_2.2/dev/dialogues_002.json": "ede6a2c17fd6c5846214b8cabc1ef8f7cc8be01cfbacaa162bcafec9e87724e9",
+        "data/MultiWOZ_2.2/test/dialogues_001.json": "d6f43876cf130fdb2dfa8f96bc056b0995354137f02122e004925d01264ed386",
+        "data/MultiWOZ_2.2/test/dialogues_002.json": "89af95d8f596a448e733d59b31be78f1dd1632eddd99d5cb298a3fcb1ac9d185",
+        "data/MultiWOZ_2.2/train/dialogues_001.json": "895a8109bf01fa5ecf15ccdbd2dfe1628bd923f6b61dcd2e26b10ee5076a1596",
+        "data/MultiWOZ_2.2/train/dialogues_002.json": "2f3ea771d4e01cb2780357738cff7f7496b87d34c221cc240df74501312438d3",
+        "data/MultiWOZ_2.2/train/dialogues_003.json": "da24961d28486be2d8462ee4d86a809db819d588ba90ae1a783383d95eb85daa",
+        "data/MultiWOZ_2.2/train/dialogues_004.json": "30c1172db1071c853b16215d1946de908d68d2b6ff8da7801de307000a179106",
+        "data/MultiWOZ_2.2/train/dialogues_005.json": "eaf58716df5de99524b3e0e7edf477b74749512788a6a51f53f2bdd76768d39a",
+        "data/MultiWOZ_2.2/train/dialogues_006.json": "8e75fd543b1964bc5e7118085d977f479c98fcdf6d606b971f67a45fb1745c83",
+        "data/MultiWOZ_2.2/train/dialogues_007.json": "02323f8298439d713c6d7d226f4bd7ec246ec993ee11911b54f98cb8a598f206",
+        "data/MultiWOZ_2.2/train/dialogues_008.json": "1129fbed480352ae304f0ae5b4915c194e9619c43f1577ccb0d450e10d24ea98",
+        "data/MultiWOZ_2.2/train/dialogues_009.json": "87d9e43b1ba51a4a4688703da79d3a09b14d8013570545da24c597daa18e2f45",
+        "data/MultiWOZ_2.2/train/dialogues_010.json": "e7ad0d5da2909b08197295e45fe4695b9dc2f67d458374b2aab8db5094e97b26",
+        "data/MultiWOZ_2.2/train/dialogues_011.json": "82e2d2900a037b866a01d05974734dd419e89b329fe29ef93b35eea96d27feb8",
+        "data/MultiWOZ_2.2/train/dialogues_012.json": "b6bf292325db67682dd7b6fafbf1051cc2262e92f7c37cab213e975888594bb2",
+        "data/MultiWOZ_2.2/train/dialogues_013.json": "c33fe4b3952c016e1e1645f472a7097f93dfb476a19940fd9386865ef9adf685",
+        "data/MultiWOZ_2.2/train/dialogues_014.json": "ce33dbbf93a40d0dcc671a9d6a2ed1f987914f5b5f05f6df493a5b342efda954",
+        "data/MultiWOZ_2.2/train/dialogues_015.json": "d895c0439bc2ad89ef1689896e3be630eadebc33dae77b42a426fd16a271718e",
+        "data/MultiWOZ_2.2/train/dialogues_016.json": "3e6bc0bca4262022ccbce0d5ce3150e536e7d21aeb9fbdef9e83cced4dfd124b",
+        "data/MultiWOZ_2.2/train/dialogues_017.json": "b6ab2cd9b6e8983364526845b7cbec1749338209bf7ac2313c25e1e2226ebab5"
+      },
+      "licence": "Not settled: the repository's MIT licence names the toolkit; the Hugging Face card under the author's own account (pfb30) says Apache 2.0. Both are permissive.",
+      "authorship": "People: crowdworkers in Wizard-of-Oz pairs. Only the utterances are used; the dialogue-act annotations (dialog_acts.json), partly filled in by a T5 model and checked by people, are not.",
+      "languages": [
+        "en"
+      ],
+      "uses": [
+        "model",
+        "tokenizer"
+      ]
+    },
     "oasst2": {
       "status": "barred",
       "why": "v7's OASST2 filter, which does not drop rows marked synthetic. Use oasst2-v9."

@@ -106,6 +106,71 @@ class AbcdTests(unittest.TestCase):
                                                               "please?\nCustomer: Joe Smith.")])
 
 
+class DialogueSourceTests(unittest.TestCase):
+    """Taskmaster-1 and MultiWOZ 2.2, added as pending v9-C sources by the owner (23 December 2026)."""
+
+    def test_taskmaster_turns_are_kept_and_unlabelled_turns_and_one_sided_dialogues_dropped(self):
+        data = [{"conversation_id": "dlg-1", "utterances": [
+            {"speaker": "USER", "text": "Hi, I need a table for four tonight."},
+            {"speaker": "", "text": "(noise)"},
+            {"speaker": "ASSISTANT", "text": "Sure, which restaurant would you like?"}]},
+            {"conversation_id": "dlg-2", "utterances": [{"speaker": "", "text": "nothing"}]},
+            {"conversation_id": "dlg-3", "utterances": [{"speaker": "USER", "text": "Hello?"},
+                                                        {"speaker": "USER", "text": "Anyone there?"}]}]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "self-dialogs.json"
+            path.write_text(json.dumps(data))
+            self.assertEqual(list(b.taskmaster_dialogues(path)), [
+                ("dlg-1", "Customer: Hi, I need a table for four tonight.\nAgent: Sure, which restaurant would you like?")])
+
+    def test_multiwoz_turns_are_kept(self):
+        data = [{"dialogue_id": "SNG0001.json", "services": ["taxi"], "turns": [
+            {"speaker": "USER", "utterance": "I need a taxi to the station.", "frames": []},
+            {"speaker": "SYSTEM", "utterance": "What time would you like to leave?", "frames": []}]}]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "dialogues_001.json"
+            path.write_text(json.dumps(data))
+            self.assertEqual(list(b.multiwoz_dialogues(path)), [
+                ("SNG0001.json", "Customer: I need a taxi to the station.\nAgent: What time would you like to leave?")])
+
+    def test_a_git_source_is_pinned_to_its_commit_and_files(self):
+        import subprocess
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        clone = tmp / "src"
+        (clone / "data").mkdir(parents=True)
+        (clone / "data/a.json").write_text("[1]")
+        env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull}
+        git = ["git", "-C", str(clone), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false"]
+        subprocess.run(["git", "init", "-q", str(clone)], check=True)
+        subprocess.run(git + ["add", "-A"], check=True, env=env)
+        subprocess.run(git + ["commit", "-q", "-m", "t"], check=True, env=env)
+        head = subprocess.check_output(["git", "-C", str(clone), "rev-parse", "HEAD"], text=True).strip()
+        raw = tmp / "raw"
+        entry = {"status": "pending", "files": {}}
+        b._pin_clone(entry, clone, ["data/a.json"], raw / "src")
+        self.assertEqual(entry["revision"], head)
+        self.assertEqual(entry["files"], {"data/a.json": policy_gate.sha256_file(clone / "data/a.json")})
+        self.assertEqual((raw / "src/data/a.json").read_text(), "[1]")
+        before = json.dumps(entry)
+        (clone / "data/a.json").write_text("[2]")  # edited at the pinned commit
+        with self.assertRaises(SystemExit) as e:
+            b._pin_clone(entry, clone, ["data/a.json"], raw / "src")
+        self.assertIn("a.json", str(e.exception))
+        subprocess.run(git + ["commit", "-q", "-am", "newer"], check=True, env=env)  # a newer commit
+        with self.assertRaises(SystemExit) as e:
+            b._pin_clone(entry, clone, ["data/a.json"], raw / "src")
+        self.assertIn("pinned commit", str(e.exception))
+        self.assertEqual(json.dumps(entry), before, "a refusal leaves the entry as it was")
+
+    def test_the_new_sources_are_in_the_lock_and_pending(self):
+        lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))["datasets"]
+        for source in ("taskmaster1-v9", "multiwoz22-v9"):
+            self.assertIn(source, b.SOURCES)
+            self.assertEqual(lock[source]["status"], "pending")
+            self.assertTrue(lock[source]["files"], source)
+
+
 class GutenbergTests(unittest.TestCase):
     def test_the_header_licence_and_every_mention_of_the_name_are_removed(self):
         text = b.gutenberg_body(BOOK)
@@ -179,12 +244,25 @@ class BuildTests(unittest.TestCase):
                        "dev": [], "test": []}, f)
         (self.raw / "gutenberg/1342.txt").write_text(BOOK, encoding="utf-8")
         (self.raw / "gutenberg/1342.rdf").write_text(RDF, encoding="utf-8")
+        tm = self.raw / "taskmaster1/TM-1-2019/self-dialogs.json"
+        tm.parent.mkdir(parents=True)
+        tm.write_text(json.dumps([{"conversation_id": "dlg-1", "utterances": [
+            {"speaker": "USER", "text": "Two large pizzas for pickup, please."},
+            {"speaker": "ASSISTANT", "text": "Sure, what toppings would you like?"}]}]))
+        mw = self.raw / "multiwoz22/data/MultiWOZ_2.2/train/dialogues_001.json"
+        mw.parent.mkdir(parents=True)
+        mw.write_text(json.dumps([{"dialogue_id": "SNG1.json", "turns": [
+            {"speaker": "USER", "utterance": "I need a taxi to the station."},
+            {"speaker": "SYSTEM", "utterance": "What time would you like to leave?"}]}]))
         sha = policy_gate.sha256_file
         self.lock = {"datasets": {
             "oasst2-v9": {"status": "pending", "revision": "r1", "files": {b.OASST2_FILE: sha(self.raw / b.OASST2_FILE)}},
             "abcd-v9": {"status": "pending", "revision": "c1", "files": {"abcd_v1.1.json.gz": sha(self.raw / "abcd_v1.1.json.gz")}},
             "gutenberg-v9": {"status": "pending", "revision": "catalog", "files": {"1342.txt": sha(self.raw / "gutenberg/1342.txt")},
-                             "metadata": {"1342.rdf": sha(self.raw / "gutenberg/1342.rdf")}}}}
+                             "metadata": {"1342.rdf": sha(self.raw / "gutenberg/1342.rdf")}},
+            "taskmaster1-v9": {"status": "pending", "revision": "t1", "files": {"TM-1-2019/self-dialogs.json": sha(tm)}},
+            "multiwoz22-v9": {"status": "pending", "revision": "m1",
+                              "files": {"data/MultiWOZ_2.2/train/dialogues_001.json": sha(mw)}}}}
         self.lock_path = self.tmp / "datasets.lock.json"
         self.lock_path.write_text(json.dumps(self.lock), encoding="utf-8")
 
@@ -192,12 +270,12 @@ class BuildTests(unittest.TestCase):
         with patch.object(policy_gate, "LOCK_PATH", self.lock_path):
             return b.build(self.raw, self.tmp / "out")
 
-    def test_the_corpus_has_only_the_three_sources_and_no_duplicates(self):
+    def test_the_corpus_has_only_the_pinned_sources_and_no_duplicates(self):
         counts = self.build()
         rows = [json.loads(l) for l in (self.tmp / "out/corpus.records.jsonl").read_text(encoding="utf-8").splitlines()]
-        self.assertEqual({r["source"] for r in rows}, {"oasst2-v9", "abcd-v9", "gutenberg-v9"})
+        self.assertEqual({r["source"] for r in rows}, set(b.SOURCES))
         self.assertEqual(sum(r["source"] == "oasst2-v9" for r in rows), 1, "the same pair twice is kept once")
-        self.assertEqual(counts["records"], {"oasst2-v9": 1, "abcd-v9": 1, "gutenberg-v9": 1})
+        self.assertEqual(counts["records"], {s: 1 for s in b.SOURCES})
         self.assertEqual(counts["duplicates_dropped"], 1)
         self.assertTrue(all(set(r) >= {"id", "source", "group", "text", "repeat", "source_refs"} for r in rows))
         self.assertTrue((self.tmp / "out/corpus.records.jsonl").read_bytes().isascii())

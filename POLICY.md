@@ -25,8 +25,11 @@ phase. Its candidate data is listed in [`model/datasets.lock.json`](model/datase
 each source `pending` until its exact revision and file hashes are recorded and the owner
 approves it: OASST2 without the rows marked synthetic (Apache-2.0), ABCD's customer-service
 dialogues (MIT, repository licence), and Project Gutenberg books that are public domain in
-the US and in Israel, with the Gutenberg header, licence and name removed. Not used: Dolly-15k
-(share-alike), MultiWOZ and Taskmaster (their data licences are not stated clearly). v9-C is a
+the US and in Israel, with the Gutenberg header, licence and name removed. The owner added two
+task-dialogue sources (23 December 2026), also `pending`: Taskmaster-1 (CC BY 4.0, which requires
+the credit line recorded in the lock) and MultiWOZ 2.2's utterances (the repository's MIT licence
+names the toolkit and the author's Hugging Face card says Apache 2.0, so which licence covers the
+dialogues is still to be settled). Not used: Dolly-15k (share-alike). v9-C is a
 new baseline with a new English tokenizer, not a repeat of v7-C's recipe. GPT proposed a soft
 floor of 20 million deduplicated token occurrences, counted with the recorded counting tokenizer
 (`build_v9_english.py tokens`), plus measures of duplication and diversity; below it, the run is
