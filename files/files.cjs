@@ -34,6 +34,7 @@ const hidden = rel => rel.split(path.sep).some(part => part.startsWith('.'));
 // {root, name} when they are ready, or {problem} with a message that is safe to show.
 function setup(env, {endpoint, model}) {
   if (!env.AIDAL_FILES) return null;
+  if (!model) return {problem: 'Files are off until AIDAL_MODEL names a local model.'};
   if (!isLocal(endpoint)) return {problem: 'Files are off. They stay on this computer, so AIDAL_ENDPOINT must be a 127.0.0.1 or localhost address.'};
   // Ollama runs models with these names on its own servers, even through the local address.
   if (/[:-]cloud$/i.test(model)) return {problem: 'Files are off. They stay on this computer, and ' + model + ' runs on Ollama\'s servers. Choose a local model.'};

@@ -53,6 +53,7 @@ test('files stay off unless asked for, and refuse anything that would send them 
   off({AIDAL_FILES: root}, {endpoint: 'https://api.example.com/v1/chat/completions'});
   off({AIDAL_FILES: root}, {model: 'gpt-oss:120b-cloud'});
   off({AIDAL_FILES: root}, {model: 'kimi-k2:cloud'});
+  off({AIDAL_FILES: root}, {model: ''});
   off({AIDAL_FILES: path.join(root, 'missing')});
   off({AIDAL_FILES: path.parse(root).root});
 });
