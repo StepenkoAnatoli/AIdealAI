@@ -268,6 +268,59 @@ class RescoreCheckTests(unittest.TestCase):
         self.assertTrue(any("v8-b/p1.0/v3/report-en.json" in p and "decoding" in p for p in rc.check(self.out)))
         self.assertIn("1.0", bench_decode.METHOD)
 
+    def test_every_corruption_of_the_second_column_is_refused(self):
+        # GPT's review of #29: delete, duplicate and edit each p1.0 file; each must be a problem, and the
+        # command line must exit 1.
+        import subprocess, sys
+        replies = ("p1.0/v2/strict-en.replies.jsonl", "p1.0/v3/numeric-en.replies.jsonl")
+        reports = (("p1.0/v2/report-en.json", "strict"), ("p1.0/v3/report-en.json", "numeric"))
+
+        def first_number(node):
+            for k, v in node.items():
+                if isinstance(v, bool):
+                    continue
+                if isinstance(v, int):
+                    return [k]
+                if isinstance(v, dict) and (inner := first_number(v)):
+                    return [k] + inner
+            return None
+
+        def corruptions():
+            for rel in replies:
+                lines = lambda: (self.out / "v8-b" / rel).read_text(encoding="utf-8").split("\n")[:-1]
+                yield rel, "deleted", lambda rel=rel: (self.out / "v8-b" / rel).unlink()
+                yield rel, "a line twice", lambda rel=rel, lines=lines: (self.out / "v8-b" / rel).write_text(
+                    "\n".join(lines() + lines()[:1]) + "\n", encoding="utf-8")
+                yield rel, "a line missing", lambda rel=rel, lines=lines: (self.out / "v8-b" / rel).write_text(
+                    "\n".join(lines()[1:]) + "\n", encoding="utf-8")
+                yield rel, "a score edited", lambda rel=rel: self.edit_replies(f"v8-b/{rel}", set_={"passed": True})
+            for rel, section in reports:
+                yield rel, "deleted", lambda rel=rel: (self.out / "v8-b" / rel).unlink()
+
+                def bump(rel=rel, section=section):
+                    data = json.loads((self.out / "v8-b" / rel).read_text(encoding="utf-8"))
+                    keys = [section] + first_number(data[section])
+                    node = data
+                    for k in keys[:-1]:
+                        node = node[k]
+                    self.edit_json(f"v8-b/{rel}", keys, node[keys[-1]] + 1)
+                yield rel, "a count edited", bump
+            yield "p1.0/extra.json", "an extra file", lambda: (self.out / "v8-b" / "p1.0/extra.json").write_text("{}")
+
+        clean = self.out.with_name(self.out.name + "-clean")
+        shutil.copytree(self.out, clean)
+        for rel, what, corrupt in corruptions():
+            with self.subTest(file=rel, corruption=what):
+                shutil.rmtree(self.out)
+                shutil.copytree(clean, self.out)
+                corrupt()
+                problems = rc.check(self.out)
+                self.assertTrue(any(f"v8-b/{rel}" in p for p in problems), problems)
+        r = subprocess.run([sys.executable, str(rc.HERE / "rescore_check.py"), str(self.out)],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1, r.stdout[-300:])
+        shutil.rmtree(clean)
+
     def test_second_column_replies_are_scored_again(self):
         self.edit_replies("v7-c-sft/p1.0/v3/numeric-en.replies.jsonl", set_={"passed": True})
         self.assertTrue(any("v7-c-sft/p1.0/v3/numeric-en.replies.jsonl" in p for p in rc.check(self.out)))
