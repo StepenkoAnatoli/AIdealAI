@@ -3,7 +3,8 @@ title: Feelings, Friends and the Mind
 subject: 0313/psychology
 order: 2
 levels: [1, 2]
-sources: [wikipedia-simple, wikipedia-en, wikibooks, medlineplus]
+sources: [wikipedia-simple, wikipedia-en, wikibooks]
+further_reading: [medlineplus]
 ---
 # Feelings, Friends and the Mind
 

@@ -3,7 +3,8 @@ title: Eigenvalues and the singular value decomposition
 subject: 0541/linear-algebra
 order: 3
 levels: [6, 7]
-sources: [hefferon-linear-algebra, mit-ocw, d2l, wikipedia-en, proofwiki]
+sources: [hefferon-linear-algebra, d2l, wikipedia-en, proofwiki]
+further_reading: [mit-ocw]
 ---
 # Eigenvalues and the singular value decomposition
 

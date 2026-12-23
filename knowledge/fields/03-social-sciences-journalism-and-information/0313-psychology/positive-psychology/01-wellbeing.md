@@ -3,7 +3,8 @@ title: Wellbeing
 subject: 0313/positive-psychology
 order: 1
 levels: [2, 3, 6]
-sources: [openstax-psychology, who-publications, medlineplus, wikipedia-en]
+sources: [wikipedia-en]
+further_reading: [openstax-psychology, who-publications, medlineplus]
 ---
 # Wellbeing
 

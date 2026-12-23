@@ -1,0 +1,526 @@
+"""The v9-C English corpus builder (build_v9_english.py), offline on small samples. Standard library only."""
+import gzip
+import importlib
+import importlib.util
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import policy_gate
+
+b = importlib.import_module("build_v9_english")
+
+Q = "How do I keep my bread from going stale so quickly at home?"
+A = "Keep it in a cloth bag at room temperature, and freeze the slices you will not eat within two days."
+
+
+def oasst(path, rows):
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        f.write("\n".join(json.dumps(r) for r in rows) + "\n")
+    return path
+
+
+def message(mid, parent, role, text, **extra):
+    return dict(message_id=mid, parent_id=parent, role=role, lang="en", text=text, synthetic=False,
+                deleted=False, review_result=True, rank=0 if role == "assistant" else None, **extra)
+
+
+BOOK = """The Project Gutenberg eBook of A Test Book
+
+This ebook is for the use of anyone anywhere in the United States and most other parts of the world.
+
+*** START OF THE PROJECT GUTENBERG EBOOK A TEST BOOK ***
+
+CHAPTER I.
+
+It was a bright cold day in April, and the market opened early for the farmers.
+
+Produced by volunteers at Project Gutenberg.
+
+The farmers sold their apples by the basket and counted the coins twice.
+
+*** END OF THE PROJECT GUTENBERG EBOOK A TEST BOOK ***
+
+Section 1. General Terms of Use and Redistributing Project Gutenberg-tm electronic works
+"""
+
+RDF = ("<rdf:RDF><dcterms:rights>Public domain in the USA.</dcterms:rights><dcterms:creator>"
+       "<pgterms:agent rdf:about=\"a\"><pgterms:deathdate>1817</pgterms:deathdate></pgterms:agent>"
+       "</dcterms:creator></rdf:RDF>")
+
+
+class Oasst2Tests(unittest.TestCase):
+    def pairs(self, rows):
+        with tempfile.TemporaryDirectory() as tmp:
+            return list(b.oasst2_pairs(oasst(Path(tmp) / "o.jsonl.gz", rows)))
+
+    def test_a_human_pair_is_kept(self):
+        self.assertEqual(self.pairs([message("p", None, "prompter", Q), message("a", "p", "assistant", A)]),
+                         [("a", Q, A)])
+
+    def test_synthetic_deleted_failed_lower_ranked_and_other_languages_are_dropped(self):
+        # Fable's review of #29 (L4): the old filter never looked at `synthetic`
+        # rank=None: GPT's review of 27eb5a4; only a reply explicitly ranked first is the top-ranked reply
+        bad = [dict(synthetic=True), dict(deleted=True), dict(review_result=False), dict(rank=1), dict(lang="de"),
+               dict(rank=None),
+               # GPT's advice on the pending sources: a review must have passed, and no row may name a model
+               dict(review_result=None), dict(model_name="some-model"), dict(synthetic=None)]
+        for extra in bad:
+            with self.subTest(**extra):
+                rows = [message("p", None, "prompter", Q), {**message("a", "p", "assistant", A), **extra}]
+                self.assertEqual(self.pairs(rows), [])
+        rows = [{**message("p", None, "prompter", Q), "synthetic": True}, message("a", "p", "assistant", A)]
+        self.assertEqual(self.pairs(rows), [], "a synthetic prompt is dropped too")
+
+    def test_a_follow_up_prompt_is_dropped(self):
+        # the first build: 8,125 of 12,698 pairs answered a follow-up ("Is that where avatar got its ideas
+        # from?") without the turns before it, so the reply would be learnt without its context
+        rows = [message("p", None, "prompter", Q), message("a", "p", "assistant", A),
+                message("p2", "a", "prompter", "And how long does bread keep in the freezer then?"),
+                message("a2", "p2", "assistant", "About three months, sliced, in a sealed bag with the air pressed out.")]
+        self.assertEqual([x[0] for x in self.pairs(rows)], ["a"])
+
+    def test_replies_that_speak_as_another_ai_are_dropped(self):
+        for a in ("As an AI language model, I cannot keep bread fresh for you, sorry about that.",
+                  "ChatGPT would tell you to keep the bread in a cloth bag at room temperature."):
+            rows = [message("p", None, "prompter", Q), message("a", "p", "assistant", a)]
+            self.assertEqual(self.pairs(rows), [], a)
+
+
+class AbcdTests(unittest.TestCase):
+    def test_turns_are_kept_and_actions_dropped(self):
+        data = {"train": [{"convo_id": 7, "original": [
+            ["customer", "Hi, I want to return a shirt I bought last week."],
+            ["agent", "Sure, may I have your full name, please?"],
+            ["action", "Searching the FAQ pages ..."],
+            ["customer", "Joe Smith."]]}], "dev": [], "test": []}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "abcd.json.gz"
+            with gzip.open(path, "wt", encoding="utf-8") as f:
+                json.dump(data, f)
+            self.assertEqual(list(b.abcd_dialogues(path)), [("7", "Customer: Hi, I want to return a shirt I bought "
+                                                              "last week.\nAgent: Sure, may I have your full name, "
+                                                              "please?\nCustomer: Joe Smith.")])
+
+
+class GutenbergTests(unittest.TestCase):
+    def test_the_header_licence_and_every_mention_of_the_name_are_removed(self):
+        text = b.gutenberg_body(BOOK)
+        self.assertIn("bright cold day in April", text)
+        self.assertIn("counted the coins twice", text)
+        self.assertNotIn("Gutenberg", text)
+        self.assertNotIn("General Terms", text)
+        self.assertNotIn("anyone anywhere", text)
+
+    def test_a_file_without_the_markers_is_refused(self):
+        with self.assertRaises(ValueError):
+            b.gutenberg_body("Just some text with no start or end markers.")
+
+    def test_eligibility_needs_every_person_dead_by_1955_and_english_text(self):
+        ok = {"Text#": "1", "Type": "Text", "Language": "en", "Authors": "Austen, Jane, 1775-1817"}
+        self.assertTrue(b.eligible(ok))
+        for change in ({"Authors": "Orwell, George, 1903-1950; Someone, A., 1920-1990 [Translator]"},
+                       {"Authors": "Unknown"}, {"Authors": "Doe, Jane, 1900-"}, {"Authors": ""},
+                       {"Language": "fr"}, {"Language": "en; fr"}, {"Type": "Sound"}):
+            with self.subTest(**change):
+                self.assertFalse(b.eligible({**ok, **change}))
+        self.assertTrue(b.eligible({**ok, "Authors": "Twain, Mark, 1835-1910; Doe, J., 1880-1955 [Editor]"}))
+
+    def test_every_contributor_in_the_book_s_record_must_be_dead_by_1955(self):
+        # GPT's review of 27eb5a4: the catalog's Authors field may not list every translator or editor
+        def agent(year):
+            death = f'<pgterms:deathdate rdf:datatype="x">{year}</pgterms:deathdate>' if year is not None else ""
+            return f'<pgterms:agent rdf:about="a"><pgterms:name>N</pgterms:name>{death}</pgterms:agent>'
+        def record(*roles):
+            return "<rdf:RDF>" + "".join(f"<{r}>{agent(y)}</{r}>" for r, y in roles) + "</rdf:RDF>"
+        self.assertTrue(b.contributors_dead_by(record(("dcterms:creator", 1817), ("marcrel:trl", 1925)))[0])
+        self.assertTrue(b.contributors_dead_by(record(("dcterms:creator", -565)))[0])
+        self.assertTrue(b.contributors_dead_by(record(("dcterms:creator", 1817), ("dcterms:contributor", 1900)))[0])
+        for rdf in (record(("dcterms:creator", 1817), ("marcrel:trl", 1990)),
+                    record(("dcterms:creator", 1817), ("marcrel:edt", None)),
+                    record(("dcterms:creator", 1817)).replace("</rdf:RDF>", '<marcrel:ill rdf:resource="2009/agents/9"/></rdf:RDF>'),
+                    "<rdf:RDF></rdf:RDF>",
+                    # GPT's re-review of afdba40: dcterms:contributor was not read, and a person under a role
+                    # the check does not know must refuse the book, not be skipped
+                    record(("dcterms:creator", 1817), ("dcterms:contributor", 1990)),
+                    record(("dcterms:creator", 1817), ("pgterms:unknownrole", 1990))):
+            with self.subTest(rdf=rdf[:80]):
+                self.assertFalse(b.contributors_dead_by(rdf)[0])
+
+    def test_a_copyrighted_book_is_refused(self):
+        self.assertTrue(b.public_domain_in_the_us('<dcterms:rights>Public domain in the USA.</dcterms:rights>'))
+        self.assertFalse(b.public_domain_in_the_us('<dcterms:rights>Copyrighted. Read the copyright notice inside '
+                                                   'this book for details.</dcterms:rights>'))
+        self.assertFalse(b.public_domain_in_the_us('<rdf:RDF></rdf:RDF>'))
+
+    def test_books_are_cut_into_records_of_one_group(self):
+        body = "\n\n".join(f"Paragraph {i} " + "word " * 300 for i in range(20))
+        records = b.book_records("1342", body)
+        self.assertGreater(len(records), 1)
+        self.assertEqual({r["group"] for r in records}, {"gutenberg:1342"})
+        self.assertTrue(all(len(r["text"]) <= b.CHUNK for r in records))
+        self.assertEqual(" ".join(" ".join(r["text"].split()) for r in records), " ".join(body.split()))
+
+
+class BuildTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, self.tmp, True)
+        self.raw = self.tmp / "raw"
+        (self.raw / "gutenberg").mkdir(parents=True)
+        oasst(self.raw / b.OASST2_FILE, [message("p", None, "prompter", Q), message("a", "p", "assistant", A),
+                                         message("p2", None, "prompter", Q), message("a2", "p2", "assistant", A)])
+        with gzip.open(self.raw / "abcd_v1.1.json.gz", "wt", encoding="utf-8") as f:
+            json.dump({"train": [{"convo_id": 1, "original": [["customer", "Hello, my order never arrived."],
+                                                               ["agent", "I am sorry, let me check that."]]}],
+                       "dev": [], "test": []}, f)
+        (self.raw / "gutenberg/1342.txt").write_text(BOOK, encoding="utf-8")
+        (self.raw / "gutenberg/1342.rdf").write_text(RDF, encoding="utf-8")
+        sha = policy_gate.sha256_file
+        self.lock = {"datasets": {
+            "oasst2-v9": {"status": "pending", "revision": "r1", "files": {b.OASST2_FILE: sha(self.raw / b.OASST2_FILE)}},
+            "abcd-v9": {"status": "pending", "revision": "c1", "files": {"abcd_v1.1.json.gz": sha(self.raw / "abcd_v1.1.json.gz")}},
+            "gutenberg-v9": {"status": "pending", "revision": "catalog", "files": {"1342.txt": sha(self.raw / "gutenberg/1342.txt")},
+                             "metadata": {"1342.rdf": sha(self.raw / "gutenberg/1342.rdf")}}}}
+        self.lock_path = self.tmp / "datasets.lock.json"
+        self.lock_path.write_text(json.dumps(self.lock), encoding="utf-8")
+
+    def build(self):
+        with patch.object(policy_gate, "LOCK_PATH", self.lock_path):
+            return b.build(self.raw, self.tmp / "out")
+
+    def test_the_corpus_has_only_the_three_sources_and_no_duplicates(self):
+        counts = self.build()
+        rows = [json.loads(l) for l in (self.tmp / "out/corpus.records.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual({r["source"] for r in rows}, {"oasst2-v9", "abcd-v9", "gutenberg-v9"})
+        self.assertEqual(sum(r["source"] == "oasst2-v9" for r in rows), 1, "the same pair twice is kept once")
+        self.assertEqual(counts["records"], {"oasst2-v9": 1, "abcd-v9": 1, "gutenberg-v9": 1})
+        self.assertEqual(counts["duplicates_dropped"], 1)
+        self.assertTrue(all(set(r) >= {"id", "source", "group", "text", "repeat", "source_refs"} for r in rows))
+        self.assertTrue((self.tmp / "out/corpus.records.jsonl").read_bytes().isascii())
+        self.assertEqual(json.loads((self.tmp / "out/counts.json").read_text())["corpus_sha256"],
+                         policy_gate.sha256_file(self.tmp / "out/corpus.records.jsonl"))
+
+    def test_records_the_overlap_check_found_are_left_out(self):
+        first = self.build()
+        rows = [json.loads(l) for l in (self.tmp / "out/corpus.records.jsonl").read_text(encoding="utf-8").splitlines()]
+        report = self.tmp / "overlap.json"
+        target = next(r["id"] for r in rows if r["source"] == "abcd-v9")  # one with no duplicate to take its place
+        report.write_text(json.dumps({"matches": [{"id": target, "benchmark_text": "x"}]}))
+        with patch.object(policy_gate, "LOCK_PATH", self.lock_path):
+            counts = b.build(self.raw, self.tmp / "out", exclude=report)
+        self.assertEqual(sum(counts["records"].values()), sum(first["records"].values()) - 1)
+        self.assertEqual(counts["excluded_benchmark_overlap"], [target])
+        self.assertNotIn(target, (self.tmp / "out/corpus.records.jsonl").read_text(encoding="utf-8"))
+
+    def test_a_download_that_is_not_the_locked_file_is_refused(self):
+        (self.raw / "gutenberg/1342.txt").write_text(BOOK.replace("April", "March"), encoding="utf-8")
+        with self.assertRaises(SystemExit) as e:
+            self.build()
+        self.assertIn("1342.txt", str(e.exception))
+
+    def test_a_book_whose_record_changed_or_fails_the_rules_stops_the_build(self):
+        # GPT's re-review of afdba40: the records that make a book eligible were not pinned
+        path = self.raw / "gutenberg/1342.rdf"
+        path.write_text(RDF.replace("1817", "1990"), encoding="utf-8")
+        with self.assertRaises(SystemExit) as e:
+            self.build()
+        self.assertIn("1342.rdf", str(e.exception))
+        self.lock["datasets"]["gutenberg-v9"]["metadata"]["1342.rdf"] = policy_gate.sha256_file(path)
+        self.lock_path.write_text(json.dumps(self.lock), encoding="utf-8")
+        with self.assertRaises(SystemExit) as e:  # recorded, but the person died in 1990
+            self.build()
+        self.assertIn("1342", str(e.exception))
+
+    def test_an_unpinned_source_is_refused(self):
+        self.lock["datasets"]["abcd-v9"]["files"] = {}
+        self.lock_path.write_text(json.dumps(self.lock), encoding="utf-8")
+        with self.assertRaises(SystemExit) as e:
+            self.build()
+        self.assertIn("abcd-v9", str(e.exception))
+
+    def test_the_builder_reads_no_benchmark_text(self):
+        text = (Path(b.__file__)).read_text(encoding="utf-8")
+        self.assertNotIn("eval/", text)
+
+
+@unittest.skipUnless(importlib.util.find_spec("sentencepiece"), "the token count needs sentencepiece")
+class TokenCountTests(unittest.TestCase):
+    def test_the_count_names_its_tokenizer_and_comes_out_the_same_twice(self):
+        # GPT's review of 27eb5a4: the 36.2M count had no recorded tokenizer version, settings or hash, and
+        # shuffled its input
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        rows = [dict(id=f"r{i}", source=b.SOURCES[i % 3], text=f"Line {i} about apples, pears and the market {i * 7}.")
+                for i in range(3000)]
+        (tmp / "corpus.records.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+        runs = []
+        for _ in range(2):
+            (tmp / "counts.json").write_text("{}")
+            runs.append(b.tokens(tmp, vocab=400))
+        self.assertEqual(runs[0], runs[1])
+        t = runs[0]["tokenizer"]
+        self.assertEqual(t["sentencepiece"], __import__("sentencepiece").__version__)
+        self.assertEqual(len(t["vocab_sha256"]), 64)
+        self.assertFalse(t["settings"]["shuffle_input_sentence"])
+
+
+class PinTests(unittest.TestCase):
+    def test_a_book_missing_on_the_mirror_is_skipped_and_downloads_are_reused(self):
+        # the first real pin stopped at book 51: one book's file was not on the mirror (HTTP 404)
+        import subprocess
+        import urllib.error
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        clone = tmp / "abcd"
+        (clone / "data").mkdir(parents=True)
+        (clone / "data" / b.ABCD_FILE).write_bytes(b"abcd")
+        subprocess.run(["git", "init", "-q", str(clone)], check=True)
+        subprocess.run(["git", "-C", str(clone), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false",
+                        "commit", "-q", "--allow-empty", "-m", "t"], check=True, env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull})
+        lock = tmp / "datasets.lock.json"
+        catalog = "Text#,Type,Issued,Title,Language,Authors,Subjects,LoCC,Bookshelves\n" + "".join(
+            f"{n},Text,2000-01-01,T{n},en,\"Austen, Jane, 1775-1817\",,,\n" for n in (1, 2, 3))
+        pd = ("<dcterms:rights>Public domain in the USA.</dcterms:rights><dcterms:creator><pgterms:agent rdf:about=\"a\">"
+              "<pgterms:deathdate>1817</pgterms:deathdate></pgterms:agent></dcterms:creator>")
+        served = []
+
+        def get(url, dest=None):
+            served.append(url)
+            if "/api/datasets/" in url:
+                data = json.dumps({"sha": "rev1"}).encode()
+            elif url.endswith(b.OASST2_FILE):
+                data = b"oasst"
+            elif url == b.CATALOG:
+                data = catalog.encode()
+            elif url.endswith(".rdf"):
+                data = pd.encode()
+            elif url.endswith("pg1.txt"):
+                raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+            else:
+                data = BOOK.encode()
+            if dest:
+                Path(dest).parent.mkdir(parents=True, exist_ok=True)
+                Path(dest).write_bytes(data)
+            return data
+
+        raw = tmp / "raw"
+        (raw / "gutenberg").mkdir(parents=True)
+        (raw / "gutenberg/3.txt").write_text(BOOK, encoding="utf-8")  # downloaded by an earlier, stopped pin
+        (raw / "gutenberg/3.rdf").write_text(pd, encoding="utf-8")
+        (raw / "pg_catalog.csv").write_text(catalog, encoding="utf-8")  # the catalog of the first pin, kept
+        # GPT's re-review of afdba40: reuse means reuse of the bytes the lock recorded
+        sha = policy_gate.sha256_file
+        datasets = {s: {"status": "pending", "files": {}} for s in b.SOURCES}
+        datasets["gutenberg-v9"].update(files={"3.txt": sha(raw / "gutenberg/3.txt")},
+                                        metadata={"pg_catalog.csv": sha(raw / "pg_catalog.csv"),
+                                                  "3.rdf": sha(raw / "gutenberg/3.rdf")})
+        lock.write_text(json.dumps({"datasets": datasets}))
+        with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", get), \
+                patch.object(b.time, "sleep", lambda s: None), patch.object(b.random, "Random") as rnd:
+            rnd.return_value.shuffle = lambda order: order.sort(key=int)
+            got = b.pin(raw, clone, books=2, seed=9)
+        entry = json.loads(lock.read_text())["datasets"]["gutenberg-v9"]
+        self.assertEqual(sorted(entry["files"]), ["2.txt", "3.txt"])
+        self.assertIn("1", entry["selection"]["skipped"])
+        self.assertFalse(any("pg3." in u for u in served), "an earlier download is reused, not fetched again")
+        self.assertNotIn(b.CATALOG, served, "the kept catalog is reused: a new one would reshuffle the books")
+        self.assertEqual(got["gutenberg-v9"], 2)
+        self.assertEqual(set(entry["metadata"]), {"pg_catalog.csv", "2.rdf", "3.rdf"})
+
+        # a kept record or catalog whose bytes are not the recorded ones is refused, not trusted
+        for name, text in (("gutenberg/3.rdf", pd.replace("1817", "1816")), ("pg_catalog.csv", catalog + "\n")):
+            with self.subTest(changed=name):
+                original = (raw / name).read_text(encoding="utf-8")
+                (raw / name).write_text(text, encoding="utf-8")
+                with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", get), \
+                        patch.object(b.time, "sleep", lambda s: None), patch.object(b.random, "Random") as rnd, \
+                        self.assertRaises(SystemExit) as e:
+                    rnd.return_value.shuffle = lambda order: order.sort(key=int)
+                    b.pin(raw, clone, books=2, seed=9)
+                self.assertIn(name.split("/")[-1], str(e.exception))
+                (raw / name).write_text(original, encoding="utf-8")
+
+    def test_a_pinned_file_that_went_missing_must_come_back_with_its_recorded_bytes(self):
+        # GPT's re-review of 84282f3: a pinned file deleted from disk was fetched again and its new bytes recorded,
+        # so a pin could change identity silently. A recorded hash must be met by the download too.
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        path = tmp / "1342.rdf"
+        original = b"<rdf:RDF>the record as pinned</rdf:RDF>"
+        recorded = __import__("hashlib").sha256(original).hexdigest()
+        for served, ok in ((b"<rdf:RDF>a changed record</rdf:RDF>", False), (original, True)):
+            def get(url, dest=None, served=served):
+                Path(dest).write_bytes(served)
+                return served
+            with self.subTest(same_bytes=ok), patch.object(b, "_get", get), patch.object(b.time, "sleep", lambda s: None):
+                if path.exists():
+                    path.unlink()
+                if ok:
+                    self.assertIn("as pinned", b._kept(path, "https://example.invalid/1342.rdf", recorded))
+                else:
+                    with self.assertRaises(SystemExit) as e:
+                        b._kept(path, "https://example.invalid/1342.rdf", recorded)
+                    self.assertIn("1342.rdf", str(e.exception))
+                    self.assertFalse(path.exists(), "changed bytes are not left on disk to be reused later")
+
+    def test_pin_refuses_a_missing_catalog_record_or_book_that_comes_back_changed(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        import subprocess
+        clone = tmp / "abcd"
+        (clone / "data").mkdir(parents=True)
+        (clone / "data" / b.ABCD_FILE).write_bytes(b"abcd")
+        subprocess.run(["git", "init", "-q", str(clone)], check=True)
+        subprocess.run(["git", "-C", str(clone), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false",
+                        "commit", "-q", "--allow-empty", "-m", "t"], check=True, env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull})
+        catalog = "Text#,Type,Issued,Title,Language,Authors,Subjects,LoCC,Bookshelves\n7,Text,2000-01-01,T7,en,\"Austen, Jane, 1775-1817\",,,\n"
+        pd = ("<dcterms:rights>Public domain in the USA.</dcterms:rights><dcterms:creator><pgterms:agent rdf:about=\"a\">"
+              "<pgterms:deathdate>1817</pgterms:deathdate></pgterms:agent></dcterms:creator>")
+        pinned = {"catalog": catalog, "rdf": pd, "txt": BOOK}
+        raw = tmp / "raw"
+        (raw / "gutenberg").mkdir(parents=True)
+        files = {"catalog": raw / "pg_catalog.csv", "rdf": raw / "gutenberg/7.rdf", "txt": raw / "gutenberg/7.txt"}
+        for k, f in files.items():
+            f.write_text(pinned[k], encoding="utf-8")
+        sha = policy_gate.sha256_file
+        datasets = {s: {"status": "pending", "files": {}} for s in b.SOURCES}
+        datasets["gutenberg-v9"].update(files={"7.txt": sha(files["txt"])},
+                                        metadata={"pg_catalog.csv": sha(files["catalog"]), "7.rdf": sha(files["rdf"])})
+        lock = tmp / "datasets.lock.json"
+        lock.write_text(json.dumps({"datasets": datasets}))
+        for gone in ("catalog", "rdf", "txt"):
+            changed = dict(pinned)
+            changed[gone] = pinned[gone] + ("\n8,Text,2000-01-01,T8,en,\"Doe, J., 1800-1850\",,,\n" if gone == "catalog" else " ")
+
+            def get(url, dest=None, changed=changed):
+                if "/api/datasets/" in url:
+                    data = json.dumps({"sha": "rev1"}).encode()
+                elif url.endswith(b.OASST2_FILE):
+                    data = b"oasst"
+                else:
+                    data = changed["catalog" if url == b.CATALOG else "rdf" if url.endswith(".rdf") else "txt"].encode()
+                if dest:
+                    Path(dest).write_bytes(data)
+                return data
+
+            with self.subTest(missing=gone):
+                files[gone].unlink()
+                before = lock.read_text()
+                with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", get), \
+                        patch.object(b.time, "sleep", lambda s: None), self.assertRaises(SystemExit) as e:
+                    b.pin(raw, clone, books=1, seed=9)
+                self.assertIn(files[gone].name, str(e.exception))
+                self.assertEqual(lock.read_text(), before, "the lock keeps the pinned hashes")
+                files[gone].write_text(pinned[gone], encoding="utf-8")
+
+    def test_pinned_oasst2_and_abcd_are_not_replaced_by_newer_versions(self):
+        # the same class as GPT's re-review of 84282f3: pin asked for OASST2's latest revision and copied ABCD
+        # from whatever commit the clone was at, so a newer upstream version would have been recorded silently
+        import subprocess
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        clone = tmp / "abcd"
+        (clone / "data").mkdir(parents=True)
+        (clone / "data" / b.ABCD_FILE).write_bytes(b"abcd")
+        env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull}
+        subprocess.run(["git", "init", "-q", str(clone)], check=True)
+        git = ["git", "-C", str(clone), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false"]
+        subprocess.run(git + ["commit", "-q", "--allow-empty", "-m", "t"], check=True, env=env)
+        head = subprocess.check_output(["git", "-C", str(clone), "rev-parse", "HEAD"], text=True).strip()
+        raw = tmp / "raw"
+        raw.mkdir()
+        sha = __import__("hashlib").sha256
+        datasets = {s: {"status": "pending", "files": {}} for s in b.SOURCES}
+        datasets["oasst2-v9"].update(revision="rev1", files={b.OASST2_FILE: sha(b"oasst").hexdigest()})
+        datasets["abcd-v9"].update(revision=head, files={b.ABCD_FILE: sha(b"abcd").hexdigest()})
+        lock = tmp / "datasets.lock.json"
+        lock.write_text(json.dumps({"datasets": datasets}))
+        asked = []
+
+        stop = SystemExit("gutenberg reached")
+
+        def get(url, dest=None, oasst=b"oasst"):
+            asked.append(url)
+            if url == b.CATALOG:
+                raise stop
+            data = json.dumps({"sha": "rev2"}).encode() if "/api/datasets/" in url else oasst
+            if dest:
+                Path(dest).write_bytes(data)
+            return data
+
+        quiet = patch.object(b.time, "sleep", lambda s: None)
+        with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", get), quiet, \
+                self.assertRaises(SystemExit) as e:
+            b.pin(raw, clone, books=1, seed=9)
+        self.assertEqual(str(e.exception), "gutenberg reached", "the pinned versions are accepted")
+        self.assertFalse(any("/api/datasets/" in u for u in asked), "no lookup of a newer revision")
+        self.assertTrue(any("/resolve/rev1/" in u for u in asked), "OASST2 is fetched at its pinned revision")
+        data = clone / "data" / b.ABCD_FILE
+        # GPT's review of 5a99ffd: the lock must stay byte-identical after each refusal, and ABCD's file must be
+        # checked even when the clone is at the pinned commit
+        for name, change in (("OASST2", "oasst"), ("ABCD file at the pinned commit", "abcd-file"),
+                             ("ABCD newer commit", "abcd-commit")):
+            with self.subTest(changed=name):
+                if change == "oasst":
+                    (raw / b.OASST2_FILE).unlink()  # gone, and fetched again as other bytes
+                    getter = lambda url, dest=None: get(url, dest, oasst=b"other bytes")
+                elif change == "abcd-file":
+                    data.write_bytes(b"abcd, edited but not committed")
+                    getter = get
+                else:
+                    data.write_bytes(b"abcd")
+                    subprocess.run(git + ["commit", "-q", "--allow-empty", "-m", "newer"], check=True, env=env)
+                    getter = get
+                before = lock.read_bytes()
+                with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", getter), quiet, \
+                        self.assertRaises(SystemExit) as e:
+                    b.pin(raw, clone, books=1, seed=9)
+                self.assertNotEqual(str(e.exception), "gutenberg reached")
+                self.assertEqual(lock.read_bytes(), before, "the lock keeps the pinned versions")
+                if change == "abcd-file":
+                    self.assertIn("not the pinned file", str(e.exception))
+                if change == "oasst":
+                    (raw / b.OASST2_FILE).write_bytes(b"oasst")
+
+    def test_a_kept_record_with_no_recorded_hash_is_fetched_again(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        raw = tmp / "raw"
+        (raw / "gutenberg").mkdir(parents=True)
+        (raw / "gutenberg/5.rdf").write_text("<dcterms:rights>Public domain in the USA.</dcterms:rights>", encoding="utf-8")
+        fresh = ("<dcterms:rights>Public domain in the USA.</dcterms:rights><dcterms:creator><pgterms:agent rdf:about=\"a\">"
+                 "<pgterms:deathdate>1990</pgterms:deathdate></pgterms:agent></dcterms:creator>")
+        served = []
+
+        def get(url, dest=None):
+            served.append(url)
+            Path(dest).write_text(fresh, encoding="utf-8")
+            return fresh.encode()
+
+        with patch.object(b, "_get", get), patch.object(b.time, "sleep", lambda s: None):
+            text = b._kept(raw / "gutenberg/5.rdf", b.MIRROR.format(n=5, ext="rdf"), None)
+        self.assertEqual(len(served), 1)
+        self.assertIn("1990", text)
+
+
+class EvidenceTests(unittest.TestCase):
+    def test_the_committed_counts_belong_to_the_current_lock_and_the_exclusions_hold_no_benchmark_text(self):
+        # GPT's re-review of afdba40: HANDOFF.md's figures could not be checked from the repository
+        here = Path(b.__file__).resolve().parent / "v9-english"
+        counts = json.loads((here / "counts.json").read_text(encoding="utf-8"))
+        self.assertEqual(counts["lock_sha256"], policy_gate.sha256_file(policy_gate.LOCK_PATH),
+                         "the lock changed: build again and commit counts.json and overlap.json")
+        self.assertEqual(counts["tokens"]["tokenizer"]["corpus_sha256"], counts["corpus_sha256"])
+        overlap = json.loads((here / "overlap.json").read_text(encoding="utf-8"))
+        self.assertEqual(overlap["overlapping_records"], 0)
+        excluded = json.loads((here / "excluded.json").read_text(encoding="utf-8"))["matches"]
+        self.assertEqual(sorted(m["id"] for m in excluded), sorted(counts["excluded_benchmark_overlap"]))
+        self.assertTrue(all(set(m) == {"id"} for m in excluded))
+
+
+if __name__ == "__main__":
+    unittest.main()

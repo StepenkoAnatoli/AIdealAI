@@ -3,7 +3,8 @@ title: Brain and Behaviour
 subject: 0313/neuroscience-and-behaviour
 order: 1
 levels: [3, 6]
-sources: [openstax-psychology, openstax-anatomy, medlineplus, mit-ocw, wikipedia-en]
+sources: [wikipedia-en]
+further_reading: [openstax-psychology, openstax-anatomy, mit-ocw, medlineplus]
 ---
 # Brain and Behaviour
 

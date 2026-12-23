@@ -171,6 +171,20 @@ test('does not ground greetings or no-overlap questions', async () => {
   assert.equal(await ground(searcher, 'Explain quantum chromodynamics lattice gauge theory'), null);
 });
 
+test('grounding keeps the hits that share a query word, even below a first hit that shares none', async () => {
+  // the owner's question on ground()'s comment (break test of #28, H1), answered by GPT's advice: keep this
+  // behaviour and make the comment say it. The first hit shares no word with the question; the second does.
+  const hits = [
+    { title: 'Weather', section: 'Clouds', lesson: 'w/1', passage: 'Cumulus clouds form on warm afternoons.', score: null },
+    { title: 'Farming', section: 'Grain', lesson: 'f/1', passage: 'Villages store grain in dry granaries.', score: null },
+  ];
+  const searcher = { search: async () => hits, bm25: { scores: () => [0, 2.5] } };
+  const g = await ground(searcher, 'How do villages store grain?');
+  assert.deepStrictEqual(g.passages.map((p) => p.lesson), ['f/1']);
+  const none = { search: async () => hits.slice(0, 1), bm25: { scores: () => [0] } };
+  assert.equal(await ground(none, 'How do villages store grain?'), null);
+});
+
 test('formatGrounding caps total size and numbers passages', () => {
   const out = formatGrounding([
     { title: 'A', section: 'S', lesson: 'a', passage: 'x'.repeat(5000) },

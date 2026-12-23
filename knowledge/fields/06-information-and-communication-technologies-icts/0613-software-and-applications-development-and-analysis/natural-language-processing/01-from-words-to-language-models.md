@@ -3,7 +3,8 @@ title: From words to language models
 subject: 0613/natural-language-processing
 order: 1
 levels: [6, 7]
-sources: [d2l, arxiv, wikipedia-en, universal-dependencies, wikipedia-he]
+sources: [d2l, wikipedia-en, wikipedia-he]
+further_reading: [arxiv, universal-dependencies]
 ---
 # From words to language models
 

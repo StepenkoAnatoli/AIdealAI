@@ -3,7 +3,8 @@ title: Complexity and P versus NP
 subject: 0613/computer-science-theory
 order: 2
 levels: [7]
-sources: [mit-ocw, wikipedia-en, arxiv, python-docs]
+sources: [wikipedia-en, python-docs]
+further_reading: [mit-ocw, arxiv]
 ---
 # Complexity and P versus NP
 

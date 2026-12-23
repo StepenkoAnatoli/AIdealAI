@@ -39,6 +39,8 @@ def train_v8b(dashboard_checked, training_approved):
 
 
 def launch():
+    from policy_gate import refuse_historical
+    refuse_historical("modal_v8b.py")
     import os
     from modal_guard import check_usage
     from policy_gate import require_training_approval

@@ -3,7 +3,8 @@ title: Vectors and matrices
 subject: 0541/linear-algebra
 order: 1
 levels: [6]
-sources: [hefferon-linear-algebra, mit-ocw, wikipedia-en, proofwiki]
+sources: [hefferon-linear-algebra, wikipedia-en, proofwiki]
+further_reading: [mit-ocw]
 ---
 # Vectors and matrices
 

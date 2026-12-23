@@ -3,7 +3,8 @@ title: How the internet works
 subject: 0612/network-protocols
 order: 1
 levels: [3, 6]
-sources: [mdn, wikibooks, python-docs, mit-ocw, wikipedia-en]
+sources: [mdn, wikibooks, python-docs, wikipedia-en]
+further_reading: [mit-ocw]
 ---
 # How the internet works
 

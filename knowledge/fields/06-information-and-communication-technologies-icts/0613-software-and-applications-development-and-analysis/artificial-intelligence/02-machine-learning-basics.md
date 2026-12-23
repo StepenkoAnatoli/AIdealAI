@@ -3,7 +3,8 @@ title: Machine learning basics
 subject: 0613/artificial-intelligence
 order: 2
 levels: [3, 6]
-sources: [d2l, murphy-pml, artint-3e, mit-ocw, wikipedia-en]
+sources: [d2l, wikipedia-en]
+further_reading: [murphy-pml, artint-3e, mit-ocw]
 ---
 # Machine learning basics
 

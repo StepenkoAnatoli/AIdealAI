@@ -3,7 +3,8 @@ title: The Standard Model and Beyond
 subject: 0533/nuclear-and-particle-physics
 order: 2
 levels: [7, 8]
-sources: [arxiv, wikipedia-en, nasa, nist-codata]
+sources: [wikipedia-en, nasa]
+further_reading: [nist-codata, arxiv]
 ---
 # The Standard Model and Beyond
 

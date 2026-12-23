@@ -3,7 +3,8 @@ title: Statistical Mechanics
 subject: 0533/thermodynamics-and-statistical-mechanics
 order: 1
 levels: [6, 7]
-sources: [light-and-matter, openstax-university-physics, mit-ocw, feynman-lectures, nist-codata, wikipedia-en]
+sources: [light-and-matter, wikipedia-en]
+further_reading: [openstax-university-physics, mit-ocw, feynman-lectures, nist-codata]
 ---
 # Statistical Mechanics
 

@@ -3,7 +3,8 @@ title: Measuring Wellbeing
 subject: 0313/positive-psychology
 order: 2
 levels: [7, 8]
-sources: [wikipedia-en, sep, owid, openintro-statistics, world-bank-wdi]
+sources: [wikipedia-en, openintro-statistics, world-bank-wdi]
+further_reading: [sep, owid]
 ---
 # Measuring Wellbeing
 

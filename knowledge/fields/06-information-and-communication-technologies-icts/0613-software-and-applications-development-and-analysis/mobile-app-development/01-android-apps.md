@@ -3,7 +3,8 @@ title: Building Android apps
 subject: 0613/mobile-app-development
 order: 1
 levels: [3, 6]
-sources: [wikipedia-en, wikibooks, mit-ocw, mdn]
+sources: [wikipedia-en, wikibooks, mdn]
+further_reading: [mit-ocw]
 ---
 # Building Android apps
 

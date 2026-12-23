@@ -80,10 +80,10 @@ Downloads go to `cache/<source>/` with a `manifest.json` recording size, sha256 
 ## Adding a lesson
 
 1. Pick a subject from `index.json` (or add one there).
-2. Write `fields/<broad>/<detailed>/<subject>/NN-topic.md` in the format of the existing lessons. The front matter's `subject` is `<detailed code>/<subject slug>`, and `sources` uses ids from `sources.json`.
+2. Write `fields/<broad>/<detailed>/<subject>/NN-topic.md` in the format of the existing lessons. The front matter's `subject` is `<detailed code>/<subject slug>`. `sources` lists the `open` sources the lesson draws on, and `further_reading` the `noncommercial`, `link-only`, `unverified` and `mixed` ones it only points readers to (a `mixed` source's licence differs by item, and no lesson records an item check yet); both use ids from `sources.json`, and `tool.cjs check` refuses a restricted source under `sources`. On 23 December 2026 the lessons that listed both kinds together were split this way (167 for the restricted classes, then 75 for `mixed`), by each source's class, not by rereading the lesson: whether a lesson's text drew on a source now under `further_reading` is not recorded, so the similarity check POLICY.md asks for before selling is still needed. Four lessons list only further reading.
 3. Run `node knowledge/tool.cjs build` and `node knowledge/tool.cjs check`.
 
 ## Open questions
 
-- Retrieval or training: `corpus.jsonl` suits retrieval on the phone; training data would need a different cut.
+- Retrieval or training: `corpus.jsonl` suits retrieval; training data would need a different cut.
 - Hebrew: the map and lessons are in English. Hebrew Wikipedia is listed; Hebrew lessons and Israeli law are not written yet.

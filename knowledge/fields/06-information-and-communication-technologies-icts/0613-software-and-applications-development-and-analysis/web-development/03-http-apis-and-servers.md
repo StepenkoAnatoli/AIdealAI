@@ -3,7 +3,8 @@ title: HTTP, APIs and servers
 subject: 0613/web-development
 order: 3
 levels: [3, 6]
-sources: [mdn, wikipedia-en, wikibooks, mit-ocw, python-docs]
+sources: [mdn, wikipedia-en, wikibooks, python-docs]
+further_reading: [mit-ocw]
 ---
 # HTTP, APIs and servers
 

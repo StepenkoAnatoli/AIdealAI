@@ -3,7 +3,8 @@ title: Stars
 subject: 0533/astrophysics
 order: 1
 levels: [6, 7]
-sources: [nasa, light-and-matter, openstax-university-physics, nist-codata, arxiv, wikipedia-en]
+sources: [nasa, light-and-matter, wikipedia-en]
+further_reading: [openstax-university-physics, nist-codata, arxiv]
 ---
 # Stars
 

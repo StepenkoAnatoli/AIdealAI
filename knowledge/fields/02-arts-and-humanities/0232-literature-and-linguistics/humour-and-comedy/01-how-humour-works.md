@@ -3,7 +3,8 @@ title: How humour works
 subject: 0232/humour-and-comedy
 order: 1
 levels: [3, 6]
-sources: [sep, wikisource, perseus, wikipedia-en, internet-archive]
+sources: [wikisource, perseus, wikipedia-en]
+further_reading: [sep, internet-archive]
 ---
 # How humour works
 

@@ -3,7 +3,8 @@ title: General Relativity
 subject: 0533/relativity
 order: 2
 levels: [6, 7]
-sources: [light-and-matter, openstax-university-physics, mit-ocw, feynman-lectures, nasa, arxiv]
+sources: [light-and-matter, nasa]
+further_reading: [openstax-university-physics, mit-ocw, feynman-lectures, arxiv]
 ---
 # General Relativity
 

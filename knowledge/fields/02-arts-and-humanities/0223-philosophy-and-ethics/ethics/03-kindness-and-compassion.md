@@ -3,7 +3,8 @@ title: Kindness and compassion
 subject: 0223/ethics
 order: 3
 levels: [2, 3, 6]
-sources: [sep, iep, udhr, wikipedia-en, perseus]
+sources: [wikipedia-en, perseus]
+further_reading: [sep, iep, udhr]
 ---
 # Kindness and compassion
 

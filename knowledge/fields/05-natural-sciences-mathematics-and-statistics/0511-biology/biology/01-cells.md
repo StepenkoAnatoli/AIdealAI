@@ -3,7 +3,8 @@ title: Cells
 subject: 0511/biology
 order: 1
 levels: [2, 3, 6]
-sources: [openstax-biology, libretexts, wikipedia-en, mit-ocw]
+sources: [wikipedia-en]
+further_reading: [openstax-biology, mit-ocw, libretexts]
 ---
 # Cells
 

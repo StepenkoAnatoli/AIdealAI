@@ -3,7 +3,8 @@ title: Microeconomics
 subject: 0311/economics
 order: 2
 levels: [3, 6]
-sources: [openstax-micro, otl-mcafee, core-econ, mit-ocw]
+sources: []
+further_reading: [openstax-micro, otl-mcafee, core-econ, mit-ocw]
 ---
 # Microeconomics
 

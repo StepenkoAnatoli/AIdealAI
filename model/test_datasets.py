@@ -35,11 +35,33 @@ def imports(path):
             names |= {a.name for a in node.names}
         elif isinstance(node, ast.ImportFrom) and node.module:
             names.add(node.module)
+        elif isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Constant) \
+                and isinstance(node.args[0].value, str) \
+                and (getattr(node.func, "attr", None) == "import_module" or getattr(node.func, "id", None) == "__import__"):
+            names.add(node.args[0].value)  # importlib.import_module("x") and __import__("x") import x too
     return names
+
+
+EVAL_TEXT = ("eval-cases.jsonl", "aidal-business-eval", "golden.json", "scorer-labels", "adversarial")
+
+
+def reaches_eval_text(path):
+    """True if a script names the benchmark folder or files in a string, whole or as a path part."""
+    if path.suffix != ".py":
+        text = path.read_text(encoding="utf-8")
+        return bool(re.search(r"['\"`](?:\.?/?model/)?eval['\"`/]", text)) or any(m in text for m in EVAL_TEXT)
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            v = node.value
+            if v.strip("/") == "eval" or re.search(r"(^|/)eval/", v) or any(m in v for m in EVAL_TEXT):
+                return True
+    return False
 
 BENCHMARK_SIDE = {"benchmark.py", "benchmark_v2.py", "benchmark_v3.py", "template_review.py", "tokenizer_report.py",
                   "rescore_check.py", "freetext_sheet.py", "human_labels.py", "audit_v3_ceiling.py",
-                  "audit_v8_benchmark.py", "business_templates.py", "business_tasks.py", "business_eval.py"}
+                  "audit_v8_benchmark.py", "business_templates.py", "business_tasks.py", "business_eval.py",
+                  "bench_decode.py",  # the second decoding column: it scores benchmark items, writes no training text
+                  "check_v9_overlap.py"}  # reads the benchmark files to find them in a corpus; writes no training text
 
 
 UNREVIEWED = {"business_templates", "business_tasks", "bench_v2_templates", "bench_v2_tasks",
@@ -79,13 +101,18 @@ def reaches_unreviewed(path):
 
 
 def calls_the_gate(path):
-    """True if a Python script calls approved_for_training; a mention is not a call."""
+    """True if a Python script calls approved_for_training and uses what it returns; a mention is not a call,
+    and neither is a call whose result is thrown away or that asks about nothing (Fable's review of #29)."""
     if path.suffix != ".py":
         return False
-    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-        if isinstance(node, ast.Call):
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    ignored = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Expr)}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and id(node) not in ignored:
             f = node.func
-            if getattr(f, "id", None) == "approved_for_training" or getattr(f, "attr", None) == "approved_for_training":
+            empty = node.args and isinstance(node.args[0], (ast.List, ast.Tuple)) and not node.args[0].elts
+            if (getattr(f, "id", None) == "approved_for_training" or getattr(f, "attr", None) == "approved_for_training") \
+                    and node.args and not empty:
                 return True
     return False
 
@@ -147,6 +174,7 @@ class DatasetTests(unittest.TestCase):
                 continue
             if path.suffix == ".py":
                 self.assertFalse(reaches_unreviewed(path), path.name)
+            self.assertFalse(reaches_eval_text(path), path.name)
             for marker in ("allow_unreviewed", "training_records", "eval/v2", "eval/v3", "review/templates"):
                 self.assertNotIn(marker, text, path.name)
 
@@ -169,6 +197,25 @@ class DatasetTests(unittest.TestCase):
                                ("v12.py", "import template_review\nrows = template_review._rows()\n")):
                 (tmp / name).write_text(code)
                 self.assertTrue(reaches_unreviewed(tmp / name), name)
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_the_three_ways_around_the_check_are_caught(self):
+        # Fable's review of #29 (L3): an import through importlib, a benchmark path built from parts, and a
+        # call to the gate whose result is thrown away all got past this check
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            cases = {"v9.py": "import importlib\nt = importlib.import_module('bench_v3_tasks')\n",
+                     "v10.py": "from pathlib import Path\np = Path('model') / 'eval' / 'v3'\n",
+                     "v11.py": "rows = open('model/eval/aidal-business-eval-v1.jsonl').read()\n",
+                     "v12.py": "from template_review import approved_for_training\napproved_for_training([])\n"
+                               "import bench_v2_tasks\n"}
+            for name, code in cases.items():
+                (tmp / name).write_text(code)
+            self.assertTrue(reaches_unreviewed(tmp / "v9.py"))
+            self.assertTrue(reaches_eval_text(tmp / "v10.py"))
+            self.assertTrue(reaches_eval_text(tmp / "v11.py"))
+            self.assertFalse(calls_the_gate(tmp / "v12.py"))
         finally:
             shutil.rmtree(tmp)
 

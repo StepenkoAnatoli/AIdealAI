@@ -3,7 +3,8 @@ title: Algebra and Equations
 subject: 0541/arithmetic-and-algebra
 order: 3
 levels: [2, 3]
-sources: [wikibooks, proofwiki, wikipedia-en, mit-ocw]
+sources: [wikibooks, proofwiki, wikipedia-en]
+further_reading: [mit-ocw]
 ---
 # Algebra and Equations
 

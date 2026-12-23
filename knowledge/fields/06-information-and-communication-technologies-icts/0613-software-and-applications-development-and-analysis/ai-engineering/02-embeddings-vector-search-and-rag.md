@@ -3,7 +3,8 @@ title: Embeddings, vector search and retrieval-augmented generation
 subject: 0613/ai-engineering
 order: 2
 levels: [6, 7]
-sources: [d2l, arxiv, wikipedia-en, python-docs, open-data-structures]
+sources: [d2l, wikipedia-en, python-docs, open-data-structures]
+further_reading: [arxiv]
 ---
 # Embeddings, vector search and retrieval-augmented generation
 

@@ -3,7 +3,8 @@ title: Variables, types and control flow
 subject: 0613/programming
 order: 2
 levels: [2, 3, 6]
-sources: [python-docs, think-python-2e, mit-ocw, wikipedia-en]
+sources: [python-docs, wikipedia-en]
+further_reading: [think-python-2e, mit-ocw]
 ---
 # Variables, types and control flow
 

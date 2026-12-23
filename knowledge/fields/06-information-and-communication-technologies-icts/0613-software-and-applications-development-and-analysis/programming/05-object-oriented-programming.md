@@ -3,7 +3,8 @@ title: Object-oriented programming
 subject: 0613/programming
 order: 5
 levels: [3, 6]
-sources: [python-docs, think-python-2e, mit-ocw, wikipedia-en, wikibooks]
+sources: [python-docs, wikipedia-en, wikibooks]
+further_reading: [think-python-2e, mit-ocw]
 ---
 # Object-oriented programming
 

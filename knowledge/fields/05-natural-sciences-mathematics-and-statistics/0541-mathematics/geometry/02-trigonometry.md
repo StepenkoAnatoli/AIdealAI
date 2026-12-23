@@ -3,7 +3,8 @@ title: Trigonometry
 subject: 0541/geometry
 order: 2
 levels: [3]
-sources: [active-calculus, wikibooks, proofwiki, wikipedia-en, mit-ocw]
+sources: [active-calculus, wikibooks, proofwiki, wikipedia-en]
+further_reading: [mit-ocw]
 ---
 # Trigonometry
 

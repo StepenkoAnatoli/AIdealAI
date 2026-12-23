@@ -3,7 +3,8 @@ title: Probability
 subject: 0542/statistics
 order: 1
 levels: [3, 6]
-sources: [openintro-statistics, mit-ocw, wikipedia-en, proofwiki]
+sources: [openintro-statistics, wikipedia-en, proofwiki]
+further_reading: [mit-ocw]
 ---
 # Probability
 

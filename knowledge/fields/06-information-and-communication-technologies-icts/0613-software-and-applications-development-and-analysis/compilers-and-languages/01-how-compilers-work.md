@@ -3,7 +3,8 @@ title: How compilers work
 subject: 0613/compilers-and-languages
 order: 1
 levels: [6, 7]
-sources: [wikipedia-en, python-docs, sicp, wikibooks]
+sources: [wikipedia-en, python-docs, wikibooks]
+further_reading: [sicp]
 ---
 # How compilers work
 

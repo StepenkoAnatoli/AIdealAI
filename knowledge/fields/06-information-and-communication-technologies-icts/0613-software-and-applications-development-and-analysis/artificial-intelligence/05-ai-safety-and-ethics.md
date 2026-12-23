@@ -3,7 +3,8 @@ title: AI safety and ethics
 subject: 0613/artificial-intelligence
 order: 5
 levels: [3, 6, 7]
-sources: [sep, eur-lex, arxiv, artint-3e, wikipedia-en]
+sources: [eur-lex, wikipedia-en]
+further_reading: [sep, artint-3e, arxiv]
 ---
 # AI safety and ethics
 

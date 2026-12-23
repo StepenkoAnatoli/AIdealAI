@@ -124,6 +124,12 @@ class SummaryTests(unittest.TestCase):
                     "eval": {"numeric": cell, "decisions": {"pairs": cell}}, "seen": {"numeric": cell}}}))
                 (tmp / "run" / "v3" / f"report-{lang}.json").write_text(json.dumps({"numeric": {
                     "pairs": {"passed": 2, "total": 48}, "items": {"passed": 7, "total": 96}}}))
+            for name in ("v2", "v3"):  # the second decoding column, English only
+                (tmp / "run" / "p1.0" / name).mkdir(parents=True)
+            (tmp / "run" / "p1.0" / "v2" / "report-en.json").write_text(json.dumps({"strict": {
+                "eval": {"numeric": cell, "decisions": {"pairs": {"passed": 4, "total": 30}}}}}))
+            (tmp / "run" / "p1.0" / "v3" / "report-en.json").write_text(json.dumps({"numeric": {
+                "pairs": {"passed": 5, "total": 48}, "items": {"passed": 9, "total": 96}}}))
             out = subprocess.run([sys.executable, "-", str(tmp), "run"], input=code, capture_output=True,
                                  text=True, check=True).stdout
             en = next(line for line in out.splitlines() if line.startswith("run") and " en " in line)
@@ -131,6 +137,10 @@ class SummaryTests(unittest.TestCase):
             self.assertIn("3/10", en)
             self.assertIn("9/10", en)
             self.assertNotIn("12/20", en)
+            self.assertIn("5/48", en)  # v3 pairs at penalty 1.0, beside the frozen 2/48
+            self.assertIn("4/30", en)
+            he = next(line for line in out.splitlines() if line.startswith("run") and " he " in line)
+            self.assertNotIn("5/48", he)  # Hebrew has no second column
         finally:
             shutil.rmtree(tmp)
 

@@ -5,7 +5,8 @@ sources below for new training, and every checkpoint they produced (v0 to v8-B)
 is a research baseline, not for distribution. This file is the record of what
 those runs used. A full corpus build now needs the owner's approval
 (`AIDAL_TRAINING_APPROVED`), and the knowledge library comes in only with
-`--include-library` (`build-corpus.cjs`).
+`--include-library` (`build-corpus.cjs`). The sources a v9 run may use are in
+[`datasets.lock.json`](datasets.lock.json), and `train.py` refuses any other.
 
 Every source trained on, with licence. Rule: commercial-use licences only.
 
@@ -13,7 +14,7 @@ Every source trained on, with licence. Rule: commercial-use licences only.
 | --- | --- | --- | --- |
 | Aidal knowledge library (`knowledge/`) | per-source, recorded in `knowledge/sources.json` | 2,039 passages | as published |
 | FineWeb-Edu sample-10BT slice (`fetch-fineweb.py`) | ODC-BY (attribution) | 4,000 English educational docs, int_score>=3 | 200-1500 tokens/doc |
-| Hand-written dialogues (`build-corpus.cjs`) | ours | principles/name/knowledge Q&A, EN | repeated x40 in training only |
+| Hand-written dialogues (`build-corpus.cjs`) | no recorded author: quarantined ([AUTHORSHIP.md](AUTHORSHIP.md)) | principles/name/knowledge Q&A, EN | repeated in training only: x40 as recorded for data v2, and 100 times in `build-corpus.cjs` since v5 (86ef062) |
 | OpenAssistant/oasst2 | Apache-2.0 | human instruction replies | English, rank 0, Q 10-300 chars, A 20-800 chars |
 | HuggingFaceTB/smoltalk `smol-magpie-ultra` | Apache-2.0 (this subset; other subsets have their own licences and are not used) | synthetic instruction pairs, 1 of 6 shards | Q 10-300 chars, A 20-800 chars, cap 30,000 |
 

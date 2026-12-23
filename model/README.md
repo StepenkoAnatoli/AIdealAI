@@ -1,7 +1,10 @@
 # The Aidal model
 
-**Do not train (23 December 2026).** [POLICY.md](../POLICY.md) stops training until
-the owner approves a run in writing, and every checkpoint so far (v0 to v8-B) is a
+**The v9 phase is approved; re-score first (23 December 2026).** The owner approved the v9 phase, not yet its data or any run
+([POLICY.md](../POLICY.md)): re-scoring comes first, then the control run v9-C, in English
+only (Hebrew later). Its data is built by `build_v9_english.py` and checked by
+`check_v9_overlap.py`; `train.py` trains only on sources `datasets.lock.json` approves. Every
+checkpoint so far (v0 to v8-B) is a
 research baseline, not for distribution: each learned from the knowledge library or
 from text another model wrote. `train.py`, the launchers and a full corpus build
 refuse to start without `AIDAL_TRAINING_APPROVED`. The next step is re-scoring the
@@ -210,7 +213,7 @@ node --test model/test_build_corpus.cjs
 
 ## v7-c · trained; a research baseline, not for distribution
 
-**Do not train (23 December 2026).** No training is approved until the re-scoring results are in; see [HANDOFF.md](../HANDOFF.md) and [POLICY.md](../POLICY.md). This page is kept as the record of how the run was made.
+**Do not train from this page (23 December 2026).** The v9 phase is approved, but re-scoring comes first and this page's run used data POLICY.md now bars: v7.py, v8.py and v8b.py refuse to train, and train.py trains only on a corpus whose sources model/datasets.lock.json approves. See [HANDOFF.md](../HANDOFF.md) and [POLICY.md](../POLICY.md). This page is kept as the record of how the run was made.
 
 v7-C was trained from this section's plan; its checkpoint is on the owner's
 Modal volume `aidal-v7-c` and is one of the three being re-scored
@@ -351,7 +354,7 @@ conclusions.
 ## PR #19 audit and benchmark repair (2026-12-22)
 
 What changed, and which earlier results no longer hold. Details and commands
-in [EVALUATION.md](EVALUATION.md#business-benchmark-v1-2026-12-22).
+in [EVALUATION.md](EVALUATION.md#business-benchmark-v1-2026-12-22-frozen).
 
 - **Invalid:** any result from `benchmark.py` at 2907ede or earlier. Its
   business questions repeated training (37/40 identical once names were

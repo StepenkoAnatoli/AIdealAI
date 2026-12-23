@@ -3,7 +3,8 @@ title: Honesty
 subject: 0223/ethics
 order: 2
 levels: [2, 3, 6]
-sources: [sep, iep, wikisource, wikipedia-en, arxiv]
+sources: [wikisource, wikipedia-en]
+further_reading: [sep, iep, arxiv]
 ---
 # Honesty
 

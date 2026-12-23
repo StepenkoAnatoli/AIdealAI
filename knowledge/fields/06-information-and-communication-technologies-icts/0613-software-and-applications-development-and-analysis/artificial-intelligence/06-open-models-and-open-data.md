@@ -3,7 +3,8 @@ title: Open models and open data
 subject: 0613/artificial-intelligence
 order: 6
 levels: [6, 7]
-sources: [arxiv, wikipedia-en, eur-lex]
+sources: [wikipedia-en, eur-lex]
+further_reading: [arxiv]
 ---
 # Open models and open data
 

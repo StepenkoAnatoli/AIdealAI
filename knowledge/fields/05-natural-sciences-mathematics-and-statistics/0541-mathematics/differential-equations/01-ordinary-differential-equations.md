@@ -3,7 +3,8 @@ title: Ordinary differential equations
 subject: 0541/differential-equations
 order: 1
 levels: [6]
-sources: [mit-ocw, active-calculus, wikipedia-en, wikibooks, proofwiki]
+sources: [active-calculus, wikipedia-en, wikibooks, proofwiki]
+further_reading: [mit-ocw]
 ---
 # Ordinary differential equations
 

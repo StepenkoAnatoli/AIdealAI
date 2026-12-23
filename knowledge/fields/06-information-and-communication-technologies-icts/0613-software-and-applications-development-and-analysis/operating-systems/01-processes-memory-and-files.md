@@ -3,7 +3,8 @@ title: Processes, memory and files
 subject: 0613/operating-systems
 order: 1
 levels: [6]
-sources: [wikipedia-en, wikibooks, python-docs, mit-ocw]
+sources: [wikipedia-en, wikibooks, python-docs]
+further_reading: [mit-ocw]
 ---
 # Processes, memory and files
 

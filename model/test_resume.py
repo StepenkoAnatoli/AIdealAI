@@ -15,31 +15,18 @@ except ModuleNotFoundError as exc:
     raise unittest.SkipTest("resume integration requires torch and sentencepiece") from exc
 
 
-# train.py refuses to run without the owner's approval (POLICY.md); these tests train toy models only
-_approval = None
-
-
-def setUpModule():
-    global _approval
-    import os
-    _approval = patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": "test only: toy model"})
-    _approval.start()
-
-
-def tearDownModule():
-    _approval.stop()
+# train.py trains only an approved run (POLICY.md); these tests approve toy runs on a toy source
+from test_policy_gate import approved_toy_run, write_records
 
 
 class ResumeTest(unittest.TestCase):
     def test_resume(self):
         with tempfile.TemporaryDirectory() as tmp:
-            corpus = Path(tmp) / "text.txt"
-            corpus.write_text("\n\n".join(
-                f"Example {i} explains how to count apples and oranges in a basket of fruit."
-                for i in range(100)), encoding="utf-8")
+            corpus = write_records(Path(tmp) / "text.jsonl")
+            self.enterContext(approved_toy_run(tmp, corpus))
 
             def run(name, steps, *extra):
-                argv = ["train.py", "--out", tmp, "--name", name, "--corpus", str(corpus),
+                argv = ["train.py", "--out", tmp, "--run", "test", "--name", name, "--corpus", str(corpus),
                         "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320",
                         "--steps", str(steps), *extra]
                 with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):
@@ -77,13 +64,11 @@ class ResumeTest(unittest.TestCase):
     def test_the_seed_is_an_option_and_is_recorded(self):
         # Fable's ML review of afcceff: train.py hard-coded seed 7, so run-to-run noise could not be measured
         with tempfile.TemporaryDirectory() as tmp:
-            corpus = Path(tmp) / "text.txt"
-            corpus.write_text("\n\n".join(
-                f"Example {i} explains how to count apples and oranges in a basket of fruit."
-                for i in range(100)), encoding="utf-8")
+            corpus = write_records(Path(tmp) / "text.jsonl")
+            self.enterContext(approved_toy_run(tmp, corpus))
 
             def run(name, steps, *extra):
-                argv = ["train.py", "--out", tmp, "--name", name, "--corpus", str(corpus),
+                argv = ["train.py", "--out", tmp, "--run", "test", "--name", name, "--corpus", str(corpus),
                         "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320",
                         "--steps", str(steps), *extra]
                 with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):
@@ -101,11 +86,9 @@ class ResumeTest(unittest.TestCase):
 
     def test_best_checkpoint_and_early_stopping(self):
         with tempfile.TemporaryDirectory() as tmp:
-            corpus = Path(tmp) / "text.txt"
-            corpus.write_text("\n\n".join(
-                f"Example {i} explains how to count apples and oranges in a basket of fruit."
-                for i in range(100)), encoding="utf-8")
-            argv = ["train.py", "--out", tmp, "--name", "early", "--corpus", str(corpus),
+            corpus = write_records(Path(tmp) / "text.jsonl")
+            self.enterContext(approved_toy_run(tmp, corpus))
+            argv = ["train.py", "--out", tmp, "--run", "test", "--name", "early", "--corpus", str(corpus),
                     "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320",
                     "--steps", "300", "--schedule-steps", "300",
                     "--patience", "1", "--min-delta", "10"]
@@ -120,7 +103,7 @@ class ResumeTest(unittest.TestCase):
             self.assertEqual(best["step"], latest["best_step"])
             self.assertEqual(best["val_loss"], latest["best_val_loss"])
             # Resuming an early-stopped run is a no-op, not more training.
-            argv = ["train.py", "--out", tmp, "--name", "early", "--corpus", str(corpus),
+            argv = ["train.py", "--out", tmp, "--run", "test", "--name", "early", "--corpus", str(corpus),
                     "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320",
                     "--steps", "100", "--resume"]
             with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):
@@ -152,6 +135,47 @@ class CudaRngTests(unittest.TestCase):
         self.assertIsNone(train.cuda_rng_to_restore({"device": "cpu"}, "cuda"))
         self.assertIsNone(train.cuda_rng_to_restore({}, "cuda"))
         self.assertIsNone(train.cuda_rng_to_restore({"device": "cuda"}, "cpu"))
+
+    def test_resume_refuses_a_checkpoint_another_run_made(self):
+        # GPT's review of 27eb5a4: --resume loaded <out>/<name>.pt without tying it to the approved run, so
+        # weights from anywhere, with matching corpus and tokenizer hashes, could continue under a fresh approval
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = write_records(Path(tmp) / "text.jsonl")
+            argv = lambda run, *extra: ["train.py", "--out", tmp, "--run", run, "--corpus", str(corpus), "--ctx", "8",
+                                        "--layers", "1", "--dim", "16", "--vocab-size", "320", "--steps", "2", *extra]
+            with approved_toy_run(tmp, corpus), patch.object(sys, "argv", argv("test")), \
+                    patch("train.os.cpu_count", return_value=1):
+                train.main()
+            saved = torch.load(Path(tmp) / "aidal.pt", map_location="cpu", weights_only=True)
+            self.assertEqual(saved["run"], "test")
+            with approved_toy_run(tmp, corpus, approval="test only: a second toy run", run="other"), \
+                    patch.object(sys, "argv", argv("other", "--resume")), patch("train.os.cpu_count", return_value=1), \
+                    self.assertRaises(SystemExit) as e:
+                train.main()
+            self.assertIn("checkpoint", str(e.exception))
+            with approved_toy_run(tmp, corpus), patch.object(sys, "argv", argv("test", "--resume", "--steps", "3")), \
+                    patch("train.os.cpu_count", return_value=1):
+                train.main()  # the run that made it resumes it
+            # --steps on a resume adds steps: 2 + 3
+            self.assertEqual(torch.load(Path(tmp) / "aidal.pt", map_location="cpu", weights_only=True)["step"], 5)
+
+    def test_train_py_refuses_barred_data_even_with_the_approval_set(self):
+        # Fable's review of #29 (M2): with the approval set, the core dialogues trained; against the
+        # repository's own lock, their run file approved, train.py now stops before reading them
+        import json
+        import os
+        import policy_gate
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = write_records(Path(tmp) / "corpus.records.jsonl", source="project:handwritten-dialogue")
+            approval = 'owner, 23 December 2026: "Approve v9 training."'
+            run_path = Path(tmp) / "approved-run.json"
+            run_path.write_text(json.dumps(policy_gate.run_file("v9-C", approval, corpus)), encoding="utf-8")
+            argv = ["train.py", "--out", tmp, "--run", "v9-C", "--corpus", str(corpus), "--steps", "1"]
+            with patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": approval, "AIDAL_APPROVED_RUN": str(run_path)}), \
+                    patch.object(sys, "argv", argv), self.assertRaises(SystemExit) as e:
+                train.main()
+            self.assertIn("project:handwritten-dialogue", str(e.exception))
+            self.assertFalse((Path(tmp) / "split-manifest.json").exists())  # stopped before reading the corpus
 
     def test_train_py_refuses_without_the_owners_approval(self):
         import os

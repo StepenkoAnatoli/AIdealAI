@@ -3,7 +3,8 @@ title: Groups, rings and fields
 subject: 0541/abstract-algebra
 order: 1
 levels: [6, 7]
-sources: [proofwiki, mit-ocw, nlab, wikipedia-en, wikibooks]
+sources: [proofwiki, wikipedia-en, wikibooks]
+further_reading: [mit-ocw, nlab]
 ---
 # Groups, rings and fields
 

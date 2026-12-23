@@ -3,7 +3,8 @@ title: The Early Modern World, 1500 to 1800
 subject: 0222/history
 order: 6
 levels: [2, 3, 6]
-sources: [openstax-world-history-2, openstax-us-history, yale-oyc, wikisource, wikipedia-en]
+sources: [wikisource, wikipedia-en]
+further_reading: [openstax-world-history-2, openstax-us-history, yale-oyc]
 ---
 # The Early Modern World, 1500 to 1800
 

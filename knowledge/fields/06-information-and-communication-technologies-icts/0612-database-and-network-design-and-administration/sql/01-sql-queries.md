@@ -3,7 +3,8 @@ title: SQL queries
 subject: 0612/sql
 order: 1
 levels: [3, 6]
-sources: [wikibooks, python-docs, mit-ocw, wikipedia-en]
+sources: [wikibooks, python-docs, wikipedia-en]
+further_reading: [mit-ocw]
 ---
 # SQL queries
 

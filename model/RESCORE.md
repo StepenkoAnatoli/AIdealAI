@@ -17,8 +17,7 @@ benchmarks v1, v2 and v3, **before any further GPU training**.
    tests. torch 2.8.0 has wheels for Python 3.9 to 3.13 only, on PyPI and on the
    CPU index, so Python 3.14 will not work.
 2. Check out the exact commit the owner names in the handoff message
-   (`git checkout <commit>`: on branch `research/model-ab`, PR #19, until the owner
-   merges it, then on `main`), not just the branch's head. `rescore.sh` records it in `commit.txt`.
+   (`git checkout <commit>`, on `main` or the branch the owner names), not just the branch's head. `rescore.sh` records it in `commit.txt`.
 3. Install CPU PyTorch 2.8 and SentencePiece 0.2.1, the versions the runs used.
    The tests below need them:
 
@@ -102,7 +101,9 @@ bash model/rescore.sh
 - **Time:** only v1 was timed: an untrained model of the same size took 12
   minutes for v1 on 2 CPU cores. The rest is an estimate, not a run: about 30
   minutes per checkpoint for v1 and v2, and v3 adds about half of v2's strict-track
-  work (96 items per language against 180). v2 and v3 prompts are two to four
+  work (96 items per language against 180), and the second decoding column
+  (`p1.0/`) generates the English v2 strict and v3 items again, 276 replies
+  more per checkpoint (an estimate of the extra time, not a run). v2 and v3 prompts are two to four
   times longer than v1's and generation re-reads the whole sequence for each
   token, so the estimate may be low. More cores are faster.
 
@@ -125,11 +126,18 @@ bash model/rescore.sh
 The script ends by printing a table with one row per run and language:
 
 ```text
-run        lang  v3 pairs  v3 items  v2 dec. pairs  v2 numeric  v1 numeric  v1 written*
-v7-c-sft   en        ?/48      ?/96           ?/40        ?/80        ?/80         ?/40
+run        lang  v3 pairs  v3 items  v2 dec. pairs  v2 numeric  v1 numeric  v1 written*  v3 pairs p1.0  v2 dec. p1.0
+v7-c-sft   en        ?/48      ?/96           ?/40        ?/80        ?/80         ?/40           ?/48          ?/40
 v7-c-sft   he        ?/48      ?/96           ?/40        ?/80        ?/80         ?/40
 ...                  (the same two rows for v8-a and v8-b)
 ```
+
+The two `p1.0` columns are a **second decoding column**, declared on 23 December 2026
+before any checkpoint was scored and approved by the owner with v9: the same English v2
+strict and v3 items, decoded greedily with no repetition penalty (`bench_decode.py`). The
+frozen columns decode with penalty 1.2, which pushes a reply away from the numbers and
+the JSON it must copy. Read the two side by side; the frozen column stays the result of
+record, and the second never replaces it.
 
 `?` is the score. Any score is a valid result; none is expected in advance. Then
 it prints the results folder. Check that the folder is complete:
@@ -138,7 +146,7 @@ it prints the results folder. Check that the folder is complete:
 python3 model/rescore_check.py model/build/rescore-YYYYMMDD --checkpoints model/build/checkpoints
 ```
 
-It must print `rescore output complete: 3 runs; 111 of 2778 replies regenerated
+It must print `rescore output complete: 3 runs; 141 of 3606 replies regenerated
 from the checkpoints, all identical (seed S)`, with no `--seed` in it and nothing
 after the closing bracket. Run it from the repository root of a clean checkout of
 the commit in `commit.txt`: it refuses uncommitted or untracked files in `model/`,
@@ -155,12 +163,12 @@ line that ends `fixed sizes not checked (--params 0)`.
 commit the reader trusts, run by the reader. Re-scoring proves that each saved
 score is the one the frozen scorer gives the saved reply. It does not prove that
 the checkpoint wrote the reply. Regeneration does that: the two taught replies and, by default, 5
-replies per reply file (35 per run, drawn by a random seed that the last line
+replies per reply file (45 per run, nine files, drawn by a random seed that the last line
 prints) are generated again from the checkpoint, greedily as the benchmarks do,
 and must be identical, stop reason included. A sample can miss made-up replies:
 if a fraction f of one file's replies were made up, 5 draws miss all of them with
 probability about (1 − f)⁵, for example 77% for f = 5% and 17% for f = 30%. The
-other 889 of each run's 926 replies are not regenerated, which the last line shows.
+other 1155 of each run's 1202 replies are not regenerated, which the last line shows.
 The sample is evidence only if whoever made the results could not know the seed:
 `--seed` repeats a draw, and a folder made for a known seed passes it every time,
 so the last line says when the seed was given. For
@@ -265,6 +273,8 @@ model/build/rescore-YYYYMMDD/
     v3/report-en.json        v3 report: pairs out of 48, items out of 96
     v3/numeric-en.replies.jsonl    96 replies, each with its score and reason
     ... and the same files with -he for Hebrew
+    p1.0/v2/, p1.0/v3/       the second decoding column (penalty 1.0), English only: the
+                             same report and reply files as v2/ strict and v3/
 ```
 
 **Measured on a stand-in (2026-12-22, at commit 967d471, before round 4
@@ -287,6 +297,7 @@ From `model/build/rescore-YYYYMMDD/`, everything except weights:
   three `v*-null-check.json`.
 - **Strict replies:** `*/v1/replies.jsonl`, `*/v2/strict-*.replies.jsonl` and
   `*/v3/numeric-*.replies.jsonl`, every one with its score and reason.
+- **The second decoding column:** `*/p1.0/v2/` and `*/p1.0/v3/`, reports and replies.
 - **Grading sheets:** `grading-en/sheet.csv` and `grading-he/sheet.csv`, the blind
   free-text sheets, for the graders.
 - **Label samples:** `label-sample-en.csv` (v2) and `label-sample-v3-en.csv` (v3):
@@ -303,8 +314,8 @@ in, run `python model/bench_v2_freetext.py unblind` and commit them then.
 
 `model/build/` is ignored by Git, so add the results explicitly. The command
 below leaves out the private files. The weights are in `model/build/checkpoints/`,
-a different folder, and are never included. Use a new branch or PR #19, as the
-owner prefers:
+a different folder, and are never included. Use a new branch, as the owner
+prefers:
 
 ```sh
 git add -f model/build/rescore-YYYYMMDD ':(exclude)model/build/rescore-YYYYMMDD/grading-*/key.json' ':(exclude)model/build/rescore-YYYYMMDD/*/v2/freetext-*.replies.jsonl'

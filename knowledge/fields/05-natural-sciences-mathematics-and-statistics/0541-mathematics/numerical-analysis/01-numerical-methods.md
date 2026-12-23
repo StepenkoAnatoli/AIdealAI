@@ -3,7 +3,8 @@ title: Numerical methods
 subject: 0541/numerical-analysis
 order: 1
 levels: [6]
-sources: [mit-ocw, wikipedia-en, d2l, proofwiki]
+sources: [wikipedia-en, d2l, proofwiki]
+further_reading: [mit-ocw]
 ---
 # Numerical methods
 

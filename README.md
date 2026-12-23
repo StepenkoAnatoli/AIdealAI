@@ -6,10 +6,10 @@ Aidal's own parameters are trained here, by its owner. Other models are used onl
 
 ## Where it stands (23 December 2026)
 
-- **Training is stopped** until the owner approves a run in writing ([POLICY.md](POLICY.md)). `model/train.py`, the launchers and a full corpus build refuse to start without `AIDAL_TRAINING_APPROVED`.
+- **The v9 phase is approved (23 December 2026), and re-scoring comes first; its data and each run still need the owner's approval** ([POLICY.md](POLICY.md)): the existing checkpoints are scored before the control run v9-C starts. `model/train.py`, the launchers and a full corpus build refuse to start without `AIDAL_TRAINING_APPROVED`.
 - **Every checkpoint so far (v0 to v8-B) is a research baseline**, not for distribution: each learned from the knowledge library or from text another model wrote. None of their weights are in this repository.
 - **The next step is re-scoring** v7-C, v8-A and v8-B on CPU with benchmarks v1, v2 and v3 ([model/RESCORE.md](model/RESCORE.md), [HANDOFF.md](HANDOFF.md)). It trains nothing.
-- **The next training phase (v9) is designed, not approved** ([research/v9-training-design.md](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/v9-training-design.md)).
+- **The next training phase (v9) is designed and approved** ([research/v9-training-design.md](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/v9-training-design.md)).
 - The largest configuration trained, v2, has 12,575,680 parameters: 8 layers, width 320, context 256 and a 6,000-piece SentencePiece vocabulary ([model/README.md](model/README.md)).
 
 ## What is here
@@ -25,7 +25,7 @@ Aidal's own parameters are trained here, by its owner. Other models are used onl
 
 ## Research (reference)
 
-The research is not part of this repository. It stays in its pull requests, kept open as references:
+The research is not part of this repository. It stays in its pull requests: #22 and #23 are kept open as references; #17 and #19 were merged on 23 December 2026, before the research was removed from `main`, so their documents are at commit 1ba79bf (below) and in their pull requests:
 
 | Pull request | Research |
 | --- | --- |

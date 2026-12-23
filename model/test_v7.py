@@ -12,39 +12,30 @@ except ModuleNotFoundError as exc:  # CI's standard-library step runs every test
     raise unittest.SkipTest("v7 restart test requires torch") from exc
 
 
-# train.py refuses to run without the owner's approval (POLICY.md); these tests train toy models only
-_approval = None
-
-
-def setUpModule():
-    global _approval
-    import os
-    _approval = patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": "test only: toy model"})
-    _approval.start()
-
-
-def tearDownModule():
-    _approval.stop()
+# train.py trains only an approved run (POLICY.md); these tests approve toy runs on a toy source
+from test_policy_gate import approved_toy_run, write_records
 
 
 class V7Tests(unittest.TestCase):
     def test_sft_restart(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            data = root / "data.txt"
-            data.write_text("\n\n".join(f"Example {i} explains how to count apples and oranges in a basket of fruit." for i in range(100)))
+            data = write_records(root / "data.jsonl")
 
             def run(folder, *args):
-                argv = ["train.py", "--out", str(root / folder), "--corpus", str(data),
+                argv = ["train.py", "--out", str(root / folder), "--run", "test", "--corpus", str(data),
                         "--ctx", "8", "--dim", "16", "--layers", "1", "--vocab-size", "320",
                         "--steps", "1", *args]
                 with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):
                     train.main()
 
-            run("base")
+            with approved_toy_run(root, data):
+                run("base")
             flags = ["--finetune-from", str(root / "base/aidal-best.pt"),
                      "--tokenizer-from", str(root / "base"), "--lr", "3e-4", "--schedule-steps", "2"]
             data.write_text(data.read_text().replace("apples", "berries"))
+            self.enterContext(approved_toy_run(root, data, tokenizer_from=root / "base",
+                                               finetune_from=root / "base/aidal-best.pt"))
             run("sft", *flags)
             run("sft", *flags, "--resume")
             self.assertTrue((root / "sft/aidal-best.pt").exists())

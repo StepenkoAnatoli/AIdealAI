@@ -9,11 +9,11 @@ node --test knowledge/knowledge.test.cjs search/search.test.cjs general/ground.t
 cd model && python3 -m unittest discover -s . -p 'test_*.py' && python3 benchmark.py --null-check > /dev/null && python3 benchmark_v2.py null-check > /dev/null && python3 benchmark_v3.py null-check > /dev/null && python3 template_review.py check && node --test test_build_corpus.cjs
 ```
 
-Without torch, sentencepiece and openpyxl, some model tests skip. CI's second job (`model-with-torch`) installs them at the versions the runs used and runs every model test; reproduce it before saying the model tests pass:
+Without torch, sentencepiece, openpyxl and modal, some model tests skip. CI's second job (`model-with-torch`) installs them at the versions the runs used and runs every model test; reproduce it before saying the model tests pass:
 
 ```bash
 python3 -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
-python3 -m pip install sentencepiece==0.2.1 openpyxl==3.1.5
+python3 -m pip install sentencepiece==0.2.1 openpyxl==3.1.5 modal==1.7.1
 cd model && LANG=C.UTF-8 LC_ALL=C.UTF-8 python3 -m unittest discover -s . -p 'test_*.py'
 ```
 

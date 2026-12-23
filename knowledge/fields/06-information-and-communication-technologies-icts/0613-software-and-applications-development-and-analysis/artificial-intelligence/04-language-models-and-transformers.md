@@ -3,7 +3,8 @@ title: Language models and transformers
 subject: 0613/artificial-intelligence
 order: 4
 levels: [6, 7]
-sources: [d2l, udl, arxiv, wikipedia-en]
+sources: [d2l, wikipedia-en]
+further_reading: [udl, arxiv]
 ---
 # Language models and transformers
 

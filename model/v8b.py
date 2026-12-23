@@ -3,13 +3,14 @@
 
 Data: original business simulator tasks + verified arithmetic + core
 dialogues. Gold answers computed by code. Trains dialogue-only at low LR
-from v7-c-sft/aidal-best.pt into a separate v8-a directory; v7 untouched.
+from v7-c-sft/aidal-best.pt into a separate v8-b directory; v7 untouched.
 Run inside Modal (see modal_v8.py) with volumes mounted at /runs (v7) and
 /runs8 (v8 output), or locally with paths as argv.
 """
 import json
 import random
 import subprocess
+import policy_gate
 import sys
 from pathlib import Path
 
@@ -78,6 +79,7 @@ def build_corpus(path):
 
 
 if __name__ == "__main__":
+    policy_gate.refuse_historical("v8b.py")
     v7_root, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
     corpus = out / "corpus.records.jsonl"

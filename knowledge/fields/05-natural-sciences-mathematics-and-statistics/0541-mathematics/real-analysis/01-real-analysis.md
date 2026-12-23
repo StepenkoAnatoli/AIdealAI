@@ -3,7 +3,8 @@ title: Real analysis
 subject: 0541/real-analysis
 order: 1
 levels: [6, 7]
-sources: [proofwiki, wikipedia-en, mit-ocw, wikibooks, nlab]
+sources: [proofwiki, wikipedia-en, wikibooks]
+further_reading: [mit-ocw, nlab]
 ---
 # Real analysis
 

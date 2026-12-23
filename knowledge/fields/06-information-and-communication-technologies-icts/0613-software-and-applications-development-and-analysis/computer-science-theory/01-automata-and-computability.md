@@ -3,7 +3,8 @@ title: Automata and computability
 subject: 0613/computer-science-theory
 order: 1
 levels: [7]
-sources: [mit-ocw, wikipedia-en, sicp, python-docs, arxiv]
+sources: [wikipedia-en, python-docs]
+further_reading: [mit-ocw, sicp, arxiv]
 ---
 # Automata and computability
 

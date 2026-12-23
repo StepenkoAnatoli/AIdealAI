@@ -8,8 +8,34 @@ not as a replacement for Aidal's own model." This file says what that rule
 means for training data, checkpoints and products. It was drafted from a
 whole-repo review and a GPT review on 23 December 2026. Strict independence was
 chosen as the default because it is the only choice that can be relaxed later
-at no cost: no training is approved, and the next run (v9) is a new
-pretraining run.
+at no cost, and the next run (v9) is a new pretraining run.
+
+**The v9 phase is approved (23 December 2026); its data and each run still need the owner's approval.** The owner wrote: "Approve v9 training." The
+approval covers the v9 phase as its design sets it out ([v9 training design](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/v9-training-design.md)):
+re-score v7-C, v8-A and v8-B first, then the control run v9-C, then only the arms the
+re-scoring points to, one change at a time. It changes none of the data rules below:
+no external model's output, no web-crawl text (open items), and no quarantined text
+([`model/AUTHORSHIP.md`](model/AUTHORSHIP.md)). Each run sets `AIDAL_TRAINING_APPROVED`
+to a line that quotes this approval and `AIDAL_APPROVED_RUN` to the run file the owner
+approved (below), and its record keeps both.
+
+**English first (23 December 2026).** The owner wrote: "Focus for now on English and later
+on on Hebrew." v9-C is an English-only run; the Hebrew tokenizer and Hebrew data are a later
+phase. Its candidate data is listed in [`model/datasets.lock.json`](model/datasets.lock.json),
+each source `pending` until its exact revision and file hashes are recorded and the owner
+approves it: OASST2 without the rows marked synthetic (Apache-2.0), ABCD's customer-service
+dialogues (MIT, repository licence), and Project Gutenberg books that are public domain in
+the US and in Israel, with the Gutenberg header, licence and name removed. Not used: Dolly-15k
+(share-alike), MultiWOZ and Taskmaster (their data licences are not stated clearly). v9-C is a
+new baseline with a new English tokenizer, not a repeat of v7-C's recipe. GPT proposed a soft
+floor of 20 million deduplicated token occurrences, counted with the recorded counting tokenizer
+(`build_v9_english.py tokens`), plus measures of duplication and diversity; below it, the run is
+recorded as a small-data trial. GPT also advised (23 December 2026): OASST2 approved only with
+every condition recorded explicitly and a manual sample audit; ABCD kept pending until its rights
+holder confirms the data file's licence; Gutenberg approved book by book; v9-C on the natural mix,
+and a business-enriched mix (for example 85/10/5 books/ABCD/OASST2) as a later arm. These are
+proposals and advice, not yet the owner's decisions. No v9 run starts until its corpus is built
+and its run file approved.
 
 This policy takes precedence over older plans. Documents that say otherwise
 ([`research/OWN-MODEL.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/OWN-MODEL.md), [`research/DECISIONS.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/DECISIONS.md) sections 2, 3 and 8,
@@ -21,12 +47,24 @@ history and are marked superseded.
 **How it is enforced:** every way to train refuses to start without the owner's
 written approval in `AIDAL_TRAINING_APPROVED` (`model/policy_gate.py`):
 `model/train.py`, the Modal launchers (locally and again inside the job), the
-two notebooks and `model/vast_v7.sh`. A full corpus build needs the same
-approval, and the knowledge library comes in only with `--include-library`
-(`model/build-corpus.cjs`). The review sheets check template wording and never
+two notebooks and `model/vast_v7.sh`. The data is checked where `train.py` reads it:
+the corpus must be the one the run file in `AIDAL_APPROVED_RUN` names, by hash, every
+record's source must be `approved` in `model/datasets.lock.json`, and a reused tokenizer
+or parent checkpoint must be the one the run file names (`python3 model/policy_gate.py
+run-file` writes it), and `train.py --run` must be the run's name in it. Each checkpoint records
+the hash of the run file it was trained under, and `--resume` refuses one made under another. That
+hash shows which run file a checkpoint claims, not who made the checkpoint: like the approval, it
+guards against mistakes, not against someone writing a checkpoint by hand. `model/v7.py`, `v8.py`, `v8b.py` and their Modal launchers refuse
+to train: their data is barred. A hash shows which bytes were approved, not that approving
+them was right; that is the owner's decision, recorded in the lock. A full build of the old
+corpus needs the same approval, and the knowledge library comes in only with `--include-library`
+(`model/build-corpus.cjs`). `model/build_v9_english.py` needs none: it builds a corpus for the
+owner to review, and only an approved run file lets `train.py` read it. The review sheets check template wording and never
 make model-written templates trainable (`model/template_review.py`). The
 approval is the owner's statement, not a check of the data: the run's record
-should quote it.
+should quote it. The gate is a safety check against training by accident, not
+authentication: anyone who can run the code can set the variable, so the approval
+itself lives in this file and in the run's record, not in the variable.
 
 ## 1. Aidal's parameters are its own
 
@@ -129,21 +167,30 @@ some a lawyer.
   any part. Questions for it:
   - Web-crawl text (FineWeb-Edu, and FineWeb-2 planned for v9). ODC-By covers
     the dataset, not the pages in it, and Common Crawl's terms leave the pages'
-    copyright to the user. v9 needs a written legal basis or a section 7
-    exception before it uses either; a crawl can also hold model-written pages.
+    copyright to the user, and a crawl can also hold model-written pages.
+    **Decided 23 December 2026** (GPT's recommendation, accepted by the owner):
+    v9 uses no FineWeb or other web-crawl text. Hebrew comes after English (owner,
+    23 December 2026), and its source is open.
   - The AI vendors' terms on using their services or outputs to build
     competing models. They may reach beyond training data, to the knowledge
     library, the benchmark text and the code written with Claude or GPT. Which
     terms apply depends on the account used.
   - Who owns code and lessons written with AI assistants.
-- Who wrote the 31 core dialogues and the v8 templates. (The Android adapter text,
-  `android/dialogue/` and `android/adapter/`, was removed with the app on 23 December
-  2026.)
+- Who wrote the 31 core dialogues and the v8 templates. Until the owner records it,
+  they are quarantined ([`model/AUTHORSHIP.md`](model/AUTHORSHIP.md), which lists every
+  text a run could read). (The Android adapter text, `android/dialogue/` and
+  `android/adapter/`, was removed with the app on 23 December 2026.)
 - The knowledge library's "open" class mixes share-alike licences (27 of its 56
-  sources are CC BY-SA or GFDL) with permissive ones. Lessons also list
-  noncommercial and link-only sources as references. Split the class, separate
-  further reading from sources used, and run a similarity check before selling
-  the library.
+  sources are CC BY-SA or GFDL) with permissive ones; the split, source by source, is
+  in [`knowledge/LICENSING.md`](knowledge/LICENSING.md). Lessons also list
+  noncommercial and link-only sources as references. **Done 23 December 2026:** each
+  lesson lists only `open` sources under `sources`; noncommercial, link-only, unverified
+  and `mixed` ones (whose licence differs by item, unchecked so far) are under
+  `further_reading`, and `knowledge/tool.cjs check` enforces it. The split went
+  by each source's class, not by rereading the lessons, so a similarity check before
+  selling the library is still needed. The repository is public, so the library and the
+  benchmark items in it can already be read and copied by anyone; making it private would
+  limit that from now on but would not change any licence.
 - A THIRD-PARTY-NOTICES file for the knowledge library's sources and the datasets
   in `model/DATA_MANIFEST.md`.
 - 11 commits on the branches `agent-profile-v0` and `archive/pr-15-agent-profile-v0`

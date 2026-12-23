@@ -3,7 +3,8 @@ title: Sets and infinity
 subject: 0541/set-theory-and-logic
 order: 1
 levels: [6, 7]
-sources: [book-of-proof, proofwiki, nlab, mit-ocw, wikipedia-en]
+sources: [proofwiki, wikipedia-en]
+further_reading: [book-of-proof, nlab, mit-ocw]
 ---
 # Sets and infinity
 

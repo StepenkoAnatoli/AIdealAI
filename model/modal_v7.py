@@ -35,6 +35,8 @@ def train_v7(dashboard_checked, training_approved):
 
 
 def launch():
+    from policy_gate import refuse_historical
+    refuse_historical("modal_v7.py")
     import os
     from modal_guard import check_usage  # inside launch(): modal mounts only this file in the container
     from policy_gate import require_training_approval

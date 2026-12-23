@@ -69,6 +69,8 @@ for run in $RUNS; do
   python3 model/benchmark_v2.py run "$ck" --out "$OUT/$dir/v2" > /dev/null
   echo "== $dir: benchmark v3 (numeric pairs, English and Hebrew)"
   python3 model/benchmark_v3.py run "$ck" --out "$OUT/$dir/v3" > /dev/null
+  echo "== $dir: second decoding column (penalty 1.0; English v2 strict and v3, beside the frozen 1.2)"
+  python3 model/bench_decode.py run "$ck" --out "$OUT/$dir/p1.0" > /dev/null
 done
 
 # Blind grading sheets for the free-text replies, one per language.
@@ -99,18 +101,25 @@ def v1_part(v1, lang, written):
 
 
 print(f"\n{'run':10} {'lang':4} {'v3 pairs':>9} {'v3 items':>9} {'v2 dec. pairs':>14} {'v2 numeric':>11} "
-      f"{'v1 numeric':>11} {'v1 written*':>12}")
+      f"{'v1 numeric':>11} {'v1 written*':>12} {'v3 pairs p1.0':>14} {'v2 dec. p1.0':>13}")
 for name in names:
     v1 = json.loads((out / name / "v1.json").read_text())
     for lang in ("en", "he"):
         r = json.loads((out / name / "v2" / f"report-{lang}.json").read_text())["strict"]
         r3 = json.loads((out / name / "v3" / f"report-{lang}.json").read_text())["numeric"]
+        plain = ""
+        if lang == "en":  # the second decoding column (bench_decode.py) is English only
+            p2 = json.loads((out / name / "p1.0" / "v2" / "report-en.json").read_text())["strict"]
+            p3 = json.loads((out / name / "p1.0" / "v3" / "report-en.json").read_text())["numeric"]
+            plain = f" {cell(p3['pairs']):>14} {cell(p2['eval']['decisions']['pairs']):>13}"
         print(f"{name:10} {lang:4} {cell(r3['pairs']):>9} {cell(r3['items']):>9} "
               f"{cell(r['eval']['decisions']['pairs']):>14} {cell(r['eval']['numeric']):>11} "
-              f"{cell(v1_part(v1, lang, False)):>11} {cell(v1_part(v1, lang, True)):>12}")
+              f"{cell(v1_part(v1, lang, False)):>11} {cell(v1_part(v1, lang, True)):>12}{plain}")
 print("\nAll columns are held-out items. *v1 written is a phrase screen (11% false acceptance on fresh replies),"
       "\nnot a score. v1 and v2 are different benchmarks; English and Hebrew are separate."
       "\nHeadlines: v3 pairs (numeric) and v2 decision pairs. v2 and v1 numeric have a shortcut floor:"
-      "\n'larger minus smaller', ignoring the wording, passes 34/80 of those items; in v3 it passes 0/48 pairs.")
+      "\n'larger minus smaller', ignoring the wording, passes 34/80 of those items; in v3 it passes 0/48 pairs."
+      "\nThe p1.0 columns decode the same English items without the repetition penalty (bench_decode.py): a"
+      "\nsecond column, never in place of the frozen one.")
 EOF
 echo "results in $OUT (no weights there); grading sheets in $OUT/grading-en and $OUT/grading-he"

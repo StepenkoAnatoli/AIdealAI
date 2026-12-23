@@ -12,6 +12,35 @@ test('the library passes its own check', () => {
   assert.deepStrictEqual(k.check(k.load()), []);
 });
 
+test('a lesson draws only on open sources; the others are further reading', () => {
+  // Fable's review of #29 (M4): 167 of 188 lessons listed a noncommercial, link-only or unverified source
+  // beside the ones they drew on, so nothing separated what a lesson used from what it pointed to
+  const lib = k.load();
+  const lesson = k.lessons(lib).find((l) => l.fm);
+  const restricted = lib.sources.sources.find((s) => s.class === 'noncommercial').id;
+  const open = lib.sources.sources.find((s) => s.class === 'open').id;
+  // GPT's review of 27eb5a4: mixed sources need each item's licence checked, which no lesson records yet
+  const mixed = lib.sources.sources.find((s) => s.class === 'mixed').id;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'knowledge-'));
+  try {
+    fs.cpSync(lib.root, root, { recursive: true });
+    const file = path.join(root, path.relative(lib.root, path.join(lib.root, lesson.file.replace(/^knowledge\//, ''))));
+    const original = fs.readFileSync(file, 'utf8');
+    const withMeta = (sources, further) => original.replace(/^sources: .*\n(further_reading: .*\n)?/m,
+      `sources: [${sources.join(', ')}]\n` + (further === null ? '' : `further_reading: [${further.join(', ')}]\n`));
+    const problems = (text) => { fs.writeFileSync(file, text); return k.check(k.load(root)).filter((e) => e.includes(lesson.name)); };
+    assert.deepStrictEqual(problems(withMeta([open], [restricted])), []);
+    assert.deepStrictEqual(problems(withMeta([open], null)), []);
+    assert.match(problems(withMeta([open, restricted], []))[0], new RegExp(`${restricted}.*further_reading`));
+    assert.match(problems(withMeta([open], ['no-such-source']))[0], /unknown source no-such-source/);
+    assert.match(problems(withMeta([open, mixed], []))[0], new RegExp(`${mixed}.*further_reading`));
+    assert.match(problems(withMeta([], []))[0], /no sources/);
+    assert.deepStrictEqual(problems(withMeta([], [restricted])), [], 'a lesson may rest on further reading only');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('every subject cites known sources and the map covers all 11 broad fields', () => {
   const lib = k.load();
   assert.strictEqual(lib.index.fields.length, 11);
@@ -22,7 +51,7 @@ test('corpus chunks carry their subject, sources and no reference lists', () => 
   const rows = k.corpus(k.load());
   assert.ok(rows.length > 100);
   for (const r of rows) {
-    assert.ok(r.text.length > 0 && r.sources.length > 0 && /^\d{4}\//.test(r.id));
+    assert.ok(r.text.length > 0 && r.sources.length + r.further_reading.length > 0 && /^\d{4}\//.test(r.id));
     assert.notStrictEqual(r.section, 'Sources and further reading');
   }
   assert.strictEqual(new Set(rows.map((r) => r.id)).size, rows.length);

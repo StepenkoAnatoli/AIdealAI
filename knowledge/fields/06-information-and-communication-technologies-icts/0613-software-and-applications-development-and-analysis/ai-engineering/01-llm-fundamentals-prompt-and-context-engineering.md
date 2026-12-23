@@ -3,7 +3,8 @@ title: LLM fundamentals, prompt engineering and context engineering
 subject: 0613/ai-engineering
 order: 1
 levels: [6, 7]
-sources: [d2l, python-docs, arxiv, wikipedia-en, mdn]
+sources: [d2l, python-docs, wikipedia-en, mdn]
+further_reading: [arxiv]
 ---
 # LLM fundamentals, prompt engineering and context engineering
 

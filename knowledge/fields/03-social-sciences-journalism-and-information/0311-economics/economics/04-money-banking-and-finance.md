@@ -3,7 +3,8 @@ title: Money, Banking and Finance
 subject: 0311/economics
 order: 4
 levels: [3, 6]
-sources: [openstax-macro, openstax-economics, core-econ, yale-oyc, fred]
+sources: []
+further_reading: [openstax-macro, openstax-economics, core-econ, yale-oyc, fred]
 ---
 # Money, Banking and Finance
 

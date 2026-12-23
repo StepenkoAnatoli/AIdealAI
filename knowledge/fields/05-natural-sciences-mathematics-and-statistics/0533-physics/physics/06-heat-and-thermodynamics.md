@@ -3,7 +3,8 @@ title: Heat and Thermodynamics
 subject: 0533/physics
 order: 6
 levels: [3, 6]
-sources: [light-and-matter, openstax-university-physics, feynman-lectures, nist-codata, mit-ocw]
+sources: [light-and-matter]
+further_reading: [openstax-university-physics, feynman-lectures, nist-codata, mit-ocw]
 ---
 # Heat and Thermodynamics
 

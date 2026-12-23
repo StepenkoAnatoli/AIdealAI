@@ -3,7 +3,8 @@ title: Cryptography
 subject: 0613/cryptography
 order: 1
 levels: [6]
-sources: [wikibooks, python-docs, mit-ocw, wikipedia-en]
+sources: [wikibooks, python-docs, wikipedia-en]
+further_reading: [mit-ocw]
 ---
 # Cryptography
 

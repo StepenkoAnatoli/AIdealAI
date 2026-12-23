@@ -3,7 +3,8 @@ title: History of Economic Thought
 subject: 0311/economics
 order: 6
 levels: [3, 6]
-sources: [gutenberg-smith-wealth, gutenberg-ricardo, gutenberg-malthus, sep, core-econ, yale-oyc]
+sources: [gutenberg-smith-wealth, gutenberg-ricardo, gutenberg-malthus]
+further_reading: [sep, core-econ, yale-oyc]
 ---
 # History of Economic Thought
 

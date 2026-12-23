@@ -3,7 +3,8 @@ title: Special Relativity
 subject: 0533/relativity
 order: 1
 levels: [3, 6]
-sources: [light-and-matter, openstax-university-physics, feynman-lectures, mit-ocw, nist-codata, wikipedia-en]
+sources: [light-and-matter, wikipedia-en]
+further_reading: [openstax-university-physics, feynman-lectures, mit-ocw, nist-codata]
 ---
 # Special Relativity
 

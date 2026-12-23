@@ -10,6 +10,7 @@ Run inside Modal (see modal_v8.py) with volumes mounted at /runs (v7) and
 import json
 import random
 import subprocess
+import policy_gate
 import sys
 from pathlib import Path
 
@@ -59,6 +60,7 @@ def build_corpus(path):
 
 
 if __name__ == "__main__":
+    policy_gate.refuse_historical("v8.py")
     v7_root, out = Path(sys.argv[1]), Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
     corpus = out / "corpus.records.jsonl"

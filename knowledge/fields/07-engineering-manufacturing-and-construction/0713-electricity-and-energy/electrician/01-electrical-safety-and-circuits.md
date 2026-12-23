@@ -3,7 +3,8 @@ title: Electrical Safety and Circuits
 subject: 0713/electrician
 order: 1
 levels: [3, 4, 5]
-sources: [light-and-matter, openstax-university-physics, osha-1926, icc-codes, wikipedia-en]
+sources: [light-and-matter, osha-1926, wikipedia-en]
+further_reading: [openstax-university-physics, icc-codes]
 ---
 # Electrical Safety and Circuits
 

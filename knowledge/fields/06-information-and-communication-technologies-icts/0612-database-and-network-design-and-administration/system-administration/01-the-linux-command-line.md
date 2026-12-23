@@ -3,7 +3,8 @@ title: The Linux command line
 subject: 0612/system-administration
 order: 1
 levels: [3, 6]
-sources: [wikibooks, mit-ocw, python-docs, wikipedia-en]
+sources: [wikibooks, python-docs, wikipedia-en]
+further_reading: [mit-ocw]
 ---
 # The Linux command line
 

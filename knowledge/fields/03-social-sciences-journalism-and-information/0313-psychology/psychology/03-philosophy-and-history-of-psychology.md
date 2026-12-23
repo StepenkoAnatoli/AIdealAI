@@ -3,7 +3,8 @@ title: Philosophy and History of Psychology
 subject: 0313/psychology
 order: 3
 levels: [7, 8]
-sources: [sep, iep, wikipedia-en, wikisource, internet-archive]
+sources: [wikipedia-en, wikisource]
+further_reading: [sep, iep, internet-archive]
 ---
 # Philosophy and History of Psychology
 

@@ -3,7 +3,8 @@ title: Acids, Bases and Solutions
 subject: 0531/chemistry
 order: 3
 levels: [3, 6]
-sources: [libretexts, pubchem, wikipedia-en, mit-ocw]
+sources: [wikipedia-en]
+further_reading: [pubchem, mit-ocw, libretexts]
 ---
 # Acids, Bases and Solutions
 

@@ -3,7 +3,8 @@ title: Partial differential equations
 subject: 0541/differential-equations
 order: 2
 levels: [6, 7]
-sources: [mit-ocw, wikipedia-en, wikibooks, proofwiki]
+sources: [wikipedia-en, wikibooks, proofwiki]
+further_reading: [mit-ocw]
 ---
 # Partial differential equations
 

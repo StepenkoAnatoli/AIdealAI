@@ -3,7 +3,8 @@ title: Functions and Graphs
 subject: 0541/arithmetic-and-algebra
 order: 4
 levels: [2, 3]
-sources: [active-calculus, wikibooks, proofwiki, wikipedia-en, mit-ocw]
+sources: [active-calculus, wikibooks, proofwiki, wikipedia-en]
+further_reading: [mit-ocw]
 ---
 # Functions and Graphs
 
