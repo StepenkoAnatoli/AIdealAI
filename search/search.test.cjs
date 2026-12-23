@@ -135,7 +135,7 @@ test('the labelled questions are well formed', () => {
 
 test('the vector cache refuses a cut-off or mismatched file', () => {
   // Fable's engineering review: a file cut to 64 bytes was read as 4-wide vectors instead of 8
-  const { readVectors, writeVectors } = require('./neural.cjs');
+  const { readVectors, writeVectors } = require('./vectors.cjs');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vectors-'));
   const file = path.join(dir, 'v.f32');
   const vectors = [Float32Array.from([1, 2, 3, 4, 5, 6, 7, 8]), Float32Array.from([8, 7, 6, 5, 4, 3, 2, 1])];
