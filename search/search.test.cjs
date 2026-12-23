@@ -194,7 +194,10 @@ exports.pipeline = async () => async (texts) => { calls++; const d = 8, data = n
     const { miniLM } = require(path.join(dir, 'neural.cjs'));
     const { writeVectors } = require(path.join(dir, 'vectors.cjs'));
     const cache = path.join(dir, 'cache');
-    const m = await miniLM({ cache });
+    const models = path.join(dir, 'models');
+    fs.mkdirSync(path.join(models, 'Xenova/all-MiniLM-L6-v2'), { recursive: true });
+    fs.writeFileSync(path.join(models, 'Xenova/all-MiniLM-L6-v2/model.onnx'), 'weights');
+    const m = await miniLM({ models, cache });
     const texts = ['alpha one', 'beta two'];
     await m.embedDocs(texts);
     const file = path.join(cache, fs.readdirSync(cache).find((n) => n.endsWith('.f32')));
@@ -229,10 +232,17 @@ exports.pipeline = async () => async (texts) => { calls++; const d = 8, data = n
     let before = stub.calls();
     await (await miniLM({ models, cache })).embedDocs(texts);
     assert.equal(stub.calls() - before, 1, 'same weights: read from the cache (one probe)');
-    fs.writeFileSync(weights, 'other, newer weights');
+    // GPT's review of a14091d: same size and the same modification time, different contents
+    const when = fs.statSync(weights).mtime;
+    fs.writeFileSync(weights, 'other weights');
+    fs.utimesSync(weights, when, when);
     before = stub.calls();
     await (await miniLM({ models, cache })).embedDocs(texts);
-    assert.equal(stub.calls() - before, 2, 'new weights: embedded again');
+    assert.equal(stub.calls() - before, 2, 'new weights of the same size and date: embedded again');
+    // without model files to fingerprint, nothing is cached: a cache of unknown weights could be wrong
+    const bare = path.join(dir, 'bare-cache');
+    await (await miniLM({ cache: bare })).embedDocs(texts);
+    assert.ok(!fs.existsSync(bare) || fs.readdirSync(bare).length === 0, 'no cache without a fingerprint');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
