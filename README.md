@@ -8,7 +8,30 @@ AIdealAI is a local conversational AI for exploring that question. Talk about an
 
 ![AIdealAI Android screens showing chat, a local reply and policy comparisons in dark mode](android/preview.png)
 
-## Try the 0.008 preview
+## What is what
+
+- **The Android app and desktop chat** answer with external models: Qwen3 weights
+  with two adapters on Android, Ollama `qwen2.5:1.5b` on desktop. They do not run
+  Aidal.
+- **Aidal** is the project's own language model, a 12.6M-parameter TinyLM trained
+  from scratch (`model/`, PR #19). It is research and is not shipped in any app
+  yet. The rules for what it may learn from are in [POLICY.md](POLICY.md); the
+  current work is in [HANDOFF.md](HANDOFF.md).
+- **`own/`** is an earlier experiment (a 1.2M-parameter recurrent network), not
+  Aidal.
+
+| Part | State (23 December 2026) |
+| --- | --- |
+| Android app | Source and offline checks pass at 0.008; it has not run on a phone yet, and only 0.002 can be downloaded. It runs Qwen3, not Aidal. |
+| Desktop page (`node server.cjs`) | Works: the village simulation, chat through Ollama, and optional library citations (English questions only). |
+| Knowledge library | Works: 188 lessons covering 87 of 580 planned subjects, English only. |
+| Aidal | Research. Pipeline, tests and benchmarks v1 to v3 work; no checkpoint is usable or meets [POLICY.md](POLICY.md); training is stopped until the existing checkpoints are re-scored ([model/RESCORE.md](model/RESCORE.md)). |
+| Business Simulator | A plan only (`research/simulator-implementation-plan.md`, in PR #17); no simulator code exists yet. |
+
+Copyright © 2026 Anatoli Stepenko. All rights reserved ([LICENSE](LICENSE)). Parts
+written by others keep their own licences ([LICENSING.md](LICENSING.md)).
+
+## Android app 0.008 preview (uses Qwen3; build from source)
 
 - Open **Evidence lab** on the welcome screen or in the library. Switch to Hebrew with **עברית**. Compare two years, check missing observations, explore prices and try twelve bilingual case exercises. In library search or ordinary chat try **poverty in Israel**, **עוני בישראל** or **from 20% to 25%**.
 - In **World → Generations**, select **Compare 1, 10 and 50 years**. Compare each policy with and without trade, drought and budget stress. The current world stays unchanged.
@@ -169,11 +192,15 @@ model will not equal frontier GPT/Claude on raw reasoning; the aim is superiorit
 a local AI can earn it: offline privacy, checkable citations, editable principles,
 Hebrew-first, and verified actions.
 
-First step, on desktop: general questions are grounded in the offline library with
-citations before the model replies (`AIDEAL_LIBRARY=off` disables it). Measured on 20
+First step, on desktop: general questions can be grounded in the offline library with
+citations before the model replies. It is off by default (it grounded all three known
+library gaps in unrelated lessons); set `AIDEAL_LIBRARY=on` to turn it on. Measured on 20
 general questions, the expected lesson was first for 10 of 17 covered questions and in
-the top three for 15; three known library gaps were still grounded in unrelated lessons,
-which is why a neural reranker is next. See [general](general/README.md).
+the top three for 15; three known library gaps were still grounded in unrelated lessons.
+This default search finds almost nothing for Hebrew questions (Recall@1 0.06), so in
+practice it grounds English only. The embedding bake-off that followed is done
+([general/BAKEOFF.md](general/BAKEOFF.md)): a multilingual embedder
+(`AIDEAL_EMBED`, a model download) grounds Hebrew too. See [general](general/README.md).
 
 ## Where we’re going
 

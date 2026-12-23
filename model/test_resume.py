@@ -1,0 +1,165 @@
+"""Run with python model/test_resume.py (CPU PyTorch and SentencePiece)."""
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+try:
+    import torch
+    import sentencepiece
+    import train
+except ModuleNotFoundError as exc:
+    if exc.name not in ("torch", "sentencepiece"):
+        raise
+    raise unittest.SkipTest("resume integration requires torch and sentencepiece") from exc
+
+
+# train.py refuses to run without the owner's approval (POLICY.md); these tests train toy models only
+_approval = None
+
+
+def setUpModule():
+    global _approval
+    import os
+    _approval = patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": "test only: toy model"})
+    _approval.start()
+
+
+def tearDownModule():
+    _approval.stop()
+
+
+class ResumeTest(unittest.TestCase):
+    def test_resume(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "text.txt"
+            corpus.write_text("\n\n".join(
+                f"Example {i} explains how to count apples and oranges in a basket of fruit."
+                for i in range(100)), encoding="utf-8")
+
+            def run(name, steps, *extra):
+                argv = ["train.py", "--out", tmp, "--name", name, "--corpus", str(corpus),
+                        "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320",
+                        "--steps", str(steps), *extra]
+                with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):
+                    train.main()
+                return torch.load(Path(tmp) / (name + ".pt"), map_location="cpu", weights_only=True)
+
+            for flags in ([], ["--muon"]):
+                with self.subTest(flags=flags):
+                    full = run("full", 112, *flags)
+                    run("split", 37, "--schedule-steps", "112", *flags)
+                    run("split", 68, "--resume", *flags)
+                    resumed = run("split", 7, "--resume", *flags)
+                    self.addTypeEqualityFunc(torch.Tensor, lambda a, b, msg=None: self.assertTrue(torch.equal(a, b), msg))
+                    def compare(a, b):
+                        if isinstance(a, dict):
+                            self.assertEqual(a.keys(), b.keys())
+                            for key in a:
+                                compare(a[key], b[key])
+                        elif isinstance(a, (list, tuple)):
+                            self.assertEqual(len(a), len(b))
+                            for x, y in zip(a, b):
+                                compare(x, y)
+                        else:
+                            self.assertEqual(a, b)
+                    compare(full, resumed)
+                    with self.assertRaisesRegex(ValueError, "cannot change schedule"):
+                        run("split", 1, "--resume", "--schedule-steps", "113", *flags)
+                    with self.assertRaisesRegex(ValueError, "count mismatch"):
+                        run("split", 1, "--resume", *([] if flags else ["--muon"]))
+                    extended = run("split", 2, "--resume", *flags)
+                    for sc in extended["schedulers"]:
+                        self.assertEqual(sc["_last_lr"], [lr * 0.1 for lr in sc["base_lrs"]])
+
+
+    def test_the_seed_is_an_option_and_is_recorded(self):
+        # Fable's ML review of afcceff: train.py hard-coded seed 7, so run-to-run noise could not be measured
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "text.txt"
+            corpus.write_text("\n\n".join(
+                f"Example {i} explains how to count apples and oranges in a basket of fruit."
+                for i in range(100)), encoding="utf-8")
+
+            def run(name, steps, *extra):
+                argv = ["train.py", "--out", tmp, "--name", name, "--corpus", str(corpus),
+                        "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320",
+                        "--steps", str(steps), *extra]
+                with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):
+                    train.main()
+                return torch.load(Path(tmp) / (name + ".pt"), map_location="cpu", weights_only=True)
+
+            default, seven, one = run("default", 2), run("seven", 2, "--seed", "7"), run("one", 2, "--seed", "1")
+            self.assertEqual((default["seed"], seven["seed"], one["seed"]), (7, 7, 1))
+            self.assertTrue(all(torch.equal(default["state"][k], seven["state"][k]) for k in default["state"]))
+            self.assertFalse(all(torch.equal(default["state"][k], one["state"][k]) for k in default["state"]))
+            with self.assertRaisesRegex(ValueError, "seed"):
+                run("one", 1, "--resume", "--seed", "2")
+            self.assertEqual(run("one", 1, "--resume", "--seed", "1")["seed"], 1)
+            self.assertEqual(run("one", 1, "--resume")["seed"], 1)  # a resume keeps the run's seed
+
+    def test_best_checkpoint_and_early_stopping(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "text.txt"
+            corpus.write_text("\n\n".join(
+                f"Example {i} explains how to count apples and oranges in a basket of fruit."
+                for i in range(100)), encoding="utf-8")
+            argv = ["train.py", "--out", tmp, "--name", "early", "--corpus", str(corpus),
+                    "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320",
+                    "--steps", "300", "--schedule-steps", "300",
+                    "--patience", "1", "--min-delta", "10"]
+            with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):
+                train.main()
+            latest = torch.load(Path(tmp) / "early.pt", map_location="cpu", weights_only=True)
+            best = torch.load(Path(tmp) / "early-best.pt", map_location="cpu", weights_only=True)
+            # Scheduled evals at steps 100 and 200; the second cannot improve by
+            # min-delta 10, so patience 1 stops there instead of running to 300.
+            self.assertEqual(latest["step"], 200)
+            self.assertTrue(latest["early_stopped"])
+            self.assertEqual(best["step"], latest["best_step"])
+            self.assertEqual(best["val_loss"], latest["best_val_loss"])
+            # Resuming an early-stopped run is a no-op, not more training.
+            argv = ["train.py", "--out", tmp, "--name", "early", "--corpus", str(corpus),
+                    "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320",
+                    "--steps", "100", "--resume"]
+            with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):
+                train.main()
+            again = torch.load(Path(tmp) / "early.pt", map_location="cpu", weights_only=True)
+            self.assertEqual(again["step"], 200)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class CudaRngTests(unittest.TestCase):
+    """GPT's review of 31921d5: a CUDA checkpoint without its CUDA random state resumed on CUDA anyway,
+    so the run went on from a different random stream with no message."""
+
+    def test_a_cuda_checkpoint_resumed_on_cuda_needs_its_cuda_state(self):
+        try:
+            import train
+        except ImportError:
+            self.skipTest("torch is not installed")
+        state = object()
+        self.assertIs(train.cuda_rng_to_restore({"device": "cuda", "cuda_rng": state}, "cuda"), state)
+        with self.assertRaisesRegex(ValueError, "CUDA random state"):
+            train.cuda_rng_to_restore({"device": "cuda"}, "cuda")
+        with self.assertRaisesRegex(ValueError, "CUDA random state"):
+            train.cuda_rng_to_restore({"device": "cuda", "cuda_rng": None}, "cuda")
+        # nothing to restore: a CPU checkpoint, or a CUDA one resumed on the CPU (train.py warns about the device)
+        self.assertIsNone(train.cuda_rng_to_restore({"device": "cpu"}, "cuda"))
+        self.assertIsNone(train.cuda_rng_to_restore({}, "cuda"))
+        self.assertIsNone(train.cuda_rng_to_restore({"device": "cuda"}, "cpu"))
+
+    def test_train_py_refuses_without_the_owners_approval(self):
+        import os
+        try:
+            import train
+        except ImportError:
+            self.skipTest("torch is not installed")
+        with patch.dict(os.environ, {}, clear=True), patch.object(sys, "argv", ["train.py", "--steps", "1"]):
+            with self.assertRaisesRegex(SystemExit, "POLICY.md"):
+                train.main()
+

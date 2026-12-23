@@ -1,0 +1,12 @@
+Copyright (c) 2026 Anatoli Stepenko. All rights reserved.
+
+This repository, including the Aidal model, its code, its training and evaluation
+tools, its benchmarks, its model weights and its documentation, belongs to
+Anatoli Stepenko. No licence is granted to copy, modify, distribute, sell, train on
+or otherwise use any part of it without his written permission.
+
+Parts written by third parties keep their own licences, and this notice does not
+claim them: for example llama.cpp and its JSON library (MIT, notices included in the
+Android app), the Qwen model weights the apps download (Apache-2.0, not included
+here), and datasets and library sources named in model/DATA_MANIFEST.md and
+knowledge/sources.json. See LICENSING.md.

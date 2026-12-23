@@ -1,6 +1,6 @@
 # AIdealAI knowledge library
 
-A library of what people learn at school, in vocational training and at university, arranged so that AIdealAI can look things up (retrieval) or be trained on it. Everything here is either written for this repo in our own words, or a link to an openly licensed source that `tool.cjs fetch` can download on your machine. Copyrighted text is never copied in.
+A library of what people learn at school, in vocational training and at university, arranged so that AIdealAI can look things up (retrieval). It is a separate educational and research resource and is **not approved for Aidal model training** ([POLICY.md](../POLICY.md)): the lessons were written with Claude's help, and their sources have mixed licences. Lessons may differ in authorship and in what reuse they allow; publication here grants no permission to train on them. Everything here is either written for this repo in our own words, or a link to an openly licensed source that `tool.cjs fetch` can download on your machine. Copyrighted text is never copied in.
 
 ## What is here
 
