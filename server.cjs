@@ -43,7 +43,7 @@ async function chat(messages,{endpoint,kind=api,name=model,timeout=180000}={}) {
 // General questions are grounded in the offline knowledge library (general/ground.cjs)
 // before the model replies. Built once, lazily; AIDEAL_LIBRARY=off disables it, and any
 // failure falls back to ungrounded chat rather than breaking the conversation.
-let libraryPromise=null;
+let libraryPromise=null, libraryFailureShown=false;
 function librarySearcher(){
   // Opt-in: default hybrid grounding false-grounds known gaps (3/3 in the PR #17
   // benchmark), so it stays off unless AIDEAL_LIBRARY=on, or a neural embedder with a
@@ -60,7 +60,13 @@ function librarySearcher(){
       return Searcher.create(loadCorpus(),{embedder});
     }
     return Searcher.create(loadCorpus());
-  })().catch(()=>null);
+  })().catch(error=>{
+    // Say why once, and try again on a later question instead of keeping the failure for the server's life.
+    if(!libraryFailureShown) console.error('Library grounding is off for now: '+error.message);
+    libraryFailureShown=true;
+    libraryPromise=null;
+    return null;
+  });
   return libraryPromise;
 }
 // Neural grounding: vector mode (hybrid BM25 hurts Hebrew) with an abstention threshold.

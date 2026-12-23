@@ -141,3 +141,52 @@ test('the bake-off recomputes a cut-off vector cache instead of crashing or read
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a library that fails to load is reported once and tried again later', () => {
+  // Fable's security review of 05cd184: the failure was cached for the server's life and never reported
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'server-'));
+  try {
+    for (const f of ['server.cjs', 'search/search.cjs', 'search/neural.cjs', 'search/vectors.cjs', 'general/ground.cjs']) {
+      fs.mkdirSync(path.join(dir, path.dirname(f)), { recursive: true });
+      fs.copyFileSync(path.join(__dirname, '..', f), path.join(dir, f));
+    }
+    fs.symlinkSync(path.join(__dirname, '..', 'knowledge'), path.join(dir, 'knowledge'));
+    const script = `
+const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
+const logs = []; console.error = (...a) => logs.push(a.join(' '));
+const { createServer } = require('./server.cjs');
+let system = '';
+const up = http.createServer((q, s) => { let b = ''; q.on('data', (d) => b += d); q.on('end', () => {
+  system = JSON.parse(b).messages[0].content; s.end('{"message":{"content":"ok"}}'); }); });
+up.listen(0, '127.0.0.1', () => { const srv = createServer('http://127.0.0.1:' + up.address().port + '/', 'ollama');
+  srv.listen(0, '127.0.0.1', async () => {
+    const ask = () => fetch('http://127.0.0.1:' + srv.address().port + '/chat', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ world: 1, history: [{ role: 'user', content: 'How does photosynthesis make sugar in plants?' }] }) }).then((r) => r.status);
+    const out = { first: await ask(), groundedFirst: /Library passages/.test(system), logs: [] };
+    out.second = await ask(); out.logsAfterTwo = logs.length;
+    require('./install-stand-in.cjs')();
+    out.third = await ask(); out.groundedThird = /Library passages/.test(system); out.logs = logs;
+    process.stdout.write(JSON.stringify(out)); process.exit(0);
+  }); });`;
+    fs.writeFileSync(path.join(dir, 'run.cjs'), script);
+    fs.writeFileSync(path.join(dir, 'install-stand-in.cjs'), `module.exports = () => {
+  const mod = require('path').join(__dirname, 'node_modules/@huggingface/transformers');
+  require('fs').mkdirSync(mod, { recursive: true });
+  require('fs').writeFileSync(require('path').join(mod, 'package.json'), '{"name":"@huggingface/transformers","main":"index.js"}');
+  require('fs').writeFileSync(require('path').join(mod, 'index.js'), ${JSON.stringify(`exports.env = {};
+exports.pipeline = async () => async (texts) => { const d = 8, data = new Float32Array(texts.length * d);
+  texts.forEach((t, r) => { for (let i = 0; i < d; i++) data[r * d + i] = ((t.charCodeAt(i % t.length) % 7) + 1) / 10; });
+  return { dims: [texts.length, d], data }; };`)});
+};`);
+    const out = JSON.parse(execFileSync(process.execPath, ['run.cjs'], { cwd: dir,
+      env: { ...process.env, AIDEAL_EMBED: 'intfloat/multilingual-e5-small', AIDEAL_GROUND_THRESHOLD: '0' }, timeout: 120000 }).toString());
+    assert.equal(out.first, 200);
+    assert.equal(out.second, 200);
+    assert.equal(out.logsAfterTwo, 1, 'reported once, not on every request');
+    assert.match(out.logs[0], /library/i);
+    assert.equal(out.third, 200);
+    assert.ok(out.groundedThird, 'tried again once Transformers.js was installed');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
