@@ -1143,7 +1143,7 @@ class RegenerationTests(unittest.TestCase):
         data["numeric"] = b3.score_replies(list(items.values()), {r["id"]: r["reply"] for r in rows})
         report.write_text(json.dumps(data), encoding="utf-8")
         without = rc.check(self.out, runs=self.RUN, parameters=0, checkpoints=self.ck, regenerate=0)
-        self.assertFalse(any(rel in p or "p1.0/v3/report" in p for p in without), without)
+        self.assertEqual(without, [])  # the whole folder passes re-scoring
         self.assertTrue(any(rel in p and "regenerat" in p and target in p for p in self.check()))
 
     def test_the_reported_size_must_be_the_checkpoint_s(self):
