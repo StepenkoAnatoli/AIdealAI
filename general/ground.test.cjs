@@ -105,6 +105,17 @@ test('the bake-off recomputes a cut-off vector cache instead of crashing or read
     assert.equal(bare().cached, false);
     assert.equal(bare().cached, false, 'no fingerprint: embedded again, not read from a cache');
     assert.ok(!fs.existsSync(build) || !fs.readdirSync(build).some((n) => n.endsWith('.f32')), 'no fingerprint: nothing cached');
+    // GPT's review of 82b0c7f: it still looked for, read and removed a checkpoint (.part) it could not trust
+    const spy = path.join(dir, 'no-part.cjs');
+    fs.writeFileSync(spy, `const fs = require('fs');
+for (const name of ['existsSync', 'readFileSync', 'rmSync', 'openSync', 'statSync']) {
+  const real = fs[name];
+  fs[name] = function (p, ...rest) {
+    if (String(p).endsWith('.part')) throw new Error('touched a checkpoint: ' + p);
+    return real.call(this, p, ...rest);
+  };
+}`);
+    execFileSync(process.execPath, ['-r', spy, path.join(dir, 'general/bakeoff.cjs'), 'embed', 'Xenova/multilingual-e5-small'], { cwd: dir, stdio: 'pipe' });
     const hub = path.join(dir, 'hub');
     const weights = path.join(hub, 'Xenova/multilingual-e5-small/onnx/model.onnx');
     fs.mkdirSync(path.dirname(weights), { recursive: true });

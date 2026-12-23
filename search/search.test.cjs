@@ -18,6 +18,40 @@ const ROWS = [
   row('0612/sql/01-sql-queries#join', 'SQL queries', 'Joins', 'A JOIN combines rows from two tables, such as customers and their orders, on a shared key.'),
 ];
 
+test('modelFingerprint follows symlinks, and gives up on a link it cannot read', () => {
+  // GPT's review of 82b0c7f and 6680c89: a symlinked model.onnx was skipped, so new weights kept the fingerprint
+  const { modelFingerprint } = require('./vectors.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fingerprint-'));
+  try {
+    const model = path.join(dir, 'models', 'Org/model');
+    fs.mkdirSync(model, { recursive: true });
+    fs.writeFileSync(path.join(model, 'config.json'), '{}');
+    const blob = path.join(dir, 'blob-a');
+    fs.writeFileSync(blob, 'first weights');
+    fs.symlinkSync(blob, path.join(model, 'model.onnx'));
+    const first = modelFingerprint('Org/model', [path.join(dir, 'models')]);
+    assert.ok(first);
+    const when = fs.statSync(blob).mtime;
+    fs.writeFileSync(blob, 'other weights');
+    fs.utimesSync(blob, when, when);
+    assert.notEqual(modelFingerprint('Org/model', [path.join(dir, 'models')]), first, 'new weights behind the link');
+    // a linked folder of weights (as in a Hugging Face snapshot) counts too
+    fs.rmSync(path.join(model, 'model.onnx'));
+    const onnx = path.join(dir, 'onnx-a');
+    fs.mkdirSync(onnx);
+    fs.writeFileSync(path.join(onnx, 'model.onnx'), 'first weights');
+    fs.symlinkSync(onnx, path.join(model, 'onnx'));
+    const folder = modelFingerprint('Org/model', [path.join(dir, 'models')]);
+    fs.writeFileSync(path.join(onnx, 'model.onnx'), 'other weights');
+    assert.notEqual(modelFingerprint('Org/model', [path.join(dir, 'models')]), folder, 'new weights in a linked folder');
+    // a broken link: the weights cannot be identified, so there is no fingerprint and nothing is cached
+    fs.symlinkSync(path.join(dir, 'missing'), path.join(model, 'tokenizer.json'));
+    assert.equal(modelFingerprint('Org/model', [path.join(dir, 'models')]), '', 'a broken link');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('tokenize drops stop words, accents and plural s', () => {
   assert.deepEqual(tokenize('What are the Schrödinger cats doing in Dijkstra\'s classes?'), ['schrodinger', 'cat', 'dijkstra', 'class']);
   assert.deepEqual(tokenize('Studies of bodies, boxes, matches and cases'), ['study', 'body', 'box', 'match', 'case']);

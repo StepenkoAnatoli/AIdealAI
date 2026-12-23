@@ -64,7 +64,8 @@ async function embedder(model, dtype = 'q8') {
       const part = file + '.part';
       let vectors = [];
       // The checkpoint has the same header; its count says how many vectors it holds.
-      const head = fs.existsSync(part) ? fs.readFileSync(part).subarray(0, 8) : Buffer.alloc(0);
+      // without a fingerprint a checkpoint cannot be trusted either, so it is not read, written or removed
+      const head = weights && fs.existsSync(part) ? fs.readFileSync(part).subarray(0, 8) : Buffer.alloc(0);
       const held = head.length === 8 ? head.readUInt32LE(4) : 0;
       const resumed = weights && held && held <= texts.length ? readVectors(part, held, dims) : null;
       if (resumed) {
@@ -78,8 +79,10 @@ async function embedder(model, dtype = 'q8') {
           console.error(`  checkpoint ${vectors.length}/${texts.length}`);
         }
       }
-      if (weights) writeVectors(file, vectors);
-      fs.rmSync(part, { force: true });
+      if (weights) {
+        writeVectors(file, vectors);
+        fs.rmSync(part, { force: true });
+      }
       return { vectors, cached: false, ms: Date.now() - t0 };
     },
     embedQuery: async (q) => (await embed([query(q)]))[0],
