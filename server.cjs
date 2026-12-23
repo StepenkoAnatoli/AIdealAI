@@ -43,12 +43,16 @@ async function chat(messages,{endpoint,kind=api,name=model,timeout=180000}={}) {
 // General questions are grounded in the offline knowledge library (general/ground.cjs)
 // before the model replies. Built once, lazily; AIDEAL_LIBRARY=off disables it, and any
 // failure falls back to ungrounded chat rather than breaking the conversation.
-let libraryPromise=null, libraryFailureShown=false;
+let libraryPromise=null, libraryFailureShown=false, libraryFailedAt=-Infinity;
 function librarySearcher(){
   // Opt-in: default hybrid grounding false-grounds known gaps (3/3 in the PR #17
   // benchmark), so it stays off unless AIDEAL_LIBRARY=on, or a neural embedder with a
   // calibrated abstention threshold is configured via AIDEAL_EMBED.
   if(process.env.AIDEAL_LIBRARY!=='on' && !process.env.AIDEAL_EMBED) return Promise.resolve(null);
+  // After a failure, wait before trying again (AIDEAL_LIBRARY_RETRY_MS, default a minute), so a missing
+  // Transformers.js does not mean a new load attempt on every question.
+  const wait=Number(process.env.AIDEAL_LIBRARY_RETRY_MS ?? 60000);
+  if(!libraryPromise && Date.now()-libraryFailedAt<wait) return Promise.resolve(null);
   if(!libraryPromise) libraryPromise=(async()=>{
     const {Searcher,loadCorpus}=require('./search/search.cjs');
     // AIDEAL_EMBED=<Transformers.js model> uses neural vectors (see general/BAKEOFF.md);
@@ -64,6 +68,7 @@ function librarySearcher(){
     // Say why once, and try again on a later question instead of keeping the failure for the server's life.
     if(!libraryFailureShown) console.error('Library grounding is off for now: '+error.message);
     libraryFailureShown=true;
+    libraryFailedAt=Date.now();
     libraryPromise=null;
     return null;
   });

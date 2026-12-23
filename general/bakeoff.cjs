@@ -22,7 +22,7 @@ const rows = loadCorpus();
 const lessons = [...new Set(rows.map((r) => lessonOf(r)))];
 
 const { recipe } = require('../search/neural.cjs');
-const { readVectors, writeVectors } = require('../search/vectors.cjs');
+const { readVectors, writeVectors, modelFingerprint } = require('../search/vectors.cjs');
 
 async function transformers() {
   try { return await import('@huggingface/transformers'); }
@@ -30,7 +30,8 @@ async function transformers() {
 }
 
 async function embedder(model, dtype = 'q8') {
-  const { pipeline } = await transformers();
+  const lib = await transformers();
+  const { pipeline } = lib;
   const extract = await pipeline('feature-extraction', model, { dtype });
   const { query, passage, pooling } = recipe(model);
   const embed = async (texts, batch = 2) => {
@@ -46,7 +47,9 @@ async function embedder(model, dtype = 'q8') {
     name: model, pooling,
     async embedDocs() {
       const texts = rows.map((r) => passage(passageText(r)));
-      const key = crypto.createHash('sha256').update(model + dtype + pooling).update(JSON.stringify(texts)).digest('hex').slice(0, 16);
+      // the weights' fingerprint is in the key, so other weights under the same name are embedded again
+      const weights = modelFingerprint(model, [lib.env && lib.env.cacheDir]);
+      const key = crypto.createHash('sha256').update(model + dtype + pooling).update(weights).update(JSON.stringify(texts)).digest('hex').slice(0, 16);
       const dir = path.join(__dirname, 'build');
       // v2: a header, a check for NaN and an atomic write (search/vectors.cjs); older files are not read
       const file = path.join(dir, `vectors-${key}.v2.f32`);

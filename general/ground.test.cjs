@@ -27,7 +27,7 @@ function standIn(dir) {
   fs.writeFileSync(path.join(mod, 'package.json'), '{"name":"@huggingface/transformers","main":"index.js"}');
   fs.writeFileSync(path.join(mod, 'index.js'), `let calls = 0;
 exports.calls = () => calls;
-exports.env = {};
+exports.env = { cacheDir: process.env.STUB_CACHE_DIR || undefined };
 exports.pipeline = async () => async (texts) => {
   calls++;
   const d = 8, data = new Float32Array(texts.length * d);
@@ -69,6 +69,18 @@ test('embeddingModel recomputes a cut-off or corrupt vector cache', async () => 
     const before = stub.calls();
     await e.embedDocs(texts);
     assert.ok(stub.calls() - before <= 1, 'a whole cache is read, not recomputed (one short probe for the width)');
+    // GPT's review of e2058af: the key was the model's name, so other weights under that name reused old vectors
+    const models = path.join(dir, 'models');
+    const weights = path.join(models, 'intfloat/multilingual-e5-small/onnx/model.onnx');
+    fs.mkdirSync(path.dirname(weights), { recursive: true });
+    fs.writeFileSync(weights, 'first weights');
+    const local = await embeddingModel({ model: 'intfloat/multilingual-e5-small', models, cache });
+    await local.embedDocs(texts);
+    let n = stub.calls(); await local.embedDocs(texts);
+    assert.equal(stub.calls() - n, 1, 'same weights: read from the cache (one probe)');
+    fs.writeFileSync(weights, 'other, newer weights');
+    n = stub.calls(); await local.embedDocs(texts);
+    assert.equal(stub.calls() - n, 2, 'new weights: embedded again');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -93,6 +105,17 @@ test('the bake-off recomputes a cut-off vector cache instead of crashing or read
       assert.deepEqual(run(), first, `cut to ${cut} bytes`);
       assert.deepEqual(fs.readFileSync(file), whole, `cut to ${cut} bytes: the cache is whole again`);
     }
+    // GPT's review of e2058af: new weights in the download cache under the same name are embedded again
+    const hub = path.join(dir, 'hub');
+    const weights = path.join(hub, 'Xenova/multilingual-e5-small/onnx/model.onnx');
+    fs.mkdirSync(path.dirname(weights), { recursive: true });
+    fs.writeFileSync(weights, 'first weights');
+    const runHub = () => execFileSync(process.execPath, [path.join(dir, 'general/bakeoff.cjs'), 'embed', 'Xenova/multilingual-e5-small'],
+      { cwd: dir, stdio: 'pipe', env: { ...process.env, STUB_CACHE_DIR: hub } }).toString().trim().split('\n').map((l) => JSON.parse(l));
+    assert.equal(runHub()[0].cached, false);
+    assert.equal(runHub()[0].cached, true, 'same weights: cached');
+    fs.writeFileSync(weights, 'other, newer weights');
+    assert.equal(runHub()[0].cached, false, 'new weights: embedded again');
     // a valid cache of another width (4 instead of the stand-in's 8) is recomputed too
     const count = whole.readUInt32LE(4), narrow = Buffer.alloc(8 + 16 * count);
     narrow.writeUInt32LE(4, 0); narrow.writeUInt32LE(count, 4);
@@ -141,14 +164,23 @@ exports.pipeline = async () => async (texts) => { const d = 8, data = new Float3
   texts.forEach((t, r) => { for (let i = 0; i < d; i++) data[r * d + i] = ((t.charCodeAt(i % t.length) % 7) + 1) / 10; });
   return { dims: [texts.length, d], data }; };`)});
 };`);
-    const out = JSON.parse(execFileSync(process.execPath, ['run.cjs'], { cwd: dir,
-      env: { ...process.env, AIDEAL_EMBED: 'intfloat/multilingual-e5-small', AIDEAL_GROUND_THRESHOLD: '0' }, timeout: 120000 }).toString());
+    const run = (retry) => {
+      fs.rmSync(path.join(dir, 'node_modules'), { recursive: true, force: true });
+      return JSON.parse(execFileSync(process.execPath, ['run.cjs'], { cwd: dir, env: { ...process.env,
+        AIDEAL_EMBED: 'intfloat/multilingual-e5-small', AIDEAL_GROUND_THRESHOLD: '0', AIDEAL_LIBRARY_RETRY_MS: retry },
+        timeout: 120000 }).toString());
+    };
+    const out = run('0');
     assert.equal(out.first, 200);
     assert.equal(out.second, 200);
     assert.equal(out.logsAfterTwo, 1, 'reported once, not on every request');
     assert.match(out.logs[0], /library/i);
     assert.equal(out.third, 200);
     assert.ok(out.groundedThird, 'tried again once Transformers.js was installed');
+    // GPT's review of e2058af: every question retried the load; now a failure waits before the next try
+    const waited = run('600000');
+    assert.equal(waited.third, 200);
+    assert.ok(!waited.groundedThird, 'not tried again within the wait');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

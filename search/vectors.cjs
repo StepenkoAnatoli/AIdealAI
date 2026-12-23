@@ -37,4 +37,24 @@ function writeVectors(file, vectors) {
   }
 }
 
-module.exports = { readVectors, writeVectors };
+// A short fingerprint of a model's files where they are on disk (a local models folder, or Transformers.js's
+// download cache): every file's path, size and modification time. Part of the cache key, so vectors made by
+// other weights under the same model name are not reused. Empty if the files are not found on disk.
+function modelFingerprint(model, dirs) {
+  const parts = [];
+  for (const base of dirs.filter(Boolean)) {
+    const root = path.join(base, model);
+    if (!fs.existsSync(root)) continue;
+    const walk = (dir) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+        const p = path.join(dir, e.name);
+        if (e.isDirectory()) walk(p);
+        else if (e.isFile()) { const st = fs.statSync(p); parts.push(`${path.relative(root, p)}:${st.size}:${st.mtimeMs}`); }
+      }
+    };
+    walk(root);
+  }
+  return parts.length ? crypto.createHash('sha256').update(parts.join('\n')).digest('hex').slice(0, 16) : '';
+}
+
+module.exports = { readVectors, writeVectors, modelFingerprint };
