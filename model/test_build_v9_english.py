@@ -459,18 +459,32 @@ class PinTests(unittest.TestCase):
         self.assertEqual(str(e.exception), "gutenberg reached", "the pinned versions are accepted")
         self.assertFalse(any("/api/datasets/" in u for u in asked), "no lookup of a newer revision")
         self.assertTrue(any("/resolve/rev1/" in u for u in asked), "OASST2 is fetched at its pinned revision")
-        for name, change in (("OASST2", "oasst"), ("ABCD", "abcd")):
+        data = clone / "data" / b.ABCD_FILE
+        # GPT's review of 5a99ffd: the lock must stay byte-identical after each refusal, and ABCD's file must be
+        # checked even when the clone is at the pinned commit
+        for name, change in (("OASST2", "oasst"), ("ABCD file at the pinned commit", "abcd-file"),
+                             ("ABCD newer commit", "abcd-commit")):
             with self.subTest(changed=name):
                 if change == "oasst":
                     (raw / b.OASST2_FILE).unlink()  # gone, and fetched again as other bytes
                     getter = lambda url, dest=None: get(url, dest, oasst=b"other bytes")
+                elif change == "abcd-file":
+                    data.write_bytes(b"abcd, edited but not committed")
+                    getter = get
                 else:
+                    data.write_bytes(b"abcd")
                     subprocess.run(git + ["commit", "-q", "--allow-empty", "-m", "newer"], check=True, env=env)
                     getter = get
+                before = lock.read_bytes()
                 with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", getter), quiet, \
                         self.assertRaises(SystemExit) as e:
                     b.pin(raw, clone, books=1, seed=9)
                 self.assertNotEqual(str(e.exception), "gutenberg reached")
+                self.assertEqual(lock.read_bytes(), before, "the lock keeps the pinned versions")
+                if change == "abcd-file":
+                    self.assertIn("not the pinned file", str(e.exception))
+                if change == "oasst":
+                    (raw / b.OASST2_FILE).write_bytes(b"oasst")
 
     def test_a_kept_record_with_no_recorded_hash_is_fetched_again(self):
         tmp = Path(tempfile.mkdtemp())
