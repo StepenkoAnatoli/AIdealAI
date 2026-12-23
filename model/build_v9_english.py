@@ -18,7 +18,9 @@ The owner's decision (23 December 2026): English first, Hebrew later (POLICY.md)
 
   python3 model/build_v9_english.py pin --raw model/build/v9-english/raw --abcd /path/to/abcd/clone
       downloads each source at a fixed revision and records the revision and file hashes in
-      datasets.lock.json; the statuses stay "pending" until the owner approves them
+      datasets.lock.json; the statuses stay "pending" until the owner approves them. A source
+      already pinned keeps its revision, and every file must match its recorded hash, whether
+      kept on disk or fetched again; to pin a newer version, remove its hashes from the lock first
   python3 model/build_v9_english.py build --raw model/build/v9-english/raw --out model/build/v9-english
       checks every file against the lock and writes corpus.records.jsonl and counts.json; then
       python3 model/check_v9_overlap.py <corpus>, and build again with --exclude <overlap.json>
@@ -194,8 +196,10 @@ def _get(url, dest=None):
 
 
 def _kept(path, url, recorded):
-    """A kept file's text if its bytes are the ones the lock recorded; with no recorded hash it is fetched
-    again, 2 seconds after the last request. Reuse means reuse of verified bytes (GPT's re-review of afdba40)."""
+    """A file's text, as the lock pinned it. A kept copy is used if its bytes are the recorded ones (GPT's
+    re-review of afdba40). A missing one is fetched again, 2 seconds after the last request, and then must
+    have the recorded bytes too, so a pin cannot change identity because a copy was deleted (GPT's re-review
+    of 84282f3). With no recorded hash, the file is fetched and pinned for the first time."""
     path = Path(path)
     if path.exists() and recorded:
         if policy_gate.sha256_file(path) != recorded:
@@ -203,6 +207,10 @@ def _kept(path, url, recorded):
         return path.read_text(encoding="utf-8", errors="replace")
     time.sleep(2)
     _get(url, path)
+    if recorded and policy_gate.sha256_file(path) != recorded:
+        path.unlink()
+        raise SystemExit(f"Stop: {path.name} was pinned and is missing here, and the copy fetched again is not the "
+                         "pinned file. Restore the pinned copy, or remove its hash from the lock to pin a new one.")
     return path.read_text(encoding="utf-8", errors="replace")
 
 
@@ -217,20 +225,30 @@ def pin(raw, abcd_clone, books, seed):
     raw = Path(raw)
     lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))
     d = lock["datasets"]
-    rev = json.loads(_get(f"https://huggingface.co/api/datasets/{OASST2_REPO}"))["sha"]
-    _get(f"https://huggingface.co/datasets/{OASST2_REPO}/resolve/{rev}/{OASST2_FILE}", raw / OASST2_FILE)
-    d["oasst2-v9"].update(revision=rev, files={OASST2_FILE: policy_gate.sha256_file(raw / OASST2_FILE)})
+    # a pinned revision and file stay pinned: no newer upstream version replaces them silently
+    o = d["oasst2-v9"]
+    recorded = (o.get("files") or {}).get(OASST2_FILE)
+    rev = o.get("revision") if recorded else json.loads(_get(f"https://huggingface.co/api/datasets/{OASST2_REPO}"))["sha"]
+    raw.mkdir(parents=True, exist_ok=True)
+    _kept(raw / OASST2_FILE, f"https://huggingface.co/datasets/{OASST2_REPO}/resolve/{rev}/{OASST2_FILE}", recorded)
+    o.update(revision=rev, files={OASST2_FILE: policy_gate.sha256_file(raw / OASST2_FILE)})
     import subprocess
+    a = d["abcd-v9"]
     commit = subprocess.check_output(["git", "-C", str(abcd_clone), "rev-parse", "HEAD"], text=True).strip()
+    recorded = (a.get("files") or {}).get(ABCD_FILE)
+    if recorded and a.get("revision") != commit:
+        raise SystemExit(f"Stop: the ABCD clone is at {commit[:12]}, not the pinned commit {str(a.get('revision'))[:12]}; "
+                         "check that commit out, or remove ABCD's hash from the lock to pin a new one.")
     shutil.copyfile(Path(abcd_clone) / "data" / ABCD_FILE, raw / ABCD_FILE)
-    d["abcd-v9"].update(revision=commit, files={ABCD_FILE: policy_gate.sha256_file(raw / ABCD_FILE)})
+    if recorded and policy_gate.sha256_file(raw / ABCD_FILE) != recorded:
+        raise SystemExit(f"Stop: {ABCD_FILE} at the pinned commit is not the pinned file.")
+    a.update(revision=commit, files={ABCD_FILE: policy_gate.sha256_file(raw / ABCD_FILE)})
     entry = d["gutenberg-v9"]
     old_files, old_meta = entry.get("files", {}), entry.get("metadata", {})
     kept = raw / "pg_catalog.csv"  # reused when its bytes are the recorded ones: a newer catalog draws other books
     recorded = old_meta.get("pg_catalog.csv") or (entry.get("revision") or "").removeprefix("catalog sha256 ") or None
-    if kept.exists() and recorded and policy_gate.sha256_file(kept) != recorded:
-        raise SystemExit("Stop: pg_catalog.csv is not the catalog the lock records; it changed after it was pinned.")
-    catalog = kept.read_bytes() if kept.exists() and recorded else _get(CATALOG, kept)
+    _kept(kept, CATALOG, recorded)
+    catalog = kept.read_bytes()
     rows = [r for r in csv.DictReader(catalog.decode("utf-8").splitlines()) if eligible(r)]
     order = sorted(r["Text#"] for r in rows)
     random.Random(seed).shuffle(order)

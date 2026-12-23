@@ -344,6 +344,134 @@ class PinTests(unittest.TestCase):
                 self.assertIn(name.split("/")[-1], str(e.exception))
                 (raw / name).write_text(original, encoding="utf-8")
 
+    def test_a_pinned_file_that_went_missing_must_come_back_with_its_recorded_bytes(self):
+        # GPT's re-review of 84282f3: a pinned file deleted from disk was fetched again and its new bytes recorded,
+        # so a pin could change identity silently. A recorded hash must be met by the download too.
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        path = tmp / "1342.rdf"
+        original = b"<rdf:RDF>the record as pinned</rdf:RDF>"
+        recorded = __import__("hashlib").sha256(original).hexdigest()
+        for served, ok in ((b"<rdf:RDF>a changed record</rdf:RDF>", False), (original, True)):
+            def get(url, dest=None, served=served):
+                Path(dest).write_bytes(served)
+                return served
+            with self.subTest(same_bytes=ok), patch.object(b, "_get", get), patch.object(b.time, "sleep", lambda s: None):
+                if path.exists():
+                    path.unlink()
+                if ok:
+                    self.assertIn("as pinned", b._kept(path, "https://example.invalid/1342.rdf", recorded))
+                else:
+                    with self.assertRaises(SystemExit) as e:
+                        b._kept(path, "https://example.invalid/1342.rdf", recorded)
+                    self.assertIn("1342.rdf", str(e.exception))
+                    self.assertFalse(path.exists(), "changed bytes are not left on disk to be reused later")
+
+    def test_pin_refuses_a_missing_catalog_record_or_book_that_comes_back_changed(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        import subprocess
+        clone = tmp / "abcd"
+        (clone / "data").mkdir(parents=True)
+        (clone / "data" / b.ABCD_FILE).write_bytes(b"abcd")
+        subprocess.run(["git", "init", "-q", str(clone)], check=True)
+        subprocess.run(["git", "-C", str(clone), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false",
+                        "commit", "-q", "--allow-empty", "-m", "t"], check=True, env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull})
+        catalog = "Text#,Type,Issued,Title,Language,Authors,Subjects,LoCC,Bookshelves\n7,Text,2000-01-01,T7,en,\"Austen, Jane, 1775-1817\",,,\n"
+        pd = ("<dcterms:rights>Public domain in the USA.</dcterms:rights><dcterms:creator><pgterms:agent rdf:about=\"a\">"
+              "<pgterms:deathdate>1817</pgterms:deathdate></pgterms:agent></dcterms:creator>")
+        pinned = {"catalog": catalog, "rdf": pd, "txt": BOOK}
+        raw = tmp / "raw"
+        (raw / "gutenberg").mkdir(parents=True)
+        files = {"catalog": raw / "pg_catalog.csv", "rdf": raw / "gutenberg/7.rdf", "txt": raw / "gutenberg/7.txt"}
+        for k, f in files.items():
+            f.write_text(pinned[k], encoding="utf-8")
+        sha = policy_gate.sha256_file
+        datasets = {s: {"status": "pending", "files": {}} for s in b.SOURCES}
+        datasets["gutenberg-v9"].update(files={"7.txt": sha(files["txt"])},
+                                        metadata={"pg_catalog.csv": sha(files["catalog"]), "7.rdf": sha(files["rdf"])})
+        lock = tmp / "datasets.lock.json"
+        lock.write_text(json.dumps({"datasets": datasets}))
+        for gone in ("catalog", "rdf", "txt"):
+            changed = dict(pinned)
+            changed[gone] = pinned[gone] + ("\n8,Text,2000-01-01,T8,en,\"Doe, J., 1800-1850\",,,\n" if gone == "catalog" else " ")
+
+            def get(url, dest=None, changed=changed):
+                if "/api/datasets/" in url:
+                    data = json.dumps({"sha": "rev1"}).encode()
+                elif url.endswith(b.OASST2_FILE):
+                    data = b"oasst"
+                else:
+                    data = changed["catalog" if url == b.CATALOG else "rdf" if url.endswith(".rdf") else "txt"].encode()
+                if dest:
+                    Path(dest).write_bytes(data)
+                return data
+
+            with self.subTest(missing=gone):
+                files[gone].unlink()
+                before = lock.read_text()
+                with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", get), \
+                        patch.object(b.time, "sleep", lambda s: None), self.assertRaises(SystemExit) as e:
+                    b.pin(raw, clone, books=1, seed=9)
+                self.assertIn(files[gone].name, str(e.exception))
+                self.assertEqual(lock.read_text(), before, "the lock keeps the pinned hashes")
+                files[gone].write_text(pinned[gone], encoding="utf-8")
+
+    def test_pinned_oasst2_and_abcd_are_not_replaced_by_newer_versions(self):
+        # the same class as GPT's re-review of 84282f3: pin asked for OASST2's latest revision and copied ABCD
+        # from whatever commit the clone was at, so a newer upstream version would have been recorded silently
+        import subprocess
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        clone = tmp / "abcd"
+        (clone / "data").mkdir(parents=True)
+        (clone / "data" / b.ABCD_FILE).write_bytes(b"abcd")
+        env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull}
+        subprocess.run(["git", "init", "-q", str(clone)], check=True)
+        git = ["git", "-C", str(clone), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false"]
+        subprocess.run(git + ["commit", "-q", "--allow-empty", "-m", "t"], check=True, env=env)
+        head = subprocess.check_output(["git", "-C", str(clone), "rev-parse", "HEAD"], text=True).strip()
+        raw = tmp / "raw"
+        raw.mkdir()
+        sha = __import__("hashlib").sha256
+        datasets = {s: {"status": "pending", "files": {}} for s in b.SOURCES}
+        datasets["oasst2-v9"].update(revision="rev1", files={b.OASST2_FILE: sha(b"oasst").hexdigest()})
+        datasets["abcd-v9"].update(revision=head, files={b.ABCD_FILE: sha(b"abcd").hexdigest()})
+        lock = tmp / "datasets.lock.json"
+        lock.write_text(json.dumps({"datasets": datasets}))
+        asked = []
+
+        stop = SystemExit("gutenberg reached")
+
+        def get(url, dest=None, oasst=b"oasst"):
+            asked.append(url)
+            if url == b.CATALOG:
+                raise stop
+            data = json.dumps({"sha": "rev2"}).encode() if "/api/datasets/" in url else oasst
+            if dest:
+                Path(dest).write_bytes(data)
+            return data
+
+        quiet = patch.object(b.time, "sleep", lambda s: None)
+        with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", get), quiet, \
+                self.assertRaises(SystemExit) as e:
+            b.pin(raw, clone, books=1, seed=9)
+        self.assertEqual(str(e.exception), "gutenberg reached", "the pinned versions are accepted")
+        self.assertFalse(any("/api/datasets/" in u for u in asked), "no lookup of a newer revision")
+        self.assertTrue(any("/resolve/rev1/" in u for u in asked), "OASST2 is fetched at its pinned revision")
+        for name, change in (("OASST2", "oasst"), ("ABCD", "abcd")):
+            with self.subTest(changed=name):
+                if change == "oasst":
+                    (raw / b.OASST2_FILE).unlink()  # gone, and fetched again as other bytes
+                    getter = lambda url, dest=None: get(url, dest, oasst=b"other bytes")
+                else:
+                    subprocess.run(git + ["commit", "-q", "--allow-empty", "-m", "newer"], check=True, env=env)
+                    getter = get
+                with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", getter), quiet, \
+                        self.assertRaises(SystemExit) as e:
+                    b.pin(raw, clone, books=1, seed=9)
+                self.assertNotEqual(str(e.exception), "gutenberg reached")
+
     def test_a_kept_record_with_no_recorded_hash_is_fetched_again(self):
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(__import__("shutil").rmtree, tmp, True)
