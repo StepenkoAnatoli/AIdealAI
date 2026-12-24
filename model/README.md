@@ -20,7 +20,7 @@ repository.
 - **Builder changes:**
   - `build --sources` builds only the sources named.
   - OASST2 pairs holding an email, phone number, URL, IP address or ID-like number are dropped and listed by ID in `counts.json`.
-  - `sample` sets aside 20% of each dialogue source, by group, as one shared holdout. It then samples each arm (80/20 and 60/40 books/dialogue) to one token budget, 0.8 x dialogue / 0.4. [`v9-english/arms.json`](v9-english/arms.json) records the split built from the approved sources.
+  - `sample` sets aside 20% of each dialogue source, by group, as one shared holdout. It then samples each arm (80/20 and 60/40 books/dialogue) to one token budget, 0.8 x dialogue / 0.4. Numbered copies and near-duplicates of a dialogue are held out together. [`v9-english/arms.json`](v9-english/arms.json) records the split built from the approved sources. The budgets are equal under the counting tokenizer, so the arms' held-out loss compares only on one shared tokenizer (`train.py --tokenizer-from`) or in bits per byte.
 - **Run files** (`policy_gate.py run-file`) now also bind a hash of the training configuration and a token cap:
   - The configuration is the seed, sequence length, optimiser, LR, batch, steps and mix.
   - `train.py` refuses another configuration, or more tokens than the cap (steps x batch x sequence length), before its first step.

@@ -42,10 +42,10 @@ The owner's decision (23 December 2026): English first, Hebrew later (POLICY.md)
   python3 model/build_v9_english.py sample --corpus model/build/v9-english/corpus.records.jsonl \
       --tokenizer model/build/v9-english/count-tokenizer.model --out model/build/v9-english/arms
       the v9-C first experiment (the owner's decision, 24 December 2026): sets aside 20% of each dialogue
-      source's tokens, whole groups, as one holdout every arm shares; then samples each arm (--mix books/dialogue,
-      80/20 and 60/40 by default) to one token budget, the dialogue the holdout leaves / the largest dialogue
-      share (0.8 x dialogue / 0.4). Writes holdout.records.jsonl, arm-80-20.records.jsonl,
-      arm-60-40.records.jsonl and arms.json
+      source's tokens, whole groups with their numbered copies and near-duplicates, as one holdout every
+      arm shares; then samples each arm (--mix books/dialogue, 80/20 and 60/40 by default) to one token
+      budget, the dialogue the holdout leaves / the largest dialogue share (0.8 x dialogue / 0.4). Writes
+      holdout.records.jsonl, arm-80-20.records.jsonl, arm-60-40.records.jsonl and arms.json
 
 It reads no benchmark text. Standard library only, except `tokens` (sentencepiece).
 """
@@ -668,6 +668,50 @@ def _ordered(records, seed, label):
     return [(g, groups[g]) for g in order]
 
 
+SHINGLE, NEAR, COMMON = 10, 0.5, 100  # near-duplicate rule for the holdout (break-test of 5198113)
+
+
+def _holdout_units(rows):
+    """One dialogue source's records joined into the units the holdout takes whole: records that share a group,
+    an id up to its #n suffix (Taskmaster-1 numbers edited copies of one conversation #1..#6), or at least NEAR
+    of the shorter one's SHINGLE-word runs (near-copies under different ids). A run found in more than COMMON
+    records (a stock phrase) is not counted. Returns the units, each a list of records in corpus order."""
+    parent = list(range(len(rows)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def join(i, j):
+        a, c = find(i), find(j)
+        if a != c:
+            parent[max(a, c)] = min(a, c)
+
+    first = {}
+    for i, r in enumerate(rows):
+        for key in (("group", r["group"]), ("id", re.sub(r"#\d+$", "", r["id"]))):
+            join(i, first.setdefault(key, i))
+    grams, posting = [], collections.defaultdict(list)
+    for i, r in enumerate(rows):
+        w = re.findall(r"\w+", r["text"].lower())
+        g = {hashlib.blake2b(" ".join(w[k:k + SHINGLE]).encode(), digest_size=8).digest()
+             for k in range(len(w) - SHINGLE + 1)}
+        grams.append(g)
+        for x in g:
+            posting[x].append(i)
+    for i, g in enumerate(grams):
+        shared = collections.Counter(j for x in g if len(posting[x]) <= COMMON for j in posting[x] if j > i)
+        for j, n in shared.items():
+            if n >= NEAR * min(len(g), len(grams[j])):
+                join(i, j)
+    units = collections.defaultdict(list)
+    for i, r in enumerate(rows):
+        units[find(i)].append(r)
+    return list(units.values())
+
+
 def _take(ordered, target, count):
     """Whole entries of `ordered` (groups, or single records), in order, while fewer than `target` tokens are taken."""
     taken, n = [], 0
@@ -681,8 +725,8 @@ def _take(ordered, target, count):
 
 def sample_arms(records, count, mixes=MIXES, holdout=0.2, seed=9, budget=None, books=BOOKS):
     """The holdout and one corpus per mix. `count(record)` gives a record's tokens. First, for each dialogue
-    source (every source but `books`), its groups in a seeded order go to the holdout until it has `holdout`
-    of the source's tokens: one holdout, fixed before any arm is drawn and shared by all. Then each arm takes
+    source (every source but `books`), its holdout units (_holdout_units: groups, numbered copies and
+    near-duplicates, each whole) in a seeded order go to the holdout until it has `holdout` of the source's tokens: one holdout, fixed before any arm is drawn and shared by all. Then each arm takes
     budget x its dialogue share from the rest of each dialogue source, in proportion to that source's
     tokens, whole groups in a seeded order, and budget x its books share from the books, record by record
     in a seeded order of books; each side stops at the first record that reaches its share. The budget
@@ -701,13 +745,17 @@ def sample_arms(records, count, mixes=MIXES, holdout=0.2, seed=9, budget=None, b
     book_rows = [r for r in records if r["source"] == books]
     if not sources or not book_rows:
         raise SystemExit(f"Stop: the corpus needs books ({books}) and at least one dialogue source to sample arms.")
-    held, trainable, totals = [], {}, {}
+    held, trainable, totals, held_units = [], {}, {}, 0
     for source in sources:
-        ordered = _ordered([r for r in records if r["source"] == source], seed, f"holdout:{source}")
+        units = sorted(_holdout_units([r for r in records if r["source"] == source]),
+                       key=lambda u: min(r["group"] for r in u))
+        random.Random(f"{seed}:holdout:{source}").shuffle(units)
+        ordered = [(None, u) for u in units]
         totals[source] = sum(tok(r) for _, rows in ordered for r in rows)
         out, n = _take(ordered, holdout * totals[source], tok)
         held.extend(out)
         out_ids = {id(r) for r in out}
+        held_units += sum(1 for _, u in ordered if id(u[0]) in out_ids)
         trainable[source] = _ordered([r for r in records if r["source"] == source and id(r) not in out_ids],
                                      seed, f"dialogue:{source}")
     left = {s: sum(tok(r) for _, rows in trainable[s] for r in rows) for s in sources}
@@ -742,7 +790,10 @@ def sample_arms(records, count, mixes=MIXES, holdout=0.2, seed=9, budget=None, b
         "dialogue_tokens": totals, "dialogue_tokens_outside_holdout": left, "book_tokens": book_total,
         "holdout": {"records": {s: sum(r["source"] == s for r in held) for s in sources},
                     "tokens": {s: sum(tok(r) for r in held if r["source"] == s) for s in sources},
-                    "groups": len({r["group"] for r in held})},
+                    "groups": len({r["group"] for r in held}), "units": held_units,
+                    "unit_rule": f"records sharing a group, an id up to its #n suffix, or at least {NEAR:.0%} of the "
+                                 f"shorter one's {SHINGLE}-word runs (runs in more than {COMMON} records not "
+                                 "counted) are held out together"},
         "arms": report}}
 
 

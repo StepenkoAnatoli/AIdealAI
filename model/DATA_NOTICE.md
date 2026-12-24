@@ -56,7 +56,7 @@ What else each source loses, and the speaker labels it gets, is listed under it.
 
 `build_v9_english.py sample` splits a built corpus for the first v9-C experiment:
 
-- **Holdout.** First, 20% of each dialogue source's tokens are set aside, as whole dialogues (whole groups) in an order fixed by a seed. This one holdout is shared by every arm. No arm trains on it, and its held-out dialogue loss is what compares the arms. Books are not held out.
+- **Holdout.** First, 20% of each dialogue source's tokens are set aside, as whole dialogues (whole groups) in an order fixed by a seed. Numbered copies of one dialogue, and near-duplicates (at least half of the shorter one's 10-word runs shared), go to the same side. This one holdout is shared by every arm. No arm trains on it, and its held-out dialogue loss is what compares the arms. Books are not held out.
 - **Arms.** Each arm is then sampled from the rest to the same token budget. The budget is the dialogue tokens outside the holdout divided by the largest dialogue share, 0.8 x dialogue / 0.4. Arms differ only in their books/dialogue mix: 80/20 and 60/40.
 - **How each arm is filled.** Dialogue is taken from each source in proportion to its tokens. Books are taken record by record in a seeded order of books.
 

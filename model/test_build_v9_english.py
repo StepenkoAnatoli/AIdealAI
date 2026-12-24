@@ -966,6 +966,19 @@ class EvidenceTests(unittest.TestCase):
         for name, share in (("80-20", 0.2), ("60-40", 0.4)):
             self.assertAlmostEqual(arms["arms"][name]["dialogue_share"], share, delta=0.01)
             self.assertGreaterEqual(arms["arms"][name]["tokens"]["total"], arms["budget_tokens"])
+        # the report adds up, and the build it came from was checked for overlap and counted on its own corpus
+        self.assertEqual(counts["tokens"]["tokenizer"]["corpus_sha256"], counts["corpus_sha256"])
+        dialogue = [s for s in counts["sources"] if s != b.BOOKS]
+        for s in dialogue:
+            self.assertEqual(arms["dialogue_tokens"][s], counts["tokens"][s])
+            self.assertEqual(arms["holdout"]["tokens"][s] + arms["dialogue_tokens_outside_holdout"][s],
+                             arms["dialogue_tokens"][s])
+        self.assertEqual(arms["book_tokens"], counts["tokens"][b.BOOKS])
+        self.assertEqual(arms["budget_tokens"],
+                         round(sum(arms["dialogue_tokens_outside_holdout"].values()) / max(m[1] for m in b.MIXES)))
+        self.assertIn("10-word runs", arms["holdout"]["unit_rule"])  # sampled with the near-duplicate rule
+        overlap = json.loads((here / "overlap-approved.json").read_text(encoding="utf-8"))
+        self.assertEqual(overlap["overlapping_records"], 0)
 
 
 class PrivacyFilterTests(unittest.TestCase):
@@ -1062,7 +1075,8 @@ class SourceSelectionTests(unittest.TestCase):
 
 def dialogue(source, i, words):
     rid = f"{source}:{i}"
-    return dict(id=rid, source=source, group=rid, repeat=1, source_refs=["x"], text=" ".join(["word"] * words))
+    return dict(id=rid, source=source, group=rid, repeat=1, source_refs=["x"],
+                text=" ".join(f"{source}{i}w{j}" for j in range(words)))  # no two dialogues alike
 
 
 def book(n, k, words):
@@ -1126,6 +1140,39 @@ class SamplerTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in one["holdout"]], [r["id"] for r in two["holdout"]])
         self.assertEqual(one["arms"]["60-40"], two["arms"]["60-40"])
         self.assertNotEqual({r["id"] for r in one["holdout"]}, {r["id"] for r in self.sample(seed=10)["holdout"]})
+
+    def test_numbered_copies_and_near_duplicates_are_never_split_between_the_holdout_and_an_arm(self):
+        # Taskmaster-1 numbers six edited copies of one conversation #1..#6, and its self-dialogs hold
+        # near-copies under different ids (break-test of 5198113): each family is held out whole or not at all.
+        def text(seed, n=40):
+            return " ".join(f"t{seed}w{j}" for j in range(n))
+        families = []
+        for f in range(30):
+            families.append([dict(id=f"taskmaster1:woz:dlg-{f}#{k}", source="taskmaster1-v9",
+                                  group=f"taskmaster1:woz:dlg-{f}#{k}", repeat=1, source_refs=["x"],
+                                  text=text(f) + f" edit{k}") for k in range(1, 7)])
+        for f in range(30, 60):
+            base = text(f)
+            families.append([dict(id=f"taskmaster1:self:dlg-{f}-{k}", source="taskmaster1-v9",
+                                  group=f"taskmaster1:self:dlg-{f}-{k}", repeat=1, source_refs=["x"],
+                                  text=base.replace(f"t{f}w3 ", f"changed{k} ")) for k in range(2)])
+        records = [r for fam in families for r in fam] + [book(n, k, 50) for n in range(20) for k in range(40)]
+        got = b.sample_arms(records, words)
+        held = {r["id"] for r in got["holdout"]}
+        self.assertTrue(held)
+        for fam in families:
+            ids = {r["id"] for r in fam}
+            self.assertIn(len(ids & held), (0, len(ids)), sorted(ids))
+            for name, arm in got["arms"].items():
+                if ids & held:
+                    self.assertFalse(ids & {r["id"] for r in arm}, name)
+        self.assertEqual(got["report"]["holdout"]["units"], len([f for f in families if {r["id"] for r in f} & held]))
+
+    def test_dialogues_that_share_only_a_short_common_phrase_are_not_joined(self):
+        common = " ".join(f"c{j}" for j in range(12))  # a stock opening line, shorter than half of each dialogue
+        rows = [dict(id=f"taskmaster1:self:d{i}", source="taskmaster1-v9", group=f"taskmaster1:self:d{i}", repeat=1,
+                     source_refs=["x"], text=common + " " + " ".join(f"d{i}w{j}" for j in range(60))) for i in range(5)]
+        self.assertEqual(len(b._holdout_units(rows)), 5)
 
     def test_a_mix_the_data_cannot_fill_is_refused(self):
         with self.assertRaises(SystemExit):
