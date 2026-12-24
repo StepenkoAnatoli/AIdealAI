@@ -828,11 +828,16 @@ def sample_arms(records, count, mixes=MIXES, holdout=0.2, seed=9, budget=None, b
         report[name] = {"mix": {"books": mix[0], "dialogue": mix[1]},
                         "records": {s: sum(r["source"] == s for r in rows) for s in [books, *sources]},
                         "tokens": {**per, "total": total},
+                        "over_budget": total - budget,  # whole records: each side stops at the one that reaches it
                         "dialogue_share": round((total - per[books]) / total, 4)}
     held.sort(key=lambda r: index[id(r)])
     return {"holdout": held, "arms": arms, "report": {
         "seed": seed, "holdout_fraction": holdout, "budget_tokens": budget,
-        "budget_rule": "dialogue tokens outside the holdout / the largest dialogue share",
+        "budget_rule": "dialogue tokens outside the holdout / the largest dialogue share; a target each arm meets "
+                       "or passes by part of a record on each side (over_budget), so the arms' totals differ by "
+                       "arm_total_spread",
+        "arm_total_spread": max(r["tokens"]["total"] for r in report.values())
+                            - min(r["tokens"]["total"] for r in report.values()),
         "dialogue_tokens": totals, "dialogue_tokens_outside_holdout": left, "book_tokens": book_total,
         "holdout": {"records": {s: sum(r["source"] == s for r in held) for s in sources},
                     "tokens": {s: sum(tok(r) for r in held if r["source"] == s) for s in sources},

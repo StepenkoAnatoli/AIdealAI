@@ -989,6 +989,8 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(arms["budget_tokens"],
                          round(sum(arms["dialogue_tokens_outside_holdout"].values()) / max(m[1] for m in b.MIXES)))
         self.assertIn("10-word runs", arms["holdout"]["unit_rule"])  # sampled with the near-duplicate rule
+        totals = [arm["tokens"]["total"] for arm in arms["arms"].values()]
+        self.assertEqual(arms["arm_total_spread"], max(totals) - min(totals))
         overlap = json.loads((here / "overlap-approved.json").read_text(encoding="utf-8"))
         self.assertEqual(overlap["overlapping_records"], 0)
 
@@ -1186,6 +1188,15 @@ class SamplerTests(unittest.TestCase):
         # the 60/40 arm takes every dialogue the holdout leaves
         trainable = {r["id"] for r in self.records if r["source"] != "gutenberg-v9"} - {r["id"] for r in got["holdout"]}
         self.assertEqual({r["id"] for r in got["arms"]["60-40"] if r["source"] != "gutenberg-v9"}, trainable)
+
+    def test_the_report_gives_each_arm_s_overshoot_of_the_budget_and_the_spread_between_arms(self):
+        # GPT's review of a2419a6: the budget is a target; whole records overshoot it a little, unequally
+        got = self.sample()["report"]
+        totals = {name: arm["tokens"]["total"] for name, arm in got["arms"].items()}
+        for name, total in totals.items():
+            self.assertEqual(got["arms"][name]["over_budget"], total - got["budget_tokens"])
+            self.assertGreaterEqual(got["arms"][name]["over_budget"], 0)
+        self.assertEqual(got["arm_total_spread"], max(totals.values()) - min(totals.values()))
 
     def test_each_dialogue_source_keeps_its_share_of_the_dialogue(self):
         arm = self.sample()["arms"]["80-20"]

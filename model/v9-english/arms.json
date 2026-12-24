@@ -2,7 +2,8 @@
   "seed": 9,
   "holdout_fraction": 0.2,
   "budget_tokens": 8435152,
-  "budget_rule": "dialogue tokens outside the holdout / the largest dialogue share",
+  "budget_rule": "dialogue tokens outside the holdout / the largest dialogue share; a target each arm meets or passes by part of a record on each side (over_budget), so the arms' totals differ by arm_total_spread",
+  "arm_total_spread": 28,
   "dialogue_tokens": {
     "taskmaster1-v9": 4217729
   },
@@ -36,6 +37,7 @@
         "taskmaster1-v9": 1687243,
         "total": 8435366
       },
+      "over_budget": 214,
       "dialogue_share": 0.2
     },
     "60-40": {
@@ -52,6 +54,7 @@
         "taskmaster1-v9": 3374061,
         "total": 8435338
       },
+      "over_budget": 186,
       "dialogue_share": 0.4
     }
   },
