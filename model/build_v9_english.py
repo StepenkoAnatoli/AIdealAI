@@ -6,7 +6,9 @@ The owner's decision (23 December 2026): English first, Hebrew later (POLICY.md)
                 reply ranked first (rank 0), both recorded as written by people (synthetic=false, no
                 model_name: absent or empty on every English row of the pinned file, counted 23
                 December 2026), not deleted and passed in review (review_result=true), and no reply
-                that speaks as another AI.
+                that speaks as another AI. A pair holding an email address, phone number, URL, IP
+                address or ID-like number is dropped (private_data; the owner's v9-C decision, 24
+                December 2026), and counts.json lists it by ID and category only.
   abcd-v9       ABCD's 10,042 human-to-human customer-service dialogues (MIT, repository licence):
                 customer and agent turns, the system's action lines left out.
   gutenberg-v9  Project Gutenberg books in English, public domain in the USA by the book's own record,
@@ -30,11 +32,20 @@ The owner's decision (23 December 2026): English first, Hebrew later (POLICY.md)
       Every source is checked before any copy on disk is replaced or the lock is written, so a refusal
       changes neither
   python3 model/build_v9_english.py build --raw model/build/v9-english/raw --out model/build/v9-english
-      checks every file against the lock and writes corpus.records.jsonl and counts.json; then
+      [--sources oasst2-v9,taskmaster1-v9,gutenberg-v9]
+      checks every chosen source's files (all five by default) against the lock and writes
+      corpus.records.jsonl and counts.json; then
       python3 model/check_v9_overlap.py <corpus>, and build again with --exclude <overlap.json>
       if it found benchmark text
   python3 model/build_v9_english.py tokens --out model/build/v9-english
       trains a 6,000-piece tokenizer on the corpus as train.py would, and counts its tokens per source
+  python3 model/build_v9_english.py sample --corpus model/build/v9-english/corpus.records.jsonl \
+      --tokenizer model/build/v9-english/count-tokenizer.model --out model/build/v9-english/arms
+      the v9-C first experiment (the owner's decision, 24 December 2026): sets aside 20% of each dialogue
+      source's tokens, whole groups, as one holdout every arm shares; then samples each arm (--mix books/dialogue,
+      80/20 and 60/40 by default) to one token budget, the dialogue the holdout leaves / the largest dialogue
+      share (0.8 x dialogue / 0.4). Writes holdout.records.jsonl, arm-80-20.records.jsonl,
+      arm-60-40.records.jsonl and arms.json
 
 It reads no benchmark text. Standard library only, except `tokens` (sentencepiece).
 """
@@ -68,6 +79,40 @@ SOURCES = ("oasst2-v9", "abcd-v9", "gutenberg-v9", "taskmaster1-v9", "multiwoz22
 CLONES = {"taskmaster1-v9": ("taskmaster1", "google-research-datasets/Taskmaster",
                              ["TM-1-2019/self-dialogs.json", "TM-1-2019/woz-dialogs.json"]),
           "multiwoz22-v9": ("multiwoz22", "budzianowski/multiwoz", "data/MultiWOZ_2.2/*/dialogues_*.json")}
+# Personal data an OASST2 pair may not hold (the owner's v9-C decision, 24 December 2026). Each kind is looked
+# for in turn, and what one finds is blanked before the next looks, so a URL's digits are not also a phone.
+TLDS = "com|org|net|edu|gov|io|co|uk|de|fr|ru|info|biz|ai|app|dev|ca|au|tv|xyz|ly"
+PRIVATE = (("email", re.compile(r"[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")),
+           ("url", re.compile(r"\b(?:https?|ftp)://\S+|\bwww\.[A-Za-z0-9-]+\.\S+|"
+                              rf"\b[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:{TLDS})\b(?:/\S*)?(?![.-]?\w)", re.I)),
+           ("ip", re.compile(r"(?<![\w.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?!\.?\d|\w)|"
+                             r"(?<![\w:])(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}(?![\w:])|"
+                             r"(?<![\w:])(?:[0-9A-Fa-f]{1,4}:)+:(?:[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4})*)?(?![\w:])")),
+           ("id", re.compile(r"(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)|(?<![\d.,])\d{9,}(?!\d)")),  # an SSN, a long number
+           ("phone", re.compile(r"(?<![\w.+])\+?\(?\d[\d ().-]{5,}\d(?!\w)")))  # grouped digits: a phone or a card
+
+
+def private_data(text):
+    """The kinds of personal data in `text` (sorted): email, phone, url, ip, id."""
+    found, rest = set(), str(text)
+    for kind, pattern in PRIVATE:
+        spans = []
+        for m in pattern.finditer(rest):
+            hit, digits = m.group(), sum(c.isdigit() for c in m.group())
+            if kind == "ip" and ":" in hit and not any(c.isdigit() for c in hit):
+                continue  # a::b is a name, not an address
+            if kind == "phone":
+                if digits < 9 or re.fullmatch(r"\d+\.\d+", hit):  # a date, a score, a decimal
+                    continue
+                found.add("id" if digits >= 13 else "phone")  # 13 digits and more: a card or account number
+            else:
+                found.add(kind)
+            spans.append(m.span())
+        for a, z in reversed(spans):
+            rest = rest[:a] + " " + rest[z:]
+    return sorted(found)
+
+
 OTHER_AI = re.compile(r"\b(as an ai|i am an ai|i'm an ai|language model|chatgpt|gpt-?\d|openai|anthropic|claude)\b", re.I)
 
 
@@ -75,8 +120,10 @@ def clean(text):
     return " ".join(str(text).split())
 
 
-def oasst2_pairs(path):
-    """(reply id, prompt, reply) for each English prompt and its top-ranked human English reply."""
+def oasst2_pairs(path, dropped=None):
+    """(reply id, prompt, reply) for each English prompt and its top-ranked human English reply. A pair that
+    holds personal data (private_data) is left out and, when `dropped` is a list, added to it as (reply id,
+    kinds)."""
     msgs = {}
     with gzip.open(path, "rt", encoding="utf-8") as f:
         for line in f:
@@ -98,6 +145,11 @@ def oasst2_pairs(path):
             continue
         q, a = clean(parent["text"]), clean(m["text"])
         if 10 <= len(q) <= 600 and 20 <= len(a) <= 2400 and not OTHER_AI.search(q + " " + a):
+            kinds = sorted(set(private_data(q)) | set(private_data(a)))
+            if kinds:
+                if dropped is not None:
+                    dropped.append((m["message_id"], kinds))
+                continue
             yield m["message_id"], q, a
 
 
@@ -408,9 +460,9 @@ def pin(raw, abcd_clone, books, seed, clones=None):
     return {k: len(d[k]["files"]) for k in SOURCES}
 
 
-def _verified(raw, lock):
+def _verified(raw, lock, sources=SOURCES):
     problems = []
-    for source in SOURCES:
+    for source in sources:
         entry = lock.get(source, {})
         if not entry.get("files"):
             problems.append(f"{source}: not pinned (run `pin`)")
@@ -479,22 +531,42 @@ def _unique_and_locked(records, lock):
         raise SystemExit("Stop: records outside the group their source gives them: " + ", ".join(regrouped[:10]))
 
 
-def build(raw, out, exclude=None):
-    """exclude: check_v9_overlap.py's report; the records it found are left out."""
+def parse_sources(text):
+    return [s.strip() for s in text.split(",") if s.strip()]
+
+
+def _chosen(sources):
+    """The sources to build, in SOURCES order: every one by default."""
+    if sources is None:
+        return list(SOURCES)
+    sources = list(sources)
+    unknown = [s for s in sources if s not in SOURCES]
+    if not sources or unknown or len(set(sources)) != len(sources):
+        raise SystemExit(f"Stop: choose one or more of {', '.join(SOURCES)}, each once"
+                         + (f"; not {', '.join(unknown)}" if unknown else "") + ".")
+    return [s for s in SOURCES if s in sources]
+
+
+def build(raw, out, exclude=None, sources=None):
+    """exclude: check_v9_overlap.py's report; the records it found are left out. sources: the sources to build
+    (all of SOURCES by default); only their files are read and checked against the lock."""
     raw, out = Path(raw), Path(out)
+    sources = _chosen(sources)
     leave_out = {m["id"] for m in json.loads(Path(exclude).read_text(encoding="utf-8"))["matches"]} if exclude else set()
     lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))["datasets"]
-    _verified(raw, lock)
-    records = []
-    for mid, q, a in oasst2_pairs(raw / OASST2_FILE):
+    _verified(raw, lock, sources)
+    records, private = [], []
+    for mid, q, a in (oasst2_pairs(raw / OASST2_FILE, dropped=private) if "oasst2-v9" in sources else ()):
         records.append(dict(id=f"oasst2:{mid}", source="oasst2-v9", group=f"oasst2:{hashlib.sha256(q.lower().encode()).hexdigest()}",
                             repeat=1, source_refs=[f"{OASST2_REPO}@{lock['oasst2-v9']['revision']}/{OASST2_FILE}"],
                             text=f"User: {q}\nAidal: {a}\n<|end|>"))
-    for cid, text in abcd_dialogues(raw / ABCD_FILE):
+    for cid, text in (abcd_dialogues(raw / ABCD_FILE) if "abcd-v9" in sources else ()):
         records.append(dict(id=f"abcd:{cid}", source="abcd-v9", group=f"abcd:{cid}", repeat=1,
                             source_refs=[f"asappresearch/abcd@{lock['abcd-v9']['revision']}/data/{ABCD_FILE}"],
                             text=text + "\n<|end|>"))
     for source, parse in (("taskmaster1-v9", taskmaster_dialogues), ("multiwoz22-v9", multiwoz_dialogues)):
+        if source not in sources:
+            continue
         folder, repo, _ = CLONES[source]
         short = source.removesuffix("-v9")
         for name in sorted(lock[source]["files"]):
@@ -502,7 +574,8 @@ def build(raw, out, exclude=None):
                 key = f"{short}:{Path(name).stem}:{did}"
                 records.append(dict(id=key, source=source, group=key, repeat=1,
                                     source_refs=[f"{repo}@{lock[source]['revision']}/{name}"], text=text + "\n<|end|>"))
-    for name in sorted(lock["gutenberg-v9"]["files"], key=lambda s: int(s.split(".")[0])):
+    for name in (sorted(lock["gutenberg-v9"]["files"], key=lambda s: int(s.split(".")[0]))
+                 if "gutenberg-v9" in sources else ()):
         records.extend(book_records(name.split(".")[0], gutenberg_body((raw / "gutenberg" / name).read_text(encoding="utf-8", errors="replace"))))
     _unique_and_locked(records, lock)
     seen, kept, dropped = set(), [], 0
@@ -522,14 +595,22 @@ def build(raw, out, exclude=None):
         for r in kept:
             f.write(json.dumps(r) + "\n")  # ASCII: corpus_split reads with splitlines(), which also splits on U+2028
     os.replace(tmp, corpus)
-    counts = {"records": {s: sum(r["source"] == s for r in kept) for s in SOURCES},
-              "words": {s: sum(len(r["text"].split()) for r in kept if r["source"] == s) for s in SOURCES},
-              "characters": {s: sum(len(r["text"]) for r in kept if r["source"] == s) for s in SOURCES},
+    counts = {"sources": sources,
+              "records": {s: sum(r["source"] == s for r in kept) for s in sources},
+              "words": {s: sum(len(r["text"].split()) for r in kept if r["source"] == s) for s in sources},
+              "characters": {s: sum(len(r["text"]) for r in kept if r["source"] == s) for s in sources},
               "duplicates_dropped": dropped, "excluded_benchmark_overlap": excluded,
+              "privacy_dropped": [{"id": f"oasst2:{mid}", "categories": kinds} for mid, kinds in private],
               "corpus_sha256": policy_gate.sha256_file(corpus),
               "lock_sha256": policy_gate.sha256_file(policy_gate.LOCK_PATH)}
     (out / "counts.json").write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8")
     return counts
+
+
+def _vocab_sha256(sp):
+    """A sentencepiece model's identity: its pieces and scores (the model file also records its own path)."""
+    return hashlib.sha256(json.dumps([(sp.id_to_piece(i), sp.get_score(i))
+                                      for i in range(sp.get_piece_size())]).encode()).hexdigest()
 
 
 def tokens(out, vocab=6000):
@@ -549,17 +630,145 @@ def tokens(out, vocab=6000):
     result = {s: 0 for s in SOURCES}
     for r in rows:
         result[r["source"]] += len(sp.encode(r["text"]))
-    vocab_list = [(sp.id_to_piece(i), sp.get_score(i)) for i in range(sp.get_piece_size())]
     counts = json.loads((out / "counts.json").read_text(encoding="utf-8"))
     counts["tokens"] = dict(result, total=sum(result.values()), tokenizer={
         "sentencepiece": spm.__version__, "settings": settings,
-        "vocab_sha256": hashlib.sha256(json.dumps(vocab_list).encode()).hexdigest(),
+        "vocab_sha256": _vocab_sha256(sp),
         "corpus_sha256": policy_gate.sha256_file(out / "corpus.records.jsonl"),
         "note": "trained on this corpus for counting only, not v9-C's tokenizer; the vocabulary hash, not the "
                 "model file's (which records its own path), identifies it"})
     (out / "counts.json").write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8")
     text.unlink()
     return counts["tokens"]
+
+
+BOOKS = "gutenberg-v9"
+MIXES = ((0.8, 0.2), (0.6, 0.4))  # books/dialogue, the owner's v9-C decision (24 December 2026)
+
+
+def parse_mix(text):
+    """'80/20' -> (0.8, 0.2): books/dialogue in whole percent, summing to 100."""
+    m = re.fullmatch(r"(\d{1,3})/(\d{1,3})", text.strip())
+    if not m or int(m.group(1)) + int(m.group(2)) != 100:
+        raise SystemExit(f"Stop: a mix is books/dialogue in whole percent that sum to 100, such as 80/20; not {text!r}.")
+    return int(m.group(1)) / 100, int(m.group(2)) / 100
+
+
+def _arm_name(mix):
+    return f"{round(mix[0] * 100)}-{round(mix[1] * 100)}"
+
+
+def _ordered(records, seed, label):
+    """{group: records in corpus order}, the groups in an order the seed and the label fix."""
+    groups = collections.defaultdict(list)
+    for r in records:
+        groups[r["group"]].append(r)
+    order = sorted(groups)
+    random.Random(f"{seed}:{label}").shuffle(order)
+    return [(g, groups[g]) for g in order]
+
+
+def _take(ordered, target, count):
+    """Whole entries of `ordered` (groups, or single records), in order, while fewer than `target` tokens are taken."""
+    taken, n = [], 0
+    for _, rows in ordered:
+        if n >= target:
+            break
+        taken.extend(rows)
+        n += sum(count(r) for r in rows)
+    return taken, n
+
+
+def sample_arms(records, count, mixes=MIXES, holdout=0.2, seed=9, budget=None, books=BOOKS):
+    """The holdout and one corpus per mix. `count(record)` gives a record's tokens. First, for each dialogue
+    source (every source but `books`), its groups in a seeded order go to the holdout until it has `holdout`
+    of the source's tokens: one holdout, fixed before any arm is drawn and shared by all. Then each arm takes
+    budget x its dialogue share from the rest of each dialogue source, in proportion to that source's
+    tokens, whole groups in a seeded order, and budget x its books share from the books, record by record
+    in a seeded order of books; each side stops at the first record that reaches its share. The budget
+    defaults to the dialogue the holdout leaves / the largest dialogue share, so the arm with that share
+    takes all of it. The same seed gives the same holdout and arms, whatever the other mixes are."""
+    mixes = [tuple(m) for m in mixes]
+    if not mixes or any(len(m) != 2 or not (0 <= m[0] < 1 and 0 < m[1] <= 1) or abs(sum(m) - 1) > 1e-9
+                        for m in mixes):
+        raise SystemExit("Stop: each mix is (books, dialogue), each from 0 to 1, with some dialogue, summing to 1.")
+    if not 0 < holdout < 1:
+        raise SystemExit("Stop: the holdout is a fraction between 0 and 1.")
+    tokens = [count(r) for r in records]
+    index = {id(r): i for i, r in enumerate(records)}
+    tok = lambda r: tokens[index[id(r)]]  # noqa: E731
+    sources = sorted({r["source"] for r in records} - {books})
+    book_rows = [r for r in records if r["source"] == books]
+    if not sources or not book_rows:
+        raise SystemExit(f"Stop: the corpus needs books ({books}) and at least one dialogue source to sample arms.")
+    held, trainable, totals = [], {}, {}
+    for source in sources:
+        ordered = _ordered([r for r in records if r["source"] == source], seed, f"holdout:{source}")
+        totals[source] = sum(tok(r) for _, rows in ordered for r in rows)
+        out, n = _take(ordered, holdout * totals[source], tok)
+        held.extend(out)
+        out_ids = {id(r) for r in out}
+        trainable[source] = _ordered([r for r in records if r["source"] == source and id(r) not in out_ids],
+                                     seed, f"dialogue:{source}")
+    left = {s: sum(tok(r) for _, rows in trainable[s] for r in rows) for s in sources}
+    dialogue_left = sum(left.values())
+    if budget is None:
+        budget = round(dialogue_left / max(m[1] for m in mixes))
+    shelf = [(r["id"], [r]) for _, rows in _ordered(book_rows, seed, "books") for r in rows]  # book by book
+    book_total = sum(tokens[index[id(r)]] for r in book_rows)
+    arms, report = {}, {}
+    for mix in mixes:
+        name, want_d, want_b = _arm_name(mix), budget * mix[1], budget * mix[0]
+        if want_d > dialogue_left + 1 or want_b > book_total:
+            raise SystemExit(f"Stop: the {name} arm needs {want_d:,.0f} dialogue and {want_b:,.0f} book tokens; the "
+                             f"corpus has {dialogue_left:,} dialogue tokens outside the holdout and {book_total:,} "
+                             "book tokens.")
+        rows = []
+        for source in sources:
+            rows += _take(trainable[source], want_d * left[source] / dialogue_left, tok)[0]
+        rows += _take(shelf, want_b, tok)[0]
+        rows.sort(key=lambda r: index[id(r)])
+        arms[name] = rows
+        per = {s: sum(tok(r) for r in rows if r["source"] == s) for s in [books, *sources]}
+        total = sum(per.values())
+        report[name] = {"mix": {"books": mix[0], "dialogue": mix[1]},
+                        "records": {s: sum(r["source"] == s for r in rows) for s in [books, *sources]},
+                        "tokens": {**per, "total": total},
+                        "dialogue_share": round((total - per[books]) / total, 4)}
+    held.sort(key=lambda r: index[id(r)])
+    return {"holdout": held, "arms": arms, "report": {
+        "seed": seed, "holdout_fraction": holdout, "budget_tokens": budget,
+        "budget_rule": "dialogue tokens outside the holdout / the largest dialogue share",
+        "dialogue_tokens": totals, "dialogue_tokens_outside_holdout": left, "book_tokens": book_total,
+        "holdout": {"records": {s: sum(r["source"] == s for r in held) for s in sources},
+                    "tokens": {s: sum(tok(r) for r in held if r["source"] == s) for s in sources},
+                    "groups": len({r["group"] for r in held})},
+        "arms": report}}
+
+
+def _write_records(path, rows):
+    tmp = path.with_suffix(".tmp")
+    with tmp.open("w", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps(r) + "\n")  # ASCII, as build writes it
+    os.replace(tmp, path)
+
+
+def write_sample(corpus, out, count, seed=9, mixes=MIXES, holdout=0.2, budget=None, tokenizer=None):
+    """sample_arms on a corpus file: writes holdout.records.jsonl, arm-<books>-<dialogue>.records.jsonl and
+    arms.json (the report, each file's hash, the corpus's and the counting tokenizer's)."""
+    corpus, out = Path(corpus), Path(out)
+    rows = [json.loads(l) for l in corpus.read_text(encoding="utf-8").split("\n") if l]
+    got = sample_arms(rows, count, mixes, holdout, seed, budget)
+    out.mkdir(parents=True, exist_ok=True)
+    files = {"holdout.records.jsonl": got["holdout"],
+             **{f"arm-{name}.records.jsonl": arm for name, arm in got["arms"].items()}}
+    for name, arm in files.items():
+        _write_records(out / name, arm)
+    report = {**got["report"], "corpus_sha256": policy_gate.sha256_file(corpus), "count_tokenizer": tokenizer,
+              "files": {name: policy_gate.sha256_file(out / name) for name in files}}
+    (out / "arms.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return report
 
 
 def main():
@@ -576,14 +785,28 @@ def main():
     q.add_argument("--raw", required=True)
     q.add_argument("--out", required=True)
     q.add_argument("--exclude", help="check_v9_overlap.py's overlap.json: leave its records out")
+    q.add_argument("--sources", type=parse_sources, help=f"comma-separated, from {','.join(SOURCES)} (default: all)")
     t = sub.add_parser("tokens")
     t.add_argument("--out", required=True)
+    s = sub.add_parser("sample")
+    s.add_argument("--corpus", required=True, help="a corpus build wrote")
+    s.add_argument("--tokenizer", required=True, help="the count-tokenizer.model `tokens` trained on that corpus")
+    s.add_argument("--out", required=True)
+    s.add_argument("--seed", type=int, default=9)
+    s.add_argument("--holdout", type=float, default=0.2)
+    s.add_argument("--mix", action="append", type=parse_mix, help="books/dialogue, repeatable (default 80/20 and 60/40)")
     args = ap.parse_args()
     if args.command == "pin":
         print(json.dumps(pin(args.raw, args.abcd, args.books, args.seed,
                              {"taskmaster1-v9": args.taskmaster, "multiwoz22-v9": args.multiwoz})))
     elif args.command == "build":
-        print(json.dumps(build(args.raw, args.out, args.exclude), indent=2))
+        print(json.dumps(build(args.raw, args.out, args.exclude, args.sources), indent=2))
+    elif args.command == "sample":
+        import sentencepiece as spm
+        sp = spm.SentencePieceProcessor(model_file=args.tokenizer)
+        tokenizer = {"model": Path(args.tokenizer).name, "vocab_sha256": _vocab_sha256(sp)}
+        print(json.dumps(write_sample(args.corpus, args.out, lambda r: len(sp.encode(r["text"])), args.seed,
+                                      args.mix or MIXES, args.holdout, tokenizer=tokenizer), indent=2))
     else:
         print(json.dumps(tokens(args.out), indent=2))
 

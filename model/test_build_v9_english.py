@@ -268,11 +268,12 @@ class DialogueSourceTests(unittest.TestCase):
         b._pin_clone(entry, clone, b.CLONES["multiwoz22-v9"][2], tmp / "raw/multiwoz22")
         self.assertEqual(sorted(entry["files"]), [f"{base}/dev/dialogues_002.json", f"{base}/train/dialogues_001.json"])
 
-    def test_the_new_sources_are_in_the_lock_and_pending(self):
+    def test_the_new_sources_are_in_the_lock_taskmaster_approved_and_multiwoz_pending(self):
+        # the owner's v9-C decisions (24 December 2026)
         lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))["datasets"]
-        for source in ("taskmaster1-v9", "multiwoz22-v9"):
+        for source, status in (("taskmaster1-v9", "approved"), ("multiwoz22-v9", "pending")):
             self.assertIn(source, b.SOURCES)
-            self.assertEqual(lock[source]["status"], "pending")
+            self.assertEqual(lock[source]["status"], status)
             self.assertTrue(lock[source]["files"], source)
 
 
@@ -936,6 +937,215 @@ class EvidenceTests(unittest.TestCase):
         excluded = json.loads((here / "excluded.json").read_text(encoding="utf-8"))["matches"]
         self.assertEqual(sorted(m["id"] for m in excluded), sorted(counts["excluded_benchmark_overlap"]))
         self.assertTrue(all(set(m) == {"id"} for m in excluded))
+
+    def test_the_privacy_review_covers_every_record_the_filter_dropped_and_names_no_text(self):
+        here = Path(b.__file__).resolve().parent / "v9-english"
+        counts = json.loads((here / "counts.json").read_text(encoding="utf-8"))
+        review = json.loads((here / "oasst2-privacy-review.json").read_text(encoding="utf-8"))
+        self.assertEqual([d["id"] for d in review["dropped"]], [d["id"] for d in counts["privacy_dropped"]])
+        self.assertEqual([d["filter"] for d in review["dropped"]], [d["categories"] for d in counts["privacy_dropped"]])
+        self.assertEqual(len(review["kept_sample"]["ids"]), 500)
+        self.assertFalse(set(review["kept_sample"]["ids"]) & {d["id"] for d in review["dropped"]})
+        for d in review["dropped"]:
+            self.assertEqual(set(d), {"id", "filter", "verdict"})
+        self.assertEqual(review["corpus"]["kept"], counts["records"]["oasst2-v9"])
+
+
+class PrivacyFilterTests(unittest.TestCase):
+    """The v9-C decision on OASST2 (24 December 2026): drop every record holding an email address, a phone
+    number, a URL, an IP address or an ID-like number before OASST2 can be approved."""
+
+    def test_each_kind_of_personal_data_is_found(self):
+        cases = {"email": ["Write to jane.doe+news@example.co.uk tomorrow.", "Mail ME@MAIL.COM please."],
+                 "phone": ["Call me on +1 (555) 123-4567 after six.", "My number is 555-123-4567.",
+                           "Ring 07700 900123 or 020 7946 0958.", "Phone +44 20 7946 0958."],
+                 "url": ["See https://example.org/a?b=c for details.", "Go to www.example.com now.",
+                         "It is on example.com/page and nowhere else.", "Visit mysite.net today.",
+                         "ftp://files.example.org/x"],
+                 "ip": ["The server is at 192.168.0.12 on the LAN.", "Try 2001:0db8:85a3:0000:0000:8a2e:0370:7334.",
+                        "Ping fe80::1ff:fe23:4567:890a now."],
+                 "id": ["My SSN is 123-45-6789.", "Account 12345678901 is overdrawn.",
+                        "Card 4111 1111 1111 1111 was declined.", "Order number 987654321."]}
+        for kind, texts in cases.items():
+            for text in texts:
+                with self.subTest(text=text):
+                    self.assertIn(kind, b.private_data(text))
+
+    def test_ordinary_numbers_and_words_are_not_personal_data(self):
+        for text in ("In 2023 the price rose from 1,250 to 3,400 dollars.", "Python 3.11 came out in 2022.",
+                     "Pi is about 3.14159265358979, and e is 2.71828182845.", "The meeting is on 2023-11-05.",
+                     "Call me at noon, e.g. at 12:30 or 10:30:45.", "x = 1234 5678", "Version 1.2.3 fixed it.",
+                     "Use std::vector in C++ and os.path in Python.", "The U.S. and the U.K. signed it.",
+                     "Between 1914-1918 the war went on.", "Score: 3-2, then 10-7.", "Read chapter 12.3.4."):
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(text), [])
+
+    def test_a_pair_with_personal_data_in_the_prompt_or_the_reply_is_dropped_and_reported(self):
+        rows = [message("p", None, "prompter", Q), message("a", "p", "assistant", A),
+                message("p2", None, "prompter", "How do I reach jane@example.org about my bread order?"),
+                message("a2", "p2", "assistant", A + " (2)"),
+                message("p3", None, "prompter", Q + " Please answer."),
+                message("a3", "p3", "assistant", A + " Ring 555-123-4567 or see https://bread.example.com.")]
+        dropped = []
+        with tempfile.TemporaryDirectory() as tmp:
+            kept = list(b.oasst2_pairs(oasst(Path(tmp) / "o.jsonl.gz", rows), dropped=dropped))
+        self.assertEqual([k[0] for k in kept], ["a"])
+        self.assertEqual(dropped, [("a2", ["email"]), ("a3", ["phone", "url"])])
+
+    def test_the_build_counts_the_dropped_records_by_id_and_category_only(self):
+        t = BuildTests("test_the_corpus_has_only_the_pinned_sources_and_no_duplicates")
+        t.setUp()
+        self.addCleanup(remove_scratch, t.tmp)
+        oasst(t.raw / b.OASST2_FILE, [message("p", None, "prompter", Q), message("a", "p", "assistant", A),
+                                      message("p2", None, "prompter", "Is 10.0.0.1 my router's address?"),
+                                      message("a2", "p2", "assistant", A + " (2)")])
+        t.lock["datasets"]["oasst2-v9"]["files"][b.OASST2_FILE] = policy_gate.sha256_file(t.raw / b.OASST2_FILE)
+        t.lock_path.write_text(json.dumps(t.lock), encoding="utf-8")
+        counts = t.build()
+        self.assertEqual(counts["privacy_dropped"], [{"id": "oasst2:a2", "categories": ["ip"]}])
+        self.assertNotIn("10.0.0.1", json.dumps(counts))
+        self.assertNotIn("10.0.0.1", (t.tmp / "out/corpus.records.jsonl").read_text(encoding="utf-8"))
+
+
+class SourceSelectionTests(unittest.TestCase):
+    def setUp(self):
+        self.t = BuildTests("test_the_corpus_has_only_the_pinned_sources_and_no_duplicates")
+        self.t.setUp()
+        self.addCleanup(remove_scratch, self.t.tmp)
+
+    def build(self, sources):
+        with patch.object(policy_gate, "LOCK_PATH", self.t.lock_path):
+            return b.build(self.t.raw, self.t.tmp / "out", sources=sources)
+
+    def test_only_the_chosen_sources_are_built_and_the_others_need_no_files(self):
+        (self.t.raw / "abcd_v1.1.json.gz").unlink()  # not chosen, so not read or checked
+        counts = self.build(["gutenberg-v9", "taskmaster1-v9"])
+        rows = [json.loads(l) for l in (self.t.tmp / "out/corpus.records.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual({r["source"] for r in rows}, {"gutenberg-v9", "taskmaster1-v9"})
+        self.assertEqual(counts["sources"], ["gutenberg-v9", "taskmaster1-v9"])
+        self.assertEqual(set(counts["records"]), {"gutenberg-v9", "taskmaster1-v9"})
+
+    def test_a_chosen_source_is_still_checked_against_the_lock(self):
+        (self.t.raw / "abcd_v1.1.json.gz").write_bytes(b"changed")
+        with self.assertRaises(SystemExit) as e:
+            self.build(["abcd-v9"])
+        self.assertIn("abcd-v9", str(e.exception))
+
+    def test_an_unknown_or_repeated_or_empty_choice_is_refused(self):
+        for sources in (["fineweb-edu"], ["gutenberg-v9", "gutenberg-v9"], []):
+            with self.subTest(sources=sources), self.assertRaises(SystemExit):
+                self.build(sources)
+
+    def test_the_default_is_every_source(self):
+        self.assertEqual(self.build(None)["sources"], list(b.SOURCES))
+
+    def test_the_option_reads_a_comma_separated_list(self):
+        self.assertEqual(b.parse_sources("oasst2-v9, gutenberg-v9"), ["oasst2-v9", "gutenberg-v9"])
+
+
+def dialogue(source, i, words):
+    rid = f"{source}:{i}"
+    return dict(id=rid, source=source, group=rid, repeat=1, source_refs=["x"], text=" ".join(["word"] * words))
+
+
+def book(n, k, words):
+    return dict(id=f"gutenberg:{n}:{k}", source="gutenberg-v9", group=f"gutenberg:{n}", repeat=1,
+                source_refs=[f"Project Gutenberg ebook {n}"], text=" ".join(["prose"] * words))
+
+
+def words(r):
+    return len(r["text"].split())
+
+
+class SamplerTests(unittest.TestCase):
+    """The v9-C first experiment (decision 6, 24 December 2026): 20% of each dialogue source held out by group
+    and shared by every arm, then each arm sampled to one token budget, 0.8 x dialogue / 0.4, at 80/20 and
+    60/40 books/dialogue."""
+
+    def setUp(self):
+        self.records = ([dialogue("oasst2-v9", i, 10) for i in range(100)]
+                        + [dialogue("taskmaster1-v9", i, 20) for i in range(50)]
+                        + [book(n, k, 50) for n in range(20) for k in range(40)])
+
+    def sample(self, **kw):
+        return b.sample_arms(self.records, words, **kw)
+
+    def test_a_fifth_of_each_dialogue_source_is_held_out_by_group_and_no_book(self):
+        got = self.sample()
+        held = got["holdout"]
+        for source, per, total in (("oasst2-v9", 10, 1000), ("taskmaster1-v9", 20, 1000)):
+            tokens = sum(words(r) for r in held if r["source"] == source)
+            self.assertGreaterEqual(tokens, 0.2 * total, source)
+            self.assertLess(tokens, 0.2 * total + per, source)
+        self.assertFalse([r for r in held if r["source"] == "gutenberg-v9"])
+        held_groups = {r["group"] for r in held}
+        for arm in got["arms"].values():
+            self.assertFalse(held_groups & {r["group"] for r in arm}, "a held-out group in an arm")
+
+    def test_every_arm_gets_the_same_budget_at_its_mix(self):
+        got = self.sample()
+        budget = 0.8 * 2000 / 0.4
+        self.assertEqual(got["report"]["budget_tokens"], round(budget))
+        for name, share in (("80-20", 0.2), ("60-40", 0.4)):
+            arm = got["arms"][name]
+            total = sum(words(r) for r in arm)
+            dia = sum(words(r) for r in arm if r["source"] != "gutenberg-v9")
+            self.assertGreaterEqual(total, budget, name)
+            self.assertLessEqual(total, budget + 2 * 50, name)  # at most one record over, per side
+            self.assertAlmostEqual(dia / budget, share, delta=0.02, msg=name)
+            self.assertEqual(got["report"]["arms"][name]["tokens"]["total"], total)
+        # the 60/40 arm takes every dialogue the holdout leaves
+        trainable = {r["id"] for r in self.records if r["source"] != "gutenberg-v9"} - {r["id"] for r in got["holdout"]}
+        self.assertEqual({r["id"] for r in got["arms"]["60-40"] if r["source"] != "gutenberg-v9"}, trainable)
+
+    def test_each_dialogue_source_keeps_its_share_of_the_dialogue(self):
+        arm = self.sample()["arms"]["80-20"]
+        o = sum(words(r) for r in arm if r["source"] == "oasst2-v9")
+        t = sum(words(r) for r in arm if r["source"] == "taskmaster1-v9")
+        self.assertAlmostEqual(o / (o + t), 0.5, delta=0.05)
+
+    def test_the_holdout_is_fixed_by_the_seed_before_sampling_and_shared_by_every_mix(self):
+        one, two = self.sample(seed=9), self.sample(seed=9, mixes=((0.6, 0.4),))
+        self.assertEqual([r["id"] for r in one["holdout"]], [r["id"] for r in two["holdout"]])
+        self.assertEqual(one["arms"]["60-40"], two["arms"]["60-40"])
+        self.assertNotEqual({r["id"] for r in one["holdout"]}, {r["id"] for r in self.sample(seed=10)["holdout"]})
+
+    def test_a_mix_the_data_cannot_fill_is_refused(self):
+        with self.assertRaises(SystemExit):
+            self.sample(mixes=((0.5, 0.5),), budget=4000)  # needs 2,000 dialogue tokens; 1,600 are left
+        with self.assertRaises(SystemExit):
+            self.sample(mixes=((0.99, 0.01),), budget=50000)  # more books than there are
+        for bad in (((0.8, 0.3),), ((1.2, -0.2),), ()):
+            with self.subTest(mixes=bad), self.assertRaises(SystemExit):
+                self.sample(mixes=bad)
+
+    def test_a_corpus_without_books_or_dialogue_is_refused(self):
+        with self.assertRaises(SystemExit):
+            b.sample_arms([r for r in self.records if r["source"] == "gutenberg-v9"], words)
+        with self.assertRaises(SystemExit):
+            b.sample_arms([r for r in self.records if r["source"] != "gutenberg-v9"], words)
+
+    def test_the_mix_option_reads_books_slash_dialogue(self):
+        self.assertEqual(b.parse_mix("80/20"), (0.8, 0.2))
+        self.assertEqual(b.parse_mix("60/40"), (0.6, 0.4))
+        for bad in ("80/30", "80", "a/b", "-10/110"):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                b.parse_mix(bad)
+
+    def test_the_sample_files_and_their_report(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(remove_scratch, tmp)
+        corpus = tmp / "corpus.records.jsonl"
+        corpus.write_text("".join(json.dumps(r) + "\n" for r in self.records), encoding="utf-8")
+        report = b.write_sample(corpus, tmp / "arms", words, seed=9)
+        for name in ("holdout", "arm-80-20", "arm-60-40"):
+            path = tmp / "arms" / f"{name}.records.jsonl"
+            self.assertTrue(path.read_bytes().isascii())
+            self.assertEqual(report["files"][f"{name}.records.jsonl"], policy_gate.sha256_file(path))
+        self.assertEqual(report["corpus_sha256"], policy_gate.sha256_file(corpus))
+        self.assertEqual(json.loads((tmp / "arms/arms.json").read_text(encoding="utf-8")), report)
+        self.assertEqual(report["seed"], 9)
+        self.assertEqual(report["holdout_fraction"], 0.2)
 
 
 if __name__ == "__main__":
