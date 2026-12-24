@@ -320,7 +320,8 @@ def main():
     # POLICY.md: the configuration the owner's run file names, by hash, and no more tokens than its cap
     policy_gate.require_approved_config(
         run, dict(seed=seed, sequence_length=ctx, optimiser="muon+adamw" if args.muon else "adamw", lr=args.lr,
-                  batch=batch, steps=horizon, mix=args.mix), tokens=(start_step + args.steps) * batch * ctx)
+                  batch=batch, steps=horizon, mix=args.mix, patience=args.patience, min_delta=args.min_delta),
+        tokens=(start_step + args.steps) * batch * ctx)
 
     def factor(st):
         if st >= horizon:

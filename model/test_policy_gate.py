@@ -37,7 +37,7 @@ def toy_config(**changes):
     """The training configuration the toy training tests run train.py with (--ctx 8, its defaults otherwise);
     `steps` is the schedule's length: --schedule-steps, or --steps on a fresh run."""
     return policy_gate.training_config(**{**dict(seed=7, sequence_length=8, optimiser="adamw", lr=1.5e-3, batch=16,
-                                                  steps=1500, mix=None), **changes})
+                                                  steps=1500, mix=None, patience=10, min_delta=0.0), **changes})
 
 
 class approved_toy_run:
@@ -312,14 +312,17 @@ class TrainingConfigTests(unittest.TestCase):
 
     def test_the_config_has_exactly_the_decided_fields_and_a_stable_hash(self):
         c = toy_config()
-        self.assertEqual(set(c), {"seed", "sequence_length", "optimiser", "lr", "batch", "steps", "mix"})
+        self.assertEqual(set(c), {"seed", "sequence_length", "optimiser", "lr", "batch", "steps", "mix", "patience",
+                                  "min_delta"})  # early stopping too: GPT's review of a2419a6
         self.assertEqual(policy_gate.config_sha256(c), policy_gate.config_sha256(dict(reversed(list(c.items())))))
         self.assertEqual(len(policy_gate.config_sha256(c)), 64)
         self.assertNotEqual(policy_gate.config_sha256(c), policy_gate.config_sha256(toy_config(seed=42)))
 
     def test_a_malformed_config_is_refused(self):
         for bad in (dict(seed="7"), dict(sequence_length=0), dict(optimiser="sgd"), dict(lr=0), dict(lr="0.1"),
-                    dict(batch=-1), dict(steps=0), dict(mix=80), dict(seed=True), dict(steps=1.5)):
+                    dict(batch=-1), dict(steps=0), dict(mix=80), dict(seed=True), dict(steps=1.5),
+                    dict(patience=-1), dict(patience=1.5), dict(patience=True), dict(min_delta=-0.1),
+                    dict(min_delta=0), dict(min_delta="0.1")):
             with self.subTest(**bad), self.assertRaises(SystemExit):
                 toy_config(**bad)
         with self.assertRaises(TypeError):
@@ -338,7 +341,8 @@ class TrainingConfigTests(unittest.TestCase):
     def test_any_other_config_value_is_refused_and_named(self):
         run = self.approved()
         for field, value in (("seed", 42), ("sequence_length", 256), ("optimiser", "muon+adamw"), ("lr", 3e-4),
-                             ("batch", 32), ("steps", 1501), ("mix", "80/20")):
+                             ("batch", 32), ("steps", 1501), ("mix", "80/20"), ("patience", 3),
+                             ("min_delta", 0.01)):
             with self.subTest(field=field), self.assertRaises(SystemExit) as e:
                 policy_gate.require_approved_config(run, toy_config(**{field: value}), tokens=1)
             self.assertIn(field, str(e.exception))
@@ -378,13 +382,14 @@ class TrainingConfigTests(unittest.TestCase):
     def test_the_run_file_command_needs_every_config_field_and_the_cap(self):
         args = ["--run", "v9-C-80-20-s42", "--corpus", str(self.corpus), "--seed", "42", "--ctx", "256",
                 "--optimiser", "adamw", "--lr", "0.0015", "--batch", "16", "--steps", "5000", "--mix", "80/20",
-                "--token-cap", "20480000"]
+                "--patience", "10", "--min-delta", "0.0", "--token-cap", "20480000"]
         out = subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", *args], capture_output=True,
                              text=True, env={**os.environ, "AIDAL_TRAINING_APPROVED": "test only"})
         self.assertEqual(out.returncode, 0, out.stderr)
         run = json.loads(out.stdout)
         self.assertEqual(run["training_config"], policy_gate.training_config(
-            seed=42, sequence_length=256, optimiser="adamw", lr=0.0015, batch=16, steps=5000, mix="80/20"))
+            seed=42, sequence_length=256, optimiser="adamw", lr=0.0015, batch=16, steps=5000, mix="80/20",
+            patience=10, min_delta=0.0))
         self.assertEqual(run["token_cap"], 20480000)
         for i in range(4, len(args), 2):  # leave out one option at a time
             short = args[:i] + args[i + 2:]
@@ -405,7 +410,8 @@ class TrainingConfigTests(unittest.TestCase):
                    and any(getattr(t, "id", None) == "horizon" for t in n.targets)]
         self.assertTrue(max(horizon) < checks[0].lineno < loop.lineno)
         text = ast.unparse(checks[0])
-        for name in ("seed", "ctx", "args.lr", "batch", "horizon", "args.mix", "args.muon", "start_step", "args.steps"):
+        for name in ("seed", "ctx", "args.lr", "batch", "horizon", "args.mix", "args.muon", "start_step", "args.steps",
+                     "args.patience", "args.min_delta"):
             self.assertIn(name, text)
 
 

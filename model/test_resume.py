@@ -91,7 +91,7 @@ class ResumeTest(unittest.TestCase):
     def test_best_checkpoint_and_early_stopping(self):
         with tempfile.TemporaryDirectory() as tmp:
             corpus = write_records(Path(tmp) / "text.jsonl")
-            self.enterContext(approved_toy_run(tmp, corpus, config=dict(steps=300)))
+            self.enterContext(approved_toy_run(tmp, corpus, config=dict(steps=300, patience=1, min_delta=10.0)))
             argv = ["train.py", "--out", tmp, "--run", "test", "--name", "early", "--corpus", str(corpus),
                     "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320",
                     "--steps", "300", "--schedule-steps", "300",
@@ -136,7 +136,9 @@ class ResumeTest(unittest.TestCase):
             self.assertEqual(torch.load(Path(tmp) / "capped.pt", map_location="cpu", weights_only=True)["step"], 2)
             for name, extra, field in (("lr", ["--lr", "0.003"], "lr"), ("mix", ["--mix", "60/40"], "mix"),
                                        ("ctx", ["--ctx", "4"], "sequence_length"), ("muon", ["--muon"], "optimiser"),
-                                       ("steps", ["--schedule-steps", "3"], "steps")):
+                                       ("steps", ["--schedule-steps", "3"], "steps"),
+                                       ("patience", ["--patience", "3"], "patience"),
+                                       ("min_delta", ["--min-delta", "0.01"], "min_delta")):
                 with self.subTest(field=field), self.assertRaises(SystemExit) as e:
                     run(name, *extra)
                 self.assertIn(field, str(e.exception))
@@ -207,6 +209,7 @@ class CudaRngTests(unittest.TestCase):
             approval = 'owner, 23 December 2026: "Approve v9 training."'
             run_path = Path(tmp) / "approved-run.json"
             config = policy_gate.training_config(seed=7, sequence_length=256, optimiser="adamw", lr=1.5e-3, batch=16,
+                                                 patience=10, min_delta=0.0,
                                                  steps=1, mix=None)
             run_path.write_text(json.dumps(policy_gate.run_file("v9-C", approval, corpus, config=config,
                                                                 token_cap=4096)), encoding="utf-8")
