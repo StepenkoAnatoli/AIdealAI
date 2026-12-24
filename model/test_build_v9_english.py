@@ -532,6 +532,59 @@ class TokenCountTests(unittest.TestCase):
 
 
 class PinTests(unittest.TestCase):
+    def test_a_pinned_book_whose_copy_is_gone_and_the_mirror_refuses_stops_the_pin(self):
+        # break test of d7ba0a9 (H5): the HTTPError branch took a pinned book's 404 for "not on the mirror",
+        # skipped it and pinned another book in its place, so a deleted copy changed the lock's book set
+        import subprocess
+        import urllib.error
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(remove_scratch, tmp)
+        clone = tmp / "abcd"
+        (clone / "data").mkdir(parents=True)
+        (clone / "data" / b.ABCD_FILE).write_bytes(b"abcd")
+        subprocess.run(["git", "init", "-q", str(clone)], check=True)
+        subprocess.run(["git", "-C", str(clone), "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(clone), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false",
+                        "commit", "-q", "-m", "t"], check=True, env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull})
+        catalog = "Text#,Type,Issued,Title,Language,Authors,Subjects,LoCC,Bookshelves\n" + "".join(
+            f"{n},Text,2000-01-01,T{n},en,\"Austen, Jane, 1775-1817\",,,\n" for n in (1, 2, 3, 4))
+        pd = ("<dcterms:rights>Public domain in the USA.</dcterms:rights><dcterms:creator><pgterms:agent rdf:about=\"a\">"
+              "<pgterms:deathdate>1817</pgterms:deathdate></pgterms:agent></dcterms:creator>")
+        gone = set()
+
+        def get(url, dest=None):
+            if "/api/datasets/" in url:
+                data = json.dumps({"sha": "rev1"}).encode()
+            elif url.endswith(b.OASST2_FILE):
+                data = b"oasst"
+            elif url == b.CATALOG:
+                data = catalog.encode()
+            elif url.endswith(".rdf"):
+                data = pd.encode()
+            elif any(url.endswith(f"pg{n}.txt") for n in gone):
+                raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+            else:
+                data = BOOK.encode()
+            if dest:
+                Path(dest).parent.mkdir(parents=True, exist_ok=True)
+                Path(dest).write_bytes(data)
+            return data
+
+        raw, lock = tmp / "raw", tmp / "datasets.lock.json"
+        lock.write_text(json.dumps({"datasets": {s: {"status": "pending", "files": {}} for s in b.SOURCES}}))
+        with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", get), \
+                patch.object(b.time, "sleep", lambda s: None), patch.object(b.random, "Random") as rnd:
+            rnd.return_value.shuffle = lambda order: order.sort(key=int)
+            b.pin(raw, clone, books=2, seed=9)
+            before = lock.read_bytes()
+            self.assertEqual(sorted(json.loads(before)["datasets"]["gutenberg-v9"]["files"]), ["1.txt", "2.txt"])
+            (raw / "gutenberg/2.txt").unlink()
+            gone.add(2)
+            with self.assertRaises(SystemExit) as e:
+                b.pin(raw, clone, books=2, seed=9)
+        self.assertIn("2.txt", str(e.exception))
+        self.assertEqual(lock.read_bytes(), before)
+
     def test_a_book_missing_on_the_mirror_is_skipped_and_downloads_are_reused(self):
         # the first real pin stopped at book 51: one book's file was not on the mirror (HTTP 404)
         import subprocess

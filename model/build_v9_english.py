@@ -510,6 +510,9 @@ def pin(raw, abcd_clone, books, seed, clones=None):
                 continue
             _kept(txt, MIRROR.format(n=n, ext="txt"), old_files.get(f"{n}.txt"))
         except urllib.error.HTTPError as e:
+            if old_files.get(f"{n}.txt") or old_meta.get(f"{n}.rdf"):  # a pinned book is kept or stops the pin
+                raise SystemExit(f"Stop: {n}.txt is pinned and missing here, and the mirror refused it (HTTP {e.code}). "
+                                 "Restore the pinned copy, or remove its hash from the lock to pin a new book.")
             skipped[n] = f"not on the mirror (HTTP {e.code})"
             continue
         try:
