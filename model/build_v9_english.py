@@ -19,6 +19,8 @@ The owner's decision (23 December 2026): English first, Hebrew later (POLICY.md)
                 2 seconds apart (gutenberg.org/policy/robot_access.html asks robots not to use the site).
   taskmaster1-v9  Taskmaster-1's self-dialogs and spoken dialogs (CC BY 4.0, Google LLC), copied from a
                 clone at a pinned commit; turns with no speaker are left out. Added by the owner, 23 December.
+                A dialogue holding personal data, as for OASST2, is dropped and listed in counts.json
+                (the owner's decision, 24 December 2026).
   multiwoz22-v9 MultiWOZ 2.2's dialogues, utterances only (which licence covers the data is open: MIT
                 toolkit, Apache 2.0 on the author's card), copied from a clone at a pinned commit.
 
@@ -247,18 +249,30 @@ def _turns(pairs):
     return "\n".join(lines) if sides == {"Customer", "Agent"} else ""
 
 
-def taskmaster_dialogues(path):
+def taskmaster_dialogues(path, dropped=None):
     """(conversation id, text) from a Taskmaster-1 file; turns with no speaker are left out. An id the file
     gives to several dialogues (woz-dialogs.json at the pinned commit has one used six times) is numbered
-    #1, #2... in file order, so every record keeps an id of its own."""
+    #1, #2... in file order, so every record keeps an id of its own. A dialogue with personal data
+    (private_data) in any turn it keeps is left out and, when `dropped` is a list, added to it as (id, kinds):
+    the owner's decision of 24 December 2026, after the Fable security review found Taskmaster-1 approved
+    with no privacy filter."""
     rows = json.loads(Path(path).read_text(encoding="utf-8"))
     uses, seen = collections.Counter(d["conversation_id"] for d in rows), collections.Counter()
     for d in rows:
         cid = d["conversation_id"]
         seen[cid] += 1
-        text = _turns((u.get("speaker"), u.get("text", "")) for u in d["utterances"])
-        if text:
-            yield (f"{cid}#{seen[cid]}" if uses[cid] > 1 else cid), text
+        did = f"{cid}#{seen[cid]}" if uses[cid] > 1 else cid
+        pairs = [(u.get("speaker"), u.get("text", "")) for u in d["utterances"]]
+        text = _turns(pairs)
+        if not text:
+            continue
+        # each turn as written, as for OASST2 (break test of d7ba0a9: clean() changes what the filter sees)
+        kinds = sorted({k for who, t in pairs if who in ("USER", "ASSISTANT", "SYSTEM") for k in private_data(str(t))})
+        if kinds:
+            if dropped is not None:
+                dropped.append((did, kinds))
+            continue
+        yield did, text
 
 
 def multiwoz_dialogues(path):
@@ -633,11 +647,12 @@ def build(raw, out, exclude=None, sources=None):
     leave_out = {m["id"] for m in json.loads(Path(exclude).read_text(encoding="utf-8"))["matches"]} if exclude else set()
     lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))["datasets"]
     _verified(raw, lock, sources)
-    records, private = [], []
-    for mid, q, a in (oasst2_pairs(raw / OASST2_FILE, dropped=private) if "oasst2-v9" in sources else ()):
+    records, private, dropped_pairs = [], [], []  # private: (record id, kinds) the privacy filter left out
+    for mid, q, a in (oasst2_pairs(raw / OASST2_FILE, dropped=dropped_pairs) if "oasst2-v9" in sources else ()):
         records.append(dict(id=f"oasst2:{mid}", source="oasst2-v9", group=f"oasst2:{hashlib.sha256(q.lower().encode()).hexdigest()}",
                             repeat=1, source_refs=[f"{OASST2_REPO}@{lock['oasst2-v9']['revision']}/{OASST2_FILE}"],
                             text=f"User: {q}\nAidal: {a}\n<|end|>"))
+    private += [(f"oasst2:{mid}", kinds) for mid, kinds in dropped_pairs]
     for cid, text in (abcd_dialogues(raw / ABCD_FILE) if "abcd-v9" in sources else ()):
         records.append(dict(id=f"abcd:{cid}", source="abcd-v9", group=f"abcd:{cid}", repeat=1,
                             source_refs=[f"asappresearch/abcd@{lock['abcd-v9']['revision']}/data/{ABCD_FILE}"],
@@ -648,10 +663,13 @@ def build(raw, out, exclude=None, sources=None):
         folder, repo, _ = CLONES[source]
         short = source.removesuffix("-v9")
         for name in sorted(lock[source]["files"]):
-            for did, text in parse(raw / folder / name):
+            gone = []
+            for did, text in (parse(raw / folder / name, dropped=gone) if source == "taskmaster1-v9"
+                              else parse(raw / folder / name)):
                 key = f"{short}:{Path(name).stem}:{did}"
                 records.append(dict(id=key, source=source, group=key, repeat=1,
                                     source_refs=[f"{repo}@{lock[source]['revision']}/{name}"], text=text + "\n<|end|>"))
+            private += [(f"{short}:{Path(name).stem}:{did}", kinds) for did, kinds in gone]
     for name in (sorted(lock["gutenberg-v9"]["files"], key=lambda s: int(s.split(".")[0]))
                  if "gutenberg-v9" in sources else ()):
         records.extend(book_records(name.split(".")[0], gutenberg_body((raw / "gutenberg" / name).read_text(encoding="utf-8", errors="replace"))))
@@ -678,7 +696,7 @@ def build(raw, out, exclude=None, sources=None):
               "words": {s: sum(len(r["text"].split()) for r in kept if r["source"] == s) for s in sources},
               "characters": {s: sum(len(r["text"]) for r in kept if r["source"] == s) for s in sources},
               "duplicates_dropped": dropped, "excluded_benchmark_overlap": excluded,
-              "privacy_dropped": [{"id": f"oasst2:{mid}", "categories": kinds} for mid, kinds in private],
+              "privacy_dropped": [{"id": rid, "categories": kinds} for rid, kinds in private],
               "corpus_sha256": policy_gate.sha256_file(corpus),
               "lock_sha256": policy_gate.sha256_file(policy_gate.LOCK_PATH)}
     (out / "counts.json").write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8")
@@ -829,25 +847,32 @@ def sample_arms(records, count, mixes=MIXES, holdout=0.2, seed=9, budget=None, b
     if not sources or not book_rows:
         raise SystemExit(f"Stop: the corpus needs books ({books}) and at least one dialogue source to sample arms.")
     held, trainable, totals, held_units = [], {}, {}, 0
+    # units across every dialogue source (GPT's review of 7de46fe: made per source, a dialogue's near-copy in another
+    # source stayed trainable when it was held out); each unit is drawn by the first source it has records in
+    units = _holdout_units([r for r in records if r["source"] != books])
+    home = {id(u[0]): min(r["source"] for r in u) for u in units}
+    out_ids = set()
     for source in sources:
-        units = sorted(_holdout_units([r for r in records if r["source"] == source]),
-                       key=lambda u: min(r["group"] for r in u))
-        random.Random(f"{seed}:holdout:{source}").shuffle(units)
-        ordered = [(None, u) for u in units]
-        totals[source] = sum(tok(r) for _, rows in ordered for r in rows)
+        mine = sorted((u for u in units if home[id(u[0])] == source), key=lambda u: min(r["group"] for r in u))
+        random.Random(f"{seed}:holdout:{source}").shuffle(mine)
+        totals[source] = sum(tok(r) for r in records if r["source"] == source)
         if not totals[source]:
             raise SystemExit(f"Stop: {source} has no tokens to hold out or sample.")
-        out, n = _take(ordered, holdout * totals[source], tok)
+        already = sum(tok(r) for r in held if r["source"] == source)  # near-copies an earlier source held out
+        out, _ = _take([(None, u) for u in mine], holdout * totals[source] - already,
+                       lambda r: tok(r) if r["source"] == source else 0)
+        held.extend(out)
+        out_ids |= {id(r) for r in out}
+        held_units += sum(1 for u in mine if id(u[0]) in out_ids)
+    for source in sources:
+        n = sum(tok(r) for r in held if r["source"] == source)
         # Fable's correctness review of 1678f36: units are taken whole, so one large unit, or a source of few
         # units, could hold out far more than the fraction while the report said the fraction
         if n / totals[source] > holdout + HOLDOUT_SLACK or n >= totals[source]:
             raise SystemExit(f"Stop: the holdout of {source} is {n / totals[source]:.1%} of its tokens, more than "
                              f"{holdout:.0%} + {HOLDOUT_SLACK:.0%}: its units (groups, copies, near-duplicates, each "
-                             "whole) are too large or too few for this fraction. Try another --seed or --holdout, or "
-                             "leave the source out.")
-        held.extend(out)
-        out_ids = {id(r) for r in out}
-        held_units += sum(1 for _, u in ordered if id(u[0]) in out_ids)
+                             "whole, across the dialogue sources) are too large or too few for this fraction. Try "
+                             "another --seed or --holdout, or leave the source out.")
         trainable[source] = _ordered([r for r in records if r["source"] == source and id(r) not in out_ids],
                                      seed, f"dialogue:{source}")
     left = {s: sum(tok(r) for _, rows in trainable[s] for r in rows) for s in sources}
