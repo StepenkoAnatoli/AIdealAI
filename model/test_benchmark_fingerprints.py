@@ -4,6 +4,7 @@ is in this repository. Standard library only."""
 import hashlib
 import json
 import random
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -39,7 +40,8 @@ def fingerprint_file(folder, texts=(BENCH_TEXT,), canary_text=CANARY, **changes)
     """A fingerprint file as Aidal-Benchmark writes one, built from synthetic texts."""
     runs = sorted({d for t in texts for d in bf.runs(bf.words(t))})
     cw = bf.words(canary_text)
-    data = {"format": "aidal-benchmark-fingerprints/1", "n": 8, "runs": runs,
+    data = {"format": "aidal-benchmark-fingerprints/1", "n": 8, "unicode_version": unicodedata.unidata_version,
+            "runs": runs,
             "canary": {"words": len(cw), "sha256": _digest(cw)},
             "self_check": {"text": VECTOR_TEXT, "runs": VECTOR_RUNS},
             "sources": {"files": 1, "texts": len(texts), "texts_under_n_words": 0, "splits": ["dev"]},
@@ -127,7 +129,7 @@ class Scan(unittest.TestCase):
         hidden = "Hello. The Quayside clinic will call you back about the refund, before Friday."
         c = corpus(self.tmp, ["nothing of the benchmark is in this record at all, none of it", hidden])
         got = bf.scan(c, self.fp)
-        self.assertEqual([m["id"] for m in got["matches"]], ["test:1"])
+        self.assertEqual([m["line"] for m in got["matches"]], [2])
         self.assertEqual(got["matches"][0]["runs"], 5)  # its 12 shared words
         self.assertEqual(got["records"], 2)
         dumped = json.dumps(got)
@@ -137,7 +139,8 @@ class Scan(unittest.TestCase):
     def test_the_canary_is_found_inside_a_record(self):
         c = corpus(self.tmp, ["some scraped page text then synthetic canary 0000aaaa fixture only and more"])
         got = bf.scan(c, self.fp)
-        self.assertEqual(got["matches"], [{"id": "test:0", "runs": 0, "digests": [], "canary": True}])
+        self.assertEqual(got["matches"], [{"line": 1, "id_sha256": bf.id_sha256("test:0"), "runs": 0, "digests": [],
+                                           "canary": True}])
 
     def test_a_changed_word_in_every_window_is_not_found(self):
         # the format's stated limit: exact runs only ("later" is in every 8-word window)
@@ -148,7 +151,7 @@ class Scan(unittest.TestCase):
         # a legacy text corpus (no JSON records) is still checked; train.py refuses it for its own reason
         c = self.tmp / "corpus.txt"
         c.write_text("Example one.\n\n" + BENCH_TEXT + "\n", encoding="utf-8")
-        self.assertEqual([m["id"] for m in bf.scan(c, self.fp)["matches"]], ["line 3"])
+        self.assertEqual([m["line"] for m in bf.scan(c, self.fp)["matches"]], [3])
 
     def test_the_command_exits_1_on_a_match_and_prints_no_text(self):
         clean = corpus(self.tmp, ["an ordinary record about fruit"])
@@ -160,9 +163,53 @@ class Scan(unittest.TestCase):
         dirty = corpus(self.tmp, [BENCH_TEXT])
         got = subprocess.run(cmd + [str(dirty)], capture_output=True, text=True)
         self.assertEqual(got.returncode, 1)
-        self.assertIn("test:0", got.stdout)
+        self.assertIn('"line": 1', got.stdout)  # the line and an ID hash, never the ID (GPT's review of f21b613)
+        self.assertIn(bf.id_sha256("test:0"), got.stdout)
         self.assertNotIn("quayside", (got.stdout + got.stderr).casefold())
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GptReviewOfPr32(unittest.TestCase):
+    """GPT's review of f21b613."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.fp = fingerprint_file(self.tmp)
+
+    def test_a_record_id_holding_benchmark_text_never_leaves_the_scan(self):
+        # (1, blocking): the ID came verbatim from the corpus, and the refusal and the CLI printed it
+        c = Path(self.tmp) / "corpus.records.jsonl"
+        for rid in (BENCH_TEXT, {"note": BENCH_TEXT}, [BENCH_TEXT]):
+            with self.subTest(id=type(rid).__name__):
+                c.write_text(json.dumps({"id": rid, "source": "test:toy", "text": BENCH_TEXT}) + "\n", encoding="utf-8")
+                with self.assertRaises(SystemExit) as e:
+                    bf.require_clean(c, self.fp)
+                self.assertIn("line 1", str(e.exception))
+                self.assertNotIn("quayside", str(e.exception).casefold())
+                out = subprocess.run([sys.executable, str(Path(bf.__file__)), "--fingerprints", str(self.fp), str(c)],
+                                     capture_output=True, text=True)
+                self.assertEqual(out.returncode, 1)
+                self.assertIn('"line": 1', out.stdout)
+                self.assertNotIn("quayside", (out.stdout + out.stderr).casefold())
+
+    def test_a_file_made_on_another_unicode_version_is_refused(self):
+        # (2): the vector covers only its own characters; a changed category elsewhere splits words differently
+        for version in ("0.0.0", None):
+            with self.subTest(version=version), self.assertRaises(SystemExit) as e:
+                bf.load(fingerprint_file(self.tmp, unicode_version=version))
+            self.assertIn("Unicode", str(e.exception))
+        bf.load(fingerprint_file(self.tmp))  # the control
+
+    def test_a_malformed_file_is_refused_not_crashed_on(self):
+        # (3): self_check or canary of the wrong type raised AttributeError
+        for key, value in (("self_check", []), ("canary", []), ("self_check", "x"), ("canary", 7), ("runs", {})):
+            with self.subTest(key=key, value=value), self.assertRaises(SystemExit):
+                bf.load(fingerprint_file(self.tmp, **{key: value}))
+        path = Path(self.tmp) / "list.json"
+        path.write_text("[]", encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            bf.load(path)

@@ -91,15 +91,22 @@ def load(path):
     if not isinstance(data, dict) or data.get("format") != FORMAT or data.get("n") != N:
         problems.append(f"it is not format {FORMAT} with n = {N}")
         data = {}
+    if data and data.get("unicode_version") != unicodedata.unidata_version:
+        # GPT's review of f21b613 (2): the vector covers only its own characters, so a file made with other
+        # Unicode data can split other words differently and match nothing
+        problems.append(f"it was made with Unicode {data.get('unicode_version')} and this Python has Unicode "
+                        f"{unicodedata.unidata_version} (make it again with a Python of this Unicode version)")
     got = data.get("runs")
     if not isinstance(got, list) or not got or not all(isinstance(d, str) and HEX.fullmatch(d) for d in got):
         problems.append("its runs are not a non-empty list of SHA-256 digests")
-    check = data.get("self_check") or {}
+    check = data.get("self_check")
+    check = check if isinstance(check, dict) else {}  # GPT's review of f21b613 (3): refuse, never crash
     if check.get("text") != VECTOR_TEXT or list(check.get("runs") or ()) != list(VECTOR_RUNS):
         problems.append("its self-check is not the shared vector")
     elif runs(words(VECTOR_TEXT)) != list(VECTOR_RUNS):
         problems.append("this Python splits the vector's words differently (Unicode data changed)")
-    canary = data.get("canary") or {}
+    canary = data.get("canary")
+    canary = canary if isinstance(canary, dict) else {}
     if not (isinstance(canary.get("words"), int) and canary["words"] > 0
             and isinstance(canary.get("sha256"), str) and HEX.fullmatch(canary["sha256"])):
         problems.append("its canary is not a word count above 0 and a digest")
@@ -110,10 +117,16 @@ def load(path):
             "bank_sha256": data.get("bank_sha256"), "sources": data.get("sources")}
 
 
+def id_sha256(rid):
+    """A record's ID as the scan reports it: a hash prefix, never the ID itself, which is the corpus's text too
+    and can hold the benchmark's (GPT's review of f21b613, 1)."""
+    return hashlib.sha256(json.dumps(rid, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
+
+
 def scan(corpus, fp):
     """Every record of `corpus` (JSONL with id and text; a line that is not a JSON object is a text of its
-    own, named by its line number) that holds a fingerprinted run or the canary:
-    its ID, how many of its runs match and up to five digest prefixes. No text."""
+    own) that holds a fingerprinted run or the canary: its line number, a hash prefix of its ID, how many of
+    its runs match and up to five digest prefixes. No text, and no ID."""
     k, canary = fp["canary"]
     found, records = [], 0
     with open(corpus, encoding="utf-8") as f:
@@ -126,12 +139,12 @@ def scan(corpus, fp):
             except ValueError:
                 r = None
             if not isinstance(r, dict):  # a legacy text corpus: each line is its own text
-                r = {"id": f"line {number}", "text": line}
+                r = {"id": None, "text": line}
             ws = words(r.get("text", ""))
             hits = [d for d in runs(ws) if d in fp["runs"]]
             has_canary = len(ws) >= k and canary in runs(ws, k)
             if hits or has_canary:
-                m = {"id": r.get("id"), "runs": len(hits), "digests": sorted({d[:12] for d in hits})[:5]}
+                m = {"line": number, "id_sha256": id_sha256(r.get("id")), "runs": len(hits), "digests": sorted({d[:12] for d in hits})[:5]}
                 if has_canary:
                     m["canary"] = True
                 found.append(m)
@@ -143,7 +156,7 @@ def require_clean(corpus, path):
     fp = load(path)
     got = scan(corpus, fp)
     if got["matches"]:
-        ids = ", ".join(str(m["id"]) for m in got["matches"][:20])
+        ids = ", ".join(f"line {m['line']} (ID hash {m['id_sha256']})" for m in got["matches"][:20])
         more = f" and {len(got['matches']) - 20} more" if len(got["matches"]) > 20 else ""
         raise SystemExit(f"Stop: {len(got['matches'])} corpus records hold Aidal-Benchmark text (exact 8-word runs or "
                          f"its canary): {ids}{more}. Leave them out of the build (build_v9_english.py build "

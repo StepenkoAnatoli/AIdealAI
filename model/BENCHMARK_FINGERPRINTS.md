@@ -23,9 +23,9 @@ A JSON object, written by `python -m aidalbench fingerprints --out FILE` in Aida
 
 ## What this side does
 
-- `load` refuses a file inside this repository, a file of another format or `n`, an empty or malformed `runs`, a canary without a word count and digest, and a `self_check` that is not the vector, or that this Python does not reproduce.
-- `scan` reads the corpus (JSONL records; a line that is not a JSON object is a text of its own, named by its line number). A record matches if any of its runs has a digest in `runs`, or any k consecutive words have the canary's digest. A match is reported by record ID, number of runs and digest prefixes, never by text.
-- `run-file --benchmark-fingerprints FILE` makes no run file if any record matches, and records the file's hash, the bank hash, the number of runs, the corpus hash, the records checked and `matches: 0`. `train.py` refuses a run file without that record, or one whose record names another corpus.
+- `load` refuses a file inside this repository, a file of another format or `n`, a file whose `unicode_version` is not this Python's `unicodedata.unidata_version`, an empty or malformed `runs`, a canary without a word count and digest, and a `self_check` that is not the vector, or that this Python does not reproduce. A field of the wrong type is refused like a missing one.
+- `scan` reads the corpus (JSONL records; a line that is not a JSON object is a text of its own). A record matches if any of its runs has a digest in `runs`, or any k consecutive words have the canary's digest. A match is reported by its line number in the corpus, a hash prefix of its ID, the number of runs and digest prefixes: never by text, and never by the ID itself, which comes from the corpus and can hold the benchmark's text (GPT's review of f21b613).
+- `run-file --benchmark-fingerprints FILE` makes no run file if any record matches, and records the file's hash, the bank hash, the number of runs, the corpus hash, the records checked and `matches: 0`. That record is part of the plan the owner's approval quotes (`plan_sha256`), so it cannot be edited afterwards. `train.py` refuses a run file without that record, or one whose record names another corpus.
 - By hand: `python3 model/benchmark_fingerprints.py --fingerprints FILE CORPUS` (exit 1 on a match).
 
 ## Vector
@@ -49,7 +49,7 @@ a2e7f0013cef7829f5df3ce315cb180e53a0588c7badbf837445dcd4cea97409
 - The fingerprint file is checked when the run file is made. A benchmark item added later is not in that check: make the run file from a current export.
 - The run file is the trust root, as for its other fields: someone who can edit it can edit this record too.
 - The file does not hide text from someone who can guess it (a guessed sentence can be confirmed against it), so it stays outside this repository and private.
-- Unicode categories come from the Python that runs each side; the vector covers only its own characters.
+- Unicode categories come from the Python that runs each side. The vector covers only its own characters, so the file names its Unicode version and this side refuses a file made on another one; make the file again with a Python of the same Unicode version.
 
 ## First run (24 December 2026)
 
@@ -58,5 +58,7 @@ Fingerprints of Aidal-Benchmark's pilot (dev and validation, AI-drafted; branch 
 - the approved-sources corpus (`2a4f54a2…`, 34,367 records): 0 matches;
 - the full build including the pending OASST2 (`96cfc0d8…`, 59,150 records): 0 matches;
 - control: a copy of the approved corpus with three bank texts (the canary line among them) added to three records: all three found (6, 4 and 11 runs, one with the canary), exit 1. The copy was deleted.
+
+Again after GPT's review (benchmark `fingerprint-export` at d1683af, Unicode 15.1.0; this side with the fixes of that review): the same 812 runs, and 0 matches in both corpora above (`2a4f54a2…`, 34,367 records; `96cfc0d8…`, 59,150 records). The control was not repeated; the unit tests' planted runs and canary are found.
 
 The benchmark's final test is not written yet, so these runs cover only the pilot.
