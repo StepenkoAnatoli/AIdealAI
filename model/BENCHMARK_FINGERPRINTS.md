@@ -1,0 +1,62 @@
+# Benchmark fingerprints (format aidal-benchmark-fingerprints/1)
+
+`policy_gate.py run-file` refuses a training corpus that holds text from Aidal-Benchmark, the private benchmark (owner's request, 24 December 2026: "build the fingerprint contamination check in both repos"). This repository is public and may hold none of that text, so the benchmark writes a fingerprint file instead, and this side looks for its digests. The rules below are Aidal's own implementation (`model/benchmark_fingerprints.py`); Aidal-Benchmark implements the same rules on its side (`docs/fingerprints.md` there). Neither imports the other's code. Both test the vector below, so a change on one side that the other lacks fails a test.
+
+## Words, runs and digests
+
+- **Words of a text:** Unicode NFKC normalisation, then `casefold()`; every character whose Unicode general category does not begin with L (letter), M (mark) or N (number) becomes a space; split on whitespace.
+- **A run:** 8 consecutive words of one text. A text of fewer than 8 words has none.
+- **A digest:** the SHA-256 of a run's words joined by single spaces, in UTF-8, as 64 lowercase hex characters.
+
+## The file
+
+A JSON object, written by `python -m aidalbench fingerprints --out FILE` in Aidal-Benchmark:
+
+| Key | Value |
+|---|---|
+| `format`, `n` | `"aidal-benchmark-fingerprints/1"`, `8` |
+| `runs` | the sorted, distinct digests of every run of every benchmark text |
+| `canary` | `{"words": k, "sha256": d}`: the benchmark canary's word count and the digest of its k words |
+| `self_check` | `{"text": ..., "runs": [...]}`: the vector below |
+| `sources` | counts of bank files, texts and texts under 8 words, and the splits exported |
+| `bank_sha256` | a hash of the benchmark's bank files |
+
+## What this side does
+
+- `load` refuses a file inside this repository, a file of another format or `n`, an empty or malformed `runs`, a canary without a word count and digest, and a `self_check` that is not the vector, or that this Python does not reproduce.
+- `scan` reads the corpus (JSONL records; a line that is not a JSON object is a text of its own, named by its line number). A record matches if any of its runs has a digest in `runs`, or any k consecutive words have the canary's digest. A match is reported by record ID, number of runs and digest prefixes, never by text.
+- `run-file --benchmark-fingerprints FILE` makes no run file if any record matches, and records the file's hash, the bank hash, the number of runs, the corpus hash, the records checked and `matches: 0`. `train.py` refuses a run file without that record, or one whose record names another corpus.
+- By hand: `python3 model/benchmark_fingerprints.py --fingerprints FILE CORPUS` (exit 1 on a match).
+
+## Vector
+
+Text: `The Straße café’s ﬁle opens 10–12 on ＭＯＮＤＡＹ, £5 entry: שָׁלוֹם.`
+
+Words: `the strasse café s file opens 10 12 on monday 5 entry שָׁלוֹם` (13 words, 6 runs). Digests in order:
+
+```
+04b49c960b7d3a9984c0f65cd251e8bb631ee9fa3009358f65aea692cfeb5010
+bbd2f60a0a6a167d4ce6582fc7a8a0bc9c3765e3af510e0115d7e90754f40263
+3b8c7e85beaadf0732be5d6a460039a6027fd40e9f7d8cd94233e0fda25c6203
+6e15bf9e39c7f6c59ee7d337a56194fa01a53c7fb9e44743892b957cd1a0b139
+28aa0dd3d5dc50a3bb9adaa671a0155ddd3a8de8264100278e33a1e8bb2281fd
+a2e7f0013cef7829f5df3ce315cb180e53a0588c7badbf837445dcd4cea97409
+```
+
+## Limits
+
+- Exact runs only: a paraphrase, a word changed in every 8-word window, a benchmark text under 8 words and a run across two benchmark strings (two turns of a dialogue) are not found. Zero matches is zero matches under these rules, not proof that no benchmark text is in the corpus.
+- The fingerprint file is checked when the run file is made. A benchmark item added later is not in that check: make the run file from a current export.
+- The run file is the trust root, as for its other fields: someone who can edit it can edit this record too.
+- The file does not hide text from someone who can guess it (a guessed sentence can be confirmed against it), so it stays outside this repository and private.
+- Unicode categories come from the Python that runs each side; the vector covers only its own characters.
+
+## First run (24 December 2026)
+
+Fingerprints of Aidal-Benchmark's pilot (dev and validation, AI-drafted; branch `fingerprint-export` at d52309a): 812 runs from 28 bank files, 1,209 texts of which 1,050 are under 8 words, so not covered. Scanned with `benchmark_fingerprints.py`:
+
+- the approved-sources corpus (`2a4f54a2…`, 34,367 records): 0 matches;
+- the full build including the pending OASST2 (`96cfc0d8…`, 59,150 records): 0 matches;
+- control: a copy of the approved corpus with three bank texts (the canary line among them) added to three records: all three found (6, 4 and 11 runs, one with the canary), exit 1. The copy was deleted.
+
+The benchmark's final test is not written yet, so these runs cover only the pilot.

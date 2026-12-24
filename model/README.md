@@ -27,6 +27,7 @@ repository.
   - `train.py` refuses another configuration, or more tokens than the cap (steps x batch x sequence length), before its first step. The model's size (--dim, --layers, --vocab-size) is not bound: the v9-C decision names the fields above.
   - `train.py --mix` names the arm's mix.
   - Each seed of each arm needs its own run file.
+  - The run file also records the benchmark fingerprint check: `run-file --benchmark-fingerprints FILE` makes no run file for a corpus holding any 8-word run of Aidal-Benchmark's text or its canary, and `train.py` refuses a run file without that check of its corpus ([BENCHMARK_FINGERPRINTS.md](BENCHMARK_FINGERPRINTS.md)). The file comes from Aidal-Benchmark and stays outside this repository. First run, on the benchmark's pilot: 0 matches in both v9 corpora.
 - **No training** until the owner approves a run file.
 
 **Aidal** (AI + aid, from AIdealAI, the project's earlier name), named by the owner 2026-12-21.

@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import policy_gate
+from test_benchmark_fingerprints import BENCH_TEXT, fingerprint_file
 
 HERE = Path(__file__).resolve().parent
 LAUNCHERS = ("modal_v7.py", "modal_v8.py", "modal_v8b.py")
@@ -45,8 +46,10 @@ class approved_toy_run:
     the approval, that lock, the corpus and any tokenizer or parent to their hashes, as the owner's would."""
 
     def __init__(self, tmp, corpus, approval="test only: toy model", tokenizer_from=None, finetune_from=None,
-                 statuses=None, run="test", config=None, token_cap=10 ** 9, parent_split=None):
+                 statuses=None, run="test", config=None, token_cap=10 ** 9, parent_split=None,
+                 benchmark_fingerprints=None):
         self.tmp, self.corpus, self.approval, self.run = Path(tmp), corpus, approval, run
+        self.benchmark_fingerprints = benchmark_fingerprints
         self.tokenizer_from, self.finetune_from, self.parent_split = tokenizer_from, finetune_from, parent_split
         self.statuses = statuses or {"test:toy": "approved"}
         self.config, self.token_cap = toy_config(**(config or {})), token_cap
@@ -56,8 +59,10 @@ class approved_toy_run:
         lock.write_text(json.dumps({"datasets": {k: {"status": v} for k, v in self.statuses.items()}}), encoding="utf-8")
         self.lock_patch = patch.object(policy_gate, "LOCK_PATH", lock)
         self.lock_patch.start()
+        fingerprints = self.benchmark_fingerprints or fingerprint_file(self.tmp)  # synthetic benchmark text
         run = policy_gate.run_file(self.run, self.approval, self.corpus, self.tokenizer_from, self.finetune_from,
-                                   config=self.config, token_cap=self.token_cap, parent_split=self.parent_split)
+                                   config=self.config, token_cap=self.token_cap, parent_split=self.parent_split,
+                                   benchmark_fingerprints=fingerprints)
         self.run_path = self.tmp / "approved-run.json"
         self.run_path.write_text(json.dumps(run), encoding="utf-8")
         self.env = patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": self.approval,
@@ -396,7 +401,8 @@ class TrainingConfigTests(unittest.TestCase):
     def test_the_run_file_command_needs_every_config_field_and_the_cap(self):
         args = ["--run", "v9-C-80-20-s42", "--corpus", str(self.corpus), "--seed", "42", "--ctx", "256",
                 "--optimiser", "adamw", "--lr", "0.0015", "--batch", "16", "--steps", "5000", "--mix", "80/20",
-                "--patience", "10", "--min-delta", "0.0", "--device", "cuda", "--token-cap", "20480000"]
+                "--patience", "10", "--min-delta", "0.0", "--device", "cuda", "--token-cap", "20480000",
+                "--benchmark-fingerprints", str(fingerprint_file(self.tmp))]
         out = subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", *args], capture_output=True,
                              text=True, env={**os.environ, "AIDAL_TRAINING_APPROVED": "test only"})
         self.assertEqual(out.returncode, 0, out.stderr)
@@ -406,6 +412,7 @@ class TrainingConfigTests(unittest.TestCase):
             patience=10, min_delta=0.0, device="cuda"))
         self.assertIsNone(run["parent_split_sha256"])
         self.assertEqual(run["token_cap"], 20480000)
+        self.assertEqual(run["benchmark_fingerprints"]["matches"], 0)
         for i in range(4, len(args), 2):  # leave out one option at a time
             short = args[:i] + args[i + 2:]
             with self.subTest(missing=args[i]):
@@ -428,6 +435,63 @@ class TrainingConfigTests(unittest.TestCase):
         for name in ("seed", "ctx", "args.lr", "batch", "horizon", "args.mix", "args.muon", "start_step", "args.steps",
                      "args.patience", "args.min_delta", "device"):
             self.assertIn(name, text)
+
+
+class BenchmarkFingerprintGateTests(unittest.TestCase):
+    """No run file for a corpus holding Aidal-Benchmark text (benchmark_fingerprints.py; the owner's request of
+    24 December 2026), and train.py refuses a run file that does not record the check for its corpus."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.fp = fingerprint_file(self.tmp)
+
+    def run_file(self, corpus):
+        return policy_gate.run_file("test", "test only", corpus, config=toy_config(), token_cap=10 ** 9,
+                                    benchmark_fingerprints=self.fp)
+
+    def test_a_corpus_holding_benchmark_text_gets_no_run_file(self):
+        corpus = write_records(self.tmp / "corpus.records.jsonl", n=3)
+        lines = corpus.read_text(encoding="utf-8").splitlines()
+        r = json.loads(lines[1])
+        r["text"] += " Then: " + BENCH_TEXT.upper()
+        lines[1] = json.dumps(r)
+        corpus.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        with self.assertRaises(SystemExit) as e:
+            self.run_file(corpus)
+        self.assertIn("test:toy:1", str(e.exception))
+        self.assertNotIn(BENCH_TEXT.casefold(), str(e.exception).casefold())
+
+    def test_the_run_file_records_the_check_for_its_corpus(self):
+        corpus = write_records(self.tmp / "corpus.records.jsonl")
+        run = self.run_file(corpus)
+        got = run["benchmark_fingerprints"]
+        self.assertEqual(got["matches"], 0)
+        self.assertEqual(got["corpus_sha256"], run["corpus_sha256"])
+        self.assertEqual(got["file_sha256"], policy_gate.sha256_file(self.fp))
+        self.assertEqual((got["records"], got["format"]), (100, "aidal-benchmark-fingerprints/1"))
+        self.assertGreater(got["runs"], 0)
+
+    def test_the_command_requires_the_fingerprint_file(self):
+        out = subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", "--help"],
+                             capture_output=True, text=True)
+        self.assertIn("--benchmark-fingerprints", out.stdout)
+
+    def test_train_py_refuses_a_run_file_without_the_check_or_for_another_corpus(self):
+        corpus = write_records(self.tmp / "corpus.records.jsonl")
+        for name, change in (("missing", lambda r: r.pop("benchmark_fingerprints")),
+                             ("other corpus", lambda r: r["benchmark_fingerprints"].update(corpus_sha256="0" * 64)),
+                             ("a match", lambda r: r["benchmark_fingerprints"].update(matches=1)),
+                             ("no runs", lambda r: r["benchmark_fingerprints"].update(runs=0)),
+                             ("not a record", lambda r: r.update(benchmark_fingerprints="checked"))):
+            with self.subTest(name), approved_toy_run(self.tmp, corpus) as run:
+                data = json.loads(run.run_path.read_text(encoding="utf-8"))
+                change(data)
+                run.run_path.write_text(json.dumps(data), encoding="utf-8")
+                with self.assertRaises(SystemExit) as e:
+                    policy_gate.require_approved_data(run.approval, corpus, run="test")
+                self.assertIn("benchmark", str(e.exception))
+        with approved_toy_run(self.tmp, corpus) as run:  # the control: unchanged, it passes
+            policy_gate.require_approved_data(run.approval, corpus, run="test")
 
 
 class ModelSizeTests(unittest.TestCase):

@@ -21,9 +21,15 @@ step. `steps` is the schedule's length (train.py --schedule-steps, or --steps on
 are those the run will have trained on, steps x batch x sequence length, resumes included. The model's size
 (--dim, --layers, --vocab-size) is not bound: the v9-C decision names the fields above.
 
+The run file also records the benchmark fingerprint check (benchmark_fingerprints.py, the owner's request of
+24 December 2026): run-file scans the corpus for Aidal-Benchmark's fingerprinted 8-word runs and its canary,
+makes no run file if any record holds one, and records the fingerprint file's hash and the corpus it checked.
+train.py refuses a run file without that record, or one for another corpus. The fingerprint file stays outside
+this repository; a run file made before the check existed must be made again.
+
   python3 model/policy_gate.py run-file --run v9-C --corpus <corpus.records.jsonl> --seed 42 --ctx 256
       --optimiser adamw --lr 0.0015 --batch 16 --steps 5000 --mix 80/20 --patience 10 --min-delta 0.0
-      --device cpu --token-cap 20480000
+      --device cpu --token-cap 20480000 --benchmark-fingerprints <outside the repository>/fingerprints.json
       [--tokenizer-from <folder>] [--finetune-from <checkpoint>] [--parent-split <split.json>] > approved-run.json
   then train with python3 model/train.py --run v9-C --seed 42 --mix 80/20 ... and
   AIDAL_APPROVED_RUN=approved-run.json
@@ -33,6 +39,8 @@ import hashlib
 import json
 import os
 from pathlib import Path
+
+import benchmark_fingerprints as fingerprint_check
 
 VAR = "AIDAL_TRAINING_APPROVED"
 RUN_VAR = "AIDAL_APPROVED_RUN"
@@ -125,11 +133,13 @@ def config_sha256(config):
     return hashlib.sha256(json.dumps(config, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def run_file(run, approval, corpus, tokenizer_from=None, finetune_from=None, *, config, token_cap, parent_split=None):
+def run_file(run, approval, corpus, tokenizer_from=None, finetune_from=None, *, config, token_cap, parent_split=None,
+             benchmark_fingerprints):
     """The run file the owner approves: the approval text and the hashes of the lock, the corpus, a reused
     tokenizer (None: train a new one from this corpus), a parent checkpoint (None: from scratch) and a parent
     split (train.py --parent-split, which decides which records train and which validate; None: none); the
-    training configuration, with its hash, and the token cap."""
+    training configuration, with its hash, and the token cap; and the benchmark fingerprint check of the corpus
+    (no run file if the corpus holds Aidal-Benchmark text)."""
     config = training_config(**config)
     if not _whole(token_cap):
         raise SystemExit("Stop: the token cap must be a whole number above 0.")
@@ -137,7 +147,8 @@ def run_file(run, approval, corpus, tokenizer_from=None, finetune_from=None, *, 
             "corpus_sha256": sha256_file(corpus), "tokenizer_sha256": _tokenizer(tokenizer_from),
             "parent_sha256": _parent(finetune_from), "parent_split_sha256": _parent(parent_split),
             "training_config": config,
-            "training_config_sha256": config_sha256(config), "token_cap": token_cap}
+            "training_config_sha256": config_sha256(config), "token_cap": token_cap,
+            "benchmark_fingerprints": fingerprint_check.require_clean(corpus, benchmark_fingerprints)}
 
 
 def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=None, run=None, parent_split=None):
@@ -184,6 +195,14 @@ def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=N
         if key not in run:
             problems.append(f"the run file has no {key} (made before the run file bound the training configuration; "
                             "make it again with policy_gate.py run-file)")
+    check = run.get("benchmark_fingerprints")
+    if not isinstance(check, dict):
+        problems.append("the run file records no benchmark fingerprint check (made before the check existed; make it "
+                        "again with policy_gate.py run-file --benchmark-fingerprints)")
+    elif (check.get("corpus_sha256") != run.get("corpus_sha256") or check.get("matches") != 0
+          or not _whole(check.get("runs"))):
+        problems.append("the run file's benchmark fingerprint check is not a clean check of this corpus (its corpus hash, "
+                        "matches 0 and a number of runs above 0)")
     if problems:
         raise SystemExit("Stop: this run's data is not what the owner approved:\n- " + "\n- ".join(problems))
     return run
@@ -238,13 +257,16 @@ def main():
     rf.add_argument("--min-delta", type=float, required=True, help="train.py --min-delta (its default is 0.0)")
     rf.add_argument("--device", choices=DEVICES, required=True, help="train.py --device")
     rf.add_argument("--token-cap", type=int, required=True, help="most tokens the run may train on")
+    rf.add_argument("--benchmark-fingerprints", required=True,
+                    help="the file `python -m aidalbench fingerprints` wrote, outside this repository")
     args = ap.parse_args()
     approval = require_training_approval()
     config = dict(seed=args.seed, sequence_length=args.ctx, optimiser=args.optimiser, lr=args.lr, batch=args.batch,
                   steps=args.steps, mix=args.mix, patience=args.patience, min_delta=args.min_delta,
                   device=args.device)
     print(json.dumps(run_file(args.run, approval, args.corpus, args.tokenizer_from, args.finetune_from,
-                              config=config, token_cap=args.token_cap, parent_split=args.parent_split), indent=2))
+                              config=config, token_cap=args.token_cap, parent_split=args.parent_split,
+                              benchmark_fingerprints=args.benchmark_fingerprints), indent=2))
 
 
 if __name__ == "__main__":
