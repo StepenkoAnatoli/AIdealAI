@@ -36,7 +36,7 @@ the cap, the corpus hash or any other field then needs a new approval from the o
   python3 model/policy_gate.py run-file --run v9-C --corpus <corpus.records.jsonl> --seed 42 --ctx 256
       --optimiser adamw --lr 0.0015 --batch 16 --steps 5000 --mix 80/20 --patience 10 --min-delta 0.0
       --device cpu --token-cap 20480000 --benchmark-fingerprints <outside the repository>/fingerprints.json
-      [--tokenizer-from <folder>] [--finetune-from <checkpoint>] [--parent-split <split.json>] > approved-run.json
+      [--tokenizer-from <folder>] [--finetune-from <checkpoint>] [--parent-split <split.json>] --out approved-run.json
   The first call stops and names the plan's hash; the owner approves by quoting it, for example
   AIDAL_TRAINING_APPROVED="owner, 2027-01-05: approve v9-C, plan_sha256 <hash>", then the same call again.
   then train with python3 model/train.py --run v9-C --seed 42 --mix 80/20 ... and
@@ -44,6 +44,7 @@ the cap, the corpus hash or any other field then needs a new approval from the o
 """
 import datetime
 import hashlib
+import re
 import json
 import os
 from pathlib import Path
@@ -105,6 +106,12 @@ OPTIMISERS = ("adamw", "muon+adamw")  # train.py's AdamW, or --muon: Muon for 2D
 DEVICES = ("cpu", "cuda")  # train.py --device
 
 
+def _mix(mix):
+    """books/dialogue as whole percentages summing to 100 (build_v9_english.py sample names its arms so)."""
+    m = re.fullmatch(r"(\d{1,3})/(\d{1,3})", mix) if type(mix) is str else None
+    return bool(m) and int(m[1]) + int(m[2]) == 100
+
+
 def _whole(value):
     return type(value) is int and value > 0
 
@@ -120,20 +127,20 @@ def training_config(*, seed, sequence_length, optimiser, lr, batch, steps, mix, 
         problems.append("seed")
     if optimiser not in OPTIMISERS:
         problems.append("optimiser")
-    if type(lr) is not float or not lr > 0:
+    if type(lr) is not float or not 0 < lr < float("inf"):  # nan fails both comparisons
         problems.append("lr")
-    if mix is not None and type(mix) is not str:
+    if mix is not None and not _mix(mix):
         problems.append("mix")
     if type(patience) is not int or patience < 0:
         problems.append("patience")
-    if type(min_delta) is not float or min_delta < 0:
+    if type(min_delta) is not float or not 0 <= min_delta < float("inf"):
         problems.append("min_delta")
     if device not in DEVICES:
         problems.append("device")
     if problems:
         raise SystemExit("Stop: a training configuration needs " + ", ".join(problems) + " in the form train.py uses "
                          "(whole numbers above 0, a seed and a patience of 0 or more, an lr above 0 and a min_delta of 0 or "
-                         f"more as decimals, an optimiser in {OPTIMISERS}, a device in {DEVICES}, a mix as text or none).")
+                         f"more as decimals, an optimiser in {OPTIMISERS}, a device in {DEVICES}, a mix as books/dialogue percentages summing to 100, such as 80/20, or none).")
     return config
 
 
@@ -191,8 +198,15 @@ def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=N
         raise SystemExit(f"Stop: no approved data. Set {RUN_VAR} to the run file the owner approved "
                          "(python3 model/policy_gate.py run-file ...; POLICY.md).")
     name = run
-    run = json.loads(Path(path).read_text(encoding="utf-8"))
-    run["run_file_sha256"] = sha256_file(path)
+    data = Path(path).read_bytes()  # one read: hashed and parsed
+    try:  # utf-8-sig: `> file` in PowerShell 7 writes a byte-order mark (Fable's correctness review of 1678f36)
+        run = json.loads(data.decode("utf-8-sig"))
+    except (UnicodeDecodeError, ValueError):
+        raise SystemExit(f"Stop: {path} is not a UTF-8 JSON run file. Windows PowerShell 5.1 writes `>` as UTF-16; "
+                         "make it with `policy_gate.py run-file ... --out FILE` instead.")
+    if not isinstance(run, dict):
+        raise SystemExit(f"Stop: {path} is not a UTF-8 JSON run file (an object).")
+    run["run_file_sha256"] = hashlib.sha256(data).hexdigest()
     problems = []
     if not name or run.get("run") != name:
         problems.append(f"the run file approves run {run.get('run')!r}, not {name!r} (train.py --run)")
@@ -300,14 +314,19 @@ def main():
     rf.add_argument("--token-cap", type=int, required=True, help="most tokens the run may train on")
     rf.add_argument("--benchmark-fingerprints", required=True,
                     help="the file `python -m aidalbench fingerprints` wrote, outside this repository")
+    rf.add_argument("--out", help="write the run file here as UTF-8 (default: print it)")
     args = ap.parse_args()
     approval = require_training_approval()
     config = dict(seed=args.seed, sequence_length=args.ctx, optimiser=args.optimiser, lr=args.lr, batch=args.batch,
                   steps=args.steps, mix=args.mix, patience=args.patience, min_delta=args.min_delta,
                   device=args.device)
-    print(json.dumps(run_file(args.run, approval, args.corpus, args.tokenizer_from, args.finetune_from,
-                              config=config, token_cap=args.token_cap, parent_split=args.parent_split,
-                              benchmark_fingerprints=args.benchmark_fingerprints), indent=2))
+    text = json.dumps(run_file(args.run, approval, args.corpus, args.tokenizer_from, args.finetune_from,
+                               config=config, token_cap=args.token_cap, parent_split=args.parent_split,
+                               benchmark_fingerprints=args.benchmark_fingerprints), indent=2)
+    if args.out:
+        Path(args.out).write_text(text + "\n", encoding="utf-8", newline="\n")
+    else:
+        print(text)
 
 
 if __name__ == "__main__":

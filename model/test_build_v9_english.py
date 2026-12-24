@@ -1333,6 +1333,38 @@ class SamplerTests(unittest.TestCase):
         for arm in got["arms"].values():
             self.assertFalse(held_groups & {r["group"] for r in arm}, "a held-out group in an arm")
 
+    def test_a_holdout_far_over_its_fraction_stops_instead_of_being_reported_as_a_fifth(self):
+        # Fable's correctness review of 1678f36 (3): one large unit (or a tiny source) held out 33% to 84% of a
+        # source while the report said 0.2; fixture dialogues of one size hid it
+        big = [dict(dialogue("oasst2-v9", 0, 10), group="g", id=f"oasst2-v9:big{i}") for i in range(80)]
+        rest = [dialogue("oasst2-v9", i, 10) for i in range(1, 21)]
+        records = big + rest + [dialogue("taskmaster1-v9", i, 20) for i in range(50)] + [
+            book(n, k, 50) for n in range(20) for k in range(40)]
+        stops = 0
+        for seed in range(10):
+            try:
+                got = b.sample_arms(records, words, seed=seed)
+            except SystemExit as e:
+                self.assertIn("holdout", str(e))
+                stops += 1
+                continue
+            held = sum(words(r) for r in got["holdout"] if r["source"] == "oasst2-v9")
+            self.assertLessEqual(held / sum(words(r) for r in records if r["source"] == "oasst2-v9"), 0.2 + b.HOLDOUT_SLACK)
+        self.assertGreater(stops, 0)  # the seeds that put the big unit first
+        tiny = [dialogue("oasst2-v9", i, 10) for i in range(3)] + self.records[100:]
+        with self.assertRaises(SystemExit) as e:
+            b.sample_arms(tiny, words)
+        self.assertIn("holdout", str(e.exception))
+
+    def test_nothing_left_to_sample_stops_with_a_message_not_a_traceback(self):
+        # the same review: a holdout of 0.999, a one-unit source or zero token counts divided by zero
+        one = [dict(dialogue("oasst2-v9", i, 10), group="one") for i in range(5)] + self.records[100:]
+        for name, call in (("0.999", lambda: b.sample_arms(self.records, words, holdout=0.999)),
+                           ("one unit", lambda: b.sample_arms(one, words)),
+                           ("zero tokens", lambda: b.sample_arms(self.records, lambda r: 0))):
+            with self.subTest(name), self.assertRaises(SystemExit):
+                call()
+
     def test_every_arm_gets_the_same_budget_at_its_mix(self):
         got = self.sample()
         budget = 0.8 * 2000 / 0.4
