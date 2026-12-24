@@ -81,15 +81,33 @@ CLONES = {"taskmaster1-v9": ("taskmaster1", "google-research-datasets/Taskmaster
           "multiwoz22-v9": ("multiwoz22", "budzianowski/multiwoz", "data/MultiWOZ_2.2/*/dialogues_*.json")}
 # Personal data an OASST2 pair may not hold (the owner's v9-C decision, 24 December 2026). Each kind is looked
 # for in turn, and what one finds is blanked before the next looks, so a URL's digits are not also a phone.
-TLDS = "com|org|net|edu|gov|io|co|uk|de|fr|ru|info|biz|ai|app|dev|ca|au|tv|xyz|ly"
+TLD_FILE = Path(__file__).resolve().parent / "tlds.txt"  # the ICANN TLDs of the Public Suffix List (MPL 2.0)
+TLD_SET = frozenset(l.strip().lower() for l in TLD_FILE.read_text(encoding="utf-8").split("\n")
+                    if l.strip() and not l.startswith("#"))
+_TLDS = "|".join(sorted(TLD_SET, key=len, reverse=True))
 PRIVATE = (("email", re.compile(r"[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")),
-           ("url", re.compile(r"\b(?:https?|ftp)://\S+|\bwww\.[A-Za-z0-9-]+\.\S+|"
-                              rf"\b[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:{TLDS})\b(?:/\S*)?(?![.-]?\w)", re.I)),
+           ("url", re.compile(r"\b(?:https?|ftp)://\S+|\bwww\.[A-Za-z0-9-]+\.\S+", re.I)),
+           # a bare domain (any ICANN TLD), looked for outside markdown code: in code, a.name is an attribute
+           ("bare", re.compile(rf"(?<![\w.@-])(?=[\w-]*[A-Za-z])[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:{_TLDS})\b"
+                               r"(?:/\S*)?(?![.-]?\w|\()", re.I)),  # not a call: a.run(
            ("ip", re.compile(r"(?<![\w.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?!\.?\d|\w)|"
                              r"(?<![\w:])(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}(?![\w:])|"
                              r"(?<![\w:])(?:[0-9A-Fa-f]{1,4}:)+:(?:[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4})*)?(?![\w:])")),
            ("id", re.compile(r"(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)|(?<![\d.,])\d{9,}(?!\d)")),  # an SSN, a long number
-           ("phone", re.compile(r"(?<![\w.+])\+?\(?\d[\d ().-]{5,}\d(?!\w)")))  # grouped digits: a phone or a card
+           ("phone", re.compile(r"(?<![\w.+])\+?\(?\d[\d ().-]{4,}\d\)?(?!\w)")))  # grouped digits: a phone or a card
+CODE = re.compile(r"```.*?(?:```|\Z)|`[^`\n]*`", re.S)  # fenced and inline markdown code
+PHONE_CUE = re.compile(r"\b(?:call|phone|tel|telephone|ring|mobile|cell|fax|whatsapp|text|sms|number|contact|reach|"
+                       r"dial)\b[^\n]{0,25}$", re.I)
+NOT_PHONE = re.compile(r"\d+\.\d+|(?:1[5-9]|20)\d\d\s*-\s*(?:1[5-9]|20)\d\d|\d{4}-\d{2}-\d{2}|\d{1,3}(?: \d{3})+")
+
+
+def _short_phone(text, m):
+    """A 7- or 8-digit run counts as a phone number only after a word such as "call" or "mobile", or with a
+    leading + or (; and never when it is a year range, a date, a decimal or a number grouped in thousands."""
+    hit = m.group()
+    if not re.search(r"[ ().-]", hit) or NOT_PHONE.fullmatch(hit.strip("()")):
+        return False
+    return hit.startswith(("+", "(")) or bool(PHONE_CUE.search(text[max(0, m.start() - 40):m.start()]))
 
 
 def private_data(text):
@@ -97,16 +115,17 @@ def private_data(text):
     found, rest = set(), str(text)
     for kind, pattern in PRIVATE:
         spans = []
-        for m in pattern.finditer(rest):
+        where = CODE.sub(lambda c: " " * len(c.group()), rest) if kind == "bare" else rest  # same offsets
+        for m in pattern.finditer(where):
             hit, digits = m.group(), sum(c.isdigit() for c in m.group())
             if kind == "ip" and ":" in hit and not any(c.isdigit() for c in hit):
                 continue  # a::b is a name, not an address
             if kind == "phone":
-                if digits < 9 or re.fullmatch(r"\d+\.\d+", hit):  # a date, a score, a decimal
-                    continue
+                if digits < 7 or re.fullmatch(r"\(?\d+\.\d+\)?", hit) or (digits < 9 and not _short_phone(rest, m)):
+                    continue  # a date, a score, a decimal, or a short number with nothing to say it is a phone
                 found.add("id" if digits >= 13 else "phone")  # 13 digits and more: a card or account number
             else:
-                found.add(kind)
+                found.add("url" if kind == "bare" else kind)
             spans.append(m.span())
         for a, z in reversed(spans):
             rest = rest[:a] + " " + rest[z:]

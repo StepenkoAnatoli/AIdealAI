@@ -1010,6 +1010,33 @@ class PrivacyFilterTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(b.private_data(text), [])
 
+    def test_any_icann_top_level_domain_and_shorter_phone_numbers_are_found(self):
+        # GPT's review of 7400692: a fixed list of 21 suffixes missed .me, .mil, .museum, .online, .technology,
+        # .travel and the rest, and phones under 9 digits passed
+        cases = {"url": ["My blog is janedoe.online now.", "See defense.mil for that.", "The louvre.museum site.",
+                         "Book at trips.travel today.", "Try mysite.me instead.", "Visit acme.technology.",
+                         "It is at easa.europa.eu."],
+                 "phone": ["Call me on 555-1234 tonight.", "My mobile is 8123 4567.", "Text me at 8123-4567.",
+                           "Reach me on +45 3312 3456.", "Ring (020) 79460."]}
+        for kind, texts in cases.items():
+            for text in texts:
+                with self.subTest(text=text):
+                    self.assertIn(kind, b.private_data(text))
+
+    def test_code_list_numbers_years_and_dates_are_not_domains_or_phones(self):
+        for text in ("```python\nself.name = item.id\nplt.show()\napp.run()\n```", "Call `asyncio.run()` there.",
+                     "Steps: 3.La salle, 4.In the end.", "Barack Obama (2009-2017) and Bush (2001-2009).",
+                     "Built on 2023-04-20 here.", "x = 1234 5678", "A number like 1 234 567 people.",
+                     "The phone was made in 1999-2004.", "Then call model.fit(X, y) and plt.show() to see it."):
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(text), [])
+
+    def test_the_top_level_domains_are_the_icann_list_with_its_source_recorded(self):
+        head = [l for l in b.TLD_FILE.read_text(encoding="utf-8").split("\n") if l.startswith("#")]
+        self.assertTrue(any("publicsuffix.org" in l for l in head) and any("MPL" in l for l in head))
+        self.assertTrue({"com", "me", "mil", "museum", "online", "technology", "travel", "eu", "uk"} <= b.TLD_SET)
+        self.assertGreater(len(b.TLD_SET), 1000)
+
     def test_a_pair_with_personal_data_in_the_prompt_or_the_reply_is_dropped_and_reported(self):
         rows = [message("p", None, "prompter", Q), message("a", "p", "assistant", A),
                 message("p2", None, "prompter", "How do I reach jane@example.org about my bread order?"),

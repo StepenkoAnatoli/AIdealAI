@@ -5,14 +5,14 @@
   "revision": "179dd21fc55192153d94adb0e0ce8f69e222bf75",
   "file_sha256": "a9f240c4c77aa1378364f70d37e753c07ba284e247b019d700e1947a0e5da751",
   "pairs_before_filter": 4533,
-  "dropped_by_filter": 196,
-  "kept": 4337,
+  "dropped_by_filter": 210,
+  "kept": 4323,
   "built_with": "build_v9_english.py build --sources oasst2-v9 --exclude model/v9-english/excluded.json",
-  "corpus_sha256": "8e216cf32dce3e60ccd28ba5aef6e76b5e22d584c044f2b736d380149f7377b7"
+  "corpus_sha256": "bc4da3c206ab23c67ef1d451ed0275eec3e862845dfd2a4331a3d24418ccfa23"
  },
  "kept_sample": {
   "seed": 2026,
-  "rule": "sorted kept IDs shuffled with random.Random(2026), first 500",
+  "rule": "the sorted IDs of the 4,337 pairs the first filter kept, shuffled with random.Random(2026); the first 500 that the current filter still keeps (pass 1 read the first 500; the wider filter of pass 2 drops 2 of them, replaced by the next 2 in the same order)",
   "ids": [
    "oasst2:003286e9-7db7-4d15-ba93-22b02cfe8976",
    "oasst2:0032d653-a38e-4dcc-a0be-7af19658b500",
@@ -108,6 +108,7 @@
    "oasst2:29957a2f-8fb7-4e19-b756-38d0314099a1",
    "oasst2:29ad788d-f073-433c-895b-3bb3f5203183",
    "oasst2:2a02cca7-4c5a-47a5-bdd7-6005e45221b0",
+   "oasst2:2a1ef0d1-ecda-4c6e-b5eb-500083ac81b7",
    "oasst2:2b6ad1f0-6f7d-4026-81c7-9ae5ed31881d",
    "oasst2:2bd574d6-98d7-4095-ab79-2e54d56fe982",
    "oasst2:2c5bfd02-903d-48ae-a125-d869bb83bc58",
@@ -130,7 +131,6 @@
    "oasst2:35e80156-7b06-4de2-83da-717f9c14a2c6",
    "oasst2:369f418d-29a9-4029-8d3a-f550b5c9489b",
    "oasst2:36cb67b0-3426-42a5-8c57-2207897af69b",
-   "oasst2:36e6369a-bb2a-4d5f-9619-da77e2e178fd",
    "oasst2:37d2c37d-05e4-4dc1-a19f-e94e5ad23bdc",
    "oasst2:382de384-3d70-4c43-8c98-63b6678ea2d9",
    "oasst2:387315db-c364-4985-b308-01da3b17813e",
@@ -458,6 +458,7 @@
    "oasst2:e1480477-3149-48e0-a3ad-a866a4beb1be",
    "oasst2:e15b5ad7-ed40-4764-a45a-b9b5badf749c",
    "oasst2:e1921098-298d-4cdf-8a06-5d5f63200b53",
+   "oasst2:e1a55b6f-38d1-4710-9733-83dcaf5e0745",
    "oasst2:e2b053b6-7a1a-4ffb-a2be-48df91de457d",
    "oasst2:e37088ea-f313-4dcb-a3f1-3c09237132da",
    "oasst2:e3941857-4bb1-4a60-be94-5265656738e0",
@@ -479,7 +480,6 @@
    "oasst2:eb836773-23cd-47df-9679-a4324d24a64f",
    "oasst2:ebc75fd5-3026-4595-a3f1-ed2db9e373b3",
    "oasst2:ebf12093-070a-475c-875a-72fbf0ed38a9",
-   "oasst2:ec3ecd69-65d1-4a91-beed-fc5dbc9202ed",
    "oasst2:ec7a4658-43f7-4f61-9ae7-9c1942850bbf",
    "oasst2:ec9259f2-df3f-4ed4-a0a8-dcccaa18a59b",
    "oasst2:eca4d76e-999f-4c29-8742-0fb6123f52d9",
@@ -526,7 +526,11 @@
     "category": "name with a claim",
     "verdict": "not personal data: a likely fabricated attribution with a common name"
    }
-  ]
+  ],
+  "replaced": {
+   "oasst2:36e6369a-bb2a-4d5f-9619-da77e2e178fd": "oasst2:2a1ef0d1-ecda-4c6e-b5eb-500083ac81b7",
+   "oasst2:ec3ecd69-65d1-4a91-beed-fc5dbc9202ed": "oasst2:e1a55b6f-38d1-4710-9733-83dcaf5e0745"
+  }
  },
  "dropped": [
   {
@@ -608,6 +612,13 @@
    "verdict": "public"
   },
   {
+   "id": "oasst2:b48dd19a-e755-4a5c-8082-e4fd22345f56",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
    "id": "oasst2:24861a8b-3c3e-4310-8aa1-e24be9efff2c",
    "filter": [
     "url"
@@ -620,6 +631,13 @@
     "url"
    ],
    "verdict": "public"
+  },
+  {
+   "id": "oasst2:4bb3ebf6-46c4-4310-a024-62098bc8028a",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
   },
   {
    "id": "oasst2:a668a5de-4d28-4332-ac39-00ca2433bfd4",
@@ -820,6 +838,13 @@
    "verdict": "public"
   },
   {
+   "id": "oasst2:dcf6da52-6f2e-4369-8373-16fc92196307",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
    "id": "oasst2:fdef3c8a-4bdb-4325-b5bd-d3f337ffbfe4",
    "filter": [
     "url"
@@ -885,6 +910,13 @@
    "verdict": "public"
   },
   {
+   "id": "oasst2:79529972-f7ef-49e1-9a94-344c9d7c402a",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
    "id": "oasst2:eaa62bd1-d726-4ae1-9ec3-8f9b0f398b0e",
    "filter": [
     "url"
@@ -913,13 +945,6 @@
    "verdict": "public"
   },
   {
-   "id": "oasst2:644e46d6-eb24-4017-8cfe-48380af26a1d",
-   "filter": [
-    "url"
-   ],
-   "verdict": "false-positive"
-  },
-  {
    "id": "oasst2:3dc94774-adaf-45fe-abb2-08cbe3befeb3",
    "filter": [
     "id"
@@ -932,6 +957,13 @@
     "url"
    ],
    "verdict": "public"
+  },
+  {
+   "id": "oasst2:ec3ecd69-65d1-4a91-beed-fc5dbc9202ed",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
   },
   {
    "id": "oasst2:e0b12671-77d6-4263-bfd3-c0e6b5961f0b",
@@ -969,11 +1001,25 @@
    "verdict": "public"
   },
   {
+   "id": "oasst2:984f9e31-cef1-4b17-b072-f7e8272ae635",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
    "id": "oasst2:86accb9d-d32d-471e-ba6c-e43420bd81cd",
    "filter": [
     "url"
    ],
    "verdict": "public"
+  },
+  {
+   "id": "oasst2:27475603-089f-4b39-994a-03c88137fa91",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
   },
   {
    "id": "oasst2:fb164aa2-7097-46d6-9807-984622e2a339",
@@ -1103,6 +1149,13 @@
    "verdict": "public"
   },
   {
+   "id": "oasst2:36e6369a-bb2a-4d5f-9619-da77e2e178fd",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
    "id": "oasst2:a4425112-38e5-44b9-a7ee-e139dc7a7b59",
    "filter": [
     "url"
@@ -1178,6 +1231,13 @@
     "url"
    ],
    "verdict": "public"
+  },
+  {
+   "id": "oasst2:946926f5-d8a8-4706-b46c-979a41e54834",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
   },
   {
    "id": "oasst2:e87c0d82-5146-4151-80bb-32d9d5886a83",
@@ -1269,6 +1329,13 @@
     "url"
    ],
    "verdict": "public"
+  },
+  {
+   "id": "oasst2:9e05a57d-984c-4f0a-b33d-1dae5f288c49",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
   },
   {
    "id": "oasst2:8180397e-fcea-4bbe-bb8d-d5fdf7a20dd9",
@@ -1455,11 +1522,25 @@
    "verdict": "public"
   },
   {
+   "id": "oasst2:601b85df-282f-4989-a0a0-e323b91b9e78",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
    "id": "oasst2:0c546434-e74a-4b73-bbdb-d06852cac18b",
    "filter": [
     "url"
    ],
    "verdict": "public"
+  },
+  {
+   "id": "oasst2:dd1f0b2b-7f9c-4c45-895d-b2c301fb8d5b",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
   },
   {
    "id": "oasst2:ccd8b468-1e5c-4d38-bac2-8a1f85408a50",
@@ -1658,6 +1739,13 @@
    "verdict": "public"
   },
   {
+   "id": "oasst2:01773d9c-7d29-4265-8344-7ee1e394a6aa",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
    "id": "oasst2:20ec37f0-2c58-4aae-b1e2-fe26986286a4",
    "filter": [
     "url"
@@ -1701,13 +1789,6 @@
    "verdict": "false-positive"
   },
   {
-   "id": "oasst2:a42e3ca5-8fc0-4c0d-8217-d4cdb2bd57fa",
-   "filter": [
-    "phone"
-   ],
-   "verdict": "false-positive"
-  },
-  {
    "id": "oasst2:79fa1bde-85b0-4ec9-ab49-a631fd3b339d",
    "filter": [
     "url"
@@ -1720,6 +1801,13 @@
     "url"
    ],
    "verdict": "public"
+  },
+  {
+   "id": "oasst2:9ea1f807-bc80-4d3b-bed3-24d0f5b9abb0",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
   },
   {
    "id": "oasst2:3a27edbd-8b5b-409f-91d2-7582b5d37109",
@@ -1750,6 +1838,13 @@
    "verdict": "public"
   },
   {
+   "id": "oasst2:d6418b67-49b2-4b7a-a9ca-c54b0eb75674",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
    "id": "oasst2:7ba6fcd7-eaed-4f5a-825b-19bcdaa4ce06",
    "filter": [
     "url"
@@ -1762,6 +1857,13 @@
     "url"
    ],
    "verdict": "public"
+  },
+  {
+   "id": "oasst2:e7daa260-835b-476d-bba6-b30f389a4cf1",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
   },
   {
    "id": "oasst2:876672b4-eb09-4f71-a309-37cc7de07c9e",
@@ -1911,5 +2013,38 @@
    ],
    "verdict": "public"
   }
- ]
+ ],
+ "passes": {
+  "1": {
+   "filter": "the first filter (21 suffixes, phones of 9 digits and more)",
+   "read": "the 500 kept and 196 dropped pairs, by seven Claude sub-agents"
+  },
+  "2": {
+   "filter": "the wider filter (every ICANN top-level domain outside markdown code and not before '(', and phones of 7 or 8 digits after a word such as 'call' or with a leading + or '('; GPT's review of 7400692)",
+   "read": "its 16 new drops and the 2 sample replacements, by the session that wrote the filter",
+   "new_drops": [
+    "oasst2:01773d9c-7d29-4265-8344-7ee1e394a6aa",
+    "oasst2:27475603-089f-4b39-994a-03c88137fa91",
+    "oasst2:36e6369a-bb2a-4d5f-9619-da77e2e178fd",
+    "oasst2:4bb3ebf6-46c4-4310-a024-62098bc8028a",
+    "oasst2:601b85df-282f-4989-a0a0-e323b91b9e78",
+    "oasst2:79529972-f7ef-49e1-9a94-344c9d7c402a",
+    "oasst2:946926f5-d8a8-4706-b46c-979a41e54834",
+    "oasst2:984f9e31-cef1-4b17-b072-f7e8272ae635",
+    "oasst2:9e05a57d-984c-4f0a-b33d-1dae5f288c49",
+    "oasst2:9ea1f807-bc80-4d3b-bed3-24d0f5b9abb0",
+    "oasst2:b48dd19a-e755-4a5c-8082-e4fd22345f56",
+    "oasst2:d6418b67-49b2-4b7a-a9ca-c54b0eb75674",
+    "oasst2:dcf6da52-6f2e-4369-8373-16fc92196307",
+    "oasst2:dd1f0b2b-7f9c-4c45-895d-b2c301fb8d5b",
+    "oasst2:e7daa260-835b-476d-bba6-b30f389a4cf1",
+    "oasst2:ec3ecd69-65d1-4a91-beed-fc5dbc9202ed"
+   ],
+   "no_longer_dropped": [
+    "oasst2:644e46d6-eb24-4017-8cfe-48380af26a1d",
+    "oasst2:a42e3ca5-8fc0-4c0d-8217-d4cdb2bd57fa"
+   ],
+   "no_longer_dropped_verdict": "false-positive in pass 1 (a module path inside code, a decimal in brackets)"
+  }
+ }
 }
