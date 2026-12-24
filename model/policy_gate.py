@@ -14,16 +14,16 @@ POLICY.md bars. A hash proves which bytes were approved, not that approving them
 owner's decision, recorded in the lock. Standard library only.
 
 The run file also binds the training configuration (the v9-C decision on the gate, 24 December 2026): the
-seed, sequence length, optimiser, learning rate, batch, steps, mix and early stopping (patience, min_delta),
-by hash, and a token cap. train.py
+seed, sequence length, optimiser, learning rate, batch, steps, mix, early stopping (patience, min_delta) and
+device, by hash, and a token cap; and any parent split (train.py --parent-split) by its hash. train.py
 refuses any other configuration, and more tokens than the cap (require_approved_config), before its first
 step. `steps` is the schedule's length (train.py --schedule-steps, or --steps on a fresh run); the tokens
 are those the run will have trained on, steps x batch x sequence length, resumes included.
 
   python3 model/policy_gate.py run-file --run v9-C --corpus <corpus.records.jsonl> --seed 42 --ctx 256
       --optimiser adamw --lr 0.0015 --batch 16 --steps 5000 --mix 80/20 --patience 10 --min-delta 0.0
-      --token-cap 20480000
-      [--tokenizer-from <folder>] [--finetune-from <checkpoint>] > approved-run.json
+      --device cpu --token-cap 20480000
+      [--tokenizer-from <folder>] [--finetune-from <checkpoint>] [--parent-split <split.json>] > approved-run.json
   then train with python3 model/train.py --run v9-C --seed 42 --mix 80/20 ... and
   AIDAL_APPROVED_RUN=approved-run.json
 """
@@ -85,17 +85,19 @@ def _parent(path):
 
 
 OPTIMISERS = ("adamw", "muon+adamw")  # train.py's AdamW, or --muon: Muon for 2D weights, AdamW for the rest
+DEVICES = ("cpu", "cuda")  # train.py --device
 
 
 def _whole(value):
     return type(value) is int and value > 0
 
 
-def training_config(*, seed, sequence_length, optimiser, lr, batch, steps, mix, patience, min_delta):
+def training_config(*, seed, sequence_length, optimiser, lr, batch, steps, mix, patience, min_delta, device):
     """The training configuration a run file binds: every field required, each checked. patience and min_delta
-    are train.py's early stopping (GPT's review of a2419a6): they decide when a run stops."""
+    are train.py's early stopping (GPT's review of a2419a6): they decide when a run stops. device too (GPT's
+    review of 3cf52de): train.py trains in bfloat16 autocast on the CPU and in float32 on CUDA."""
     config = dict(seed=seed, sequence_length=sequence_length, optimiser=optimiser, lr=lr, batch=batch, steps=steps,
-                  mix=mix, patience=patience, min_delta=min_delta)
+                  mix=mix, patience=patience, min_delta=min_delta, device=device)
     problems = [k for k in ("sequence_length", "batch", "steps") if not _whole(config[k])]
     if type(seed) is not int or seed < 0:
         problems.append("seed")
@@ -109,10 +111,12 @@ def training_config(*, seed, sequence_length, optimiser, lr, batch, steps, mix, 
         problems.append("patience")
     if type(min_delta) is not float or min_delta < 0:
         problems.append("min_delta")
+    if device not in DEVICES:
+        problems.append("device")
     if problems:
         raise SystemExit("Stop: a training configuration needs " + ", ".join(problems) + " in the form train.py uses "
                          "(whole numbers above 0, a seed and a patience of 0 or more, an lr above 0 and a min_delta of 0 or "
-                         f"more as decimals, an optimiser in {OPTIMISERS}, a mix as text or none).")
+                         f"more as decimals, an optimiser in {OPTIMISERS}, a device in {DEVICES}, a mix as text or none).")
     return config
 
 
@@ -120,20 +124,22 @@ def config_sha256(config):
     return hashlib.sha256(json.dumps(config, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def run_file(run, approval, corpus, tokenizer_from=None, finetune_from=None, *, config, token_cap):
+def run_file(run, approval, corpus, tokenizer_from=None, finetune_from=None, *, config, token_cap, parent_split=None):
     """The run file the owner approves: the approval text and the hashes of the lock, the corpus, a reused
-    tokenizer (None: train a new one from this corpus) and a parent checkpoint (None: from scratch); the
+    tokenizer (None: train a new one from this corpus), a parent checkpoint (None: from scratch) and a parent
+    split (train.py --parent-split, which decides which records train and which validate; None: none); the
     training configuration, with its hash, and the token cap."""
     config = training_config(**config)
     if not _whole(token_cap):
         raise SystemExit("Stop: the token cap must be a whole number above 0.")
     return {"run": run, "approval": approval, "lock_sha256": sha256_file(LOCK_PATH),
             "corpus_sha256": sha256_file(corpus), "tokenizer_sha256": _tokenizer(tokenizer_from),
-            "parent_sha256": _parent(finetune_from), "training_config": config,
+            "parent_sha256": _parent(finetune_from), "parent_split_sha256": _parent(parent_split),
+            "training_config": config,
             "training_config_sha256": config_sha256(config), "token_cap": token_cap}
 
 
-def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=None, run=None):
+def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=None, run=None, parent_split=None):
     """train.py calls this before it reads the corpus, a tokenizer or a parent checkpoint. `run` is the
     name train.py was given (--run); it must be the run file's. Returns the run file, with its own hash,
     which every checkpoint records so that --resume continues only a checkpoint this run file made."""
@@ -171,7 +177,9 @@ def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=N
         problems.append("the tokenizer is not the one the run file names (null: a new one from this corpus)")
     if _parent(finetune_from) != run.get("parent_sha256"):
         problems.append("the parent checkpoint is not the one the run file names (null: from scratch)")
-    for key in ("training_config", "training_config_sha256", "token_cap"):
+    if "parent_split_sha256" in run and _parent(parent_split) != run["parent_split_sha256"]:
+        problems.append("the parent split is not the one the run file names (null: none)")
+    for key in ("training_config", "training_config_sha256", "token_cap", "parent_split_sha256"):
         if key not in run:
             problems.append(f"the run file has no {key} (made before the run file bound the training configuration; "
                             "make it again with policy_gate.py run-file)")
@@ -217,6 +225,7 @@ def main():
     rf.add_argument("--corpus", required=True)
     rf.add_argument("--tokenizer-from")
     rf.add_argument("--finetune-from")
+    rf.add_argument("--parent-split", help="train.py --parent-split, if the run uses one")
     rf.add_argument("--seed", type=int, required=True, help="train.py --seed (a fresh run without it uses 7)")
     rf.add_argument("--ctx", type=int, required=True, help="the sequence length, train.py --ctx")
     rf.add_argument("--optimiser", choices=OPTIMISERS, required=True, help="muon+adamw is train.py --muon")
@@ -226,13 +235,15 @@ def main():
     rf.add_argument("--mix", required=True, help="the books/dialogue mix, train.py --mix (for example 80/20)")
     rf.add_argument("--patience", type=int, required=True, help="train.py --patience (its default is 10)")
     rf.add_argument("--min-delta", type=float, required=True, help="train.py --min-delta (its default is 0.0)")
+    rf.add_argument("--device", choices=DEVICES, required=True, help="train.py --device")
     rf.add_argument("--token-cap", type=int, required=True, help="most tokens the run may train on")
     args = ap.parse_args()
     approval = require_training_approval()
     config = dict(seed=args.seed, sequence_length=args.ctx, optimiser=args.optimiser, lr=args.lr, batch=args.batch,
-                  steps=args.steps, mix=args.mix, patience=args.patience, min_delta=args.min_delta)
+                  steps=args.steps, mix=args.mix, patience=args.patience, min_delta=args.min_delta,
+                  device=args.device)
     print(json.dumps(run_file(args.run, approval, args.corpus, args.tokenizer_from, args.finetune_from,
-                              config=config, token_cap=args.token_cap), indent=2))
+                              config=config, token_cap=args.token_cap, parent_split=args.parent_split), indent=2))
 
 
 if __name__ == "__main__":

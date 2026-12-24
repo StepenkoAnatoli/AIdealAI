@@ -175,7 +175,8 @@ def main():
         structured = os.path.join(build, "corpus.records.jsonl")
         args.corpus = structured if os.path.exists(structured) else os.path.join(build, "corpus.txt")
     # POLICY.md: only the corpus, tokenizer and parent the owner's run file names, from approved sources
-    run = policy_gate.require_approved_data(approval, args.corpus, args.tokenizer_from, args.finetune_from, args.run)
+    run = policy_gate.require_approved_data(approval, args.corpus, args.tokenizer_from, args.finetune_from, args.run,
+                                            parent_split=args.parent_split)
     # the data's credits and licences go with the model: inside every checkpoint and beside it (DATA_NOTICE.md)
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "DATA_NOTICE.md"), encoding="utf-8") as f:
         data_notice = f.read()
@@ -320,7 +321,8 @@ def main():
     # POLICY.md: the configuration the owner's run file names, by hash, and no more tokens than its cap
     policy_gate.require_approved_config(
         run, dict(seed=seed, sequence_length=ctx, optimiser="muon+adamw" if args.muon else "adamw", lr=args.lr,
-                  batch=batch, steps=horizon, mix=args.mix, patience=args.patience, min_delta=args.min_delta),
+                  batch=batch, steps=horizon, mix=args.mix, patience=args.patience, min_delta=args.min_delta,
+                  device=device),
         tokens=(start_step + args.steps) * batch * ctx)
 
     def factor(st):

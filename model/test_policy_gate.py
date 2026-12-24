@@ -37,7 +37,7 @@ def toy_config(**changes):
     """The training configuration the toy training tests run train.py with (--ctx 8, its defaults otherwise);
     `steps` is the schedule's length: --schedule-steps, or --steps on a fresh run."""
     return policy_gate.training_config(**{**dict(seed=7, sequence_length=8, optimiser="adamw", lr=1.5e-3, batch=16,
-                                                  steps=1500, mix=None, patience=10, min_delta=0.0), **changes})
+                                                  steps=1500, mix=None, patience=10, min_delta=0.0, device="cpu"), **changes})
 
 
 class approved_toy_run:
@@ -45,9 +45,9 @@ class approved_toy_run:
     the approval, that lock, the corpus and any tokenizer or parent to their hashes, as the owner's would."""
 
     def __init__(self, tmp, corpus, approval="test only: toy model", tokenizer_from=None, finetune_from=None,
-                 statuses=None, run="test", config=None, token_cap=10 ** 9):
+                 statuses=None, run="test", config=None, token_cap=10 ** 9, parent_split=None):
         self.tmp, self.corpus, self.approval, self.run = Path(tmp), corpus, approval, run
-        self.tokenizer_from, self.finetune_from = tokenizer_from, finetune_from
+        self.tokenizer_from, self.finetune_from, self.parent_split = tokenizer_from, finetune_from, parent_split
         self.statuses = statuses or {"test:toy": "approved"}
         self.config, self.token_cap = toy_config(**(config or {})), token_cap
 
@@ -57,7 +57,7 @@ class approved_toy_run:
         self.lock_patch = patch.object(policy_gate, "LOCK_PATH", lock)
         self.lock_patch.start()
         run = policy_gate.run_file(self.run, self.approval, self.corpus, self.tokenizer_from, self.finetune_from,
-                                   config=self.config, token_cap=self.token_cap)
+                                   config=self.config, token_cap=self.token_cap, parent_split=self.parent_split)
         self.run_path = self.tmp / "approved-run.json"
         self.run_path.write_text(json.dumps(run), encoding="utf-8")
         self.env = patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": self.approval,
@@ -202,6 +202,20 @@ class DataGateTests(unittest.TestCase):
         with approved_toy_run(self.tmp, text) as run:
             self.assertIn("JSONL", self.refused(run.approval, text))
 
+    def test_a_parent_split_the_run_does_not_name_is_refused(self):
+        # GPT's review of 3cf52de: --parent-split decides which records train and which validate
+        split = self.tmp / "parent-split.json"
+        split.write_text('{"assignments": []}', encoding="utf-8")
+        other = self.tmp / "other-split.json"
+        other.write_text('{"assignments": [{"id": "x"}]}', encoding="utf-8")
+        with approved_toy_run(self.tmp, self.corpus) as run:  # approved: no parent split
+            self.assertIn("parent split", self.refused(run.approval, self.corpus, parent_split=split, run="test"))
+        with approved_toy_run(self.tmp, self.corpus, parent_split=split) as run:
+            got = policy_gate.require_approved_data(run.approval, self.corpus, run="test", parent_split=split)
+            self.assertEqual(got["parent_split_sha256"], policy_gate.sha256_file(split))
+            self.assertIn("parent split", self.refused(run.approval, self.corpus, run="test"))
+            self.assertIn("parent split", self.refused(run.approval, self.corpus, parent_split=other, run="test"))
+
     def test_a_tokenizer_or_parent_the_run_does_not_name_is_refused(self):
         tok = self.tmp / "tok"
         tok.mkdir()
@@ -221,7 +235,7 @@ class DataGateTests(unittest.TestCase):
     def test_a_run_file_without_a_training_config_or_token_cap_is_refused(self):
         # the v9-C decision on the gate (24 December 2026): a run file binds the training configuration and a
         # token cap too; one made before that binds neither, so it is refused, not read as "any"
-        for key in ("training_config", "training_config_sha256", "token_cap"):
+        for key in ("training_config", "training_config_sha256", "token_cap", "parent_split_sha256"):
             with self.subTest(key=key), approved_toy_run(self.tmp, self.corpus) as run:
                 data = json.loads(run.run_path.read_text(encoding="utf-8"))
                 del data[key]
@@ -313,7 +327,7 @@ class TrainingConfigTests(unittest.TestCase):
     def test_the_config_has_exactly_the_decided_fields_and_a_stable_hash(self):
         c = toy_config()
         self.assertEqual(set(c), {"seed", "sequence_length", "optimiser", "lr", "batch", "steps", "mix", "patience",
-                                  "min_delta"})  # early stopping too: GPT's review of a2419a6
+                                  "min_delta", "device"})  # early stopping (a2419a6) and device (3cf52de): GPT's reviews
         self.assertEqual(policy_gate.config_sha256(c), policy_gate.config_sha256(dict(reversed(list(c.items())))))
         self.assertEqual(len(policy_gate.config_sha256(c)), 64)
         self.assertNotEqual(policy_gate.config_sha256(c), policy_gate.config_sha256(toy_config(seed=42)))
@@ -322,7 +336,7 @@ class TrainingConfigTests(unittest.TestCase):
         for bad in (dict(seed="7"), dict(sequence_length=0), dict(optimiser="sgd"), dict(lr=0), dict(lr="0.1"),
                     dict(batch=-1), dict(steps=0), dict(mix=80), dict(seed=True), dict(steps=1.5),
                     dict(patience=-1), dict(patience=1.5), dict(patience=True), dict(min_delta=-0.1),
-                    dict(min_delta=0), dict(min_delta="0.1")):
+                    dict(min_delta=0), dict(min_delta="0.1"), dict(device="tpu"), dict(device=None)):
             with self.subTest(**bad), self.assertRaises(SystemExit):
                 toy_config(**bad)
         with self.assertRaises(TypeError):
@@ -342,7 +356,7 @@ class TrainingConfigTests(unittest.TestCase):
         run = self.approved()
         for field, value in (("seed", 42), ("sequence_length", 256), ("optimiser", "muon+adamw"), ("lr", 3e-4),
                              ("batch", 32), ("steps", 1501), ("mix", "80/20"), ("patience", 3),
-                             ("min_delta", 0.01)):
+                             ("min_delta", 0.01), ("device", "cuda")):
             with self.subTest(field=field), self.assertRaises(SystemExit) as e:
                 policy_gate.require_approved_config(run, toy_config(**{field: value}), tokens=1)
             self.assertIn(field, str(e.exception))
@@ -382,14 +396,15 @@ class TrainingConfigTests(unittest.TestCase):
     def test_the_run_file_command_needs_every_config_field_and_the_cap(self):
         args = ["--run", "v9-C-80-20-s42", "--corpus", str(self.corpus), "--seed", "42", "--ctx", "256",
                 "--optimiser", "adamw", "--lr", "0.0015", "--batch", "16", "--steps", "5000", "--mix", "80/20",
-                "--patience", "10", "--min-delta", "0.0", "--token-cap", "20480000"]
+                "--patience", "10", "--min-delta", "0.0", "--device", "cuda", "--token-cap", "20480000"]
         out = subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", *args], capture_output=True,
                              text=True, env={**os.environ, "AIDAL_TRAINING_APPROVED": "test only"})
         self.assertEqual(out.returncode, 0, out.stderr)
         run = json.loads(out.stdout)
         self.assertEqual(run["training_config"], policy_gate.training_config(
             seed=42, sequence_length=256, optimiser="adamw", lr=0.0015, batch=16, steps=5000, mix="80/20",
-            patience=10, min_delta=0.0))
+            patience=10, min_delta=0.0, device="cuda"))
+        self.assertIsNone(run["parent_split_sha256"])
         self.assertEqual(run["token_cap"], 20480000)
         for i in range(4, len(args), 2):  # leave out one option at a time
             short = args[:i] + args[i + 2:]
@@ -411,7 +426,7 @@ class TrainingConfigTests(unittest.TestCase):
         self.assertTrue(max(horizon) < checks[0].lineno < loop.lineno)
         text = ast.unparse(checks[0])
         for name in ("seed", "ctx", "args.lr", "batch", "horizon", "args.mix", "args.muon", "start_step", "args.steps",
-                     "args.patience", "args.min_delta"):
+                     "args.patience", "args.min_delta", "device"):
             self.assertIn(name, text)
 
 
