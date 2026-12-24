@@ -102,9 +102,10 @@ PRIVATE = (("email", re.compile(rf"[\w.+-]+@{LABEL}(?:\.{LABEL})*\.[^\W\d_]{{2,}
            # may follow; a letter and a dot (Mob.) may come before, a digit and a dot (a decimal) may not
            ("phone", re.compile(rf"(?<![\w+])(?<!\d[.,])\+?\(?\d[\d ().{DASHES}_]{{4,}}\d\)?"
                                 r"(?=(?:\s?(?:x|ext\.?)\s?\d{1,6})?(?!\w))")))
-# fenced and inline markdown code, as markdown reads it (break test of d7ba0a9): a fence opens at a line's start (up
-# to 3 spaces in), and runs to its closing ``` or the end; ``` in mid-line only with a closing ```; a backtick
-# between two letters or digits (it`s) is an apostrophe, not the edge of inline code
+# fenced and inline markdown code, as CommonMark 0.31.2 reads it (break test of d7ba0a9): a fence opens at a line's
+# start (up to 3 spaces in), and runs to its closing ``` or the end; ``` in mid-line only with a closing ```. Two
+# departures, both toward reading less as code: inline code in single backticks stays on one line (CommonMark lets it
+# cross a line ending), and a backtick between two letters or digits (it`s) is an apostrophe (CommonMark pairs it)
 _EDGE = r"(?:(?<![^\W_])`|`(?![^\W_]))"
 CODE = re.compile(r"(?m)(?:^|(?<=^ )|(?<=^  )|(?<=^   ))```.*?(?:```|\Z)|```.*?```|"
                   rf"(?<!`){_EDGE}(?!`)[^`\n]*(?<!`){_EDGE}(?!`)", re.S)
