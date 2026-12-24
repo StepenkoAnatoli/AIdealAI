@@ -9,7 +9,7 @@ eval) that scales to adapters/distillation/bigger runs in research/OWN-MODEL.md 
   node model/build-corpus.cjs
   python3 model/train.py [--steps 1500] [--out model/build]
 """
-import argparse, json, math, os, random, re, time
+import argparse, hashlib, json, math, os, random, re, time
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -189,6 +189,10 @@ def main():
     if split_manifest["input"]["sha256"] != run["corpus_sha256"]:
         raise SystemExit("Stop: the corpus read for training is not the one the run file names (it changed after "
                          "the policy gate checked it).")
+    # the same for the parent split, the tokenizer and the parent checkpoint (Fable review of dbc6821)
+    if args.parent_split and split_manifest.get("parent_split_file_sha256") != run.get("parent_split_sha256"):
+        raise SystemExit("Stop: the parent split read for training is not the one the run file names (it changed "
+                         "after the policy gate checked it).")
     train_file = os.path.join(args.out, "train-split.txt")
     sp_prefix = os.path.join(args.out, "tokenizer")
     sp_model = sp_prefix + ".model"
@@ -198,6 +202,9 @@ def main():
         import shutil
         source = os.path.join(args.tokenizer_from, "tokenizer.model")
         source_hash = file_sha256(source)
+        if source_hash != run.get("tokenizer_sha256"):
+            raise SystemExit("Stop: the tokenizer read for training is not the one the run file names (it changed "
+                             "after the policy gate checked it).")
         if not os.path.exists(sp_model):
             if args.resume:
                 raise ValueError("resume requires the original matching tokenizer")
@@ -282,7 +289,13 @@ def main():
     else:
         ckpt = None
     if args.finetune_from and not args.resume:
-        ft = torch.load(args.finetune_from, map_location="cpu", weights_only=True)
+        import io
+        with open(args.finetune_from, "rb") as f:
+            data = f.read()  # one read: hashed and loaded
+        if hashlib.sha256(data).hexdigest() != run.get("parent_sha256"):
+            raise SystemExit("Stop: the parent checkpoint read for training is not the one the run file names (it "
+                             "changed after the policy gate checked it).")
+        ft = torch.load(io.BytesIO(data), map_location="cpu", weights_only=True)
         if ft.get("tokenizer_sha256") != token_meta["model_sha256"]:
             raise ValueError("finetune checkpoint/tokenizer mismatch")
         if (ft["ctx"], ft.get("dim"), ft.get("layers")) != (ctx, args.dim, args.layers):

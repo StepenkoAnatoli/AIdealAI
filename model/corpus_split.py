@@ -63,16 +63,16 @@ def validate_records(rows):
             if not isinstance(row.get(field), str) or not row[field].strip():
                 raise ValueError(f"record {i}: missing or invalid {field}")
         if row["id"] in seen:
-            raise ValueError(f"duplicate record id: {row['id']}")
+            raise ValueError(f"record {i}: duplicate record id (an earlier record has the same id)")
         seen.add(row["id"])
         repeat = row.get("repeat", 1)
         if type(repeat) is not int or not 1 <= repeat <= 1000:
-            raise ValueError(f"{row['id']}: repeat must be an integer in 1..1000")
+            raise ValueError(f"record {i}: repeat must be an integer in 1..1000")
         if row.get("split") not in (None, "train"):
-            raise ValueError(f"{row['id']}: split must be 'train' when present")
+            raise ValueError(f"record {i}: split must be 'train' when present")
         refs = row.get("source_refs", [])
         if not isinstance(refs, list) or any(not isinstance(x, str) or not x.strip() for x in refs):
-            raise ValueError(f"{row['id']}: source_refs must be a list of nonempty strings")
+            raise ValueError(f"record {i}: source_refs must be a list of nonempty strings")
 
 
 def keys(row):
@@ -197,10 +197,12 @@ def split_records(rows, *, val_fraction=0.05, parent_split=None):
 
 def prepare(corpus, out_dir, parent_path=None):
     rows, source = read_records(corpus)
-    parent = json.loads(Path(parent_path).read_text()) if parent_path else None
+    parent_bytes = Path(parent_path).read_bytes() if parent_path else None  # one read: hashed and parsed
+    parent = json.loads(parent_bytes) if parent_path else None
     train, val, manifest = split_records(rows, parent_split=parent)
     if parent:
         manifest["parent_validation_sha256"] = parent["validation_sha256"]
+        manifest["parent_split_file_sha256"] = sha256(parent_bytes)
     manifest["input"] = source
     out = Path(out_dir)
     manifest_file = out / "split-manifest.json"

@@ -185,7 +185,8 @@ class DataGateTests(unittest.TestCase):
                                  ("knowledge/library", {})):
             corpus = write_records(self.tmp / f"{source.replace('/', '_')}.jsonl", source=source)
             with self.subTest(source=source), approved_toy_run(self.tmp, corpus, statuses=statuses) as run:
-                self.assertIn(source, self.refused(run.approval, corpus))
+                # a source the lock names is named; an unknown one by its hash (Fable review of dbc6821)
+                self.assertIn(source if statuses else "not in datasets.lock.json", self.refused(run.approval, corpus))
 
     def test_another_run_s_name_is_refused(self):
         # GPT's review of 27eb5a4: the run file named its run, but nothing checked it, so an approval for v9-C
@@ -483,6 +484,35 @@ class TrainingConfigTests(unittest.TestCase):
         for name in ("seed", "ctx", "args.lr", "batch", "horizon", "args.mix", "args.muon", "start_step", "args.steps",
                      "args.patience", "args.min_delta", "device"):
             self.assertIn(name, text)
+
+
+class CorpusFieldsAreNotEchoedTests(unittest.TestCase):
+    """Fable review of dbc6821 (security, 6): a refusal printed a record's source or ID verbatim, and both come
+    from the corpus, so they can hold the benchmark's text or personal data."""
+    SECRET = "stand in sentence that must never be printed by a refusal"
+
+    def test_an_unknown_source_is_named_by_hash_not_by_its_text(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        corpus = write_records(tmp / "corpus.records.jsonl", source=self.SECRET)
+        with approved_toy_run(tmp, corpus) as run:
+            with self.assertRaises(SystemExit) as e:
+                policy_gate.require_approved_data(run.approval, corpus, run="test")
+        self.assertNotIn(self.SECRET, str(e.exception))
+        self.assertIn("not in datasets.lock.json", str(e.exception))
+
+    def test_a_duplicate_or_bad_record_is_named_by_line_not_by_its_id(self):
+        import corpus_split
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        row = {"id": self.SECRET, "source": "test:toy", "group": "g", "text": "x"}
+        for name, rows in (("duplicate", [row, row]), ("repeat", [{**row, "repeat": 0}]),
+                           ("split", [{**row, "split": "val"}]), ("refs", [{**row, "source_refs": [1]}])):
+            with self.subTest(name):
+                with self.assertRaises(ValueError) as e:
+                    corpus_split.validate_records(rows)
+                self.assertNotIn(self.SECRET, str(e.exception))
+                self.assertIn("record", str(e.exception))
 
 
 class PlanApprovalDocsTests(unittest.TestCase):

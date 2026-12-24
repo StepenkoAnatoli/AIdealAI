@@ -170,6 +170,66 @@ class ResumeTest(unittest.TestCase):
             self.assertIn("not the one the run file names", str(e.exception))
             self.assertFalse((Path(tmp) / "swap.pt").exists())
 
+    def test_train_py_refuses_a_parent_tokenizer_or_split_replaced_after_the_gate_checked_it(self):
+        # Fable review of dbc6821 (security, 3): the gate hashed --finetune-from, --tokenizer-from and
+        # --parent-split, then train.py read the paths again, so a file replaced in between was used unchecked
+        import os
+        import policy_gate
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            corpus = write_records(tmp / "text.jsonl")
+            first = tmp / "first"
+            with approved_toy_run(tmp, corpus, config=dict(steps=1), token_cap=10 ** 6):
+                argv = ["train.py", "--out", str(first), "--run", "test", "--name", "parent", "--corpus", str(corpus),
+                        "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320", "--steps", "1"]
+                with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):
+                    train.main()
+            parent, tok, split = first / "parent.pt", first / "tokenizer.model", first / "split-manifest.json"
+            other_parent = tmp / "other.pt"
+            ckpt = torch.load(parent, map_location="cpu", weights_only=True)
+            ckpt["step"] = 999
+            torch.save(ckpt, other_parent)
+            other_tok = tmp / "other.model"
+            other_tok.write_bytes(tok.read_bytes() + b"\0")
+            other_split = tmp / "other-split.json"
+            other_split.write_text(split.read_text(encoding="utf-8") + "\n", encoding="utf-8")  # same split, other bytes
+            originals = {p: p.read_bytes() for p in (parent, tok, split)}
+            for name, target, swap, word in (("parent", parent, other_parent, "parent checkpoint"),
+                                             ("tokenizer", tok, other_tok, "tokenizer"),
+                                             ("split", split, other_split, "parent split")):
+                for p, data in originals.items():
+                    p.write_bytes(data)
+                out = tmp / f"ft-{name}"
+                with self.subTest(name), approved_toy_run(tmp, corpus, config=dict(steps=1), token_cap=10 ** 6,
+                                                          tokenizer_from=str(first), finetune_from=str(parent),
+                                                          parent_split=str(split)):
+                    real = policy_gate.require_approved_data
+
+                    def gate_then_swap(*a, **k):
+                        got = real(*a, **k)
+                        target.write_bytes(swap.read_bytes())  # replaced after the check
+                        return got
+
+                    argv = ["train.py", "--out", str(out), "--run", "test", "--name", "ft", "--corpus", str(corpus),
+                            "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320", "--steps", "1",
+                            "--tokenizer-from", str(first), "--finetune-from", str(parent), "--parent-split", str(split)]
+                    with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1), \
+                            patch.object(train.policy_gate, "require_approved_data", gate_then_swap), \
+                            self.assertRaises(SystemExit) as e:
+                        train.main()
+                    self.assertIn(word, str(e.exception))
+                    self.assertFalse((out / "ft.pt").exists())
+            for p, data in originals.items():  # the control: unchanged, the fine-tune runs
+                p.write_bytes(data)
+            with approved_toy_run(tmp, corpus, config=dict(steps=1), token_cap=10 ** 6, tokenizer_from=str(first),
+                                  finetune_from=str(parent), parent_split=str(split)):
+                argv = ["train.py", "--out", str(tmp / "ft-ok"), "--run", "test", "--name", "ft", "--corpus", str(corpus),
+                        "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320", "--steps", "1",
+                        "--tokenizer-from", str(first), "--finetune-from", str(parent), "--parent-split", str(split)]
+                with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):
+                    train.main()
+            self.assertTrue((tmp / "ft-ok" / "ft.pt").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
