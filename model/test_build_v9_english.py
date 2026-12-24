@@ -995,8 +995,9 @@ class EvidenceTests(unittest.TestCase):
         here = Path(b.__file__).resolve().parent / "v9-english"
         counts = json.loads((here / "counts.json").read_text(encoding="utf-8"))
         review = json.loads((here / "oasst2-privacy-review.json").read_text(encoding="utf-8"))
-        self.assertEqual([d["id"] for d in review["dropped"]], [d["id"] for d in counts["privacy_dropped"]])
-        self.assertEqual([d["filter"] for d in review["dropped"]], [d["categories"] for d in counts["privacy_dropped"]])
+        oasst2 = [d for d in counts["privacy_dropped"] if d["id"].startswith("oasst2:")]  # Taskmaster's are listed too
+        self.assertEqual([d["id"] for d in review["dropped"]], [d["id"] for d in oasst2])
+        self.assertEqual([d["filter"] for d in review["dropped"]], [d["categories"] for d in oasst2])
         self.assertEqual(len(review["kept_sample"]["ids"]), 500)
         self.assertFalse(set(review["kept_sample"]["ids"]) & {d["id"] for d in review["dropped"]})
         for d in review["dropped"]:
@@ -1242,6 +1243,38 @@ class PrivacyFilterTests(unittest.TestCase):
         self.assertEqual([k[0] for k in kept], ["a"])
         self.assertEqual(dropped, [("a2", ["email"]), ("a3", ["phone", "url"])])
 
+    def test_a_taskmaster_dialogue_with_personal_data_in_any_turn_is_dropped_and_reported(self):
+        # the owner's decision of 24 December 2026, after the Fable security review: Taskmaster-1 was approved with
+        # no privacy filter, and the filter, run as a test, flagged 2,046 of its 13,170 records
+        turn = lambda u, a: [{"speaker": "USER", "text": u}, {"speaker": "ASSISTANT", "text": a}]
+        dropped = []
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "self-dialogs.json"
+            path.write_text(json.dumps([
+                {"conversation_id": "ok", "utterances": turn("A table for four, please.", "Booked for 7 pm.")},
+                {"conversation_id": "tel", "utterances": turn("Sure, my number is 555-214-1364.", "Thanks.")},
+                {"conversation_id": "mail", "utterances": turn("Hi.", "I'll send it to jane.doe@gmail.com.")},
+                {"conversation_id": "ok", "utterances": turn("Two tickets, please.", "Done.")}]))
+            kept = list(b.taskmaster_dialogues(path, dropped=dropped))
+        self.assertEqual([k[0] for k in kept], ["ok#1", "ok#2"])
+        self.assertEqual(dropped, [("tel", ["phone"]), ("mail", ["email"])])
+
+    def test_the_build_lists_dropped_taskmaster_dialogues_by_id_and_category_only(self):
+        t = BuildTests("test_the_corpus_has_only_the_pinned_sources_and_no_duplicates")
+        t.setUp()
+        self.addCleanup(remove_scratch, t.tmp)
+        tm = t.raw / "taskmaster1/TM-1-2019/self-dialogs.json"
+        rows = json.loads(tm.read_text(encoding="utf-8"))
+        rows.append({"conversation_id": "dlg-tel", "utterances": [
+            {"speaker": "USER", "text": "Book it under 555-143-2614."}, {"speaker": "ASSISTANT", "text": "Done."}]})
+        tm.write_text(json.dumps(rows), encoding="utf-8")
+        t.lock["datasets"]["taskmaster1-v9"]["files"]["TM-1-2019/self-dialogs.json"] = policy_gate.sha256_file(tm)
+        t.lock_path.write_text(json.dumps(t.lock), encoding="utf-8")
+        counts = t.build()
+        self.assertIn({"id": "taskmaster1:self-dialogs:dlg-tel", "categories": ["phone"]}, counts["privacy_dropped"])
+        self.assertNotIn("555-143-2614", json.dumps(counts))
+        self.assertNotIn("555-143-2614", (t.tmp / "out/corpus.records.jsonl").read_text(encoding="utf-8"))
+
     def test_the_build_counts_the_dropped_records_by_id_and_category_only(self):
         t = BuildTests("test_the_corpus_has_only_the_pinned_sources_and_no_duplicates")
         t.setUp()
@@ -1355,6 +1388,17 @@ class SamplerTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as e:
             b.sample_arms(tiny, words)
         self.assertIn("holdout", str(e.exception))
+
+    def test_near_copies_in_two_dialogue_sources_are_held_out_together(self):
+        # GPT's review of 7de46fe (S1): units were made per source, so a Taskmaster dialogue could be held out while
+        # its near-copy in ABCD trained
+        copies = [dict(dialogue("abcd-v9", 1000 + i, 10), text=self.records[i]["text"]) for i in range(100)]
+        records = self.records + copies
+        for seed in range(5):
+            got = b.sample_arms(records, words, seed=seed)
+            held = {r["text"] for r in got["holdout"]}
+            for name, arm in got["arms"].items():
+                self.assertFalse(held & {r["text"] for r in arm}, f"seed {seed}: a held-out text in {name}")
 
     def test_nothing_left_to_sample_stops_with_a_message_not_a_traceback(self):
         # the same review: a holdout of 0.999, a one-unit source or zero token counts divided by zero

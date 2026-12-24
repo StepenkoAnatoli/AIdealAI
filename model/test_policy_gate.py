@@ -46,9 +46,9 @@ class approved_toy_run:
     the approval, that lock, the corpus and any tokenizer or parent to their hashes, as the owner's would."""
 
     def __init__(self, tmp, corpus, approval="test only: toy model", tokenizer_from=None, finetune_from=None,
-                 statuses=None, run="test", config=None, token_cap=10 ** 9, parent_split=None,
+                 statuses=None, run="test", config=None, token_cap=10 ** 9, parent_split=None, arm=None,
                  benchmark_fingerprints=None):
-        self.tmp, self.corpus, self.approval, self.run = Path(tmp), corpus, approval, run
+        self.tmp, self.corpus, self.approval, self.run, self.arm = Path(tmp), corpus, approval, run, arm
         self.benchmark_fingerprints = benchmark_fingerprints
         self.tokenizer_from, self.finetune_from, self.parent_split = tokenizer_from, finetune_from, parent_split
         self.statuses = statuses or {"test:toy": "approved"}
@@ -59,14 +59,21 @@ class approved_toy_run:
         lock.write_text(json.dumps({"datasets": {k: {"status": v} for k, v in self.statuses.items()}}), encoding="utf-8")
         self.lock_patch = patch.object(policy_gate, "LOCK_PATH", lock)
         self.lock_patch.start()
+        try:
+            return self._made()
+        except BaseException:  # a refused run file: undo the patch, which __exit__ would not
+            self.lock_patch.stop()
+            raise
+
+    def _made(self):
         fingerprints = self.benchmark_fingerprints or fingerprint_file(self.tmp)  # synthetic benchmark text
         plan = policy_gate.run_plan(self.run, self.corpus, self.tokenizer_from, self.finetune_from,
                                     config=self.config, token_cap=self.token_cap, parent_split=self.parent_split,
-                                    benchmark_fingerprints=fingerprints)
+                                    arm=self.arm, benchmark_fingerprints=fingerprints)
         self.approval = f"{self.approval}, plan_sha256 {policy_gate.plan_sha256(plan)}"  # the owner quotes the plan
         run = policy_gate.run_file(self.run, self.approval, self.corpus, self.tokenizer_from, self.finetune_from,
                                    config=self.config, token_cap=self.token_cap, parent_split=self.parent_split,
-                                   benchmark_fingerprints=fingerprints)
+                                   arm=self.arm, benchmark_fingerprints=fingerprints)
         self.run_path = self.tmp / "approved-run.json"
         self.run_path.write_text(json.dumps(run), encoding="utf-8")
         self.env = patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": self.approval,
@@ -190,12 +197,16 @@ class DataGateTests(unittest.TestCase):
 
     def test_unapproved_and_unknown_sources_are_refused(self):
         for source, statuses in (("project:handwritten-dialogue", {"project:handwritten-dialogue": "barred"}),
-                                 ("oasst2-v9", {"oasst2-v9": "pending"}),
+                                 ("gutenberg-v9", {"gutenberg-v9": "pending"}),
                                  ("knowledge/library", {})):
             corpus = write_records(self.tmp / f"{source.replace('/', '_')}.jsonl", source=source)
             with self.subTest(source=source), approved_toy_run(self.tmp, corpus, statuses=statuses) as run:
                 # a source the lock names is named; an unknown one by its hash (Fable review of dbc6821)
                 self.assertIn(source if statuses else "not in datasets.lock.json", self.refused(run.approval, corpus))
+        corpus = write_records(self.tmp / "oasst2.jsonl", source="oasst2-v9")  # v9 dialogue: refused at run-file
+        with self.assertRaises(SystemExit):
+            with approved_toy_run(self.tmp, corpus, statuses={"oasst2-v9": "pending"}):
+                pass
 
     def test_another_run_s_name_is_refused(self):
         # GPT's review of 27eb5a4: the run file named its run, but nothing checked it, so an approval for v9-C
@@ -578,6 +589,104 @@ class BenchmarkFingerprintGateTests(unittest.TestCase):
                 self.assertIn("benchmark", str(e.exception))
         with approved_toy_run(self.tmp, corpus) as run:  # the control: unchanged, it passes
             policy_gate.require_approved_data(run.approval, corpus, run="test")
+
+
+class ArmBindingTests(unittest.TestCase):
+    """GPT's review of 7de46fe (B1, B2): the gate checked a corpus's sources, not that it is the arm the
+    experiment drew, so the shared holdout or the unsampled corpus could be approved and trained on, and
+    --mix was a label nothing compared with the corpus. A corpus with v9 dialogue must be an arm of the
+    committed arms.json, at that arm's mix."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, self.tmp, True)
+        dia = "taskmaster1-v9"
+        self.files = {"arm-80-20.records.jsonl": write_records(self.tmp / "a8020.jsonl", dia, n=40),
+                      "arm-60-40.records.jsonl": write_records(self.tmp / "a6040.jsonl", dia, n=60),
+                      "holdout.records.jsonl": write_records(self.tmp / "held.jsonl", dia, n=20, text="Held {i} out.")}
+        self.unsampled = write_records(self.tmp / "corpus.jsonl", dia, n=120, text="All {i} of it.")
+        arms = self.tmp / "arms.json"
+        arms.write_text(json.dumps({"arms": {"80-20": {"mix": {"books": 0.8, "dialogue": 0.2}},
+                                             "60-40": {"mix": {"books": 0.6, "dialogue": 0.4}}},
+                                    "files": {k: policy_gate.sha256_file(v) for k, v in self.files.items()}}),
+                        encoding="utf-8")
+        self.arms_patch = patch.object(policy_gate, "ARMS_PATH", arms)
+        self.arms_patch.start()
+        self.addCleanup(self.arms_patch.stop)
+        self.statuses = {dia: "approved"}
+
+    def run_for(self, corpus, arm, mix):
+        return approved_toy_run(self.tmp, corpus, statuses=self.statuses, arm=arm, config=dict(mix=mix))
+
+    def test_the_holdout_or_the_unsampled_corpus_gets_no_run_file(self):
+        for name, corpus in (("holdout", self.files["holdout.records.jsonl"]), ("unsampled", self.unsampled)):
+            for arm in ("80-20", None):
+                with self.subTest(name, arm=arm), self.assertRaises(SystemExit) as e:
+                    with self.run_for(corpus, arm, "80/20"):
+                        pass
+                self.assertIn("arm", str(e.exception))
+
+    def test_an_arm_at_another_mix_gets_no_run_file(self):
+        with self.assertRaises(SystemExit) as e:
+            with self.run_for(self.files["arm-60-40.records.jsonl"], "60-40", "80/20"):
+                pass
+        self.assertIn("60/40", str(e.exception))
+        with self.assertRaises(SystemExit):
+            with self.run_for(self.files["arm-60-40.records.jsonl"], "80-20", "80/20"):
+                pass
+
+    def test_the_arm_at_its_mix_is_approved_and_train_py_checks_it_again(self):
+        corpus = self.files["arm-80-20.records.jsonl"]
+        with self.run_for(corpus, "80-20", "80/20") as run:
+            got = policy_gate.require_approved_data(run.approval, corpus, run="test")
+            self.assertEqual((got["arm"]["name"], got["arm"]["mix"]), ("80-20", "80/20"))
+            self.assertEqual(got["arm"]["arms_sha256"], policy_gate.sha256_file(policy_gate.ARMS_PATH))
+            policy_gate.ARMS_PATH.write_text(policy_gate.ARMS_PATH.read_text(encoding="utf-8") + " ", encoding="utf-8")
+            with self.assertRaises(SystemExit) as e:  # the manifest changed after the owner approved the plan
+                policy_gate.require_approved_data(run.approval, corpus, run="test")
+            self.assertIn("arms.json", str(e.exception))
+
+    def test_train_py_refuses_a_dialogue_corpus_whose_run_file_names_no_arm(self):
+        corpus = self.files["arm-80-20.records.jsonl"]
+        with self.run_for(corpus, "80-20", "80/20") as run:
+            data = json.loads(run.run_path.read_text(encoding="utf-8"))
+            data["arm"] = None
+            data["plan_sha256"] = policy_gate.plan_sha256(data)
+            approval = f"{run.approval} plan_sha256 {data['plan_sha256']}"
+            data["approval"] = approval
+            run.run_path.write_text(json.dumps(data), encoding="utf-8")
+            with patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": approval}), self.assertRaises(SystemExit) as e:
+                policy_gate.require_approved_data(approval, corpus, run="test")
+            self.assertIn("arm", str(e.exception))
+
+    def test_a_corpus_without_v9_dialogue_needs_no_arm(self):
+        corpus = write_records(self.tmp / "books.jsonl", "gutenberg-v9", n=30)
+        with approved_toy_run(self.tmp, corpus, statuses={"gutenberg-v9": "approved"}) as run:
+            self.assertIsNone(policy_gate.require_approved_data(run.approval, corpus, run="test")["arm"])
+
+    def test_the_books_source_is_the_builders(self):
+        import build_v9_english
+        self.assertEqual(policy_gate.V9_BOOKS, build_v9_english.BOOKS)
+        self.assertTrue(all(s.endswith("-v9") for s in build_v9_english.SOURCES))
+
+
+class LockReadOnceTests(unittest.TestCase):
+    def test_the_lock_is_hashed_and_parsed_from_one_read(self):
+        # GPT's review of 7de46fe (S2): a lock swapped between the hash and the parse was the one whose statuses
+        # counted, though another was approved
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        corpus = write_records(tmp / "corpus.records.jsonl")
+        with approved_toy_run(tmp, corpus) as run:
+            real = Path.read_text
+
+            def swapped(path, *a, **k):
+                if Path(path) == Path(policy_gate.LOCK_PATH):
+                    return json.dumps({"datasets": {"test:toy": {"status": "pending"}}})
+                return real(path, *a, **k)
+
+            with patch.object(Path, "read_text", swapped):
+                policy_gate.require_approved_data(run.approval, corpus, run="test")  # the approved lock's bytes count
 
 
 class RunFileEncodingTests(unittest.TestCase):

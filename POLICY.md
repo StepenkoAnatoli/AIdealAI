@@ -45,7 +45,7 @@ and its run file approved.
 - **Stays pending: OASST2.** Its privacy check did not pass: the review found one kept pair naming a private person's online username, which the new filter does not catch ([`model/v9-english/oasst2-privacy-review.md`](model/v9-english/oasst2-privacy-review.md)).
 - **Stays pending: ABCD and MultiWOZ 2.2.**
 - **Added as a pending entry: MultiWOZ 2.1** (CC BY 4.0), with no files. It must never be approved together with 2.2 without an overlap check.
-- **The first experiment:** one target token budget for the 80/20 and 60/40 books/dialogue arms (8,435,152 tokens; whole records take them to 8,435,366 (+214) and 8,435,338 (+186), 28 apart), with 20% of each dialogue source held out first.
+- **The first experiment:** one target token budget for the 80/20 and 60/40 books/dialogue arms (6,831,375 tokens; whole records take them to 6,832,279 (+904) and 6,832,376 (+1,001), 97 apart), with 20% of each dialogue source held out first.
 - **Run files** also bind a hash of the training configuration and a token cap, which `train.py` enforces.
 
 No run starts until the owner approves its run file.
@@ -66,7 +66,11 @@ record's source must be `approved` in `model/datasets.lock.json`, and a reused t
 or parent checkpoint must be the one the run file names (`python3 model/policy_gate.py
 run-file` writes it), and `train.py --run` must be the run's name in it. Every field of the run file but the
 approval is hashed into `plan_sha256`, and the approval must quote that hash, so a field edited
-afterwards, the token cap included, needs a new approval (GPT's review of 631436b). Each checkpoint records
+afterwards, the token cap included, needs a new approval (GPT's review of 631436b). A corpus holding v9
+dialogue must be an arm of the committed `model/v9-english/arms.json`, named with `run-file --arm`:
+the run file records the manifest's hash, the arm, its file's hash and its mix, and the corpus must hash
+to that file and `--mix` must be that mix. So the shared holdout, the unsampled corpus and an arm at
+another mix are refused, by `run-file` and again by `train.py` (GPT's review of 7de46fe). Each checkpoint records
 the hash of the run file it was trained under, and `--resume` refuses one made under another. That
 hash shows which run file a checkpoint claims, not who made the checkpoint: like the approval, it
 guards against mistakes, not against someone writing a checkpoint by hand. `model/v7.py`, `v8.py`, `v8b.py` and their Modal launchers refuse

@@ -33,9 +33,10 @@ text must quote that hash: run-file stops, naming the hash, until AIDAL_TRAINING
 train.py refuses a run file whose fields no longer hash to it, or whose approval does not quote it. Editing
 the cap, the corpus hash or any other field then needs a new approval from the owner.
 
-  python3 model/policy_gate.py run-file --run v9-C --corpus <corpus.records.jsonl> --seed 42 --ctx 256
+  python3 model/policy_gate.py run-file --run v9-C --corpus <arm-80-20.records.jsonl> --seed 42 --ctx 256
       --optimiser adamw --lr 0.0015 --batch 16 --steps 5000 --mix 80/20 --patience 10 --min-delta 0.0
-      --device cpu --token-cap 20480000 --benchmark-fingerprints <outside the repository>/fingerprints.json
+      --device cpu --token-cap 20480000 --arm 80-20
+      --benchmark-fingerprints <outside the repository>/fingerprints.json
       [--tokenizer-from <folder>] [--finetune-from <checkpoint>] [--parent-split <split.json>] --out approved-run.json
   The first call stops and names the plan's hash; the owner approves by quoting it, for example
   AIDAL_TRAINING_APPROVED="owner, 2027-01-05: approve v9-C, plan_sha256 <hash>", then the same call again.
@@ -53,6 +54,10 @@ import benchmark_fingerprints as fingerprint_check
 
 VAR = "AIDAL_TRAINING_APPROVED"
 RUN_VAR = "AIDAL_APPROVED_RUN"
+# A corpus holding v9 dialogue must be an arm of the committed experiment manifest, at that arm's mix (GPT's review
+# of 7de46fe: the shared holdout, or the unsampled corpus, passed every check). The books source alone needs none.
+ARMS_PATH = Path(__file__).resolve().parent / "v9-english" / "arms.json"
+V9_BOOKS = "gutenberg-v9"
 LOCK_PATH = Path(__file__).resolve().parent / "datasets.lock.json"
 HISTORICAL = ("Stop: {name} is the record of an earlier run. Its data (the core dialogues, Smol-Magpie-Ultra, "
               "FineWeb-Edu, the v8 templates) is barred by POLICY.md and datasets.lock.json, so it no longer "
@@ -157,18 +162,64 @@ def plan_sha256(run):
     return hashlib.sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def run_plan(run, corpus, tokenizer_from=None, finetune_from=None, *, config, token_cap, parent_split=None,
+def _v9_dialogue(corpus):
+    """Whether a JSONL corpus holds a record from a v9 dialogue source (a source ending -v9 but the books)."""
+    if Path(corpus).suffix != ".jsonl":
+        return False
+    with open(corpus, encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                source = json.loads(line).get("source")
+                if isinstance(source, str) and source.endswith("-v9") and source != V9_BOOKS:
+                    return True
+    return False
+
+
+def _arm(name, data=None):
+    """The arm `name` of the experiment manifest (ARMS_PATH, or its bytes `data`): the manifest's hash, the arm's
+    file hash and mix (books/dialogue) and the holdout's hash, as the plan records them."""
+    data = ARMS_PATH.read_bytes() if data is None else data
+    manifest = json.loads(data.decode("utf-8"))
+    arm, files = manifest.get("arms", {}).get(name), manifest.get("files", {})
+    if not isinstance(arm, dict) or f"arm-{name}.records.jsonl" not in files:
+        raise SystemExit(f"Stop: {ARMS_PATH.name} has no arm {name!r} (it has {', '.join(manifest.get('arms', {}))}).")
+    mix = f"{round(arm['mix']['books'] * 100)}/{round(arm['mix']['dialogue'] * 100)}"
+    return {"arms_sha256": hashlib.sha256(data).hexdigest(), "name": name, "mix": mix,
+            "file_sha256": files[f"arm-{name}.records.jsonl"], "holdout_sha256": files.get("holdout.records.jsonl")}
+
+
+def _arm_problems(arm, corpus_sha256, mix, dialogue):
+    """Why a corpus is not the arm a run names; [] when it is, or when it holds no v9 dialogue and names none."""
+    if arm is None:
+        return [f"the corpus holds v9 dialogue, so it must be an arm of {ARMS_PATH.name}: name it with run-file --arm"] \
+            if dialogue else []
+    problems = []
+    if corpus_sha256 == arm.get("holdout_sha256"):
+        problems.append("the corpus is the shared holdout, which no arm trains on")
+    elif corpus_sha256 != arm.get("file_sha256"):
+        problems.append(f"the corpus is not arm {arm.get('name')}'s file (an unsampled corpus or another arm)")
+    if mix != arm.get("mix"):
+        problems.append(f"the mix is {mix!r}; arm {arm.get('name')} is {arm.get('mix')}")
+    return problems
+
+
+def run_plan(run, corpus, tokenizer_from=None, finetune_from=None, *, config, token_cap, parent_split=None, arm=None,
              benchmark_fingerprints):
     """What the owner approves: the run's name and the hashes of the lock, the corpus, a reused tokenizer
     (None: train a new one from this corpus), a parent checkpoint (None: from scratch) and a parent split
     (train.py --parent-split, which decides which records train and which validate; None: none); the training
-    configuration, with its hash, and the token cap; and the benchmark fingerprint check of the corpus (no plan,
-    and so no run file, if the corpus holds Aidal-Benchmark text)."""
+    configuration, with its hash, and the token cap; for a corpus with v9 dialogue, the arm of ARMS_PATH it is; and the benchmark fingerprint
+    check of the corpus (no plan, and so no run file, if the corpus holds Aidal-Benchmark text)."""
     config = training_config(**config)
     if not _whole(token_cap):
         raise SystemExit("Stop: the token cap must be a whole number above 0.")
-    return {"run": run, "lock_sha256": sha256_file(LOCK_PATH),
-            "corpus_sha256": sha256_file(corpus), "tokenizer_sha256": _tokenizer(tokenizer_from),
+    corpus_sha256 = sha256_file(corpus)
+    arm = _arm(arm) if arm is not None else None
+    problems = _arm_problems(arm, corpus_sha256, config["mix"], _v9_dialogue(corpus))
+    if problems:
+        raise SystemExit("Stop: " + "; ".join(problems) + ".")
+    return {"run": run, "lock_sha256": sha256_file(LOCK_PATH), "arm": arm,
+            "corpus_sha256": corpus_sha256, "tokenizer_sha256": _tokenizer(tokenizer_from),
             "parent_sha256": _parent(finetune_from), "parent_split_sha256": _parent(parent_split),
             "training_config": config,
             "training_config_sha256": config_sha256(config), "token_cap": token_cap,
@@ -176,11 +227,11 @@ def run_plan(run, corpus, tokenizer_from=None, finetune_from=None, *, config, to
 
 
 def run_file(run, approval, corpus, tokenizer_from=None, finetune_from=None, *, config, token_cap, parent_split=None,
-             benchmark_fingerprints):
+             arm=None, benchmark_fingerprints):
     """The run file: the plan (run_plan), the owner's approval, which must quote the plan's hash, and that
     hash."""
     plan = run_plan(run, corpus, tokenizer_from, finetune_from, config=config, token_cap=token_cap,
-                    parent_split=parent_split, benchmark_fingerprints=benchmark_fingerprints)
+                    parent_split=parent_split, arm=arm, benchmark_fingerprints=benchmark_fingerprints)
     h = plan_sha256(plan)
     if h not in (approval or ""):
         raise SystemExit(f"Stop: the approval does not quote this run's plan. Its hash is plan_sha256 {h}. The owner "
@@ -212,20 +263,30 @@ def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=N
         problems.append(f"the run file approves run {run.get('run')!r}, not {name!r} (train.py --run)")
     if run.get("approval") != approval:
         problems.append(f"the run file's approval is not {VAR}'s text")
-    if sha256_file(LOCK_PATH) != run.get("lock_sha256"):
+    lock_bytes = LOCK_PATH.read_bytes()  # one read: hashed and parsed (GPT's review of 7de46fe)
+    if hashlib.sha256(lock_bytes).hexdigest() != run.get("lock_sha256"):
         problems.append("datasets.lock.json is not the one the run was approved with")
     if Path(corpus).suffix != ".jsonl":
         problems.append("the corpus is legacy text with no recorded sources; train on a JSONL corpus of records")
     elif sha256_file(corpus) != run.get("corpus_sha256"):
         problems.append("the corpus is not the one the run file names")
     else:
-        lock = json.loads(LOCK_PATH.read_text(encoding="utf-8")).get("datasets", {})
+        lock = json.loads(lock_bytes.decode("utf-8")).get("datasets", {})
         sources = {}
         with open(corpus, encoding="utf-8") as f:
             for line in f:
                 if line.strip():
                     source = json.loads(line).get("source")
                     sources[source] = sources.get(source, 0) + 1
+        arm = run.get("arm")
+        if arm is not None:
+            if not isinstance(arm, dict):
+                problems.append("the run file's arm is not a record")
+                arm = {}
+            elif hashlib.sha256(ARMS_PATH.read_bytes()).hexdigest() != arm.get("arms_sha256"):
+                problems.append(f"{ARMS_PATH.name} is not the manifest the run was approved with")
+        dialogue = any(isinstance(s, str) and s.endswith("-v9") and s != V9_BOOKS for s in sources)
+        problems += _arm_problems(arm, run.get("corpus_sha256"), (run.get("training_config") or {}).get("mix"), dialogue)
         for source, n in sorted(sources.items(), key=str):
             status = lock.get(source, {}).get("status", "not in datasets.lock.json")
             if status != "approved":
@@ -316,6 +377,8 @@ def main():
     rf.add_argument("--min-delta", type=float, required=True, help="train.py --min-delta (its default is 0.0)")
     rf.add_argument("--device", choices=DEVICES, required=True, help="train.py --device")
     rf.add_argument("--token-cap", type=int, required=True, help="most tokens the run may train on")
+    rf.add_argument("--arm", help="the arm of model/v9-english/arms.json the corpus is (80-20, 60-40): needed for a "
+                    "corpus with v9 dialogue")
     rf.add_argument("--benchmark-fingerprints", required=True,
                     help="the file `python -m aidalbench fingerprints` wrote, outside this repository")
     rf.add_argument("--out", help="write the run file here as UTF-8 (default: print it)")
@@ -326,7 +389,7 @@ def main():
                   device=args.device)
     text = json.dumps(run_file(args.run, approval, args.corpus, args.tokenizer_from, args.finetune_from,
                                config=config, token_cap=args.token_cap, parent_split=args.parent_split,
-                               benchmark_fingerprints=args.benchmark_fingerprints), indent=2)
+                               arm=args.arm, benchmark_fingerprints=args.benchmark_fingerprints), indent=2)
     if args.out:
         Path(args.out).write_text(text + "\n", encoding="utf-8", newline="\n")
     else:
