@@ -1,0 +1,1915 @@
+{
+ "about": "OASST2 privacy review for v9-C (the owner's decision 1, 24 December 2026). IDs, counts and categories only; no record text.",
+ "corpus": {
+  "source": "oasst2-v9",
+  "revision": "179dd21fc55192153d94adb0e0ce8f69e222bf75",
+  "file_sha256": "a9f240c4c77aa1378364f70d37e753c07ba284e247b019d700e1947a0e5da751",
+  "pairs_before_filter": 4533,
+  "dropped_by_filter": 196,
+  "kept": 4337,
+  "built_with": "build_v9_english.py build --sources oasst2-v9 --exclude model/v9-english/excluded.json",
+  "corpus_sha256": "8e216cf32dce3e60ccd28ba5aef6e76b5e22d584c044f2b736d380149f7377b7"
+ },
+ "kept_sample": {
+  "seed": 2026,
+  "rule": "sorted kept IDs shuffled with random.Random(2026), first 500",
+  "ids": [
+   "oasst2:003286e9-7db7-4d15-ba93-22b02cfe8976",
+   "oasst2:0032d653-a38e-4dcc-a0be-7af19658b500",
+   "oasst2:00375d61-c31d-459a-9637-fee1041833a7",
+   "oasst2:00937817-1046-439f-b542-112fcc1cd034",
+   "oasst2:00eadac1-35e2-4786-9c7e-1f5e32a0405f",
+   "oasst2:0104d3ee-5716-4410-a150-c4022995e442",
+   "oasst2:010d8528-6f7d-4baf-9d72-04f3e56d6df4",
+   "oasst2:0115f5c1-f150-4b83-aebc-f9805a2a82c0",
+   "oasst2:0150cff1-d390-45ab-b91c-c65b84bc7e00",
+   "oasst2:02a7ffa5-272c-4b6e-8f5e-8f0c51fd3f27",
+   "oasst2:02a907de-1522-44d4-8ec6-d3ef6002c46c",
+   "oasst2:02b6c38f-01d4-4595-b24b-dd289a993213",
+   "oasst2:031e07b9-79a7-47b1-981f-d49ad884754f",
+   "oasst2:034dd9fb-b3c5-4bfe-ae4c-9984d26a5da3",
+   "oasst2:03d2811c-d213-428f-9a90-586700a83594",
+   "oasst2:0405b77b-e42f-4ddc-85e6-b2345a6e260c",
+   "oasst2:0425d528-8797-4854-8a0a-5367d64b444f",
+   "oasst2:047015db-9108-49a1-a0a7-e0ae3ff1b8c7",
+   "oasst2:05501539-975a-4dff-a41a-44f83f06733f",
+   "oasst2:05bb2652-3895-4b6d-ab25-34f5965e9d65",
+   "oasst2:05fac960-cc2f-4362-9a5a-0a9d1f31cc1a",
+   "oasst2:0691a2ce-2727-4848-bdf4-1134da005b4e",
+   "oasst2:070b3e1d-81ab-4d2c-bd58-3eb5877335e9",
+   "oasst2:079a6fc1-9d1e-4b64-ac32-f7c58fb178db",
+   "oasst2:0817a8e9-208c-4796-8a80-a57507c54c16",
+   "oasst2:0932b81c-d1e2-41d8-95d3-aeb2b46e1b9a",
+   "oasst2:0a38f260-d73a-4383-aba9-f41eb58b0572",
+   "oasst2:0a5eeda7-dcf9-4f6d-8169-fe2c1e906c89",
+   "oasst2:0b89f2c7-856f-48f9-a49c-010ca35332ef",
+   "oasst2:0d3d8ecc-156a-48c0-9f3d-6b47f09e4f0f",
+   "oasst2:0e473383-8b5e-45d0-9b03-d0a194d1cbe3",
+   "oasst2:0e4f2ae2-179a-403a-8d69-37c8005a8fbe",
+   "oasst2:0e87b933-2137-4ee1-85c3-aa2ab5b6bc7e",
+   "oasst2:0fd75365-2862-46f5-8d79-7dd8af0c9c32",
+   "oasst2:1053fa6a-9179-4475-bebc-39555ac12b46",
+   "oasst2:108bb4eb-b9c5-4e17-bd3d-46f112e6a7ff",
+   "oasst2:10c6d034-52a7-4549-8623-6e225acc926e",
+   "oasst2:10eb2305-7792-4dff-b0c6-3372bcb22a25",
+   "oasst2:118c3a10-6075-4bd3-a3b6-4332c3d9c901",
+   "oasst2:1310c169-7f95-40c4-9a4c-8523a68254ef",
+   "oasst2:139d53c8-bb26-4d8b-a39e-af148c6c985a",
+   "oasst2:14b8b15b-adb2-4871-85b6-f99a96170b6c",
+   "oasst2:16400e64-287d-48eb-a81f-1c67bfc436ba",
+   "oasst2:166a7329-c54f-4e07-8f81-b84f1cbb4e3f",
+   "oasst2:16bc8d25-4c41-42d3-b182-bae393ed0a6b",
+   "oasst2:16d80f7f-f816-4658-a455-b69a590d22ea",
+   "oasst2:16d834c5-59a3-4f28-9beb-1b8900cbd9b3",
+   "oasst2:16fbb1f4-690a-47fa-aefb-e1894b02c063",
+   "oasst2:190b9a66-fbd3-4688-90b3-cd2af58ef227",
+   "oasst2:196d3804-6ffc-41a0-b719-950347ffaf1f",
+   "oasst2:1983abec-eaba-40be-b25a-5d60eb3349fb",
+   "oasst2:198a744c-ad7a-4ec4-aadc-4ed829bdd3d6",
+   "oasst2:19d293e6-2235-4ac5-bd4d-f8ac5ebe33ef",
+   "oasst2:1a17c999-48f2-400c-ac07-80de91127f07",
+   "oasst2:1a3c93fb-83b1-4584-ae49-88f339052413",
+   "oasst2:1b7cb57f-2685-4b60-bc8c-4a05a47581ef",
+   "oasst2:1c0c33d4-3283-45e3-a48b-ddd3bc50e7ab",
+   "oasst2:1c0e1b59-b5f4-496a-878c-6d2eb33a5801",
+   "oasst2:1cd35859-7efa-405c-ae62-3b7e4cf1f390",
+   "oasst2:1d2d4517-c10c-4666-83fa-b326e51f4e5a",
+   "oasst2:1d598799-e215-46e3-9ab0-05b6e04d4961",
+   "oasst2:1e0cc653-791e-482c-81ed-f3d781812ce6",
+   "oasst2:1e0ce00a-28d2-4fb0-a3e1-97b7a223313b",
+   "oasst2:1e29e091-0df1-404d-a2b8-3d4a52b98cbf",
+   "oasst2:1e97f980-9e31-4cd7-b89c-d689b79f62a7",
+   "oasst2:1ec29b81-3e8f-432b-9fd0-9c5e55ae80ef",
+   "oasst2:1f0c92fb-1312-459d-96af-40348893a502",
+   "oasst2:1f4db31f-43c5-4f5e-a759-499ac682571b",
+   "oasst2:206b24b0-f72e-424b-805d-2d122b461a22",
+   "oasst2:2090f66b-4f72-467f-aa5a-ee993740f077",
+   "oasst2:216600fa-2e8a-4151-85f9-19d4a9247b94",
+   "oasst2:216e2c20-3699-4daa-915d-56be78290f1b",
+   "oasst2:21f612f0-b303-436b-b3ac-df051e2461fe",
+   "oasst2:222513f1-1a9c-4d85-9f83-f208404f2452",
+   "oasst2:23046b64-e7d0-4b5e-8922-a0dac02c6823",
+   "oasst2:23613de7-a20d-4dcf-9017-1e590d56fa0a",
+   "oasst2:24b3ef5b-1bfa-4bbc-855d-bd1621c6e6b0",
+   "oasst2:24c0698f-157f-49ad-99c8-65914fd263bf",
+   "oasst2:24c44975-1faf-40ec-b539-1868e4d1efc8",
+   "oasst2:25217707-bdae-4099-b311-10787b7138ce",
+   "oasst2:2551e88a-41df-40f8-ad53-ed8f00c65a7d",
+   "oasst2:258caf08-7858-4aaf-b582-b440d98100bd",
+   "oasst2:25af6b30-8a6c-42cb-a059-5bbbc5ae8796",
+   "oasst2:25be5e10-6a2b-4504-b423-027bcccb0305",
+   "oasst2:25e7349a-f8cb-4ab6-aab6-00740756c81b",
+   "oasst2:26255e9d-644b-4a15-ba96-e7ba963ad5db",
+   "oasst2:26a5cd89-7748-43ca-ad9e-7cf6cec2ac40",
+   "oasst2:26d92009-39a2-4a9a-a6ad-d2900899c796",
+   "oasst2:27d3850b-5f00-4081-96b2-c97865b65333",
+   "oasst2:286b5f3e-ea9f-4061-9e86-5975987c096c",
+   "oasst2:290f20f2-bf70-4c7f-83f9-847e8f8448eb",
+   "oasst2:29957a2f-8fb7-4e19-b756-38d0314099a1",
+   "oasst2:29ad788d-f073-433c-895b-3bb3f5203183",
+   "oasst2:2a02cca7-4c5a-47a5-bdd7-6005e45221b0",
+   "oasst2:2b6ad1f0-6f7d-4026-81c7-9ae5ed31881d",
+   "oasst2:2bd574d6-98d7-4095-ab79-2e54d56fe982",
+   "oasst2:2c5bfd02-903d-48ae-a125-d869bb83bc58",
+   "oasst2:2ca9b123-ad7d-4dc4-9dca-206cd80c01b0",
+   "oasst2:2cd7c47d-6d1c-4fa5-a7d1-33898605ad24",
+   "oasst2:2d408b27-b315-4bea-b635-dd44dce10b37",
+   "oasst2:2d68d7f4-c95b-4490-bec5-8d28b9f19a3d",
+   "oasst2:2e1247e9-048f-48ce-8124-5a9cefcdc075",
+   "oasst2:2e1c6086-5c99-47ee-83d7-7703a64bcc2e",
+   "oasst2:2e445173-7d19-4cc5-8098-ca8804cbe9db",
+   "oasst2:2f37c4dd-46ef-4a75-bd1b-56b2d95aa489",
+   "oasst2:3044e0d7-76f5-4bb0-ada1-1581e72e247f",
+   "oasst2:30bccb5e-25b3-4a2f-aa78-03b59ef34a5d",
+   "oasst2:314ea243-638d-48d6-9f3d-8edf80f85ec2",
+   "oasst2:317cba1d-7e6b-49f0-b123-12b73b805ccf",
+   "oasst2:31bd61af-7107-434e-b746-37776495f874",
+   "oasst2:339f86db-8263-4812-9cfc-28a68b3d55ab",
+   "oasst2:33f2ea40-90a1-4a14-8ce1-1b6b40ee7637",
+   "oasst2:35d2dc44-e374-4626-8af2-7a8c37506537",
+   "oasst2:35e80156-7b06-4de2-83da-717f9c14a2c6",
+   "oasst2:369f418d-29a9-4029-8d3a-f550b5c9489b",
+   "oasst2:36cb67b0-3426-42a5-8c57-2207897af69b",
+   "oasst2:36e6369a-bb2a-4d5f-9619-da77e2e178fd",
+   "oasst2:37d2c37d-05e4-4dc1-a19f-e94e5ad23bdc",
+   "oasst2:382de384-3d70-4c43-8c98-63b6678ea2d9",
+   "oasst2:387315db-c364-4985-b308-01da3b17813e",
+   "oasst2:394b529a-624e-416d-8689-9d45df4cb400",
+   "oasst2:3969dd3a-14e2-4675-9670-44f6aa169318",
+   "oasst2:397aa827-894c-4e19-a203-09044c4d031b",
+   "oasst2:3a625467-12b1-4e39-8bd6-3cd56556c590",
+   "oasst2:3ac23d1d-e0b6-45ca-b41f-f3f2821747dc",
+   "oasst2:3ac65c50-0d23-4832-a717-0a061c34ac23",
+   "oasst2:3b07fcbb-61f0-4e1c-932b-24cbc46e3dcc",
+   "oasst2:3b87ae94-3f53-47b1-aafb-dbe08a5dbba6",
+   "oasst2:3be5e60e-92be-4106-9779-f8b26382fe39",
+   "oasst2:3bed3276-587a-4c80-b151-6d1840355dca",
+   "oasst2:3c562b8f-935e-446f-add6-55e0e137a1a0",
+   "oasst2:3c9d8f87-15c2-4bc9-810c-4018020ead5a",
+   "oasst2:3cf7f324-70f4-4024-970d-16b2d0aebf68",
+   "oasst2:3cfcd807-783e-4556-bbb9-ceb3f89f5c79",
+   "oasst2:3d52ba91-e016-4772-b143-f3cef214a670",
+   "oasst2:3db55795-d406-4fb4-a355-5987803b3a7d",
+   "oasst2:3e46f2fb-5143-4611-bb0d-ac42b2179061",
+   "oasst2:3f6784e3-52ba-4e39-9e99-edd728ea848a",
+   "oasst2:3f6bbfef-3969-4357-9a20-65948e9d821b",
+   "oasst2:3fbe675b-e500-4009-ac4c-11240fed6be1",
+   "oasst2:407d0af1-b496-4c7e-bacb-c3a0bada304e",
+   "oasst2:40acfca0-2677-474d-8eb6-089db81dceb5",
+   "oasst2:410ae85d-1f88-491f-9778-841700362902",
+   "oasst2:4199e8c8-4795-40c2-a80f-e8ea5bcb2ff1",
+   "oasst2:4306c5b1-c639-4c07-885e-e9cd3e1f99b3",
+   "oasst2:4501764d-40a1-46c6-b04f-3148dc3c78c6",
+   "oasst2:462bf325-18c7-4bda-8734-7d9fcc1dd608",
+   "oasst2:472a352f-8d8b-4d01-a355-053b19d95a40",
+   "oasst2:47c36cf9-239d-4058-9c43-7d9096257f3b",
+   "oasst2:47dd4682-7596-4c85-8f9c-dff73f4f36db",
+   "oasst2:483de140-940b-4f92-b9ca-c19228a169f9",
+   "oasst2:488117e4-3928-4598-ae79-929aa257e201",
+   "oasst2:49427377-77e9-474a-ae2b-05564c24e904",
+   "oasst2:49df1bdc-1dcd-4bc7-bd1c-4c817b1dbcc8",
+   "oasst2:4a3e28a9-ea1c-4bfc-b743-9545779682e5",
+   "oasst2:4a3e87ce-2179-465e-ab30-78a9db6a22ea",
+   "oasst2:4aed7d29-99c9-4229-bdad-290004a57ecd",
+   "oasst2:4af5c6d6-df9a-4dc3-abde-311888534c30",
+   "oasst2:4cdb3cde-abe8-4ce6-a8b6-eba113dbf9f0",
+   "oasst2:4ce884a9-9681-4aaf-988d-42598c8c9a34",
+   "oasst2:4d351aa9-21b5-465e-94b5-d70b2754f625",
+   "oasst2:4e57c2aa-5609-4d35-aed8-4790b2520ab6",
+   "oasst2:4ec2b048-e688-4850-9154-c23db0719da1",
+   "oasst2:4ef0d7d8-06d9-43aa-8a39-dfbad4052686",
+   "oasst2:4f6ce93e-ffa4-4635-a0a2-4666b61a5ca0",
+   "oasst2:4f7c9b4e-e9d5-4fd7-90a7-23798285c356",
+   "oasst2:509cb43a-a9ec-4027-b40e-0c4c98f429a5",
+   "oasst2:5134f1b3-8fac-4c29-8272-7e276b78a9b5",
+   "oasst2:5148a105-94bd-4cbe-8bbc-96da07f9361c",
+   "oasst2:51498c02-0d8d-4173-bcab-f9da9ce3d827",
+   "oasst2:514ed265-741a-48d5-94f0-1a6d8c4ac848",
+   "oasst2:5187a307-2e26-4755-b5ff-f063a29d7d30",
+   "oasst2:5199d29f-22ee-4495-9d07-5892fc4831e7",
+   "oasst2:5204f68e-fe77-43b8-9ce7-db4f3511e446",
+   "oasst2:520ca990-d76e-418f-b867-937b5bdc668b",
+   "oasst2:531ce951-62b9-4702-b46a-773ab720daab",
+   "oasst2:53280fe4-67f5-4d32-8736-53edba383f0c",
+   "oasst2:5337b427-6b37-4b08-bb16-d5c6495ee858",
+   "oasst2:53e439f0-10e0-41a9-9527-9bd4ee399d73",
+   "oasst2:545f5f38-ee37-4014-8462-05a5290e6b0d",
+   "oasst2:548d8fbc-9a7d-490e-85ce-cfad9b1081ed",
+   "oasst2:55bb3106-9720-4d80-af06-b53ad4e3f6c5",
+   "oasst2:569d7580-6827-4ee8-b465-edf86bfcf58e",
+   "oasst2:57718d6b-4977-4057-9209-3f67b18c7b53",
+   "oasst2:57dd54f5-0da3-40a4-aaa4-e00df72d05c9",
+   "oasst2:57ee8552-cc3f-4cb3-bc62-68d1f2f3fff6",
+   "oasst2:587ff05b-afe1-47b6-a63b-4981f4df3bde",
+   "oasst2:59a1d38c-d8d5-4377-9331-8e9cc53e9ae9",
+   "oasst2:5ad3b74c-d151-49e8-aa26-439ad3423536",
+   "oasst2:5b2e7eca-48d4-458c-9cc5-a75b7d022404",
+   "oasst2:5b3c333d-0d6e-4c2c-a228-91ddbbbc9d2c",
+   "oasst2:5bcad737-d053-4b29-9554-6d425ea885c3",
+   "oasst2:5d3fec7c-bd92-4781-b76a-69092de731e5",
+   "oasst2:5e4e4134-bbda-4aa0-ac69-e74238727039",
+   "oasst2:5e697a11-8934-4c83-906b-b84a37876ef5",
+   "oasst2:5ef6a908-2234-4b52-aede-4128ecf2981c",
+   "oasst2:5f024c45-7b39-45d9-aa38-53b7d397ebd3",
+   "oasst2:60e72b2a-dfb8-4f12-8dd0-dc21fb70f091",
+   "oasst2:611ef05e-4d61-42dc-88a1-7d8ba55cb64c",
+   "oasst2:612e8b26-a815-4d6b-9f6a-716654833069",
+   "oasst2:61b6c950-da12-490c-9a99-bd16b5b0dd21",
+   "oasst2:61bb353c-9389-4d77-b9c3-6fe7efd47091",
+   "oasst2:629a45dc-76e4-4afe-88ff-477a0769cdec",
+   "oasst2:63413a58-7224-4616-9b26-10f71c8aea76",
+   "oasst2:63b9712e-4f24-41f7-8b8a-5010f7b0ec0f",
+   "oasst2:64262d5f-2725-467b-b001-344253f19dc3",
+   "oasst2:64aa3bb3-04bc-4758-a509-aa2d3ead0e3d",
+   "oasst2:6518253f-829a-4d3f-a410-55a501f5ef11",
+   "oasst2:65a131e3-9b38-4706-8ef3-2f900b81dccc",
+   "oasst2:65cd5179-db57-48e5-a9f2-57afafdfbc56",
+   "oasst2:6684e12e-75f8-4829-8288-dfb7542357e4",
+   "oasst2:6690f858-7aab-4dfb-a2ad-ffe7b2566fa3",
+   "oasst2:66c0a05a-22db-4643-855d-b08a55f66051",
+   "oasst2:675dbd1d-f200-4ac5-877b-392213c29aa1",
+   "oasst2:67c11250-4aac-4525-babc-7adc33970bd6",
+   "oasst2:67ecee26-a6df-4fb3-9049-abc071322df9",
+   "oasst2:6899ddcc-b552-4f91-8c08-f9e2c3b2c67f",
+   "oasst2:68e94be0-7961-4956-8681-88c6947d2453",
+   "oasst2:68fd6e6d-8220-4508-8037-7fc6f78fdbf2",
+   "oasst2:695e2b7d-15a5-4a24-9bc1-374b64d6fdcc",
+   "oasst2:69c0a54a-3748-4a3e-8fed-f13aa5f089be",
+   "oasst2:69c729bf-2dc6-4929-8f16-f623e248ada6",
+   "oasst2:6af90a38-7675-45c0-bf51-9d52dd8eff81",
+   "oasst2:6b9ec1ae-8eb7-4fe1-8ca6-ec105fde7acf",
+   "oasst2:6ca2a202-206b-49d6-9296-3abc84a3a57a",
+   "oasst2:6cd744e3-762b-4467-a9b7-1b55844fc866",
+   "oasst2:6d73db52-d05c-4df5-8375-072e91e0ab74",
+   "oasst2:6e336ce7-0def-4d76-931d-055d3bfbe746",
+   "oasst2:6ed87171-fd4b-428c-85eb-eaeb1d99d5e7",
+   "oasst2:6f80254f-3389-4f9d-b99e-f08671eecedc",
+   "oasst2:70280063-6875-48d8-b2fb-9cd0956b27ba",
+   "oasst2:70524c01-1c0a-4039-b372-95bcc0da80ba",
+   "oasst2:71444c08-5f84-42b9-b4a5-d076afbb42d2",
+   "oasst2:71450c3d-3e48-4d61-880d-42e30b88d4aa",
+   "oasst2:714e2616-116f-446f-86e6-269e1d52f2ca",
+   "oasst2:71e97985-afa8-4071-bd99-4ec58e3b3d35",
+   "oasst2:7284b4bb-aff4-43bf-9b71-93c310b3669e",
+   "oasst2:728849ca-fa90-4449-866f-0c1928f70468",
+   "oasst2:72d0c0ee-a496-4498-b791-be2661de4a75",
+   "oasst2:72f67579-827a-419e-b21b-ddfecd1438c1",
+   "oasst2:731e1563-c3ad-4ddd-8657-1c622ceb8215",
+   "oasst2:732a70f4-6521-4c69-97cd-df1ceeaea5e6",
+   "oasst2:734bf211-f7c3-4f20-af94-480ff2a09d05",
+   "oasst2:737d5fc1-5606-495d-884a-0d041213d71a",
+   "oasst2:73a91010-b312-478a-ae63-df9a79695724",
+   "oasst2:73ef50da-9834-4b53-8cc3-a95a9ed34c52",
+   "oasst2:74319e57-d4a2-42d4-b4db-eff3626f4caf",
+   "oasst2:74858aea-952b-4dd7-852f-534610415386",
+   "oasst2:76579663-38f6-40ed-b190-f0bca4a8193c",
+   "oasst2:78b81bac-0dd3-4bae-91dc-aabff0e2e341",
+   "oasst2:7bed4b26-0a5b-49a6-a335-0f4905b05106",
+   "oasst2:7c2058ad-5353-4465-8a29-f51b54b23ebd",
+   "oasst2:7d3aa7cc-059e-42d2-a17b-ea2ba0d4320a",
+   "oasst2:7d435c88-5885-45b0-93a5-363beba365d8",
+   "oasst2:7e2013d8-9661-4691-8824-69146aa3f428",
+   "oasst2:7e62fb05-7bb5-4ae1-a88c-e3e79f5d5389",
+   "oasst2:7eeef7bd-130d-4212-8b73-90381903317d",
+   "oasst2:7f7349cb-32d2-494c-a4e6-17ce34693ca2",
+   "oasst2:8075749e-9531-488b-a9d4-872e438611cc",
+   "oasst2:80b7bf7f-cf99-49cb-b065-e121c7afe7fb",
+   "oasst2:80dcb12b-5814-4fb5-80ce-f1679008972c",
+   "oasst2:80f942c5-bdcd-40a6-8e27-7538913b3161",
+   "oasst2:81208287-6e82-498e-9cb0-bda0cc9264b1",
+   "oasst2:815e68b8-32ed-4c2b-9fbe-aea530a66641",
+   "oasst2:82115025-5536-4d8a-b8c6-d65d4f3e1ddc",
+   "oasst2:8299dfb7-6a04-4c58-a5cd-9db4e41f4df5",
+   "oasst2:82cde708-9563-4e68-85d5-8c763a80e308",
+   "oasst2:839ea4fe-814c-4d58-a5c2-839c21a82e04",
+   "oasst2:83a68f7f-eff9-4420-9f4d-d03e8bd71edb",
+   "oasst2:83ba5155-30ac-40cd-a35b-e84224a659a4",
+   "oasst2:844608ba-9b8b-44df-a0e6-cfd0f4b92dba",
+   "oasst2:845776e1-ba5c-44a6-8ee4-bff9f0439496",
+   "oasst2:8536a784-044d-4116-850a-acf7dbd965de",
+   "oasst2:8559472e-648a-4c54-be4e-f2de9e25147d",
+   "oasst2:8586b562-9edb-442e-a9ea-28f227c61b15",
+   "oasst2:860eef5d-ca56-4159-b583-1107003ad375",
+   "oasst2:8614bbce-9020-4d31-8a48-c5aef3fd191f",
+   "oasst2:8617c9c4-c10b-4512-8fee-777a53c41e22",
+   "oasst2:86a2ee02-9b14-40a4-bc9d-8a791299dfcb",
+   "oasst2:86daa072-15fd-4f90-8c1e-6234f18daa6f",
+   "oasst2:87386b64-58f3-4cf0-80e3-309c2384907b",
+   "oasst2:87709473-c6c1-41a0-8b5e-e9cc19ebfad0",
+   "oasst2:886da9a6-eacb-4c2f-bb06-f051431fb8a7",
+   "oasst2:88b8047a-b85b-4926-96e6-01b5d598a876",
+   "oasst2:88e33cf1-6f11-49a4-bb9b-b5d128387193",
+   "oasst2:88e51fe9-a651-4130-bfc9-45e75c959175",
+   "oasst2:89ef7f6d-6ab4-4bcb-9156-2d6ec9e29ef5",
+   "oasst2:89f23324-5ce2-4158-832f-95c3c2f60280",
+   "oasst2:8a07d50e-8603-4b0c-ab59-1d8e86758bf0",
+   "oasst2:8a13718d-61bf-4658-82d8-4aacaff85192",
+   "oasst2:8a4d85a3-79be-4d62-b7da-09cf18f631ff",
+   "oasst2:8a5f7119-7682-402e-ab04-ed3f88acda60",
+   "oasst2:8a84e0ba-b56c-46fa-8053-5df1f0e4a388",
+   "oasst2:8af993ea-4e5f-4246-8941-0558d74deef4",
+   "oasst2:8b77ea67-ad53-4822-883d-27ccd81825ad",
+   "oasst2:8c51cc97-222c-4028-936b-bd239ec79e99",
+   "oasst2:8d2ced37-a001-40a0-bdfe-c59e899dc646",
+   "oasst2:8d985d15-8f77-45f2-aa09-3b35983bb803",
+   "oasst2:8db2df8c-5a0d-4b33-a5b7-9d8485e16b56",
+   "oasst2:8dee6cea-0878-4d00-b6d3-0722e5d25178",
+   "oasst2:8f2ba74c-69d2-4cb8-a294-6fea990a9fe7",
+   "oasst2:9093e167-ead6-494a-be0d-5d48603ae8a3",
+   "oasst2:911f2ecf-9c7f-4ef8-ac4e-a3c2c752152f",
+   "oasst2:919434e1-aba6-49b7-a91e-c8e8c914fe48",
+   "oasst2:9256ac59-448c-426e-9179-0e58d3de3c88",
+   "oasst2:92e5f77c-16ae-4665-925d-4c2a211af12e",
+   "oasst2:930ad5de-0a8e-44cd-8e2c-b47318735c62",
+   "oasst2:9364253c-f920-4d15-b989-62872b787f1b",
+   "oasst2:9397be54-26de-43aa-8da8-b71680f4d611",
+   "oasst2:9419c79e-a212-4a8e-9245-eeb10dc095fc",
+   "oasst2:946ca40c-5756-4494-99d2-2315983fc707",
+   "oasst2:94cab869-9591-4d35-9b73-6b2ae0862603",
+   "oasst2:94f09504-0fb6-4e60-b4f8-11b0bd8934ce",
+   "oasst2:961ca217-7e1a-4c93-a0dc-3b82ad092f3e",
+   "oasst2:96c6d9df-6390-4bcb-9e41-975afe333797",
+   "oasst2:9781d622-1bf6-4648-b681-a9e207c7f174",
+   "oasst2:978db71c-8d16-4036-b039-48dff311108c",
+   "oasst2:99646786-8f7a-4093-905a-49bd8aa1581c",
+   "oasst2:9ab2ceb4-72df-4f86-8c6c-3397260c951d",
+   "oasst2:9ad3b860-9877-43c2-b057-3b566b4886de",
+   "oasst2:9c4510c0-9ebe-4e59-8732-3172e0526e31",
+   "oasst2:9c476fd3-f7a7-4176-97ec-96dcb8b9349d",
+   "oasst2:9c60b895-373f-4a2d-9dd6-9e044814b7e5",
+   "oasst2:9eefe5e8-b463-4568-b946-60bb372427a9",
+   "oasst2:9f6c87ab-1f21-4d06-96d7-0544501fcb5f",
+   "oasst2:a0c00adc-c3a8-442f-9ded-df14f9c61b10",
+   "oasst2:a179d852-d723-4aed-9f0f-82ac1ccc091b",
+   "oasst2:a342ddb3-c3cd-4fa8-b31c-38e288734a81",
+   "oasst2:a45a055e-e83e-499f-a580-59ef43b08882",
+   "oasst2:a4730e01-9078-4bf0-b455-96e28c03c91c",
+   "oasst2:a4a2d23c-7f88-4bf9-9b4a-9f4f99cdc781",
+   "oasst2:a51fe361-3995-4e6d-80b9-16b82fc18dfe",
+   "oasst2:a53ce35b-22e0-4850-bc39-860e23b2ddab",
+   "oasst2:a572c8d4-d513-4160-8215-6b242f43088b",
+   "oasst2:a6881316-6eba-43f8-a2fb-24f43aeb5604",
+   "oasst2:a752342e-7cf4-407b-8879-67fb3a068b3b",
+   "oasst2:a961a841-6890-4418-a467-8702368d6cb5",
+   "oasst2:a96dc346-aeb2-43fb-a52a-6a59bdb6844a",
+   "oasst2:a9b9bc39-2e02-45f6-91b9-dab42e2049d6",
+   "oasst2:aaa280ba-2267-466a-9e68-316430d849f6",
+   "oasst2:ab4c23d0-f574-49c5-ab25-e4821922d26a",
+   "oasst2:ac008fd0-275f-4461-9aa7-050abf7f4893",
+   "oasst2:acb18451-3cc8-4655-bfd2-3f79db5c206f",
+   "oasst2:acb8dcc8-1fa7-4e17-8407-60413a0d9fe4",
+   "oasst2:acefe0a2-151a-42bf-a6f2-7fdba5402696",
+   "oasst2:ad517ac0-0a0a-4dca-baa6-f2c8bb6c1f25",
+   "oasst2:ad7f6354-e2f8-4496-824b-8660cf61f0ee",
+   "oasst2:ade04c86-8f43-40b1-8410-a099798e66ad",
+   "oasst2:ae1980ca-d276-46f5-8d33-82543128d80c",
+   "oasst2:ae1b60fe-a557-4fb8-870d-0fa74e75f0a9",
+   "oasst2:ae87bd39-ae81-401d-b125-43ac1d80cbc9",
+   "oasst2:ae8af94e-9519-41e4-8dd4-0ea37c6408af",
+   "oasst2:ae9ae3b5-e4cb-4d82-a17a-7c98715b5210",
+   "oasst2:af7a31ea-d9f7-4906-b52c-d48262aee726",
+   "oasst2:b0444c81-fe10-4543-bc84-335696a15fa1",
+   "oasst2:b0accd2d-c68b-427d-bdc0-8b35cd4eb1ab",
+   "oasst2:b0f75816-5af7-45a2-b7be-ffc38b1e75b8",
+   "oasst2:b167fa3c-4945-437c-bc72-a31277d6b588",
+   "oasst2:b20e5e31-3a89-4637-a701-b169bc8e48b2",
+   "oasst2:b299536d-e282-45de-b1cb-fa585e0a9ecc",
+   "oasst2:b2aa7260-6414-464b-b942-fb1f80ab5a85",
+   "oasst2:b2b8697c-e909-4e65-8803-c710e90daad1",
+   "oasst2:b2ed6a26-8adf-4935-a317-80ee26c7f697",
+   "oasst2:b3291354-2cb3-4849-a765-4f67a9657f7a",
+   "oasst2:b48488c8-1b4a-4ebb-912e-8c75a0f38fae",
+   "oasst2:b4a289a9-37be-4e88-bb58-38a632cbf855",
+   "oasst2:b4ab922b-0ecb-46fb-b2e2-f03babbc1785",
+   "oasst2:b8414005-c372-47ea-aa82-a3e191997a59",
+   "oasst2:b88d91f4-df21-47b9-ad2e-6fdaf8e4881d",
+   "oasst2:b8bb046f-25ce-4cfc-a1be-0ef8f5829afc",
+   "oasst2:b92cad6f-6169-425e-a922-0a1e70a2c9b3",
+   "oasst2:b94c2c59-5a7e-47df-88d1-1500872817f5",
+   "oasst2:b9a7d15f-f951-4166-ba9f-657027b2b7c7",
+   "oasst2:ba38f4de-4c99-4cec-ad69-f46c974d49ce",
+   "oasst2:bb062f2a-80c2-4ee0-aab3-bd12c5072a82",
+   "oasst2:bb77e8cb-3cba-4279-996a-e3ba7a127acb",
+   "oasst2:bb7fe2d1-651a-4cbb-910e-47c689d5b1c7",
+   "oasst2:bc0ba22c-4a4c-4e13-9938-a5dfe58da38a",
+   "oasst2:bc6c61ee-53b5-4bf6-a577-83fabda785a3",
+   "oasst2:bd61c116-9db0-4fbd-ac23-5c73ff84487b",
+   "oasst2:beb3ae61-e6b1-43a8-9a7e-7d492a3ef623",
+   "oasst2:bf02aae9-9292-4704-a6b5-a2a50e576db2",
+   "oasst2:bfcfd79f-d164-463c-b885-42b3e37437be",
+   "oasst2:c112506f-11bb-457e-9854-c2760a03cb26",
+   "oasst2:c11478a5-5b17-4416-895d-7df91a9ce1b8",
+   "oasst2:c119afba-31ba-473a-98a7-68ab229da2bc",
+   "oasst2:c16d84a5-fb69-465e-83c5-7c046d1e4a65",
+   "oasst2:c381d79b-4038-4f76-8e90-f810085951cd",
+   "oasst2:c3b7e629-2029-47b9-ac20-9c65b61f0b83",
+   "oasst2:c3f154fa-9b50-476c-97b0-c78f5a7dfa45",
+   "oasst2:c4181b2b-b7ad-4d04-9d72-56fc2080c56e",
+   "oasst2:c5457f78-5762-4890-bf9b-aff7486cbcb8",
+   "oasst2:c5578a36-a2fe-45d4-af87-c90bd962c618",
+   "oasst2:c595d25a-d274-41d0-8e58-70793bc6c773",
+   "oasst2:c626de79-f48c-40d6-b752-446684c522d4",
+   "oasst2:c6eb72de-ea45-455e-a618-ad7cd597ea2b",
+   "oasst2:c754f3d9-8ffd-4525-8ccc-3e5cf1834ff2",
+   "oasst2:c85d8935-c0bd-4a35-a86c-e1e31fd53e92",
+   "oasst2:c8e83833-ecbc-44fe-b6db-735228c25a1c",
+   "oasst2:c9119295-e8dd-45ac-8ac5-93d0484a1967",
+   "oasst2:c9dbcd76-245a-4309-9127-4f74538b2c9d",
+   "oasst2:cad135b1-fc4c-46b5-bee8-6590c167ef8f",
+   "oasst2:cbbd02fd-474a-4bdf-83d3-bb19a4b38609",
+   "oasst2:cc327651-8594-44c7-af97-559d872c48d7",
+   "oasst2:ccd0e3af-ebae-4501-9f42-d62834f29d1b",
+   "oasst2:ce5f57ab-9780-402a-aacc-c39a5dd1e3a0",
+   "oasst2:ced32f81-0672-476d-a3d2-63f8ef0709f0",
+   "oasst2:cf592749-9d8e-4f2e-8e27-f80bf4068164",
+   "oasst2:d00f8778-f61d-410f-bfe3-6f4a52a23c01",
+   "oasst2:d07acac5-0b51-4b33-ba83-851fc57977f9",
+   "oasst2:d0f0cbd2-8f46-437b-af97-3d2203dcc74e",
+   "oasst2:d0f36b99-dc58-4ba9-9565-e4a9d2841e4f",
+   "oasst2:d1e061c8-1d17-43a1-bb55-e7081d7b167d",
+   "oasst2:d207840a-64f6-47da-a2aa-15ed4e978161",
+   "oasst2:d21e70c5-15f9-41e2-88f2-d8e3aca21132",
+   "oasst2:d2c4338c-15f3-40a2-b476-5a92caff6725",
+   "oasst2:d2d7fd77-4212-45e9-a145-fd4356fec099",
+   "oasst2:d320f2c9-c7d3-495f-8519-e6464539c41c",
+   "oasst2:d3838529-668d-4205-b7ff-2f8a6b31c513",
+   "oasst2:d405339b-b7b2-4085-8b8e-f423fc51fe4f",
+   "oasst2:d44a21f2-c0f8-4438-b382-e75fcdfee9bf",
+   "oasst2:d4bfdb23-7c35-49de-ba9d-3b08afcada70",
+   "oasst2:d543db6e-b294-4c56-a6bd-dfa7f618a639",
+   "oasst2:d5496ab0-141b-4c41-9404-e95ca11ffdf5",
+   "oasst2:d60b62b4-c5c6-41cd-864f-94237fa2c9fb",
+   "oasst2:d65c4ee8-78af-466c-8363-049bf01c222d",
+   "oasst2:d727c404-39ce-4d27-9082-0b0b1805b746",
+   "oasst2:d73c8363-1de6-4572-b4ea-4efb4bd39048",
+   "oasst2:d76f9c22-45c4-4c1b-a2fe-60ea665af296",
+   "oasst2:d76fa210-ec26-4ca2-8c8d-bc4237639360",
+   "oasst2:d824a4d2-7746-46ff-abeb-e401d57a9de3",
+   "oasst2:d8d14367-d53f-4cfa-a43c-6eb5579dec7a",
+   "oasst2:d987299f-9760-44c3-a4ee-d6cf6c4a3789",
+   "oasst2:daa7c1e3-0ca5-480e-aaed-c7a8de560e2d",
+   "oasst2:dac73b83-5f42-489b-b8d8-79d9d37faae3",
+   "oasst2:dd264819-12bc-4a49-8de8-ff320ff761fb",
+   "oasst2:ddd32438-6f03-43f0-b4b0-41f658e7d3d8",
+   "oasst2:dea452b3-633a-4c95-9e76-21d6c8b8a8d6",
+   "oasst2:df17c57d-65b9-40c9-99b7-1ac1d6d8a32d",
+   "oasst2:df2ed4d3-7c2f-49f6-9dd9-154606721076",
+   "oasst2:dff3c030-a7d3-480b-9700-e39e2ff8b55e",
+   "oasst2:e1480477-3149-48e0-a3ad-a866a4beb1be",
+   "oasst2:e15b5ad7-ed40-4764-a45a-b9b5badf749c",
+   "oasst2:e1921098-298d-4cdf-8a06-5d5f63200b53",
+   "oasst2:e2b053b6-7a1a-4ffb-a2be-48df91de457d",
+   "oasst2:e37088ea-f313-4dcb-a3f1-3c09237132da",
+   "oasst2:e3941857-4bb1-4a60-be94-5265656738e0",
+   "oasst2:e3ade885-0c6c-4c95-9b62-737a5af509ea",
+   "oasst2:e3f28ae8-bfcf-4101-9776-5cff5ac2da17",
+   "oasst2:e3f37ae5-5820-41f9-90dd-c6dbc7b7e999",
+   "oasst2:e51fc76d-2e57-4071-beba-34ea90e04213",
+   "oasst2:e52b7e4a-dbac-421e-9d1f-313661b3017f",
+   "oasst2:e6c8ff1a-74da-455d-b3db-65245a5b6cf3",
+   "oasst2:e72152d5-b34a-4303-88a9-adb515baef52",
+   "oasst2:e745f666-02c7-46fc-8d81-2f33cb1f67ff",
+   "oasst2:e8753d2e-8913-4b23-97d1-f7605fe16254",
+   "oasst2:e89067be-93e0-48ce-9da1-e70b5bb6f121",
+   "oasst2:e8ff91ea-1f98-427e-bb72-f2d3aa8b81f4",
+   "oasst2:e943ec75-7b04-43db-94dd-985a7f9f6a35",
+   "oasst2:e9988ba2-c68f-4669-84a8-f92c952ebbd4",
+   "oasst2:eaadeca5-ce4d-4000-93f9-ca8ae33d15fe",
+   "oasst2:eb5678fc-6674-4c2e-b815-9f3c570cb2d8",
+   "oasst2:eb836773-23cd-47df-9679-a4324d24a64f",
+   "oasst2:ebc75fd5-3026-4595-a3f1-ed2db9e373b3",
+   "oasst2:ebf12093-070a-475c-875a-72fbf0ed38a9",
+   "oasst2:ec3ecd69-65d1-4a91-beed-fc5dbc9202ed",
+   "oasst2:ec7a4658-43f7-4f61-9ae7-9c1942850bbf",
+   "oasst2:ec9259f2-df3f-4ed4-a0a8-dcccaa18a59b",
+   "oasst2:eca4d76e-999f-4c29-8742-0fb6123f52d9",
+   "oasst2:ed0bccfb-1112-4aae-a5fe-f4ee2c8fab58",
+   "oasst2:ed5dbe6a-a40e-43e8-b4ca-9e7eecc28002",
+   "oasst2:ed6c81af-93cd-4a41-a2ce-13fd89c4daad",
+   "oasst2:ed9bd95b-9886-4d61-b266-4ac27e865f2a",
+   "oasst2:eda7a348-ab2c-4c65-aba6-7c1000578581",
+   "oasst2:ee902f7c-f71c-4746-98ec-2372e3856928",
+   "oasst2:efe6473b-26a9-4555-9b65-7853a0992c09",
+   "oasst2:f072eef2-8495-48d7-8fb8-443b3a75bbbc",
+   "oasst2:f07c3650-ed68-4904-ba29-e4929783cdb0",
+   "oasst2:f0cd505a-0f09-43c8-a4c5-ec2e105347f1",
+   "oasst2:f1854edb-bf17-4a32-ab9b-b56bee38de40",
+   "oasst2:f1f58357-a27a-40ae-bca5-0ccff30b6cd4",
+   "oasst2:f33160f7-fb62-4cd1-860d-f40325cd9799",
+   "oasst2:f35d272e-7e02-4cfd-9e9c-63defdc99dfe",
+   "oasst2:f4332b1e-5a54-4704-86b2-3bafb1eafdd5",
+   "oasst2:f4f1f788-5ef3-4b5c-b2f1-5f3ac5a067a9",
+   "oasst2:f4f23d20-a52c-4fb6-9bd5-4c367024f341",
+   "oasst2:f56232f6-fba1-42ac-8c42-0058624dfa11",
+   "oasst2:f7c25caa-359f-4591-917a-1051dbe23bba",
+   "oasst2:f7deeed3-ffe3-41d0-9f0f-583c3cce7572",
+   "oasst2:f8a1ae9d-e94f-46b1-a5cc-abf899d9bd43",
+   "oasst2:f914c974-f5fa-474b-8f66-34fb5882a05e",
+   "oasst2:f99be8fb-3d3b-4f73-9389-40920eb50005",
+   "oasst2:fa59adc1-060a-4ef8-8c0d-67514996dc37",
+   "oasst2:fb4e3ef2-8269-4fc8-a2b8-b0b86e7a18e8",
+   "oasst2:fce39272-42f2-4db6-9fa3-b558aaf65d46",
+   "oasst2:fe1d8c1b-95eb-427d-b023-eac374845c4e",
+   "oasst2:fe97f6de-fcb3-4437-baf8-bb61668f382b",
+   "oasst2:fee0535a-4d67-4c11-b5f5-a9718bfa3660",
+   "oasst2:fef6f0da-b998-48d3-bb44-fa1284cf8fdd",
+   "oasst2:ff2fb1d0-88e8-4fc3-a3a7-cf9b6570d6ba"
+  ],
+  "flagged": [
+   {
+    "id": "oasst2:efe6473b-26a9-4555-9b65-7853a0992c09",
+    "category": "online username",
+    "verdict": "personal data the filter missed"
+   },
+   {
+    "id": "oasst2:e51fc76d-2e57-4071-beba-34ea90e04213",
+    "category": "name with a claim",
+    "verdict": "not personal data: a likely fabricated attribution with a common name"
+   }
+  ]
+ },
+ "dropped": [
+  {
+   "id": "oasst2:e808d032-9cf6-484f-9bb3-2c54a95f5c74",
+   "filter": [
+    "ip"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:ef78f6b6-f763-4f94-8070-2f435791c226",
+   "filter": [
+    "ip"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:ed09cbc8-32b1-45a5-bc60-795f756b293d",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:4beda6b0-70c2-4f20-bd66-ac9a469174dd",
+   "filter": [
+    "ip"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:1b8a1999-4206-4837-9a3d-3fea5f3cad15",
+   "filter": [
+    "email"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:d43479d9-003b-4132-b1ef-52c467a0a653",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:1795c6c0-e2d8-471b-bd30-7d9995e95deb",
+   "filter": [
+    "ip"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:daf76935-e441-44a4-8bca-7445c844deaa",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:755b75c3-17ed-49f1-ab7a-4229b2e454f5",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:493ed150-69ae-4fe7-a64c-70d0c454ac81",
+   "filter": [
+    "phone",
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:4a31c0de-1aa2-4e93-9c54-9eace24f4374",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:24861a8b-3c3e-4310-8aa1-e24be9efff2c",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:fd86caf7-384f-4700-80a6-c9d92e28ef10",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:a668a5de-4d28-4332-ac39-00ca2433bfd4",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:74ad0b11-4f54-48be-9fc7-a4d9a79a3cd2",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:dd31b9d9-4238-4ef4-b964-cdf09ff64318",
+   "filter": [
+    "phone"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:63fd969b-d2da-4d00-9b88-3677989dca2b",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:207e5a77-bfa5-444f-a3f8-aa4d12c87c24",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:534e6743-ad5a-42a5-8cb6-1fc9e2cc1c9f",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:1576f97e-dc0c-439d-a379-e6cb94a46d6d",
+   "filter": [
+    "email"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:be776441-5bfb-4b6c-9a0f-c493e6d7fb5e",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:dca620cc-fb85-479e-af76-4b883403f2b4",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:6b879a25-65a5-46b7-b4db-5d8853a083fa",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:437a9860-2541-4546-b709-d3227a615c52",
+   "filter": [
+    "phone",
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:f1877717-970d-4aec-9907-1a627be6060a",
+   "filter": [
+    "id"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:d300874c-1270-4362-ba22-d9286a0b6e13",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:e5438089-2a6c-4d0d-b222-849c05b4a5a8",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:91a02075-5877-4931-b00a-b7e8de89fe66",
+   "filter": [
+    "phone",
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:8e464f59-4a77-4fcf-a899-52080773d50c",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:c60ffd9a-f591-4b4d-b463-7232bf711efe",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:74bd1161-490a-47b2-b6de-2fe0bb86d879",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:94ab70ec-82b8-4660-a90b-0a7b53b8c8d0",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:8bf26b65-0a44-414c-9c2c-f9ab110733da",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:9cdaf7dc-ef3b-43d2-a061-ab1c6f3c1f93",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:56fd4f86-a4c7-41f6-84f9-53b320f9bfba",
+   "filter": [
+    "id"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:3f2b9789-e759-476e-bff8-1d88798b49da",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:1c375c04-3998-491e-95ac-32c42ce0bb06",
+   "filter": [
+    "id"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:c3bd524e-61e4-4644-b262-688876359920",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:0b946f8c-125e-4287-9fec-eff6bfc2602b",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:26d9468f-b478-4386-a5f3-fae421cec159",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:9b6e0139-3003-4bcc-8ebb-ab85da26757a",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:fdef3c8a-4bdb-4325-b5bd-d3f337ffbfe4",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:568c525f-6992-4d91-85bd-3b3ce9744cf7",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:8da0a4aa-d4ed-49f6-a28e-a09ea758780d",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:b5ff8d22-01eb-4c18-a133-a5c16560b544",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:1c314c94-416f-4dea-be9c-b4810c12c68c",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:a677ecef-6f5f-4022-873b-8e9eac14b11b",
+   "filter": [
+    "id",
+    "phone",
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:5b693361-77bf-432a-9f4c-36f9a454db84",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:694640f3-a611-4b35-acb4-c1ae1bf8556b",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:113421ab-0102-4406-aafa-32abe87cd798",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:eaa62bd1-d726-4ae1-9ec3-8f9b0f398b0e",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:c0b43435-471b-41a1-b8a7-e801b8fa341f",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:950786bb-8436-4f2d-b6ab-74fdfddf0ee0",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:ab53c6d1-d512-4648-a0ab-da8a2de7f0d5",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:644e46d6-eb24-4017-8cfe-48380af26a1d",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:3dc94774-adaf-45fe-abb2-08cbe3befeb3",
+   "filter": [
+    "id"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:77f03942-3e57-4e21-a860-bb6d337e2a46",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:e0b12671-77d6-4263-bfd3-c0e6b5961f0b",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:1d251a73-b816-42a5-ae54-f72467eaa693",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:594ecf18-c7b2-46a4-a412-12ddd17d9b21",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:330ef030-399d-4c0c-bd4e-b151fafd6902",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:874befab-67c0-4079-91d9-f372a27c870c",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:86accb9d-d32d-471e-ba6c-e43420bd81cd",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:fb164aa2-7097-46d6-9807-984622e2a339",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:d946abeb-fab9-41ef-a1c1-54208ba2d35d",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:4ac715e3-a134-4eaf-be74-09f2b42771eb",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:16a98d77-7aba-4548-b9ad-1f6ef9ac846b",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:c5b79a49-9cbb-465e-8d81-21055bcba01e",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:605157c8-7705-44ef-9031-c5ce863c89c1",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:5070d072-875e-45e9-bb20-71a6ed9233a9",
+   "filter": [
+    "id",
+    "phone"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:8fc647d5-8293-4353-bff2-6fc847a7267c",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:15975846-c4c9-46dc-aa95-b7a75ca0e3c5",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:28ffc26d-698c-410d-854f-6c3aa661f95e",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:3ab1b1ec-9f24-4a42-8502-89cd0824cb4a",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:88e6475a-ca1f-4b7a-a5ba-114c8a30fc02",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:398a2086-0d43-4b28-a4d0-6a2c1b2fa056",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:df5a009d-43b3-4b00-b6f3-a04c10d89417",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:ae994d63-fcc8-4764-82d2-66723023e97b",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:8607c450-ccfb-4c13-a96d-2e33db363f8e",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:6e52ab4a-50f5-442b-825f-c23c34081231",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:6e415778-c8cf-41bc-824f-e5f38979c0d2",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:a4425112-38e5-44b9-a7ee-e139dc7a7b59",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:82e67dfa-f9d9-4398-8800-972c9fc3d796",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:734080bb-a93f-46f4-9328-1b6ad59c3a7a",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:3b8a70b6-a3c5-43be-ba31-d006072ce1d5",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:11abe1dd-54c3-4086-9b23-2810eb0229d5",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:07177a06-d138-4029-a54d-beebaea6f1e6",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:0a7eacc5-bd51-44f4-914a-defb9adb92b0",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:9fa5a360-0242-4b0e-a02c-d415d3cd5740",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:75bde5ee-e14e-4126-93e8-97877e07764d",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:09f51614-9d22-4016-bbd2-01bb650fd58b",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:1efcc56a-5561-4503-ac4c-5b0c9453a386",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:e87c0d82-5146-4151-80bb-32d9d5886a83",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:cbbf2bfb-f445-4e82-93c3-2bef4b5321b0",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:9b73b611-79db-4c0c-97a6-76354189b5bb",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:afd7de87-bbce-4ccd-a675-fcacab5f6bd4",
+   "filter": [
+    "email"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:203b471f-d67f-446a-88d5-445fab3526df",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:7dcf1813-2868-4e94-871d-40dfab014992",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:a673e81d-5a14-49cf-b8e0-dca3b0693891",
+   "filter": [
+    "id"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:cb431624-d535-4d83-908a-c58cd7ef55f5",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:fb23cb9b-e4cf-48ba-b465-b9de418ec458",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:1f7a2275-9f6b-43b2-a4cf-94c80a5bf71f",
+   "filter": [
+    "phone"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:ed95abcc-8922-410b-ae1a-44f3abe39774",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:e4566c0f-6548-4c9e-ba18-cf386996d0e3",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:433c0a5a-f226-4795-99d4-87551007dce6",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:8180397e-fcea-4bbe-bb8d-d5fdf7a20dd9",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:21dd91eb-d5d4-41b3-832a-e4898f89e8f3",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:96015f26-7c08-4494-bc16-8140edc71882",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:e78a1369-2488-4d11-9f5e-c32b21332f37",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:39bb314e-01f1-459b-ac21-acd54015a450",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:01fdca5b-8118-4d54-b965-fba863f3c884",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:343c146c-277c-4f24-a9f3-4d0eb224ed51",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:c664088d-8bad-4485-ba42-dee5e60bb1a3",
+   "filter": [
+    "email",
+    "id"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:25c01c43-8cba-4a1b-b62c-9fa1d0cd81b3",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:17c28fab-8802-48d6-9e76-5d3f330c9f74",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:0ac2b1c2-4265-4663-a37f-a75460a33db6",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:f3e5ddf5-1f00-4dbc-a147-1d1cd335dfd4",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:33b0f87e-a944-430c-aa56-e2ed44933021",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:d73d731a-8596-4e19-b63b-16d49703ec50",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:0e65df32-7926-46ae-ab9b-108492f31744",
+   "filter": [
+    "email"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:30b29b03-589c-4a33-85ae-8d69acdd0f78",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:9c835677-71a3-402d-a043-111580707d66",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:723f83bb-9208-4ba1-8552-f0c30eb5e8fa",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:7d572964-134f-4fa3-bc26-85d860a240f3",
+   "filter": [
+    "id"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:aea3d533-f025-42b6-bb25-1d14d52f9f43",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:51f7c3db-3409-46b1-aedc-08f57c09b246",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:9233e803-0f46-49c4-a411-ec29d0690289",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:b0edf428-b167-4db1-8dc8-e374b15440ce",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:9a85ad8a-b26c-4844-a107-0d5f73d0ed74",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:4c23f3aa-6a1b-427c-8190-2f0daad97b5e",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:3ef7a7a6-9e0f-45db-be9e-1ca91f75c142",
+   "filter": [
+    "id",
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:0c546434-e74a-4b73-bbdb-d06852cac18b",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:ccd8b468-1e5c-4d38-bac2-8a1f85408a50",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:61983cb5-c7ef-47ed-86e8-2be003a0ddd4",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:f48c6f6b-b1cf-4e68-be14-c1a5fe33ec9c",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:b3bdbfd8-313e-4a71-9725-ac358a727dbb",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:b306770e-3f73-4480-9de1-ae5ea3c7ca9b",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:b4c0d97d-e227-4191-a761-e8ac231776ee",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:27680fce-8057-477d-8aa5-89770f403faa",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:d34e18c3-5d56-4806-b52d-3fa44d887d6e",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:cca6520d-1887-4d7b-8fab-51ce80bb2e57",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:abb9b823-fc48-4e71-97b8-6d576b9cc7e3",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:18966b36-0b70-4640-ae4e-4eccb8d07d1f",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:94a9760c-8e3c-4263-89c7-023eaaa04090",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:5c303825-5ad7-4fa5-bded-11f3370fd947",
+   "filter": [
+    "ip"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:9fa5f281-88b0-404e-8ecd-785fe35a7feb",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:0cc39efe-b2d9-476d-a6f4-cf9ef00e7169",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:0d0c9e0f-3731-4798-b1d1-fb535068195b",
+   "filter": [
+    "phone"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:5331b0cf-e764-4385-be96-f5f86ff9bba8",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:ad3604ac-cb83-4b5f-b218-08f365fa6ccc",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:a2127631-946d-4f47-91a5-804cda49eeba",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:01c7430a-f80e-46e4-a2d4-4101e155c885",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:42ed57f7-3843-4407-a009-9f8863b53c38",
+   "filter": [
+    "id"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:4dc8bd4c-8782-42ae-b74e-549350239945",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:bd107afc-312f-4891-b2d4-be12595e32aa",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:36cf2de8-af51-49bf-87e9-35adb0713fa0",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:0d6ea709-2821-457c-a2ed-5608529acded",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:34eb55b3-308a-4bbe-b51d-878c76a5996b",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:04a385ee-5040-4150-9034-44ecf8cb3a81",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:1190435e-f63a-484b-b45c-90eff36d9af5",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:20ec37f0-2c58-4aae-b1e2-fe26986286a4",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:70dc2795-51e9-45fc-99d1-d1b1e2c6618e",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:163d7385-0736-4b02-a827-604c5694f0e1",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:bcee7eac-a82a-4636-8929-61a74425ff2e",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:f7691f10-8af7-4a4c-bbab-f9c6e135db12",
+   "filter": [
+    "phone",
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:7ef11ebb-8992-4287-b6ca-9c181c6f68b2",
+   "filter": [
+    "id"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:a42e3ca5-8fc0-4c0d-8217-d4cdb2bd57fa",
+   "filter": [
+    "phone"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:79fa1bde-85b0-4ec9-ab49-a631fd3b339d",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:8de7f11a-b7c4-45f6-b331-bd1da37468d0",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:3a27edbd-8b5b-409f-91d2-7582b5d37109",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:afd5b5fa-3121-450c-ba67-160b6d30e547",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:c38007c8-c024-44e3-ae60-fa33c356f2ee",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:051e7fd3-54b7-47eb-ab94-31077b1e371b",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:7ba6fcd7-eaed-4f5a-825b-19bcdaa4ce06",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:108ad9c9-d4a7-4cef-a9e3-54452b4a88ed",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:876672b4-eb09-4f71-a309-37cc7de07c9e",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:41ace7d5-1a80-4601-819a-6cf62c8d275a",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:f914de34-ed87-46f5-8c71-a5b5dca98ea1",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:d29cb008-c9f1-464a-8f27-1c0c1466d213",
+   "filter": [
+    "ip"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:5c84e0b3-d34c-45bb-8c9d-de80f7396300",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:03963cf0-7ae5-4bea-b29c-943c57b78776",
+   "filter": [
+    "id"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:ad452d5f-b272-4842-8a92-e141e06934e4",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:35832e1f-0d3b-4170-b5d1-0f4f1fc7142c",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:2d906f10-0172-4145-8331-1b06cef38858",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:8baa292a-6045-4590-8920-4276494a027d",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:9bc1c099-e03b-4201-b9fa-eb5d8ffbff5a",
+   "filter": [
+    "email",
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:78f11c49-98ca-42fe-8000-9b09359643f6",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:f0fa0e0b-f5f7-4a9c-b418-d119538ec458",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:2586d7b7-f9ab-463b-ae05-82b00e46bcff",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:9fc3b230-7224-46b6-b97c-7ee03f80ff5f",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:513eb270-6856-4c2d-a3ce-759ed3bf25bd",
+   "filter": [
+    "phone"
+   ],
+   "verdict": "false-positive"
+  },
+  {
+   "id": "oasst2:aedb0666-a009-49e9-b602-7e8a9e5889b5",
+   "filter": [
+    "url"
+   ],
+   "verdict": "placeholder"
+  },
+  {
+   "id": "oasst2:7de1f7e2-d82a-4d13-abb3-7b1f71024bfa",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:15ad1572-ffb7-4063-9670-d7ca4b8e72c5",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:8afd96fd-1592-4e9a-9f81-7688e863c8ee",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  },
+  {
+   "id": "oasst2:95c96322-a3e4-48cf-a293-10bc9be18185",
+   "filter": [
+    "url"
+   ],
+   "verdict": "public"
+  }
+ ]
+}

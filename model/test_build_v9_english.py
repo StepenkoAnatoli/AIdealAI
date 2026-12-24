@@ -950,6 +950,23 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(set(d), {"id", "filter", "verdict"})
         self.assertEqual(review["corpus"]["kept"], counts["records"]["oasst2-v9"])
 
+    def test_the_committed_arms_come_from_a_build_of_the_approved_sources_only(self):
+        # the v9-C first experiment (decision 6): its arms are drawn from what the lock approves
+        here = Path(b.__file__).resolve().parent / "v9-english"
+        counts = json.loads((here / "counts-approved.json").read_text(encoding="utf-8"))
+        arms = json.loads((here / "arms.json").read_text(encoding="utf-8"))
+        lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))["datasets"]
+        self.assertEqual(counts["lock_sha256"], policy_gate.sha256_file(policy_gate.LOCK_PATH))
+        self.assertEqual(counts["sources"], [s for s in b.SOURCES if lock[s]["status"] == "approved"])
+        self.assertEqual(arms["corpus_sha256"], counts["corpus_sha256"])
+        self.assertEqual(arms["count_tokenizer"]["vocab_sha256"], counts["tokens"]["tokenizer"]["vocab_sha256"])
+        self.assertEqual(sorted(arms["files"]), ["arm-60-40.records.jsonl", "arm-80-20.records.jsonl",
+                                                 "holdout.records.jsonl"])
+        self.assertEqual(arms["holdout_fraction"], 0.2)
+        for name, share in (("80-20", 0.2), ("60-40", 0.4)):
+            self.assertAlmostEqual(arms["arms"][name]["dialogue_share"], share, delta=0.01)
+            self.assertGreaterEqual(arms["arms"][name]["tokens"]["total"], arms["budget_tokens"])
+
 
 class PrivacyFilterTests(unittest.TestCase):
     """The v9-C decision on OASST2 (24 December 2026): drop every record holding an email address, a phone
