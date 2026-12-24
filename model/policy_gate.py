@@ -182,9 +182,11 @@ def require_approved_config(run, config, tokens):
     if config_sha256(approved) != run.get("training_config_sha256"):
         problems.append("the run file's training_config does not match its hash, training_config_sha256 (it was edited)")
     elif config_sha256(config) != run["training_config_sha256"]:
-        for key in sorted(set(config) | set(approved)):
-            if config.get(key) != approved.get(key):
-                problems.append(f"{key} is {config.get(key)!r}; the run file approves {approved.get(key)!r}")
+        named = [f"{key} is {config.get(key)!r}; the run file approves {approved.get(key)!r}"
+                 for key in sorted(set(config) | set(approved)) if config.get(key) != approved.get(key)]
+        # values can compare equal and still hash apart (1 and 1.0, True and 1): the hash decides
+        problems.extend(named or ["the configuration does not hash to the run file's training_config_sha256 "
+                                  f"(this run: {config}; the run file: {approved})"])
     cap = run.get("token_cap")
     if not _whole(cap):
         problems.append("the run file's token cap is not a whole number above 0")

@@ -42,7 +42,7 @@ and its run file approved.
 
 **v9-C data decisions (24 December 2026).** The owner asked GPT and Grok the same questions and told Claude to decide from their answers, taking the more cautious answer where they differ. The owner's merge of the pull request that records these decisions is the final approval.
 - **Approved in [`model/datasets.lock.json`](model/datasets.lock.json):** Gutenberg and Taskmaster-1.
-- **Stays pending: OASST2.** Its new privacy filter passed, but the review found one kept pair naming a private person's online username, which the filter does not catch ([`model/v9-english/oasst2-privacy-review.md`](model/v9-english/oasst2-privacy-review.md)).
+- **Stays pending: OASST2.** Its privacy check did not pass: the review found one kept pair naming a private person's online username, which the new filter does not catch ([`model/v9-english/oasst2-privacy-review.md`](model/v9-english/oasst2-privacy-review.md)).
 - **Stays pending: ABCD and MultiWOZ 2.2.**
 - **Added as a pending entry: MultiWOZ 2.1** (CC BY 4.0), with no files. It must never be approved together with 2.2 without an overlap check.
 - **The first experiment:** equal token budgets at 80/20 and 60/40 books/dialogue, with 20% of each dialogue source held out first.

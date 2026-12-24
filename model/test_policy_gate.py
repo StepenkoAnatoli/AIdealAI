@@ -362,6 +362,19 @@ class TrainingConfigTests(unittest.TestCase):
             with self.subTest(cap=cap), self.assertRaises(SystemExit):
                 policy_gate.require_approved_config({**got, "token_cap": cap}, toy_config(), tokens=1)
 
+    def test_a_config_whose_hash_differs_is_refused_even_when_its_values_compare_equal(self):
+        # break-test of 5198113: lr 1 against 1.0, or a seed of True against 1, compare equal but hash apart
+        for edit, config in ((dict(lr=1), toy_config(lr=1.0)), (dict(seed=True), toy_config(seed=1))):
+            with self.subTest(edit=edit), approved_toy_run(self.tmp, self.corpus) as run:
+                data = json.loads(run.run_path.read_text(encoding="utf-8"))
+                data["training_config"].update(edit)
+                data["training_config_sha256"] = policy_gate.config_sha256(data["training_config"])
+                run.run_path.write_text(json.dumps(data), encoding="utf-8")
+                got = policy_gate.require_approved_data(run.approval, self.corpus, run="test")
+                with self.assertRaises(SystemExit) as e:
+                    policy_gate.require_approved_config(got, config, tokens=1)
+                self.assertIn("training_config_sha256", str(e.exception))
+
     def test_the_run_file_command_needs_every_config_field_and_the_cap(self):
         args = ["--run", "v9-C-80-20-s42", "--corpus", str(self.corpus), "--seed", "42", "--ctx", "256",
                 "--optimiser", "adamw", "--lr", "0.0015", "--batch", "16", "--steps", "5000", "--mix", "80/20",
