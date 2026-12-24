@@ -430,6 +430,22 @@ class TrainingConfigTests(unittest.TestCase):
             self.assertIn(name, text)
 
 
+class ModelSizeTests(unittest.TestCase):
+    def test_the_docs_say_the_model_size_is_not_bound(self):
+        # break test of d7ba0a9 (H10): --dim, --layers and --vocab-size are not in the bound configuration (the
+        # v9-C decision lists seed, sequence length, optimiser, LR, batch, steps and mix), but README and the gate
+        # said train.py refuses "another" / "any other" configuration
+        tree = ast.parse((HERE / "train.py").read_text(encoding="utf-8"))
+        main = next(f for f in tree.body if isinstance(f, ast.FunctionDef) and f.name == "main")
+        text = ast.unparse(_calls(main, "require_approved_config")[0])
+        for name in ("args.dim", "args.layers", "args.vocab_size"):
+            self.assertNotIn(name, text)
+        readme = " ".join((HERE / "README.md").read_text(encoding="utf-8").split())
+        gate = " ".join((policy_gate.__doc__ or "").split())
+        for text in (readme, gate):
+            self.assertIn("The model's size (--dim, --layers, --vocab-size) is not bound", text)
+
+
 class TemplateGateTests(unittest.TestCase):
     def test_model_drafted_templates_are_never_trainable(self):
         # Fable's ML review: the gate refused v2, v3 and v1 eval keys only, so an approved v1 train template,

@@ -18,7 +18,8 @@ seed, sequence length, optimiser, learning rate, batch, steps, mix, early stoppi
 device, by hash, and a token cap; and any parent split (train.py --parent-split) by its hash. train.py
 refuses any other configuration, and more tokens than the cap (require_approved_config), before its first
 step. `steps` is the schedule's length (train.py --schedule-steps, or --steps on a fresh run); the tokens
-are those the run will have trained on, steps x batch x sequence length, resumes included.
+are those the run will have trained on, steps x batch x sequence length, resumes included. The model's size
+(--dim, --layers, --vocab-size) is not bound: the v9-C decision names the fields above.
 
   python3 model/policy_gate.py run-file --run v9-C --corpus <corpus.records.jsonl> --seed 42 --ctx 256
       --optimiser adamw --lr 0.0015 --batch 16 --steps 5000 --mix 80/20 --patience 10 --min-delta 0.0

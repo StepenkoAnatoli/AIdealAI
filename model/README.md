@@ -24,7 +24,7 @@ repository.
   - `sample` sets aside 20% of each dialogue source, by group, as one shared holdout. It then samples each arm (80/20 and 60/40 books/dialogue) to one target budget, 0.8 x dialogue / 0.4. Whole records overshoot the target slightly, so the arms' totals are close but not equal: target 8,435,152 tokens; 80/20 8,435,366 (+214); 60/40 8,435,338 (+186); 28 apart. Numbered copies and near-duplicates of a dialogue are held out together. [`v9-english/arms.json`](v9-english/arms.json) records the split built from the approved sources. The budget is set under the counting tokenizer, so the arms' held-out loss compares only on one shared tokenizer (`train.py --tokenizer-from`) or in bits per byte.
 - **Run files** (`policy_gate.py run-file`) now also bind a hash of the training configuration and a token cap:
   - The configuration is the seed, sequence length, optimiser, LR, batch, steps, mix, early stopping (`--patience`, `--min-delta`) and `--device` (CPU trains in bfloat16 autocast, CUDA in float32). The run file also names any `--parent-split` by its hash.
-  - `train.py` refuses another configuration, or more tokens than the cap (steps x batch x sequence length), before its first step.
+  - `train.py` refuses another configuration, or more tokens than the cap (steps x batch x sequence length), before its first step. The model's size (--dim, --layers, --vocab-size) is not bound: the v9-C decision names the fields above.
   - `train.py --mix` names the arm's mix.
   - Each seed of each arm needs its own run file.
 - **No training** until the owner approves a run file.
