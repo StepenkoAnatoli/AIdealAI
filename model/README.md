@@ -27,6 +27,7 @@ repository.
   - `train.py` refuses another configuration, or more tokens than the cap (steps x batch x sequence length), before its first step. The model's size (--dim, --layers, --vocab-size) is not bound: the v9-C decision names the fields above.
   - `train.py --mix` names the arm's mix.
   - Each seed of each arm needs its own run file.
+  - The owner's approval binds the whole run file: every field but the approval is hashed into `plan_sha256`, and `AIDAL_TRAINING_APPROVED` must quote that hash. `run-file` stops and names the hash until it does; `train.py` refuses a run file whose fields no longer hash to it, so an edited token cap is refused.
 - **No training** until the owner approves a run file.
 
 **Aidal** (AI + aid, from AIdealAI, the project's earlier name), named by the owner 2026-12-21.

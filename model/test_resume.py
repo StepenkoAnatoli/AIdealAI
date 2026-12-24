@@ -237,6 +237,7 @@ class CudaRngTests(unittest.TestCase):
             config = policy_gate.training_config(seed=7, sequence_length=256, optimiser="adamw", lr=1.5e-3, batch=16,
                                                  patience=10, min_delta=0.0, device="cpu",
                                                  steps=1, mix=None)
+            approval += f" plan_sha256 {policy_gate.plan_sha256(policy_gate.run_plan('v9-C', corpus, config=config, token_cap=4096))}"
             run_path.write_text(json.dumps(policy_gate.run_file("v9-C", approval, corpus, config=config,
                                                                 token_cap=4096)), encoding="utf-8")
             argv = ["train.py", "--out", tmp, "--run", "v9-C", "--corpus", str(corpus), "--steps", "1"]

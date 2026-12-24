@@ -21,10 +21,18 @@ step. `steps` is the schedule's length (train.py --schedule-steps, or --steps on
 are those the run will have trained on, steps x batch x sequence length, resumes included. The model's size
 (--dim, --layers, --vocab-size) is not bound: the v9-C decision names the fields above.
 
+The owner's approval binds the whole run file (GPT's review of 631436b; break-test F10 of d7ba0a9: a token cap
+raised in the run file passed). Every field but the approval is hashed into plan_sha256, and the approval
+text must quote that hash: run-file stops, naming the hash, until AIDAL_TRAINING_APPROVED quotes it, and
+train.py refuses a run file whose fields no longer hash to it, or whose approval does not quote it. Editing
+the cap, the corpus hash or any other field then needs a new approval from the owner.
+
   python3 model/policy_gate.py run-file --run v9-C --corpus <corpus.records.jsonl> --seed 42 --ctx 256
       --optimiser adamw --lr 0.0015 --batch 16 --steps 5000 --mix 80/20 --patience 10 --min-delta 0.0
       --device cpu --token-cap 20480000
       [--tokenizer-from <folder>] [--finetune-from <checkpoint>] [--parent-split <split.json>] > approved-run.json
+  The first call stops and names the plan's hash; the owner approves by quoting it, for example
+  AIDAL_TRAINING_APPROVED="owner, 2027-01-05: approve v9-C, plan_sha256 <hash>", then the same call again.
   then train with python3 model/train.py --run v9-C --seed 42 --mix 80/20 ... and
   AIDAL_APPROVED_RUN=approved-run.json
 """
@@ -125,19 +133,41 @@ def config_sha256(config):
     return hashlib.sha256(json.dumps(config, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def run_file(run, approval, corpus, tokenizer_from=None, finetune_from=None, *, config, token_cap, parent_split=None):
-    """The run file the owner approves: the approval text and the hashes of the lock, the corpus, a reused
-    tokenizer (None: train a new one from this corpus), a parent checkpoint (None: from scratch) and a parent
-    split (train.py --parent-split, which decides which records train and which validate; None: none); the
-    training configuration, with its hash, and the token cap."""
+NOT_PLAN = ("approval", "plan_sha256", "run_file_sha256")  # run_file_sha256: added when the file is read
+
+
+def plan_sha256(run):
+    """The hash of every field of a run file but the approval: what the owner's approval quotes."""
+    plan = {k: v for k, v in run.items() if k not in NOT_PLAN}
+    return hashlib.sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def run_plan(run, corpus, tokenizer_from=None, finetune_from=None, *, config, token_cap, parent_split=None):
+    """What the owner approves: the run's name and the hashes of the lock, the corpus, a reused tokenizer
+    (None: train a new one from this corpus), a parent checkpoint (None: from scratch) and a parent split
+    (train.py --parent-split, which decides which records train and which validate; None: none); the training
+    configuration, with its hash, and the token cap."""
     config = training_config(**config)
     if not _whole(token_cap):
         raise SystemExit("Stop: the token cap must be a whole number above 0.")
-    return {"run": run, "approval": approval, "lock_sha256": sha256_file(LOCK_PATH),
+    return {"run": run, "lock_sha256": sha256_file(LOCK_PATH),
             "corpus_sha256": sha256_file(corpus), "tokenizer_sha256": _tokenizer(tokenizer_from),
             "parent_sha256": _parent(finetune_from), "parent_split_sha256": _parent(parent_split),
             "training_config": config,
             "training_config_sha256": config_sha256(config), "token_cap": token_cap}
+
+
+def run_file(run, approval, corpus, tokenizer_from=None, finetune_from=None, *, config, token_cap, parent_split=None):
+    """The run file: the plan (run_plan), the owner's approval, which must quote the plan's hash, and that
+    hash."""
+    plan = run_plan(run, corpus, tokenizer_from, finetune_from, config=config, token_cap=token_cap,
+                    parent_split=parent_split)
+    h = plan_sha256(plan)
+    if h not in (approval or ""):
+        raise SystemExit(f"Stop: the approval does not quote this run's plan. Its hash is plan_sha256 {h}. The owner "
+                         f"approves the plan by quoting it in {VAR} (for example \"owner, <date>: approve {run}, "
+                         f"plan_sha256 {h}\"); then run run-file again.")
+    return {"run": run, "approval": approval, **{k: v for k, v in plan.items() if k != "run"}, "plan_sha256": h}
 
 
 def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=None, run=None, parent_split=None):
@@ -184,6 +214,12 @@ def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=N
         if key not in run:
             problems.append(f"the run file has no {key} (made before the run file bound the training configuration; "
                             "make it again with policy_gate.py run-file)")
+    plan = plan_sha256(run)
+    if run.get("plan_sha256") != plan:
+        problems.append("the run file's fields do not hash to its plan_sha256 (it was edited after it was made, or made "
+                        "before the approval bound the plan; make it again with policy_gate.py run-file)")
+    elif plan not in (approval or ""):
+        problems.append(f"the owner's approval ({VAR}) does not quote this run's plan_sha256")
     if problems:
         raise SystemExit("Stop: this run's data is not what the owner approved:\n- " + "\n- ".join(problems))
     return run
