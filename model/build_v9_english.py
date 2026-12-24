@@ -87,7 +87,7 @@ TLD_SET = frozenset(l.strip().lower() for l in TLD_FILE.read_text(encoding="utf-
 _TLDS = "|".join(sorted(TLD_SET, key=len, reverse=True))
 PRIVATE = (("email", re.compile(r"[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")),
            ("url", re.compile(r"\b(?:https?|ftp)://\S+|\bwww\.[A-Za-z0-9-]+\.\S+", re.I)),
-           # a bare domain (any ICANN TLD), looked for outside markdown code: in code, a.name is an attribute
+           # a bare domain (any ICANN TLD); in markdown code only where it can be one (_code_view)
            ("bare", re.compile(rf"(?<![\w.@-])(?=[\w-]*[A-Za-z])[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:{_TLDS})\b"
                                r"(?:/\S*)?(?![.-]?\w|\()", re.I)),  # not a call: a.run(
            ("ip", re.compile(r"(?<![\w.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?!\.?\d|\w)|"
@@ -96,6 +96,33 @@ PRIVATE = (("email", re.compile(r"[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A
            ("id", re.compile(r"(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)|(?<![\d.,])\d{9,}(?!\d)")),  # an SSN, a long number
            ("phone", re.compile(r"(?<![\w.+])\+?\(?\d[\d ().-]{4,}\d\)?(?!\w)")))  # grouped digits: a phone or a card
 CODE = re.compile(r"```.*?(?:```|\Z)|`[^`\n]*`", re.S)  # fenced and inline markdown code
+# in code, a.name is an attribute and a.run( a call: a domain is looked for only in quoted strings, under the
+# classic suffixes (which code does not use), after nginx's server_name, and in the values (key: value,
+# key = value) of a fence tagged as a config language (GPT's review of a2419a6)
+CODE_QUOTED = re.compile(r'"([^"\n]{1,300})"|\'([^\'\n]{1,300})\'')
+CODE_CONFIG = re.compile(r'(?m)^[ \t]*[\w.-]+[ \t]*[:=][ \t]*([^\s#;,(){}\[\]"\'`]+)[ \t]*[;,]?[ \t]*$')
+CODE_SERVER = re.compile(r"\bserver_name[ \t]+([^\s;`]+)")
+CONFIG_LANGS = {"yaml", "yml", "ini", "toml", "conf", "cfg", "config", "properties", "env", "dotenv", "nginx",
+                "apache", "apacheconf", "hosts", "dns", "zone"}
+CODE_CLASSIC = re.compile(r"(?<![\w.@-])(?=[\w-]*[A-Za-z])[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:com|org|net|edu|gov|mil|int)\b"
+                          r"(?:/\S*)?(?![.-]?\w|\()", re.I)
+
+
+def _code_view(code):
+    """A markdown code span with everything blanked (same length) except where a domain can stand."""
+    out = [" "] * len(code)
+    for m in CODE_CLASSIC.finditer(code):
+        out[m.start():m.end()] = code[m.start():m.end()]
+    tag = re.match(r"```[ \t]*([\w.+-]*)", code)
+    config = tag is not None and tag.group(1).lower() in CONFIG_LANGS
+    for pattern in (CODE_QUOTED, CODE_SERVER, *([CODE_CONFIG] if config else [])):
+        for m in pattern.finditer(code):
+            for g in range(1, (m.lastindex or 0) + 1):
+                if m.group(g):
+                    out[m.start(g):m.end(g)] = code[m.start(g):m.end(g)]
+                    for e in re.finditer(r"\{[^{}\n]*\}", m.group(g)):  # an interpolation: {a.name} is code
+                        out[m.start(g) + e.start():m.start(g) + e.end()] = " " * (e.end() - e.start())
+    return "".join(out)
 PHONE_CUE = re.compile(r"\b(?:call|phone|tel|telephone|ring|mobile|cell|fax|whatsapp|text|sms|number|contact|reach|"
                        r"dial)\b[^\n]{0,25}$", re.I)
 NOT_PHONE = re.compile(r"\d+\.\d+|(?:1[5-9]|20)\d\d\s*-\s*(?:1[5-9]|20)\d\d|\d{4}-\d{2}-\d{2}|\d{1,3}(?: \d{3})+")
@@ -115,7 +142,7 @@ def private_data(text):
     found, rest = set(), str(text)
     for kind, pattern in PRIVATE:
         spans = []
-        where = CODE.sub(lambda c: " " * len(c.group()), rest) if kind == "bare" else rest  # same offsets
+        where = CODE.sub(lambda c: _code_view(c.group()), rest) if kind == "bare" else rest  # same offsets
         for m in pattern.finditer(where):
             hit, digits = m.group(), sum(c.isdigit() for c in m.group())
             if kind == "ip" and ":" in hit and not any(c.isdigit() for c in hit):

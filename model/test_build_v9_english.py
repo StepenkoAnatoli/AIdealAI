@@ -1043,6 +1043,25 @@ class PrivacyFilterTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(b.private_data(text), [])
 
+    def test_a_domain_in_code_is_found_in_strings_config_values_and_under_the_classic_suffixes(self):
+        # GPT's review of a2419a6: skipping all code hid PERSONAL_SITE = "my-private-domain.com"
+        for text in ('```python\nPERSONAL_SITE = "my-private-domain.com"\n```',
+                     "```js\nfetch('janedoe.online/api')\n```",
+                     '```yaml\nhost: my-private-domain.online\nport: 8080\n```',
+                     "```ini\n[server]\nhost = mail.janedoe.me\n```",
+                     "```nginx\nserver {\n    server_name janedoe.travel;\n}\n```",
+                     'Set it with `SITE="janedoe.online"` first.', "Point it at `my-private-domain.com`.",
+                     "```\ncurl janedoe.net/x\n```"):
+            with self.subTest(text=text):
+                self.assertIn("url", b.private_data(text))
+        for text in ("```python\nname = self.name\nplt.show()\nimage = Image.open(path)\n```",
+                     "```js\nconst id = item.id;\nnode = node.next;\n```", "Call `app.run()` there.",
+                     "```python\nimport torch.utils.data\nfrom kivy.app import App\n```",
+                     '```csharp\nConsole.WriteLine($"Name: {myObject.Name}, City: {myObject.City}");\n```',
+                     '```python\nprint(f"{self.name} at {user.city}")\n```'):
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(text), [])
+
     def test_the_top_level_domains_are_the_icann_list_with_its_source_recorded(self):
         head = [l for l in b.TLD_FILE.read_text(encoding="utf-8").split("\n") if l.startswith("#")]
         self.assertTrue(any("publicsuffix.org" in l for l in head) and any("MPL" in l for l in head))

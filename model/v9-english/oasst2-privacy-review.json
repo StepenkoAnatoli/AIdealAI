@@ -2020,7 +2020,7 @@
    "read": "the 500 kept and 196 dropped pairs, by seven Claude sub-agents"
   },
   "2": {
-   "filter": "the wider filter (every ICANN top-level domain outside markdown code and not before '(', and phones of 7 or 8 digits after a word such as 'call' or with a leading + or '('; GPT's review of 7400692)",
+   "filter": "the wider filter (every ICANN top-level domain, not before '('; inside markdown code only in quoted strings, after server_name, in config-language fences' values and under .com/.org/.net/.edu/.gov/.mil/.int; phones of 7 or 8 digits after a word such as 'call' or with a leading + or '('; GPT's reviews of 7400692 and a2419a6)",
    "read": "its 16 new drops and the 2 sample replacements, by the session that wrote the filter",
    "new_drops": [
     "oasst2:01773d9c-7d29-4265-8344-7ee1e394a6aa",
@@ -2044,7 +2044,8 @@
     "oasst2:644e46d6-eb24-4017-8cfe-48380af26a1d",
     "oasst2:a42e3ca5-8fc0-4c0d-8217-d4cdb2bd57fa"
    ],
-   "no_longer_dropped_verdict": "false-positive in pass 1 (a module path inside code, a decimal in brackets)"
+   "no_longer_dropped_verdict": "false-positive in pass 1 (a module path inside code, a decimal in brackets)",
+   "code_rule_note": "the narrower code rule (GPT's review of a2419a6) drops no further pair: the build is byte-identical"
   }
  }
 }
