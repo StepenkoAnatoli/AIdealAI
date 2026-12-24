@@ -37,19 +37,59 @@ def _digest(words):
     return hashlib.sha256(" ".join(words).encode("utf-8")).hexdigest()
 
 
-def fingerprint_file(folder, texts=(BENCH_TEXT,), canary_text=CANARY, **changes):
-    """A fingerprint file as Aidal-Benchmark writes one, built from synthetic texts."""
+REAL_PIN = bf.PIN_PATH  # the committed pin, before the tests point the module at their own
+
+
+def use_test_pin():
+    """The pin the tests use: a file of their own, set once per process (the committed one pins real exports
+    only). fingerprint_file adds each file it writes to it."""
+    if bf.PIN_PATH == REAL_PIN:
+        folder = Path(tempfile.mkdtemp())
+        __import__("atexit").register(shutil.rmtree, folder, True)
+        bf.PIN_PATH = folder / "benchmark-fingerprints.lock.json"
+        bf.PIN_PATH.write_text(json.dumps({"exports": {}}), encoding="utf-8")
+    return bf.PIN_PATH
+
+
+def pin(path, status="approved", **changes):
+    """Add the fingerprint file at `path` to the tests' pin, as the owner would pin an export."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    entry = {"status": status, "bank_sha256": data.get("bank_sha256"), "runs": len(data.get("runs") or ()),
+             "sources": data.get("sources"), "unicode_version": data.get("unicode_version"),
+             "benchmark_commit": "0" * 40, "command": "python -m aidalbench fingerprints --out <outside>"}
+    entry.update(changes)
+    p = use_test_pin()
+    pinned = json.loads(p.read_text(encoding="utf-8"))
+    pinned["exports"][bf.sha256_file(path)] = entry
+    p.write_text(json.dumps(pinned), encoding="utf-8")
+
+
+def under_test_pin(script):
+    """The command line that runs `script` (benchmark_fingerprints.py or policy_gate.py) with the tests' pin in
+    place of the committed one: the subprocess tests' files are pinned there only."""
+    boot = ("import runpy, sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); "
+            "import benchmark_fingerprints as bf; bf.PIN_PATH = Path(sys.argv[2]); sys.argv = sys.argv[3:]; "
+            "bf.main() if Path(sys.argv[0]).name == 'benchmark_fingerprints.py' "
+            "else runpy.run_path(sys.argv[0], run_name='__main__')")  # run as a script, the module would be new
+    return [sys.executable, "-c", boot, str(HERE), str(use_test_pin()), str(script)]
+
+
+def fingerprint_file(folder, texts=(BENCH_TEXT,), canary_text=CANARY, pinned="approved", **changes):
+    """A fingerprint file as Aidal-Benchmark writes one, built from synthetic texts, and pinned in the tests'
+    pin with status `pinned` (None: not pinned)."""
     runs = sorted({d for t in texts for d in bf.runs(bf.words(t))})
     cw = bf.words(canary_text)
     data = {"format": "aidal-benchmark-fingerprints/1", "n": 8, "unicode_version": unicodedata.unidata_version,
             "runs": runs,
             "canary": {"words": len(cw), "sha256": _digest(cw)},
             "self_check": {"text": VECTOR_TEXT, "runs": VECTOR_RUNS},
-            "sources": {"files": 1, "texts": len(texts), "texts_under_n_words": 0, "splits": ["dev"]},
+            "sources": {"files": 1, "texts": len(texts), "texts_under_n_words": 0, "prompts": 0, "splits": ["dev"]},
             "bank_sha256": "0" * 64}
     data.update(changes)
     path = Path(folder) / "fingerprints.json"
     path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    if pinned:
+        pin(path, pinned)
     return path
 
 
@@ -158,7 +198,7 @@ class Scan(unittest.TestCase):
 
     def test_the_command_exits_1_on_a_match_and_prints_no_text(self):
         clean = corpus(self.tmp, ["an ordinary record about fruit"])
-        cmd = [sys.executable, str(HERE / "benchmark_fingerprints.py"), "--fingerprints",
+        cmd = [*under_test_pin(HERE / "benchmark_fingerprints.py"), "--fingerprints",
                str(fingerprint_file(self.tmp))]
         got = subprocess.run(cmd + [str(clean)], capture_output=True, text=True)
         self.assertEqual(got.returncode, 0, got.stderr)
@@ -189,7 +229,7 @@ class GptReviewOfPr32(unittest.TestCase):
                     bf.require_clean(c, self.fp)
                 self.assertIn("line 1", str(e.exception))
                 self.assertNotIn("quayside", str(e.exception).casefold())
-                out = subprocess.run([sys.executable, str(Path(bf.__file__)), "--fingerprints", str(self.fp), str(c)],
+                out = subprocess.run([*under_test_pin(bf.__file__), "--fingerprints", str(self.fp), str(c)],
                                      capture_output=True, text=True)
                 self.assertEqual(out.returncode, 1)
                 self.assertIn('"line": 1', out.stdout)
@@ -281,6 +321,73 @@ class FableReviewOfDbc6821(unittest.TestCase):
         with patch.object(bf, "sha256_file", no_second_read):
             got = bf.require_clean(c, fp)
         self.assertEqual(got["corpus_sha256"], real(c))
+
+
+
+class GptReviewOf7c8041e(unittest.TestCase):
+    """GPT's review of 7c8041e: a fingerprint file was checked for its shape only, so one made from unrelated text,
+    with an all-zero bank hash and the public vector, passed and checked nothing (B1); it was parsed and hashed in
+    two reads (S1); its counts were not checked (S2); no test tampered with its runs (S3). An export is now used
+    only if model/benchmark-fingerprints.lock.json pins its hash as approved."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def test_an_export_the_pin_does_not_approve_is_refused(self):
+        for status in (None, "pending", "revoked"):
+            with self.subTest(status=status), self.assertRaises(SystemExit) as e:
+                bf.load(fingerprint_file(self.tmp, pinned=status))
+            self.assertIn("benchmark-fingerprints.lock.json", str(e.exception))
+
+    def test_runs_changed_under_the_same_bank_hash_are_refused(self):
+        path = fingerprint_file(self.tmp)
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["runs"] = bf.runs(bf.words("an unrelated synthetic sentence of more than eight words here"))
+        path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        with self.assertRaises(SystemExit) as e:
+            bf.load(path)
+        self.assertIn("not pinned", str(e.exception))
+
+    def test_a_file_that_differs_from_its_pin_entry_is_refused(self):
+        for change in (dict(runs=99), dict(bank_sha256="1" * 64), dict(sources={"files": 2})):
+            path = fingerprint_file(self.tmp, pinned=None)
+            pin(path, **change)
+            with self.subTest(change=change), self.assertRaises(SystemExit) as e:
+                bf.load(path)
+            self.assertIn("pin", str(e.exception))
+
+    def test_counts_that_cannot_describe_a_bank_are_refused(self):
+        base = {"files": 1, "texts": 1, "texts_under_n_words": 0, "prompts": 0, "splits": ["dev"]}
+        for change in ({"files": 0}, {"texts": 0}, {"texts_under_n_words": 2}, {"prompts": -1}, {"files": "1"},
+                       {"splits": ["final"]}, {"splits": ["dev", "dev"]}, {"prompts": None}):
+            with self.subTest(change=change), self.assertRaises(SystemExit):
+                bf.load(fingerprint_file(self.tmp, sources={**base, **change}))
+
+    def test_the_file_is_hashed_from_the_bytes_parsed(self):
+        from unittest.mock import patch
+        path = fingerprint_file(self.tmp)
+        real = bf.sha256_file
+
+        def no_second_read(p):
+            if Path(p) == path.resolve():
+                raise AssertionError("the fingerprint file was read again to hash it")
+            return real(p)
+
+        with patch.object(bf, "sha256_file", no_second_read):
+            self.assertEqual(bf.load(path)["file_sha256"], real(path))
+
+    def test_the_committed_pin_holds_counts_and_hashes_only(self):
+        data = json.loads(REAL_PIN.read_text(encoding="utf-8"))
+        self.assertTrue(data["exports"])
+        for h, entry in data["exports"].items():
+            self.assertRegex(h, "^[0-9a-f]{64}$")
+            self.assertIn(entry["status"], ("pending", "approved", "revoked"))
+            self.assertRegex(entry["bank_sha256"], "^[0-9a-f]{64}$")
+            self.assertRegex(entry["benchmark_commit"], "^[0-9a-f]{40}$")
+            self.assertIsInstance(entry["runs"], int)
+            self.assertEqual(set(entry["sources"]), {"files", "texts", "texts_under_n_words", "prompts", "splits"})
+        self.assertNotIn("runs\": [", REAL_PIN.read_text(encoding="utf-8"))  # no digests, so no list of runs
 
 
 if __name__ == "__main__":

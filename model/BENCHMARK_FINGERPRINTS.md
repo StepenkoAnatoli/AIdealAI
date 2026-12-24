@@ -19,14 +19,18 @@ A JSON object, written by `python -m aidalbench fingerprints --out FILE` in Aida
 | `runs` | the sorted, distinct digests of every run of every benchmark text |
 | `canary` | `{"words": k, "sha256": d}`: the benchmark canary's word count and the digest of its k words |
 | `self_check` | `{"text": ..., "runs": [...]}`: the vector below |
-| `sources` | counts of bank files, texts and texts under 8 words, and the splits exported |
+| `sources` | counts of bank files, texts, texts under 8 words and rendered prompts, and the splits exported |
 | `bank_sha256` | a hash of the benchmark's bank files |
+
+## The pin
+
+A file is used only if [`benchmark-fingerprints.lock.json`](benchmark-fingerprints.lock.json) pins the SHA-256 of its bytes as `approved` (GPT's review of 7c8041e: a file was checked for its shape only, so one made from other text, with any bank hash, passed and checked nothing). Each entry holds hashes and counts only, never digests: the benchmark commit and command that made the export, its bank hash, its number of runs, its `sources` and its Unicode version. The export is deterministic, so anyone with the benchmark at that commit can make it again and compare the hash. Only the owner sets an entry to `approved`; `pending` and `revoked` entries are refused, and so is a file whose bank hash, runs, sources or Unicode version differ from its entry. The pin, like the lock, guards against mistakes: someone who can edit this repository can edit it too.
 
 ## What this side does
 
-- `load` refuses a file inside this repository, inside any other git checkout, or with more than one hard link (it may be a repository file under another name); a file with no `bank_sha256` digest or no `sources.splits`; a file of another format or `n`, a file whose `unicode_version` is not this Python's `unicodedata.unidata_version`, an empty or malformed `runs`, a canary without a word count and digest, and a `self_check` that is not the vector, or that this Python does not reproduce. A field of the wrong type is refused like a missing one.
+- `load` reads the file once, hashes those bytes and parses the same bytes. It refuses a file the pin does not approve (above), a file inside this repository, inside any other git checkout, or with more than one hard link (it may be a repository file under another name); a file with no `bank_sha256` digest; `sources` whose splits are not distinct names from `dev`, `validation` and `final-test`, or whose counts cannot describe a bank (whole numbers: files and texts at least 1, prompts 0 or more, texts under 8 words from 0 to texts); a file of another format or `n`, a file whose `unicode_version` is not this Python's `unicodedata.unidata_version`, an empty or malformed `runs`, a canary without a word count and digest, and a `self_check` that is not the vector, or that this Python does not reproduce. A field of the wrong type is refused like a missing one.
 - `scan` reads the corpus (JSONL records; a line that is not a JSON object is a text of its own). Every string of a record, under any key (`text`, `prompt`, `messages` and the rest), is a text of its own. A record matches if any of its runs has a digest in `runs`, or any k consecutive words have the canary's digest. A match is reported by its line number in the corpus, a hash prefix of its ID, the number of runs and digest prefixes: never by text, and never by the ID itself, which comes from the corpus and can hold the benchmark's text (GPT's review of f21b613).
-- `run-file --benchmark-fingerprints FILE` makes no run file if any record matches, and records the file's hash, the bank hash, the number of runs, the splits the file covers (so the owner sees whether the final test was in it), the corpus hash, the records checked and `matches: 0`. That record is part of the plan the owner's approval quotes (`plan_sha256`), so it cannot be edited afterwards. `train.py` refuses a run file without that record, or one whose record names another corpus.
+- `run-file --benchmark-fingerprints FILE` makes no run file if any record matches, and records the file's hash, the benchmark commit its pin names, the bank hash, the number of runs, the splits the file covers (so the owner sees whether the final test was in it), the corpus hash, the records checked and `matches: 0`. That record is part of the plan the owner's approval quotes (`plan_sha256`), so it cannot be edited afterwards. `train.py` refuses a run file without that record, or one whose record names another corpus.
 - By hand: `python3 model/benchmark_fingerprints.py --fingerprints FILE CORPUS` (exit 1 on a match).
 
 ## Vector
@@ -63,5 +67,7 @@ Fingerprints of Aidal-Benchmark's pilot (dev and validation, AI-drafted; branch 
 Again after GPT's review (benchmark `fingerprint-export` at d1683af, Unicode 15.1.0; this side with the fixes of that review): the same 812 runs, and 0 matches in both corpora above (`2a4f54a2…`, 34,367 records; `96cfc0d8…`, 59,150 records). The control was not repeated; the unit tests' planted runs and canary are found.
 
 Again after Fable's reviews (benchmark `fingerprint-export` at 1817a86, which also fingerprints the 76 rendered prompts; this side scanning every string of a record): 1,874 runs, and 0 matches in both corpora (`2a4f54a2…`, 34,367 records; `96cfc0d8…`, 59,150 records). Control: two rendered pilot prompts added to a copy of the approved corpus, one as a record's `text` and one under a `prompt` key, were both found (70 and 75 runs), exit 1, with no text in the output; the copy was deleted.
+
+Again after GPT's reviews of 1817a86 and 7c8041e (benchmark `fingerprint-export` at 57c1caf, which fingerprints the prompt of every documents and plan configuration; export `47168a4d…`, 2,081 runs, 290 prompts, pinned as `pending` until the owner approves it): SCAN_PLACEHOLDER
 
 The benchmark's final test is not written yet, so these runs cover only the pilot.

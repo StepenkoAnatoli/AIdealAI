@@ -23,6 +23,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FORMAT = "aidal-benchmark-fingerprints/1"
+# The exports the owner pins (GPT's review of 7c8041e, B1): a file is used only if its hash is here as approved, so
+# one made from other text checks nothing and passes nothing. Each entry names the benchmark commit and command that
+# made it, so anyone with the benchmark can make it again and compare the hash (the export is deterministic).
+PIN_PATH = Path(__file__).resolve().parent / "benchmark-fingerprints.lock.json"
+SPLITS = ("dev", "validation", "final-test")  # Aidal-Benchmark's splits
 N = 8
 VECTOR_TEXT = "The Straße café’s ﬁle opens 10–12 on ＭＯＮＤＡＹ, £5 entry: שָׁלוֹם."
 VECTOR_RUNS = (
@@ -96,9 +101,11 @@ def load(path):
         raise SystemExit(f"Stop: {path} has {links} hard links, so it may also be a file inside a repository. "
                          "Copy it to a file of its own outside every repository.")
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        raw = path.read_bytes()  # one read: hashed and parsed (GPT's review of 7c8041e, S1)
+        data = json.loads(raw.decode("utf-8"))
     except (OSError, ValueError) as e:
         raise SystemExit(f"Stop: the benchmark fingerprint file cannot be read ({e}).")
+    file_sha256 = hashlib.sha256(raw).hexdigest()
     problems = []
     if not isinstance(data, dict) or data.get("format") != FORMAT or data.get("n") != N:
         problems.append(f"it is not format {FORMAT} with n = {N}")
@@ -124,16 +131,47 @@ def load(path):
     splits = sources.get("splits") if isinstance(sources, dict) else None
     if not (isinstance(splits, list) and splits and all(isinstance(x, str) and x for x in splits)):
         problems.append("it names no splits it covers (sources.splits)")
+    elif len(set(splits)) != len(splits) or not set(splits) <= set(SPLITS):
+        problems.append(f"its splits are not distinct names from {', '.join(SPLITS)}")
+    count = lambda k: sources.get(k) if isinstance(sources, dict) and type(sources.get(k)) is int else None  # noqa: E731
+    if not ((count("files") or 0) >= 1 and (count("texts") or 0) >= 1 and count("prompts") is not None
+            and count("prompts") >= 0 and count("texts_under_n_words") is not None
+            and 0 <= count("texts_under_n_words") <= count("texts")):
+        problems.append("its counts cannot describe a bank (sources: files and texts at least 1, prompts 0 or more, "
+                        "texts_under_n_words from 0 to texts, each a whole number)")
     canary = data.get("canary")
     canary = canary if isinstance(canary, dict) else {}
     if not (isinstance(canary.get("words"), int) and canary["words"] > 0
             and isinstance(canary.get("sha256"), str) and HEX.fullmatch(canary["sha256"])):
         problems.append("its canary is not a word count above 0 and a digest")
+    if not problems:
+        entry = pinned(file_sha256)
+        if entry is None:
+            problems.append(f"it is not pinned in {PIN_PATH.name}: the owner pins an export by its hash once it is "
+                            "made from the benchmark (BENCHMARK_FINGERPRINTS.md)")
+        elif entry.get("status") != "approved":
+            problems.append(f"its pin in {PIN_PATH.name} is {entry.get('status')!r}, not approved")
+        else:
+            for key, got_value in (("bank_sha256", bank), ("runs", len(got)), ("sources", sources),
+                                   ("unicode_version", data.get("unicode_version"))):
+                if entry.get(key) != got_value:
+                    problems.append(f"its {key} is not its pin's in {PIN_PATH.name}")
     if problems:
         raise SystemExit(f"Stop: {path} is not a benchmark fingerprint file this gate can use: "
                          + "; ".join(problems) + ".")
-    return {"runs": set(got), "canary": (canary["words"], canary["sha256"]), "file_sha256": sha256_file(path),
-            "bank_sha256": bank, "sources": sources, "splits": sorted(splits)}
+    return {"runs": set(got), "canary": (canary["words"], canary["sha256"]), "file_sha256": file_sha256,
+            "bank_sha256": bank, "sources": sources, "splits": sorted(splits),
+            "benchmark_commit": entry.get("benchmark_commit")}
+
+
+def pinned(file_sha256):
+    """The pin entry of the export hashing to `file_sha256`, or None."""
+    try:
+        exports = json.loads(PIN_PATH.read_text(encoding="utf-8")).get("exports", {})
+    except (OSError, ValueError) as e:
+        raise SystemExit(f"Stop: {PIN_PATH.name} cannot be read ({e}).")
+    entry = exports.get(file_sha256) if isinstance(exports, dict) else None
+    return entry if isinstance(entry, dict) else None
 
 
 def _strings(obj):
@@ -199,6 +237,7 @@ def require_clean(corpus, path):
                          f"its canary): {ids}{more}. Leave them out of the build (build_v9_english.py build "
                          "--exclude), or ask the benchmark's owner whether the item is the one to change.")
     return {"format": FORMAT, "file_sha256": fp["file_sha256"], "bank_sha256": fp["bank_sha256"],
+            "benchmark_commit": fp["benchmark_commit"],
             "runs": len(fp["runs"]), "splits": fp["splits"], "corpus_sha256": got["sha256"],
             "records": got["records"], "matches": 0}
 

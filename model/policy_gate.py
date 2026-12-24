@@ -252,6 +252,10 @@ def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=N
           or not _whole(check.get("runs")) or not isinstance(check.get("splits"), list) or not check["splits"]):
         problems.append("the run file's benchmark fingerprint check is not a clean check of this corpus (its corpus hash, "
                         "matches 0, a number of runs above 0 and the splits it covers)")
+    elif (fingerprint_check.pinned(check.get("file_sha256")) or {}).get("status") != "approved":
+        # GPT's review of 7c8041e: the pin approves an export, and an export revoked since stops the training too
+        problems.append(f"the benchmark fingerprint export the run file names is not approved in "
+                        f"{fingerprint_check.PIN_PATH.name} now")
     plan = plan_sha256(run)
     if run.get("plan_sha256") != plan:
         problems.append("the run file's fields do not hash to its plan_sha256 (it was edited after it was made, or made "

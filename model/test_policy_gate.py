@@ -13,7 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import policy_gate
-from test_benchmark_fingerprints import BENCH_TEXT, fingerprint_file
+from test_benchmark_fingerprints import BENCH_TEXT, fingerprint_file, under_test_pin
 
 HERE = Path(__file__).resolve().parent
 LAUNCHERS = ("modal_v7.py", "modal_v8.py", "modal_v8b.py")
@@ -467,13 +467,13 @@ class TrainingConfigTests(unittest.TestCase):
                 "--optimiser", "adamw", "--lr", "0.0015", "--batch", "16", "--steps", "5000", "--mix", "80/20",
                 "--patience", "10", "--min-delta", "0.0", "--device", "cuda", "--token-cap", "20480000",
                 "--benchmark-fingerprints", str(fingerprint_file(self.tmp))]
-        out = subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", *args], capture_output=True,
+        out = subprocess.run([*under_test_pin(HERE / "policy_gate.py"), "run-file", *args], capture_output=True,
                              text=True, env={**os.environ, "AIDAL_TRAINING_APPROVED": "test only"})
         self.assertNotEqual(out.returncode, 0)
         plan = re.search(r"plan_sha256 ([0-9a-f]{64})", out.stderr)
         self.assertTrue(plan, out.stderr)
         approval = f"test only, plan_sha256 {plan[1]}"
-        out = subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", *args], capture_output=True,
+        out = subprocess.run([*under_test_pin(HERE / "policy_gate.py"), "run-file", *args], capture_output=True,
                              text=True, env={**os.environ, "AIDAL_TRAINING_APPROVED": approval})
         self.assertEqual(out.returncode, 0, out.stderr)
         run = json.loads(out.stdout)
@@ -486,7 +486,7 @@ class TrainingConfigTests(unittest.TestCase):
         for i in range(4, len(args), 2):  # leave out one option at a time
             short = args[:i] + args[i + 2:]
             with self.subTest(missing=args[i]):
-                out = subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", *short],
+                out = subprocess.run([*under_test_pin(HERE / "policy_gate.py"), "run-file", *short],
                                      capture_output=True, text=True,
                                      env={**os.environ, "AIDAL_TRAINING_APPROVED": "test only"})
                 self.assertNotEqual(out.returncode, 0)
@@ -543,8 +543,21 @@ class BenchmarkFingerprintGateTests(unittest.TestCase):
         self.assertEqual((got["records"], got["format"]), (100, "aidal-benchmark-fingerprints/1"))
         self.assertGreater(got["runs"], 0)
 
+    def test_training_stops_if_the_export_s_pin_is_no_longer_approved(self):
+        # GPT's review of 7c8041e: the pin approves an export; one the owner revokes after the run file was made
+        # must stop the training too
+        import benchmark_fingerprints as bf
+        from test_benchmark_fingerprints import pin
+        corpus = write_records(self.tmp / "corpus.records.jsonl")
+        with approved_toy_run(self.tmp, corpus, benchmark_fingerprints=self.fp) as run:
+            policy_gate.require_approved_data(run.approval, corpus, run="test")
+            pin(self.fp, "revoked")
+            with self.assertRaises(SystemExit) as e:
+                policy_gate.require_approved_data(run.approval, corpus, run="test")
+            self.assertIn(bf.PIN_PATH.name, str(e.exception))
+
     def test_the_command_requires_the_fingerprint_file(self):
-        out = subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", "--help"],
+        out = subprocess.run([*under_test_pin(HERE / "policy_gate.py"), "run-file", "--help"],
                              capture_output=True, text=True)
         self.assertIn("--benchmark-fingerprints", out.stdout)
 
@@ -586,7 +599,7 @@ class RunFileEncodingTests(unittest.TestCase):
                 self.assertIn("UTF-8 JSON", str(e.exception))
 
     def test_the_command_can_write_the_run_file_itself(self):
-        self.assertIn("--out", subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", "--help"],
+        self.assertIn("--out", subprocess.run([*under_test_pin(HERE / "policy_gate.py"), "run-file", "--help"],
                                               capture_output=True, text=True).stdout)
 
 
