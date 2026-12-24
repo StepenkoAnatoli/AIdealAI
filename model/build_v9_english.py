@@ -805,7 +805,9 @@ def sample_arms(records, count, mixes=MIXES, holdout=0.2, seed=9, budget=None, b
     tokens, whole groups in a seeded order, and budget x its books share from the books, record by record
     in a seeded order of books; each side stops at the first record that reaches its share. The budget
     defaults to the dialogue the holdout leaves / the largest dialogue share, so the arm with that share
-    takes all of it. The same seed gives the same holdout and arms, whatever the other mixes are."""
+    takes all of it. The same seed gives the same holdout whatever the mixes are, and the same arms for the same
+    budget; the default budget follows the largest dialogue share among `mixes`, so there an arm changes with
+    the other mixes (break test of d7ba0a9)."""
     mixes = [tuple(m) for m in mixes]
     if not mixes or any(len(m) != 2 or not (0 <= m[0] < 1 and 0 < m[1] <= 1) or abs(sum(m) - 1) > 1e-9
                         for m in mixes):

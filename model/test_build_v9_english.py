@@ -962,6 +962,23 @@ class EvidenceTests(unittest.TestCase):
                 self.assertEqual(overlap["overlapping_records"], 0)
                 self.assertEqual(counts["lock_sha256"], policy_gate.sha256_file(policy_gate.LOCK_PATH))
 
+    def test_the_arms_docstring_says_what_the_default_budget_makes_them_depend_on(self):
+        # break test of d7ba0a9 (H6): with the default budget an arm changes with the other mixes, so "the same
+        # arms, whatever the other mixes are" held only for a given budget
+        recs = [dict(id=f"tm:{i}", source="taskmaster1-v9", group=f"tm:{i}", text=" ".join(f"w{i}x{j}" for j in range(20)))
+                for i in range(50)]
+        recs += [dict(id=f"gb:{k}:{j}", source="gutenberg-v9", group=f"gb:{k}",
+                      text=" ".join(f"b{k}y{j}z{n}" for n in range(50))) for k in range(40) for j in range(40)]
+        count = lambda r: len(r["text"].split())
+        ids = lambda got: [r["id"] for r in got["arms"]["80-20"]]
+        both, alone = ((0.8, 0.2), (0.6, 0.4)), ((0.8, 0.2),)
+        self.assertNotEqual(ids(b.sample_arms(recs, count, mixes=both)), ids(b.sample_arms(recs, count, mixes=alone)))
+        self.assertEqual(ids(b.sample_arms(recs, count, mixes=both, budget=1000)),
+                         ids(b.sample_arms(recs, count, mixes=alone, budget=1000)))
+        doc = " ".join(b.sample_arms.__doc__.split())
+        self.assertNotIn("whatever the other mixes are.", doc)
+        self.assertIn("the same arms for the same budget", doc)
+
     def test_each_doc_on_the_arms_gives_the_target_budget_and_the_actual_totals(self):
         # GPT's review of 3cf52de: the docs said the totals differ without printing them
         here = Path(b.__file__).resolve().parent
