@@ -15,6 +15,7 @@ A JSON object, written by `python -m aidalbench fingerprints --out FILE` in Aida
 | Key | Value |
 |---|---|
 | `format`, `n` | `"aidal-benchmark-fingerprints/1"`, `8` |
+| `unicode_version` | the Unicode version of the Python that wrote the file |
 | `runs` | the sorted, distinct digests of every run of every benchmark text |
 | `canary` | `{"words": k, "sha256": d}`: the benchmark canary's word count and the digest of its k words |
 | `self_check` | `{"text": ..., "runs": [...]}`: the vector below |
@@ -23,9 +24,9 @@ A JSON object, written by `python -m aidalbench fingerprints --out FILE` in Aida
 
 ## What this side does
 
-- `load` refuses a file inside this repository, a file of another format or `n`, a file whose `unicode_version` is not this Python's `unicodedata.unidata_version`, an empty or malformed `runs`, a canary without a word count and digest, and a `self_check` that is not the vector, or that this Python does not reproduce. A field of the wrong type is refused like a missing one.
-- `scan` reads the corpus (JSONL records; a line that is not a JSON object is a text of its own). A record matches if any of its runs has a digest in `runs`, or any k consecutive words have the canary's digest. A match is reported by its line number in the corpus, a hash prefix of its ID, the number of runs and digest prefixes: never by text, and never by the ID itself, which comes from the corpus and can hold the benchmark's text (GPT's review of f21b613).
-- `run-file --benchmark-fingerprints FILE` makes no run file if any record matches, and records the file's hash, the bank hash, the number of runs, the corpus hash, the records checked and `matches: 0`. That record is part of the plan the owner's approval quotes (`plan_sha256`), so it cannot be edited afterwards. `train.py` refuses a run file without that record, or one whose record names another corpus.
+- `load` refuses a file inside this repository, inside any other git checkout, or with more than one hard link (it may be a repository file under another name); a file with no `bank_sha256` digest or no `sources.splits`; a file of another format or `n`, a file whose `unicode_version` is not this Python's `unicodedata.unidata_version`, an empty or malformed `runs`, a canary without a word count and digest, and a `self_check` that is not the vector, or that this Python does not reproduce. A field of the wrong type is refused like a missing one.
+- `scan` reads the corpus (JSONL records; a line that is not a JSON object is a text of its own). Every string of a record, under any key (`text`, `prompt`, `messages` and the rest), is a text of its own. A record matches if any of its runs has a digest in `runs`, or any k consecutive words have the canary's digest. A match is reported by its line number in the corpus, a hash prefix of its ID, the number of runs and digest prefixes: never by text, and never by the ID itself, which comes from the corpus and can hold the benchmark's text (GPT's review of f21b613).
+- `run-file --benchmark-fingerprints FILE` makes no run file if any record matches, and records the file's hash, the bank hash, the number of runs, the splits the file covers (so the owner sees whether the final test was in it), the corpus hash, the records checked and `matches: 0`. That record is part of the plan the owner's approval quotes (`plan_sha256`), so it cannot be edited afterwards. `train.py` refuses a run file without that record, or one whose record names another corpus.
 - By hand: `python3 model/benchmark_fingerprints.py --fingerprints FILE CORPUS` (exit 1 on a match).
 
 ## Vector
@@ -60,5 +61,7 @@ Fingerprints of Aidal-Benchmark's pilot (dev and validation, AI-drafted; branch 
 - control: a copy of the approved corpus with three bank texts (the canary line among them) added to three records: all three found (6, 4 and 11 runs, one with the canary), exit 1. The copy was deleted.
 
 Again after GPT's review (benchmark `fingerprint-export` at d1683af, Unicode 15.1.0; this side with the fixes of that review): the same 812 runs, and 0 matches in both corpora above (`2a4f54a2…`, 34,367 records; `96cfc0d8…`, 59,150 records). The control was not repeated; the unit tests' planted runs and canary are found.
+
+Again after Fable's reviews (benchmark `fingerprint-export` at 1817a86, which also fingerprints the 76 rendered prompts; this side scanning every string of a record): 1,874 runs, and 0 matches in both corpora (`2a4f54a2…`, 34,367 records; `96cfc0d8…`, 59,150 records). Control: two rendered pilot prompts added to a copy of the approved corpus, one as a record's `text` and one under a `prompt` key, were both found (70 and 75 runs), exit 1, with no text in the output; the copy was deleted.
 
 The benchmark's final test is not written yet, so these runs cover only the pilot.

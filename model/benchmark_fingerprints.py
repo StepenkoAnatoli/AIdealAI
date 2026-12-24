@@ -83,6 +83,18 @@ def load(path):
     if path == ROOT or ROOT in path.parents:
         raise SystemExit(f"Stop: {path} is inside the Aidal repository, which is public. Keep the benchmark "
                          "fingerprint file outside it, private like the benchmark items.")
+    # Fable's review of dbc6821: resolve() sees neither a hard link to a file in this repository nor another
+    # checkout of it, so the file must have one link and sit in no git work tree
+    if any((p / ".git").exists() for p in path.parents):
+        raise SystemExit(f"Stop: {path} is inside a git checkout. Keep the benchmark fingerprint file outside every "
+                         "repository, private like the benchmark items.")
+    try:
+        links = path.stat().st_nlink
+    except OSError:
+        links = 1  # a missing file is refused below, when it cannot be read
+    if links > 1:
+        raise SystemExit(f"Stop: {path} has {links} hard links, so it may also be a file inside a repository. "
+                         "Copy it to a file of its own outside every repository.")
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
@@ -105,6 +117,13 @@ def load(path):
         problems.append("its self-check is not the shared vector")
     elif runs(words(VECTOR_TEXT)) != list(VECTOR_RUNS):
         problems.append("this Python splits the vector's words differently (Unicode data changed)")
+    bank = data.get("bank_sha256")
+    if not (isinstance(bank, str) and HEX.fullmatch(bank)):
+        problems.append("it names no bank (bank_sha256 is not a SHA-256 digest)")
+    sources = data.get("sources")
+    splits = sources.get("splits") if isinstance(sources, dict) else None
+    if not (isinstance(splits, list) and splits and all(isinstance(x, str) and x for x in splits)):
+        problems.append("it names no splits it covers (sources.splits)")
     canary = data.get("canary")
     canary = canary if isinstance(canary, dict) else {}
     if not (isinstance(canary.get("words"), int) and canary["words"] > 0
@@ -114,7 +133,18 @@ def load(path):
         raise SystemExit(f"Stop: {path} is not a benchmark fingerprint file this gate can use: "
                          + "; ".join(problems) + ".")
     return {"runs": set(got), "canary": (canary["words"], canary["sha256"]), "file_sha256": sha256_file(path),
-            "bank_sha256": data.get("bank_sha256"), "sources": data.get("sources")}
+            "bank_sha256": bank, "sources": sources, "splits": sorted(splits)}
+
+
+def _strings(obj):
+    if isinstance(obj, str):
+        yield obj
+    elif isinstance(obj, dict):
+        for v in obj.values():
+            yield from _strings(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from _strings(v)
 
 
 def id_sha256(rid):
@@ -129,8 +159,11 @@ def scan(corpus, fp):
     its runs match and up to five digest prefixes. No text, and no ID."""
     k, canary = fp["canary"]
     found, records = [], 0
-    with open(corpus, encoding="utf-8") as f:
-        for number, line in enumerate(f, 1):
+    h = hashlib.sha256()  # the hash of the bytes scanned, from the same read (Fable's review of dbc6821)
+    with open(corpus, "rb") as f:
+        for number, raw in enumerate(f, 1):
+            h.update(raw)
+            line = raw.decode("utf-8")
             if not line.strip():
                 continue
             records += 1
@@ -140,15 +173,19 @@ def scan(corpus, fp):
                 r = None
             if not isinstance(r, dict):  # a legacy text corpus: each line is its own text
                 r = {"id": None, "text": line}
-            ws = words(r.get("text", ""))
-            hits = [d for d in runs(ws) if d in fp["runs"]]
-            has_canary = len(ws) >= k and canary in runs(ws, k)
+            # every string in the record, under any key (Fable's benchmark review of dbc6821: a prompt under
+            # "prompt" or "messages" was not scanned); each is a text of its own
+            hits, has_canary = [], False
+            for text in _strings(r):
+                ws = words(text)
+                hits += [d for d in runs(ws) if d in fp["runs"]]
+                has_canary = has_canary or (len(ws) >= k and canary in runs(ws, k))
             if hits or has_canary:
                 m = {"line": number, "id_sha256": id_sha256(r.get("id")), "runs": len(hits), "digests": sorted({d[:12] for d in hits})[:5]}
                 if has_canary:
                     m["canary"] = True
                 found.append(m)
-    return {"records": records, "matches": found}
+    return {"records": records, "matches": found, "sha256": h.hexdigest()}
 
 
 def require_clean(corpus, path):
@@ -162,7 +199,8 @@ def require_clean(corpus, path):
                          f"its canary): {ids}{more}. Leave them out of the build (build_v9_english.py build "
                          "--exclude), or ask the benchmark's owner whether the item is the one to change.")
     return {"format": FORMAT, "file_sha256": fp["file_sha256"], "bank_sha256": fp["bank_sha256"],
-            "runs": len(fp["runs"]), "corpus_sha256": sha256_file(corpus), "records": got["records"], "matches": 0}
+            "runs": len(fp["runs"]), "splits": fp["splits"], "corpus_sha256": got["sha256"],
+            "records": got["records"], "matches": 0}
 
 
 def main():

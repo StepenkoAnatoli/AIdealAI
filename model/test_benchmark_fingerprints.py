@@ -3,6 +3,7 @@
 is in this repository. Standard library only."""
 import hashlib
 import json
+import os
 import random
 import shutil
 import subprocess
@@ -90,6 +91,7 @@ class Words(unittest.TestCase):
 class Load(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, True)
 
     def test_a_good_file_loads(self):
         fp = bf.load(fingerprint_file(self.tmp))
@@ -123,6 +125,7 @@ class Load(unittest.TestCase):
 class Scan(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, True)
         self.fp = bf.load(fingerprint_file(self.tmp))
 
     def test_a_record_holding_a_run_is_found_and_reported_without_its_text(self):
@@ -168,10 +171,6 @@ class Scan(unittest.TestCase):
         self.assertNotIn("quayside", (got.stdout + got.stderr).casefold())
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class GptReviewOfPr32(unittest.TestCase):
     """GPT's review of f21b613."""
 
@@ -213,3 +212,76 @@ class GptReviewOfPr32(unittest.TestCase):
         path.write_text("[]", encoding="utf-8")
         with self.assertRaises(SystemExit):
             bf.load(path)
+
+
+class FableReviewOfDbc6821(unittest.TestCase):
+    """Fable's reviews of dbc6821."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def test_a_file_that_names_no_bank_or_splits_is_refused(self):
+        # security (2): a file made from the public vector alone, with no bank hash or sources, passed
+        for changes in ({"bank_sha256": None}, {"bank_sha256": "x"}, {"sources": None}, {"sources": {}},
+                        {"sources": {"splits": []}}, {"sources": {"splits": "dev"}}):
+            with self.subTest(changes=changes), self.assertRaises(SystemExit):
+                bf.load(fingerprint_file(self.tmp, **changes))
+        bf.load(fingerprint_file(self.tmp))  # the control
+
+    def test_the_record_names_the_splits_checked(self):
+        # security (2): an export without the final test looked the same as a full one
+        c = corpus(self.tmp, ["nothing from the benchmark here"])
+        got = bf.require_clean(c, fingerprint_file(self.tmp))
+        self.assertEqual(got["splits"], ["dev"])
+
+    def test_a_hard_link_or_a_file_in_any_git_checkout_is_refused(self):
+        # security (5): a hard link to a file in this repository, or a file in another checkout of it, passed
+        fp = fingerprint_file(self.tmp)
+        link = Path(self.tmp) / "linked.json"
+        try:
+            os.link(fp, link)
+        except OSError as e:
+            self.skipTest(f"no hard link here: {e}")
+        with self.assertRaises(SystemExit) as e:
+            bf.load(link)
+        self.assertIn("link", str(e.exception))
+        os.unlink(link)
+        checkout = Path(self.tmp) / "other-checkout"
+        (checkout / ".git").mkdir(parents=True)
+        inside = checkout / "fp.json"
+        inside.write_bytes(fp.read_bytes())
+        with self.assertRaises(SystemExit) as e:
+            bf.load(inside)
+        self.assertIn("git", str(e.exception))
+        bf.load(fp)  # the control
+
+    def test_benchmark_text_under_any_key_of_a_record_is_found(self):
+        # benchmark review (7): prompts under a "prompt" or "messages" key were not scanned
+        fp = bf.load(fingerprint_file(self.tmp))
+        c = Path(self.tmp) / "corpus.records.jsonl"
+        rows = [{"id": "a", "text": "fine", "prompt": BENCH_TEXT},
+                {"id": "b", "text": "fine", "messages": [{"role": "user", "content": BENCH_TEXT}]},
+                {"id": "c", "text": "fine"}]
+        c.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+        self.assertEqual([m["line"] for m in bf.scan(c, fp)["matches"]], [1, 2])
+
+    def test_the_recorded_corpus_hash_is_of_the_bytes_scanned(self):
+        # Fable's correctness review of dbc6821 (7): the scan and the hash were two reads of the corpus
+        from unittest.mock import patch
+        fp = fingerprint_file(self.tmp)
+        c = corpus(self.tmp, ["nothing from the benchmark here"])
+        real = bf.sha256_file
+
+        def no_second_read(path):
+            if Path(path) == Path(c):
+                raise AssertionError("the corpus was read a second time to hash it")
+            return real(path)
+
+        with patch.object(bf, "sha256_file", no_second_read):
+            got = bf.require_clean(c, fp)
+        self.assertEqual(got["corpus_sha256"], real(c))
+
+
+if __name__ == "__main__":
+    unittest.main()

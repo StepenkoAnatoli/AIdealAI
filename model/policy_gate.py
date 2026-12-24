@@ -235,9 +235,9 @@ def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=N
         problems.append("the run file records no benchmark fingerprint check (made before the check existed; make it "
                         "again with policy_gate.py run-file --benchmark-fingerprints)")
     elif (check.get("corpus_sha256") != run.get("corpus_sha256") or check.get("matches") != 0
-          or not _whole(check.get("runs"))):
+          or not _whole(check.get("runs")) or not isinstance(check.get("splits"), list) or not check["splits"]):
         problems.append("the run file's benchmark fingerprint check is not a clean check of this corpus (its corpus hash, "
-                        "matches 0 and a number of runs above 0)")
+                        "matches 0, a number of runs above 0 and the splits it covers)")
     plan = plan_sha256(run)
     if run.get("plan_sha256") != plan:
         problems.append("the run file's fields do not hash to its plan_sha256 (it was edited after it was made, or made "

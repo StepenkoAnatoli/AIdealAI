@@ -114,6 +114,9 @@ class GateTests(unittest.TestCase):
                     names = {a.name for a in node.names} | {getattr(node, "module", None)}
                     self.assertFalse(names & {"modal_guard", "policy_gate"}, f"{name}: top-level import")
             self.assertIn('"model/policy_gate.py"', text, name)
+            # Fable's security review of dbc6821 (9): policy_gate imports benchmark_fingerprints, which no
+            # launcher mounted, so the remote check would fail on import
+            self.assertIn('"model/benchmark_fingerprints.py"', text, name)
             launch = next(f for f in tree.body if isinstance(f, ast.FunctionDef) and f.name == "launch")
             approve = _calls(launch, "require_training_approval")
             usage = _calls(launch, "check_usage")
@@ -501,6 +504,7 @@ class BenchmarkFingerprintGateTests(unittest.TestCase):
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, self.tmp, True)
         self.fp = fingerprint_file(self.tmp)
 
     def run_file(self, corpus):
@@ -541,6 +545,7 @@ class BenchmarkFingerprintGateTests(unittest.TestCase):
                              ("other corpus", lambda r: r["benchmark_fingerprints"].update(corpus_sha256="0" * 64)),
                              ("a match", lambda r: r["benchmark_fingerprints"].update(matches=1)),
                              ("no runs", lambda r: r["benchmark_fingerprints"].update(runs=0)),
+                             ("no splits", lambda r: r["benchmark_fingerprints"].pop("splits")),
                              ("not a record", lambda r: r.update(benchmark_fingerprints="checked"))):
             with self.subTest(name), approved_toy_run(self.tmp, corpus) as run:
                 data = json.loads(run.run_path.read_text(encoding="utf-8"))
