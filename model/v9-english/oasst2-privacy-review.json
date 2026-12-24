@@ -5,10 +5,10 @@
   "revision": "179dd21fc55192153d94adb0e0ce8f69e222bf75",
   "file_sha256": "a9f240c4c77aa1378364f70d37e753c07ba284e247b019d700e1947a0e5da751",
   "pairs_before_filter": 4533,
-  "dropped_by_filter": 210,
-  "kept": 4323,
+  "dropped_by_filter": 209,
+  "kept": 4324,
   "built_with": "build_v9_english.py build --sources oasst2-v9 --exclude model/v9-english/excluded.json",
-  "corpus_sha256": "bc4da3c206ab23c67ef1d451ed0275eec3e862845dfd2a4331a3d24418ccfa23"
+  "corpus_sha256": "3a65efc5385fd651abd8b7d18ea7146df9eeaab5a465d294e4753bb00c31a837"
  },
  "kept_sample": {
   "seed": 2026,
@@ -803,13 +803,6 @@
    "verdict": "placeholder"
   },
   {
-   "id": "oasst2:1c375c04-3998-491e-95ac-32c42ce0bb06",
-   "filter": [
-    "id"
-   ],
-   "verdict": "false-positive"
-  },
-  {
    "id": "oasst2:c3bd524e-61e4-4644-b262-688876359920",
    "filter": [
     "url"
@@ -882,8 +875,6 @@
   {
    "id": "oasst2:a677ecef-6f5f-4022-873b-8e9eac14b11b",
    "filter": [
-    "id",
-    "phone",
     "url"
    ],
    "verdict": "placeholder"
@@ -1683,13 +1674,6 @@
    "verdict": "public"
   },
   {
-   "id": "oasst2:42ed57f7-3843-4407-a009-9f8863b53c38",
-   "filter": [
-    "id"
-   ],
-   "verdict": "false-positive"
-  },
-  {
    "id": "oasst2:4dc8bd4c-8782-42ae-b74e-549350239945",
    "filter": [
     "url"
@@ -1887,6 +1871,13 @@
    "verdict": "public"
   },
   {
+   "id": "oasst2:973c4380-1593-489a-a11e-50607782ae03",
+   "filter": [
+    "url"
+   ],
+   "verdict": "false-positive"
+  },
+  {
    "id": "oasst2:d29cb008-c9f1-464a-8f27-1c0c1466d213",
    "filter": [
     "ip"
@@ -2046,6 +2037,32 @@
    ],
    "no_longer_dropped_verdict": "false-positive in pass 1 (a module path inside code, a decimal in brackets)",
    "code_rule_note": "the narrower code rule (GPT's reviews of a2419a6 and 3cf52de) drops no further pair: the build is byte-identical"
+  },
+  "3": {
+   "filter": "the break test of d7ba0a9: each pair filtered as written, with its line breaks; phones with an extension, Unicode dashes or underscores; domains and emails beyond ASCII (tlds.txt adds the IDN top-level domains); markdown code only where markdown reads code",
+   "read": "its 1 new drop and the 2 drops now kept, by the session that wrote the fixes",
+   "new_drops": [
+    "oasst2:973c4380-1593-489a-a11e-50607782ae03"
+   ],
+   "new_drops_verdict": "false-positive: code written between single backticks over several lines",
+   "no_longer_dropped": [
+    "oasst2:1c375c04-3998-491e-95ac-32c42ce0bb06",
+    "oasst2:42ed57f7-3843-4407-a009-9f8863b53c38"
+   ],
+   "no_longer_dropped_verdict": "false-positive in pass 1 (a magic square, a nutrition table: digits on separate lines ran together once the text was put on one line)",
+   "kinds_changed": {
+    "oasst2:a677ecef-6f5f-4022-873b-8e9eac14b11b": {
+     "before": [
+      "id",
+      "phone",
+      "url"
+     ],
+     "after": [
+      "url"
+     ]
+    }
+   },
+   "kept_sample_note": "the 500 sampled pairs are all still kept, and the flagged pairs are unchanged"
   }
  }
 }

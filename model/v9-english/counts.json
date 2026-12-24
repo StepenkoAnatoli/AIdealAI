@@ -7,21 +7,21 @@
     "multiwoz22-v9"
   ],
   "records": {
-    "oasst2-v9": 4323,
+    "oasst2-v9": 4324,
     "abcd-v9": 10042,
     "gutenberg-v9": 21197,
     "taskmaster1-v9": 13170,
     "multiwoz22-v9": 10417
   },
   "words": {
-    "oasst2-v9": 809473,
+    "oasst2-v9": 809419,
     "abcd-v9": 1703193,
     "gutenberg-v9": 20258405,
     "taskmaster1-v9": 2767686,
     "multiwoz22-v9": 2043166
   },
   "characters": {
-    "oasst2-v9": 4862896,
+    "oasst2-v9": 4861950,
     "abcd-v9": 9458292,
     "gutenberg-v9": 115714533,
     "taskmaster1-v9": 15530356,
@@ -270,12 +270,6 @@
       ]
     },
     {
-      "id": "oasst2:1c375c04-3998-491e-95ac-32c42ce0bb06",
-      "categories": [
-        "id"
-      ]
-    },
-    {
       "id": "oasst2:c3bd524e-61e4-4644-b262-688876359920",
       "categories": [
         "url"
@@ -338,8 +332,6 @@
     {
       "id": "oasst2:a677ecef-6f5f-4022-873b-8e9eac14b11b",
       "categories": [
-        "id",
-        "phone",
         "url"
       ]
     },
@@ -1025,12 +1017,6 @@
       ]
     },
     {
-      "id": "oasst2:42ed57f7-3843-4407-a009-9f8863b53c38",
-      "categories": [
-        "id"
-      ]
-    },
-    {
       "id": "oasst2:4dc8bd4c-8782-42ae-b74e-549350239945",
       "categories": [
         "url"
@@ -1200,6 +1186,12 @@
       ]
     },
     {
+      "id": "oasst2:973c4380-1593-489a-a11e-50607782ae03",
+      "categories": [
+        "url"
+      ]
+    },
+    {
       "id": "oasst2:d29cb008-c9f1-464a-8f27-1c0c1466d213",
       "categories": [
         "ip"
@@ -1309,15 +1301,15 @@
       ]
     }
   ],
-  "corpus_sha256": "2e482c6df0aa669c9c0775ee9c5454ca0337fd7b98bd7ab6ebb7909b6421c91c",
+  "corpus_sha256": "96cfc0d8620e48ee7c88b7f3811f4305b7214c7cf8eeb699bfe5800ddea05142",
   "lock_sha256": "5958692df77bc5016b96851856b4ebf9d19d66767a9383806afaf4a6c3285240",
   "tokens": {
-    "oasst2-v9": 1405623,
+    "oasst2-v9": 1405198,
     "abcd-v9": 2438540,
     "gutenberg-v9": 31963510,
     "taskmaster1-v9": 4190592,
     "multiwoz22-v9": 2842548,
-    "total": 42840813,
+    "total": 42840388,
     "tokenizer": {
       "sentencepiece": "0.2.1",
       "settings": {
@@ -1332,8 +1324,8 @@
         "shuffle_input_sentence": false,
         "max_sentence_length": 65536
       },
-      "vocab_sha256": "4ce939ac8b61957577c3dc4822882c813fb1e9d106b7071fb10e7f4ce96467d0",
-      "corpus_sha256": "2e482c6df0aa669c9c0775ee9c5454ca0337fd7b98bd7ab6ebb7909b6421c91c",
+      "vocab_sha256": "77b5e66dd34f51eac4c39fec1412a30aa50f1ed3a1447108ade8099ed778c973",
+      "corpus_sha256": "96cfc0d8620e48ee7c88b7f3811f4305b7214c7cf8eeb699bfe5800ddea05142",
       "note": "trained on this corpus for counting only, not v9-C's tokenizer; the vocabulary hash, not the model file's (which records its own path), identifies it"
     }
   }
