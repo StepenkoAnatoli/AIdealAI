@@ -40,6 +40,16 @@ and a business-enriched mix (for example 85/10/5 books/ABCD/OASST2) as a later a
 proposals and advice, not yet the owner's decisions. No v9 run starts until its corpus is built
 and its run file approved.
 
+**v9-C data decisions (24 December 2026).** The owner asked GPT and Grok the same questions and told Claude to decide from their answers, taking the more cautious answer where they differ. The owner's merge of the pull request that records these decisions is the final approval.
+- **Approved in [`model/datasets.lock.json`](model/datasets.lock.json):** Gutenberg and Taskmaster-1.
+- **Stays pending: OASST2.** Its new privacy filter passed, but the review found one kept pair naming a private person's online username, which the filter does not catch ([`model/v9-english/oasst2-privacy-review.md`](model/v9-english/oasst2-privacy-review.md)).
+- **Stays pending: ABCD and MultiWOZ 2.2.**
+- **Added as a pending entry: MultiWOZ 2.1** (CC BY 4.0), with no files. It must never be approved together with 2.2 without an overlap check.
+- **The first experiment:** equal token budgets at 80/20 and 60/40 books/dialogue, with 20% of each dialogue source held out first.
+- **Run files** also bind a hash of the training configuration and a token cap, which `train.py` enforces.
+
+No run starts until the owner approves its run file.
+
 This policy takes precedence over older plans. Documents that say otherwise
 ([`research/OWN-MODEL.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/OWN-MODEL.md), [`research/DECISIONS.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/DECISIONS.md) sections 2, 3 and 8,
 [`research/models-inference-training.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/models-inference-training.md), [`research/external-research-v8.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/external-research-v8.md),

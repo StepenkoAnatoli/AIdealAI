@@ -11,6 +11,23 @@ refuse to start without `AIDAL_TRAINING_APPROVED`. The next step is re-scoring t
 existing checkpoints ([RESCORE.md](RESCORE.md)); none of their weights are in this
 repository.
 
+**v9-C data decisions (24 December 2026).** These were decided from GPT's and Grok's answers at the owner's instruction; the owner's merge of the PR is the final approval.
+- **Approved in `datasets.lock.json`:** Gutenberg (`gutenberg-v9`) and Taskmaster-1 (`taskmaster1-v9`).
+- **Still pending:**
+  - ABCD and MultiWOZ 2.2.
+  - OASST2. Its privacy review found one kept pair naming a private person's online username, which the new filter cannot catch ([review](v9-english/oasst2-privacy-review.md)).
+  - MultiWOZ 2.1, recorded as a pending entry only: no files, no parser. It is never to be approved beside 2.2 without an overlap check.
+- **Builder changes:**
+  - `build --sources` builds only the sources named.
+  - OASST2 pairs holding an email, phone number, URL, IP address or ID-like number are dropped and listed by ID in `counts.json`.
+  - `sample` sets aside 20% of each dialogue source, by group, as one shared holdout. It then samples each arm (80/20 and 60/40 books/dialogue) to one token budget, 0.8 x dialogue / 0.4. [`v9-english/arms.json`](v9-english/arms.json) records the split built from the approved sources.
+- **Run files** (`policy_gate.py run-file`) now also bind a hash of the training configuration and a token cap:
+  - The configuration is the seed, sequence length, optimiser, LR, batch, steps and mix.
+  - `train.py` refuses another configuration, or more tokens than the cap (steps x batch x sequence length), before its first step.
+  - `train.py --mix` names the arm's mix.
+  - Each seed of each arm needs its own run file.
+- **No training** until the owner approves a run file.
+
 **Aidal** (AI + aid, from AIdealAI, the project's earlier name), named by the owner 2026-12-21.
 Principles: general helping first, nothing illegal, keep people safe, best possible
 answers to anyone.

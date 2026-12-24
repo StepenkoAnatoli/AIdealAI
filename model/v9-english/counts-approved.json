@@ -1,0 +1,52 @@
+{
+  "sources": [
+    "gutenberg-v9",
+    "taskmaster1-v9"
+  ],
+  "records": {
+    "gutenberg-v9": 21197,
+    "taskmaster1-v9": 13170
+  },
+  "words": {
+    "gutenberg-v9": 20258405,
+    "taskmaster1-v9": 2767686
+  },
+  "characters": {
+    "gutenberg-v9": 115714533,
+    "taskmaster1-v9": 15530356
+  },
+  "duplicates_dropped": 4,
+  "excluded_benchmark_overlap": [
+    "taskmaster1:self-dialogs:dlg-c5ab4d0d-9c82-47dc-a730-eebf3fc23f4d",
+    "taskmaster1:woz-dialogs:dlg-f8a6f422-b676-4e0b-803c-48f1ee93b145"
+  ],
+  "privacy_dropped": [],
+  "corpus_sha256": "2a4f54a2fb49212d36a14d1e98e97e7957e955b75acfae7a1472588ba5f58dc5",
+  "lock_sha256": "5958692df77bc5016b96851856b4ebf9d19d66767a9383806afaf4a6c3285240",
+  "tokens": {
+    "oasst2-v9": 0,
+    "abcd-v9": 0,
+    "gutenberg-v9": 31783737,
+    "taskmaster1-v9": 4217729,
+    "multiwoz22-v9": 0,
+    "total": 36001466,
+    "tokenizer": {
+      "sentencepiece": "0.2.1",
+      "settings": {
+        "vocab_size": 6000,
+        "model_type": "bpe",
+        "character_coverage": 0.9995,
+        "byte_fallback": true,
+        "user_defined_symbols": [
+          "<|end|>"
+        ],
+        "input_sentence_size": 0,
+        "shuffle_input_sentence": false,
+        "max_sentence_length": 65536
+      },
+      "vocab_sha256": "4d021157ec1ec92613cb7a69ef6e52fd1fb4d254c26b3651840ffc942f1e054e",
+      "corpus_sha256": "2a4f54a2fb49212d36a14d1e98e97e7957e955b75acfae7a1472588ba5f58dc5",
+      "note": "trained on this corpus for counting only, not v9-C's tokenizer; the vocabulary hash, not the model file's (which records its own path), identifies it"
+    }
+  }
+}

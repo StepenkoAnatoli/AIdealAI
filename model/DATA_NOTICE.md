@@ -12,6 +12,7 @@ The builder takes each source at the pinned revision recorded below and makes th
 - It collapses runs of whitespace into single spaces.
 - It leaves out records that repeat another record's text.
 - It leaves out the records that the benchmark overlap check found (listed by ID in `model/v9-english/excluded.json`).
+- A run may train on a sample of these records, not all of them (see "Holdout and arms" below).
 
 What else each source loses, and the speaker labels it gets, is listed under it. No wording is rewritten or translated; the builder adds only those speaker labels and an end-of-record marker, `<|end|>`, after each dialogue.
 
@@ -20,6 +21,7 @@ What else each source loses, and the speaker labels it gets, is listed under it.
 - Source: OpenAssistant Conversations, release 2 (oasst2), https://huggingface.co/datasets/OpenAssistant/oasst2 at revision `179dd21fc55192153d94adb0e0ce8f69e222bf75`, file `2023-11-05_oasst2_ready.messages.jsonl.gz`.
 - Licence: Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0.
 - Kept: English prompts that open a conversation, each with its first-ranked reply, written as `User:` and `Aidal:` turns. The rest is left out: synthetic, deleted or unreviewed rows; rows naming a model; and replies that speak as another AI.
+- Privacy filter: a pair is also left out if its prompt or its reply holds an email address, a phone number, a URL (bare domains included), an IP address or an ID-like number (an SSN-style number, or a run of 9 or more digits, grouped or not). At the pinned revision this drops 196 of 4,533 pairs. The filter does not detect names or usernames. `model/v9-english/oasst2-privacy-review.md` reports the record-by-record review of its results.
 
 ## ABCD (`abcd-v9`)
 
@@ -49,6 +51,16 @@ What else each source loses, and the speaker labels it gets, is listed under it.
   - Budzianowski et al., "MultiWOZ - A Large-Scale Multi-Domain Wizard-of-Oz Dataset for Task-Oriented Dialogue Modelling", EMNLP 2018.
   - Zang, Rastogi, Sunkara, Gupta, Zhang and Chen, "MultiWOZ 2.2: A Dialogue Dataset with Additional Annotation Corrections and State Tracking Baselines", NLP4ConvAI workshop, ACL 2020.
 - Changes made: only the utterances are used, with USER turns written as `Customer:` and SYSTEM turns as `Agent:`. The frames, the services and the dialogue-act file `dialog_acts.json` are not used.
+
+## Holdout and arms (the v9-C first experiment)
+
+`build_v9_english.py sample` splits a built corpus for the first v9-C experiment:
+
+- **Holdout.** First, 20% of each dialogue source's tokens are set aside, as whole dialogues (whole groups) in an order fixed by a seed. This one holdout is shared by every arm. No arm trains on it, and its held-out dialogue loss is what compares the arms. Books are not held out.
+- **Arms.** Each arm is then sampled from the rest to the same token budget. The budget is the dialogue tokens outside the holdout divided by the largest dialogue share, 0.8 x dialogue / 0.4. Arms differ only in their books/dialogue mix: 80/20 and 60/40.
+- **How each arm is filled.** Dialogue is taken from each source in proportion to its tokens. Books are taken record by record in a seeded order of books.
+
+A model trained on an arm has learned from that arm's records only. The notice above still covers every source the arm draws from.
 
 ## MIT License text (ABCD and the MultiWOZ repository)
 

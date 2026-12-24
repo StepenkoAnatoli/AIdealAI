@@ -1,0 +1,66 @@
+{
+  "seed": 9,
+  "holdout_fraction": 0.2,
+  "budget_tokens": 8435410,
+  "budget_rule": "dialogue tokens outside the holdout / the largest dialogue share",
+  "dialogue_tokens": {
+    "taskmaster1-v9": 4217729
+  },
+  "dialogue_tokens_outside_holdout": {
+    "taskmaster1-v9": 3374164
+  },
+  "book_tokens": 31783737,
+  "holdout": {
+    "records": {
+      "taskmaster1-v9": 2643
+    },
+    "tokens": {
+      "taskmaster1-v9": 843565
+    },
+    "groups": 2643
+  },
+  "arms": {
+    "80-20": {
+      "mix": {
+        "books": 0.8,
+        "dialogue": 0.2
+      },
+      "records": {
+        "gutenberg-v9": 4498,
+        "taskmaster1-v9": 5309
+      },
+      "tokens": {
+        "gutenberg-v9": 6749839,
+        "taskmaster1-v9": 1687430,
+        "total": 8437269
+      },
+      "dialogue_share": 0.2
+    },
+    "60-40": {
+      "mix": {
+        "books": 0.6,
+        "dialogue": 0.4
+      },
+      "records": {
+        "gutenberg-v9": 3375,
+        "taskmaster1-v9": 10527
+      },
+      "tokens": {
+        "gutenberg-v9": 5061277,
+        "taskmaster1-v9": 3374164,
+        "total": 8435441
+      },
+      "dialogue_share": 0.4
+    }
+  },
+  "corpus_sha256": "2a4f54a2fb49212d36a14d1e98e97e7957e955b75acfae7a1472588ba5f58dc5",
+  "count_tokenizer": {
+    "model": "count-tokenizer.model",
+    "vocab_sha256": "4d021157ec1ec92613cb7a69ef6e52fd1fb4d254c26b3651840ffc942f1e054e"
+  },
+  "files": {
+    "holdout.records.jsonl": "dcbd4d26d82e4dc3269273c388e1dd7c85e6878385f8e2051d332cbdfaf0336f",
+    "arm-80-20.records.jsonl": "218f2f3dea1f213cac0f835fd3467909cec67755bc8cb237d1335b8a9feb48c6",
+    "arm-60-40.records.jsonl": "63f5479d8b387a9ab12aff12f88ce97279c72e92c30bdee7d5cda1592eec8a87"
+  }
+}
