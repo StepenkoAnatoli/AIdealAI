@@ -185,6 +185,10 @@ def main():
         f.write(data_notice)
     os.replace(os.path.join(args.out, "DATA_NOTICE.md.tmp"), os.path.join(args.out, "DATA_NOTICE.md"))
     train_text, val_text, split_manifest = prepare(args.corpus, args.out, args.parent_split)
+    # the bytes prepare() read are the ones the gate checked: a file replaced in between stops here (break test)
+    if split_manifest["input"]["sha256"] != run["corpus_sha256"]:
+        raise SystemExit("Stop: the corpus read for training is not the one the run file names (it changed after "
+                         "the policy gate checked it).")
     train_file = os.path.join(args.out, "train-split.txt")
     sp_prefix = os.path.join(args.out, "tokenizer")
     sp_model = sp_prefix + ".model"

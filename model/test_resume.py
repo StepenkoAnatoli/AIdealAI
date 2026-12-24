@@ -145,6 +145,31 @@ class ResumeTest(unittest.TestCase):
                 self.assertIn(field, str(e.exception))
                 self.assertFalse((Path(tmp) / f"{name}.pt").exists())
 
+    def test_train_py_refuses_a_corpus_replaced_after_the_gate_checked_it(self):
+        # break test of d7ba0a9 (H8): require_approved_data hashed the corpus, then prepare() read the path again,
+        # so a file replaced in between was trained on unchecked
+        import os
+        import policy_gate
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = write_records(Path(tmp) / "text.jsonl")
+            other = write_records(Path(tmp) / "other.jsonl", source="unapproved:source")
+            self.enterContext(approved_toy_run(tmp, corpus, config=dict(steps=1), token_cap=10 ** 6))
+            real = policy_gate.require_approved_data
+
+            def gate_then_swap(*a, **k):
+                got = real(*a, **k)
+                os.replace(other, corpus)  # replaced after the check
+                return got
+
+            argv = ["train.py", "--out", tmp, "--run", "test", "--name", "swap", "--corpus", str(corpus), "--ctx", "8",
+                    "--layers", "1", "--dim", "16", "--vocab-size", "320", "--steps", "1"]
+            with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1), \
+                    patch.object(train.policy_gate, "require_approved_data", gate_then_swap), \
+                    self.assertRaises(SystemExit) as e:
+                train.main()
+            self.assertIn("not the one the run file names", str(e.exception))
+            self.assertFalse((Path(tmp) / "swap.pt").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
