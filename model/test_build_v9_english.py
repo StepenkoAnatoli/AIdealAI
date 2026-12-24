@@ -1012,6 +1012,19 @@ class PrivacyFilterTests(unittest.TestCase):
     """The v9-C decision on OASST2 (24 December 2026): drop every record holding an email address, a phone
     number, a URL, an IP address or an ID-like number before OASST2 can be approved."""
 
+    def test_a_phone_number_with_an_extension_unicode_dashes_or_underscores_is_found(self):
+        # break test of d7ba0a9 (H2): a letter or an underscore touching the number, or en dashes, hid it
+        for text in ("Call me at (555) 123-4567x89", "my cell 555-123-4567ext.12", "my cell 555-123-4567 ext. 12",
+                     "phone 555_123_4567", "Call: 555\u2013123\u20134567", "Mob.0412345678",
+                     "call 555\u2011123\u20114567"):
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(b.clean(text)), ["phone"])
+        for text in ("It ran from 1990\u20132000 and then stopped.", "The ratio was 3.1415926535 in the end.",
+                     "Call the function test_123_456_7890() first.", "Version 2.0412345678 is out.",
+                     "Call me, the score was 12\u201310 and then 3\u20131."):
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(b.clean(text)), [])
+
     def test_the_build_filters_each_pair_as_written_with_its_line_breaks(self):
         # break test of d7ba0a9 (H1): oasst2_pairs filtered the clean()ed text, all on one line, so the rules
         # for config values and for server_name over lines never matched in a build

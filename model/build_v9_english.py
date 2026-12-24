@@ -81,6 +81,7 @@ CLONES = {"taskmaster1-v9": ("taskmaster1", "google-research-datasets/Taskmaster
           "multiwoz22-v9": ("multiwoz22", "budzianowski/multiwoz", "data/MultiWOZ_2.2/*/dialogues_*.json")}
 # Personal data an OASST2 pair may not hold (the owner's v9-C decision, 24 December 2026). Each kind is looked
 # for in turn, and what one finds is blanked before the next looks, so a URL's digits are not also a phone.
+DASHES = "\\-\u2010-\u2015\u2212"  # a hyphen, the Unicode hyphens and dashes, and the minus sign, for a [ ] class
 TLD_FILE = Path(__file__).resolve().parent / "tlds.txt"  # the ICANN TLDs of the Public Suffix List (MPL 2.0)
 TLD_SET = frozenset(l.strip().lower() for l in TLD_FILE.read_text(encoding="utf-8").split("\n")
                     if l.strip() and not l.startswith("#"))
@@ -94,7 +95,10 @@ PRIVATE = (("email", re.compile(r"[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A
                              r"(?<![\w:])(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}(?![\w:])|"
                              r"(?<![\w:])(?:[0-9A-Fa-f]{1,4}:)+:(?:[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4})*)?(?![\w:])")),
            ("id", re.compile(r"(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)|(?<![\d.,])\d{9,}(?!\d)")),  # an SSN, a long number
-           ("phone", re.compile(r"(?<![\w.+])\+?\(?\d[\d ().-]{4,}\d\)?(?!\w)")))  # grouped digits: a phone or a card
+           # grouped digits: a phone or a card. Separators include Unicode dashes and _; an extension (x12, ext. 12)
+           # may follow; a letter and a dot (Mob.) may come before, a digit and a dot (a decimal) may not
+           ("phone", re.compile(rf"(?<![\w+])(?<!\d[.,])\+?\(?\d[\d ().{DASHES}_]{{4,}}\d\)?"
+                                r"(?=(?:\s?(?:x|ext\.?)\s?\d{1,6})?(?!\w))")))
 CODE = re.compile(r"```.*?(?:```|\Z)|`[^`\n]*`", re.S)  # fenced and inline markdown code
 # in code, a.name is an attribute and a.run( a call: a domain is looked for only in quoted strings, under the
 # classic suffixes (which code does not use), after nginx's server_name, and in the values (key: value,
@@ -140,14 +144,14 @@ def _code_view(code):
 
 PHONE_CUE = re.compile(r"\b(?:call|phone|tel|telephone|ring|mobile|cell|fax|whatsapp|text|sms|number|contact|reach|"
                        r"dial)\b[^\n]{0,25}$", re.I)
-NOT_PHONE = re.compile(r"\d+\.\d+|(?:1[5-9]|20)\d\d\s*-\s*(?:1[5-9]|20)\d\d|\d{4}-\d{2}-\d{2}|\d{1,3}(?: \d{3})+")
+NOT_PHONE = re.compile(rf"\d+\.\d+|(?:1[5-9]|20)\d\d\s*[{DASHES}]\s*(?:1[5-9]|20)\d\d|\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,3}}(?: \d{{3}})+")
 
 
 def _short_phone(text, m):
     """A 7- or 8-digit run counts as a phone number only after a word such as "call" or "mobile", or with a
     leading + or (; and never when it is a year range, a date, a decimal or a number grouped in thousands."""
     hit = m.group()
-    if not re.search(r"[ ().-]", hit) or NOT_PHONE.fullmatch(hit.strip("()")):
+    if not re.search(rf"[ (){DASHES}._]", hit) or NOT_PHONE.fullmatch(hit.strip("()")):
         return False
     return hit.startswith(("+", "(")) or bool(PHONE_CUE.search(text[max(0, m.start() - 40):m.start()]))
 
