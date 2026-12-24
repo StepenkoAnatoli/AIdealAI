@@ -962,6 +962,13 @@ class EvidenceTests(unittest.TestCase):
                 self.assertEqual(overlap["overlapping_records"], 0)
                 self.assertEqual(counts["lock_sha256"], policy_gate.sha256_file(policy_gate.LOCK_PATH))
 
+    def test_the_data_notice_states_the_stock_phrase_exception_to_the_near_duplicate_rule(self):
+        # break test of d7ba0a9 (H7): runs found in more than COMMON records are not counted, which the notice
+        # did not say, so two near-identical dialogues of stock text could go to different sides unannounced
+        notice = (Path(b.__file__).with_name("DATA_NOTICE.md")).read_text(encoding="utf-8")
+        line = next(l for l in notice.splitlines() if "near-duplicates" in l)
+        self.assertIn(f"more than {b.COMMON} records", line)
+
     def test_the_arms_docstring_says_what_the_default_budget_makes_them_depend_on(self):
         # break test of d7ba0a9 (H6): with the default budget an arm changes with the other mixes, so "the same
         # arms, whatever the other mixes are" held only for a given budget
