@@ -1012,6 +1012,25 @@ class PrivacyFilterTests(unittest.TestCase):
     """The v9-C decision on OASST2 (24 December 2026): drop every record holding an email address, a phone
     number, a URL, an IP address or an ID-like number before OASST2 can be approved."""
 
+    def test_the_build_filters_each_pair_as_written_with_its_line_breaks(self):
+        # break test of d7ba0a9 (H1): oasst2_pairs filtered the clean()ed text, all on one line, so the rules
+        # for config values and for server_name over lines never matched in a build
+        replies = ("Put this in the config:\n```ini\nhost = db.acme.io\n```\nthen restart the service.",
+                   "Use this file:\n```yaml\nhost: db.acme.io # prod\n```\nand reload it.",
+                   "Set it up:\n```nginx\nserver_name localhost\n            db.acme.io;\n```\nand reload nginx.")
+        for i, reply in enumerate(replies):
+            with self.subTest(reply=reply), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "o.jsonl.gz"
+                human = dict(lang="en", synthetic=False, deleted=False, review_result=True)
+                rows = [dict(message_id="q", parent_id=None, role="prompter", text="How do I point my service at "
+                             "the database host?", **human),
+                        dict(message_id=f"a{i}", parent_id="q", role="assistant", rank=0, text=reply, **human)]
+                with gzip.open(path, "wt", encoding="utf-8") as f:
+                    f.write("".join(json.dumps(r) + "\n" for r in rows))
+                dropped = []
+                self.assertEqual(list(b.oasst2_pairs(path, dropped=dropped)), [])
+                self.assertEqual(dropped, [(f"a{i}", ["url"])])
+
     def test_each_kind_of_personal_data_is_found(self):
         cases = {"email": ["Write to jane.doe+news@example.co.uk tomorrow.", "Mail ME@MAIL.COM please."],
                  "phone": ["Call me on +1 (555) 123-4567 after six.", "My number is 555-123-4567.",

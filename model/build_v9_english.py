@@ -206,7 +206,8 @@ def oasst2_pairs(path, dropped=None):
             continue
         q, a = clean(parent["text"]), clean(m["text"])
         if 10 <= len(q) <= 600 and 20 <= len(a) <= 2400 and not OTHER_AI.search(q + " " + a):
-            kinds = sorted(set(private_data(q)) | set(private_data(a)))
+            # filtered as written, with its line breaks: clean() puts a fence's lines on one line (break test of d7ba0a9)
+            kinds = sorted(set(private_data(str(parent["text"]))) | set(private_data(str(m["text"]))))
             if kinds:
                 if dropped is not None:
                     dropped.append((m["message_id"], kinds))
