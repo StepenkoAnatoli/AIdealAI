@@ -790,6 +790,9 @@ def _holdout_units(rows):
     return list(units.values())
 
 
+HOLDOUT_SLACK = 0.02  # a source's holdout may pass its fraction by this much (whole units), no more
+
+
 def _take(ordered, target, count):
     """Whole entries of `ordered` (groups, or single records), in order, while fewer than `target` tokens are taken."""
     taken, n = [], 0
@@ -832,7 +835,16 @@ def sample_arms(records, count, mixes=MIXES, holdout=0.2, seed=9, budget=None, b
         random.Random(f"{seed}:holdout:{source}").shuffle(units)
         ordered = [(None, u) for u in units]
         totals[source] = sum(tok(r) for _, rows in ordered for r in rows)
+        if not totals[source]:
+            raise SystemExit(f"Stop: {source} has no tokens to hold out or sample.")
         out, n = _take(ordered, holdout * totals[source], tok)
+        # Fable's correctness review of 1678f36: units are taken whole, so one large unit, or a source of few
+        # units, could hold out far more than the fraction while the report said the fraction
+        if n / totals[source] > holdout + HOLDOUT_SLACK or n >= totals[source]:
+            raise SystemExit(f"Stop: the holdout of {source} is {n / totals[source]:.1%} of its tokens, more than "
+                             f"{holdout:.0%} + {HOLDOUT_SLACK:.0%}: its units (groups, copies, near-duplicates, each "
+                             "whole) are too large or too few for this fraction. Try another --seed or --holdout, or "
+                             "leave the source out.")
         held.extend(out)
         out_ids = {id(r) for r in out}
         held_units += sum(1 for _, u in ordered if id(u[0]) in out_ids)

@@ -374,6 +374,15 @@ class TrainingConfigTests(unittest.TestCase):
                                    config=toy_config(), token_cap=1000)
         self.assertEqual(run["plan_sha256"], policy_gate.plan_sha256(plan))
 
+    def test_a_mix_that_is_not_books_slash_dialogue_or_an_infinite_number_is_refused(self):
+        # Fable's correctness review of 1678f36 (6): mix="banana", lr=inf and min_delta=nan were accepted
+        for bad in (dict(mix="banana"), dict(mix="80/30"), dict(mix="80-20"), dict(lr=float("inf")),
+                    dict(lr=float("nan")), dict(min_delta=float("nan")), dict(min_delta=float("inf"))):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                toy_config(**bad)
+        for good in (dict(mix="80/20"), dict(mix="60/40"), dict(mix="100/0"), dict(mix=None)):
+            toy_config(**good)
+
     def test_the_config_has_exactly_the_decided_fields_and_a_stable_hash(self):
         c = toy_config()
         self.assertEqual(set(c), {"seed", "sequence_length", "optimiser", "lr", "batch", "steps", "mix", "patience",
@@ -484,6 +493,29 @@ class TrainingConfigTests(unittest.TestCase):
         for name in ("seed", "ctx", "args.lr", "batch", "horizon", "args.mix", "args.muon", "start_step", "args.steps",
                      "args.patience", "args.min_delta", "device"):
             self.assertIn(name, text)
+
+
+class RunFileEncodingTests(unittest.TestCase):
+    """Fable's correctness review of 1678f36 (4): `run-file ... > approved-run.json` in Windows PowerShell writes
+    a byte-order mark (5.1: UTF-16), and the gate stopped with a traceback."""
+
+    def test_a_run_file_with_a_bom_is_read_and_utf16_stops_with_a_message(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, tmp, True)
+        corpus = write_records(tmp / "corpus.records.jsonl")
+        with approved_toy_run(tmp, corpus) as run:
+            text = run.run_path.read_text(encoding="utf-8")
+            run.run_path.write_bytes("\ufeff".encode("utf-8") + text.encode("utf-8"))
+            policy_gate.require_approved_data(run.approval, corpus, run="test")  # UTF-8 with a BOM: read
+            for data in (text.encode("utf-16"), b"not json"):
+                run.run_path.write_bytes(data)
+                with self.assertRaises(SystemExit) as e:
+                    policy_gate.require_approved_data(run.approval, corpus, run="test")
+                self.assertIn("UTF-8 JSON", str(e.exception))
+
+    def test_the_command_can_write_the_run_file_itself(self):
+        self.assertIn("--out", subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", "--help"],
+                                              capture_output=True, text=True).stdout)
 
 
 class CorpusFieldsAreNotEchoedTests(unittest.TestCase):
