@@ -102,7 +102,12 @@ PRIVATE = (("email", re.compile(rf"[\w.+-]+@{LABEL}(?:\.{LABEL})*\.[^\W\d_]{{2,}
            # may follow; a letter and a dot (Mob.) may come before, a digit and a dot (a decimal) may not
            ("phone", re.compile(rf"(?<![\w+])(?<!\d[.,])\+?\(?\d[\d ().{DASHES}_]{{4,}}\d\)?"
                                 r"(?=(?:\s?(?:x|ext\.?)\s?\d{1,6})?(?!\w))")))
-CODE = re.compile(r"```.*?(?:```|\Z)|`[^`\n]*`", re.S)  # fenced and inline markdown code
+# fenced and inline markdown code, as markdown reads it (break test of d7ba0a9): a fence opens at a line's start (up
+# to 3 spaces in), and runs to its closing ``` or the end; ``` in mid-line only with a closing ```; a backtick
+# between two letters or digits (it`s) is an apostrophe, not the edge of inline code
+_EDGE = r"(?:(?<![^\W_])`|`(?![^\W_]))"
+CODE = re.compile(r"(?m)(?:^|(?<=^ )|(?<=^  )|(?<=^   ))```.*?(?:```|\Z)|```.*?```|"
+                  rf"(?<!`){_EDGE}(?!`)[^`\n]*(?<!`){_EDGE}(?!`)", re.S)
 # in code, a.name is an attribute and a.run( a call: a domain is looked for only in quoted strings, under the
 # classic suffixes (which code does not use), after nginx's server_name, and in the values (key: value,
 # key = value) of a fence tagged as a config language (GPT's review of a2419a6)

@@ -1012,6 +1012,18 @@ class PrivacyFilterTests(unittest.TestCase):
     """The v9-C decision on OASST2 (24 December 2026): drop every record holding an email address, a phone
     number, a URL, an IP address or an ID-like number before OASST2 can be approved."""
 
+    def test_code_is_what_markdown_reads_as_code_not_a_backtick_apostrophe_or_a_stray_fence(self):
+        # break test of d7ba0a9 (H3): `it`s ... isn`t` was read as inline code, and ``` in mid-line with no closing
+        # run as a fence to the end of the text, so the domain between them was not looked for
+        for text in ("it`s nice, visit acme.io, isn`t it", "a ``` b visit acme.io ok", "Type ``` then visit acme.io.",
+                     "Here:\n    ```\nvisit acme.io\n"):  # four spaces: an indented line, not a fence
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(text), ["url"])
+        for text in ("Run `make.py` and `x.run()`.", "```python\nimport os.path\nx = a.io\n```",
+                     "Use ```x = a.io``` here.", "Steps:\n   ```py\nfrom a.io import b\n```", "```py\nunclosed.io = 1"):
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(text), [])
+
     def test_a_domain_or_email_with_letters_beyond_ascii_is_found(self):
         # break test of d7ba0a9 (H4): labels were ASCII only, so an internationalised name was not seen at all
         for text, kind in (("mail anna@m\u00fcnchen.de", "email"), ("visit m\u00fcnchen.de", "url"),
