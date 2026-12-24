@@ -1053,14 +1053,26 @@ class PrivacyFilterTests(unittest.TestCase):
                      "```ini\n[server]\nhost = mail.janedoe.me\n```",
                      "```nginx\nserver {\n    server_name janedoe.travel;\n}\n```",
                      'Set it with `SITE="janedoe.online"` first.', "Point it at `my-private-domain.com`.",
-                     "```\ncurl janedoe.net/x\n```"):
+                     "```\ncurl janedoe.net/x\n```",
+                     # GPT's review of 3cf52de: a trailing comment, several server names, a template literal
+                     "```yaml\nhost: private.example.io # primary host\n```",
+                     "```ini\nhost = private.example.io ; primary\n```",
+                     "```nginx\nserver_name _ localhost second.example.io;\n```",
+                     "```nginx\nserver_name localhost\n            third.example.io;\n```",
+                     "```javascript\nconst domain = `private.example.io`;\n```",
+                     "```javascript\nconst site = `${user}.private.example.io`;\n```"):
             with self.subTest(text=text):
                 self.assertIn("url", b.private_data(text))
         for text in ("```python\nname = self.name\nplt.show()\nimage = Image.open(path)\n```",
                      "```js\nconst id = item.id;\nnode = node.next;\n```", "Call `app.run()` there.",
                      "```python\nimport torch.utils.data\nfrom kivy.app import App\n```",
                      '```csharp\nConsole.WriteLine($"Name: {myObject.Name}, City: {myObject.City}");\n```',
-                     '```python\nprint(f"{self.name} at {user.city}")\n```'):
+                     '```python\nprint(f"{self.name} at {user.city}")\n```',
+                     "```javascript\nconst label = `${user.name} (${item.id})`;\n```",
+                     "```yaml\nmodel: torch.nn # the module\n```",
+                     # a fence's own backticks are not a template literal, with or without line breaks
+                     "``` 0 3 * * * /path/to/script.sh ```", "```ruby rootProject.name = 'Parent' ```",
+                     "```java for (Account record : Trigger.new) { } ```"):
             with self.subTest(text=text):
                 self.assertEqual(b.private_data(text), [])
 

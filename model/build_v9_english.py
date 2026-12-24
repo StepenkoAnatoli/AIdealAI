@@ -100,8 +100,14 @@ CODE = re.compile(r"```.*?(?:```|\Z)|`[^`\n]*`", re.S)  # fenced and inline mark
 # classic suffixes (which code does not use), after nginx's server_name, and in the values (key: value,
 # key = value) of a fence tagged as a config language (GPT's review of a2419a6)
 CODE_QUOTED = re.compile(r'"([^"\n]{1,300})"|\'([^\'\n]{1,300})\'')
-CODE_CONFIG = re.compile(r'(?m)^[ \t]*[\w.-]+[ \t]*[:=][ \t]*([^\s#;,(){}\[\]"\'`]+)[ \t]*[;,]?[ \t]*$')
-CODE_SERVER = re.compile(r"\bserver_name[ \t]+([^\s;`]+)")
+CODE_TEMPLATE = re.compile(r"`([^`\n]{1,300})`")  # a JavaScript template literal, looked for inside a fence only
+# a value may be followed by a comment (# or ;, or // in some formats); nginx's server_name takes several names,
+# over lines, up to its ; (GPT's review of 3cf52de)
+CODE_CONFIG = re.compile(r'(?m)^[ \t]*[\w.-]+[ \t]*[:=][ \t]*([^\s#;,(){}\[\]"\'`]+)[ \t]*[;,]?[ \t]*'
+                         r'(?:(?:#|;|//)[^\n]*)?$')
+CODE_SERVER = re.compile(r"\bserver_name[ \t]+([^;`{}]{1,1000})")
+INTERPOLATION = re.compile(r"\$?\{[^{}\n]*\}\.?")  # {a.name}, ${user}: code; with the dot after it, so
+                                                    # ${user}.example.io leaves example.io to be found
 CONFIG_LANGS = {"yaml", "yml", "ini", "toml", "conf", "cfg", "config", "properties", "env", "dotenv", "nginx",
                 "apache", "apacheconf", "hosts", "dns", "zone"}
 CODE_CLASSIC = re.compile(r"(?<![\w.@-])(?=[\w-]*[A-Za-z])[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:com|org|net|edu|gov|mil|int)\b"
@@ -115,14 +121,23 @@ def _code_view(code):
         out[m.start():m.end()] = code[m.start():m.end()]
     tag = re.match(r"```[ \t]*([\w.+-]*)", code)
     config = tag is not None and tag.group(1).lower() in CONFIG_LANGS
+
+    def show(m, g):  # a group of m, without its interpolations
+        out[m.start(g):m.end(g)] = code[m.start(g):m.end(g)]
+        for e in INTERPOLATION.finditer(code, m.start(g), m.end(g)):
+            out[e.start():e.end()] = " " * (e.end() - e.start())
+
+    if code.startswith("```"):  # inside the fence only: its own backticks are not a template literal
+        for m in CODE_TEMPLATE.finditer(code, 3, len(code) - 3 if code.endswith("```") else len(code)):
+            show(m, 1)
     for pattern in (CODE_QUOTED, CODE_SERVER, *([CODE_CONFIG] if config else [])):
         for m in pattern.finditer(code):
             for g in range(1, (m.lastindex or 0) + 1):
                 if m.group(g):
-                    out[m.start(g):m.end(g)] = code[m.start(g):m.end(g)]
-                    for e in re.finditer(r"\{[^{}\n]*\}", m.group(g)):  # an interpolation: {a.name} is code
-                        out[m.start(g) + e.start():m.start(g) + e.end()] = " " * (e.end() - e.start())
+                    show(m, g)
     return "".join(out)
+
+
 PHONE_CUE = re.compile(r"\b(?:call|phone|tel|telephone|ring|mobile|cell|fax|whatsapp|text|sms|number|contact|reach|"
                        r"dial)\b[^\n]{0,25}$", re.I)
 NOT_PHONE = re.compile(r"\d+\.\d+|(?:1[5-9]|20)\d\d\s*-\s*(?:1[5-9]|20)\d\d|\d{4}-\d{2}-\d{2}|\d{1,3}(?: \d{3})+")

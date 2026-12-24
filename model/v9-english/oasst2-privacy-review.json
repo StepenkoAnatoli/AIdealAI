@@ -2020,7 +2020,7 @@
    "read": "the 500 kept and 196 dropped pairs, by seven Claude sub-agents"
   },
   "2": {
-   "filter": "the wider filter (every ICANN top-level domain, not before '('; inside markdown code only in quoted strings, after server_name, in config-language fences' values and under .com/.org/.net/.edu/.gov/.mil/.int; phones of 7 or 8 digits after a word such as 'call' or with a leading + or '('; GPT's reviews of 7400692 and a2419a6)",
+   "filter": "the wider filter (every ICANN top-level domain, not before '('; inside markdown code only in quoted strings and template literals, in server_name's names, in config-language fences' values (trailing comments allowed) and under .com/.org/.net/.edu/.gov/.mil/.int; phones of 7 or 8 digits after a word such as 'call' or with a leading + or '('; GPT's reviews of 7400692, a2419a6 and 3cf52de)",
    "read": "its 16 new drops and the 2 sample replacements, by the session that wrote the filter",
    "new_drops": [
     "oasst2:01773d9c-7d29-4265-8344-7ee1e394a6aa",
@@ -2045,7 +2045,7 @@
     "oasst2:a42e3ca5-8fc0-4c0d-8217-d4cdb2bd57fa"
    ],
    "no_longer_dropped_verdict": "false-positive in pass 1 (a module path inside code, a decimal in brackets)",
-   "code_rule_note": "the narrower code rule (GPT's review of a2419a6) drops no further pair: the build is byte-identical"
+   "code_rule_note": "the narrower code rule (GPT's reviews of a2419a6 and 3cf52de) drops no further pair: the build is byte-identical"
   }
  }
 }
