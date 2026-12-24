@@ -28,6 +28,7 @@ repository.
   - `train.py --mix` names the arm's mix.
   - Each seed of each arm needs its own run file.
   - The run file also records the benchmark fingerprint check: `run-file --benchmark-fingerprints FILE` makes no run file for a corpus holding any 8-word run of Aidal-Benchmark's text or its canary, and `train.py` refuses a run file without that check of its corpus ([BENCHMARK_FINGERPRINTS.md](BENCHMARK_FINGERPRINTS.md)). The file comes from Aidal-Benchmark and stays outside this repository. First run, on the benchmark's pilot: 0 matches in both v9 corpora.
+  - The owner's approval binds the whole run file: every field but the approval is hashed into `plan_sha256`, and `AIDAL_TRAINING_APPROVED` must quote that hash. `run-file` stops and names the hash until it does; `train.py` refuses a run file whose fields no longer hash to it, so an edited token cap is refused.
 - **No training** until the owner approves a run file.
 
 **Aidal** (AI + aid, from AIdealAI, the project's earlier name), named by the owner 2026-12-21.

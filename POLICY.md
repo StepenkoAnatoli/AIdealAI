@@ -16,8 +16,8 @@ re-score v7-C, v8-A and v8-B first, then the control run v9-C, then only the arm
 re-scoring points to, one change at a time. It changes none of the data rules below:
 no external model's output, no web-crawl text (open items), and no quarantined text
 ([`model/AUTHORSHIP.md`](model/AUTHORSHIP.md)). Each run sets `AIDAL_TRAINING_APPROVED`
-to a line that quotes this approval and `AIDAL_APPROVED_RUN` to the run file the owner
-approved (below), and its record keeps both.
+to a line that quotes this approval and the run file's `plan_sha256`, and `AIDAL_APPROVED_RUN`
+to the run file the owner approved (below), and its record keeps both.
 
 **English first (23 December 2026).** The owner wrote: "Focus for now on English and later
 on on Hebrew." v9-C is an English-only run; the Hebrew tokenizer and Hebrew data are a later
@@ -64,7 +64,9 @@ two notebooks and `model/vast_v7.sh`. The data is checked where `train.py` reads
 the corpus must be the one the run file in `AIDAL_APPROVED_RUN` names, by hash, every
 record's source must be `approved` in `model/datasets.lock.json`, and a reused tokenizer
 or parent checkpoint must be the one the run file names (`python3 model/policy_gate.py
-run-file` writes it), and `train.py --run` must be the run's name in it. Each checkpoint records
+run-file` writes it), and `train.py --run` must be the run's name in it. Every field of the run file but the
+approval is hashed into `plan_sha256`, and the approval must quote that hash, so a field edited
+afterwards, the token cap included, needs a new approval (GPT's review of 631436b). Each checkpoint records
 the hash of the run file it was trained under, and `--resume` refuses one made under another. That
 hash shows which run file a checkpoint claims, not who made the checkpoint: like the approval, it
 guards against mistakes, not against someone writing a checkpoint by hand. `model/v7.py`, `v8.py`, `v8b.py` and their Modal launchers refuse

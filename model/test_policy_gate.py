@@ -60,6 +60,10 @@ class approved_toy_run:
         self.lock_patch = patch.object(policy_gate, "LOCK_PATH", lock)
         self.lock_patch.start()
         fingerprints = self.benchmark_fingerprints or fingerprint_file(self.tmp)  # synthetic benchmark text
+        plan = policy_gate.run_plan(self.run, self.corpus, self.tokenizer_from, self.finetune_from,
+                                    config=self.config, token_cap=self.token_cap, parent_split=self.parent_split,
+                                    benchmark_fingerprints=fingerprints)
+        self.approval = f"{self.approval}, plan_sha256 {policy_gate.plan_sha256(plan)}"  # the owner quotes the plan
         run = policy_gate.run_file(self.run, self.approval, self.corpus, self.tokenizer_from, self.finetune_from,
                                    config=self.config, token_cap=self.token_cap, parent_split=self.parent_split,
                                    benchmark_fingerprints=fingerprints)
@@ -329,6 +333,53 @@ class TrainingConfigTests(unittest.TestCase):
         with approved_toy_run(self.tmp, self.corpus, **kw) as run:
             return policy_gate.require_approved_data(run.approval, self.corpus, run="test")
 
+    def refused(self, approval):
+        with self.assertRaises(SystemExit) as e:
+            policy_gate.require_approved_data(approval, self.corpus, run="test")
+        return str(e.exception)
+
+    def test_an_edited_token_cap_is_refused_whatever_else_is_edited_with_it(self):
+        # GPT's review of 631436b and break-test F10 of d7ba0a9: a cap raised in the run file passed. Every field
+        # of the run file is under plan_sha256, and the owner's approval quotes that hash.
+        with approved_toy_run(self.tmp, self.corpus, token_cap=20480000) as run:
+            original = json.loads(run.run_path.read_text(encoding="utf-8"))
+            data = {**original, "token_cap": 2048000000}
+            run.run_path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertIn("plan_sha256", self.refused(run.approval))  # the cap alone
+            data["plan_sha256"] = policy_gate.plan_sha256(data)
+            run.run_path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertIn("approval", self.refused(run.approval))  # with a new plan hash: the approval quotes the old one
+            data["approval"] = run.approval.replace(original["plan_sha256"], data["plan_sha256"])
+            run.run_path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertIn("approval", self.refused(run.approval))  # the run file's approval is not the owner's text
+            run.run_path.write_text(json.dumps(original), encoding="utf-8")
+            policy_gate.require_approved_data(run.approval, self.corpus, run="test")  # the control: unedited, it passes
+
+    def test_every_field_of_the_run_file_is_under_the_plan_hash(self):
+        with approved_toy_run(self.tmp, self.corpus) as run:
+            original = json.loads(run.run_path.read_text(encoding="utf-8"))
+            for key in sorted(set(original) - {"approval", "plan_sha256"}):
+                with self.subTest(key=key):
+                    changed = dict(original)
+                    changed[key] = "edited"
+                    self.assertNotEqual(policy_gate.plan_sha256(changed), original["plan_sha256"])
+            self.assertEqual(policy_gate.plan_sha256(original), original["plan_sha256"])
+            self.assertEqual(policy_gate.plan_sha256({**original, "approval": "other"}), original["plan_sha256"])
+
+    def test_no_run_file_without_an_approval_that_quotes_its_plan(self):
+        fp = fingerprint_file(self.tmp)
+        plan = policy_gate.run_plan("test", self.corpus, config=toy_config(), token_cap=1000, benchmark_fingerprints=fp)
+        with self.assertRaises(SystemExit) as e:
+            policy_gate.run_file("test", "owner, 2027-01-05: approve run test", self.corpus, config=toy_config(),
+                                 token_cap=1000, benchmark_fingerprints=fp)
+        self.assertIn(policy_gate.plan_sha256(plan), str(e.exception))
+        with self.assertRaises(SystemExit):  # the plan of another cap
+            policy_gate.run_file("test", f"owner: plan_sha256 {policy_gate.plan_sha256(plan)}", self.corpus,
+                                 config=toy_config(), token_cap=1001, benchmark_fingerprints=fp)
+        run = policy_gate.run_file("test", f"owner: plan_sha256 {policy_gate.plan_sha256(plan)}", self.corpus,
+                                   config=toy_config(), token_cap=1000, benchmark_fingerprints=fp)
+        self.assertEqual(run["plan_sha256"], policy_gate.plan_sha256(plan))
+
     def test_the_config_has_exactly_the_decided_fields_and_a_stable_hash(self):
         c = toy_config()
         self.assertEqual(set(c), {"seed", "sequence_length", "optimiser", "lr", "batch", "steps", "mix", "patience",
@@ -377,7 +428,9 @@ class TrainingConfigTests(unittest.TestCase):
             data = json.loads(run.run_path.read_text(encoding="utf-8"))
             data["training_config"]["lr"] = 3e-4  # the readable copy no longer matches the hash
             run.run_path.write_text(json.dumps(data), encoding="utf-8")
-            got = policy_gate.require_approved_data(run.approval, self.corpus, run="test")
+            self.assertIn("plan_sha256", self.refused(run.approval))
+        got = self.approved()
+        got["training_config"]["lr"] = 3e-4  # require_approved_config checks the copy against its hash too
         with self.assertRaises(SystemExit) as e:
             policy_gate.require_approved_config(got, toy_config(lr=3e-4), tokens=1)
         self.assertIn("hash", str(e.exception))
@@ -388,12 +441,10 @@ class TrainingConfigTests(unittest.TestCase):
     def test_a_config_whose_hash_differs_is_refused_even_when_its_values_compare_equal(self):
         # break-test of 5198113: lr 1 against 1.0, or a seed of True against 1, compare equal but hash apart
         for edit, config in ((dict(lr=1), toy_config(lr=1.0)), (dict(seed=True), toy_config(seed=1))):
-            with self.subTest(edit=edit), approved_toy_run(self.tmp, self.corpus) as run:
-                data = json.loads(run.run_path.read_text(encoding="utf-8"))
-                data["training_config"].update(edit)
-                data["training_config_sha256"] = policy_gate.config_sha256(data["training_config"])
-                run.run_path.write_text(json.dumps(data), encoding="utf-8")
-                got = policy_gate.require_approved_data(run.approval, self.corpus, run="test")
+            with self.subTest(edit=edit):
+                got = self.approved()
+                got["training_config"].update(edit)
+                got["training_config_sha256"] = policy_gate.config_sha256(got["training_config"])
                 with self.assertRaises(SystemExit) as e:
                     policy_gate.require_approved_config(got, config, tokens=1)
                 self.assertIn("training_config_sha256", str(e.exception))
@@ -405,6 +456,12 @@ class TrainingConfigTests(unittest.TestCase):
                 "--benchmark-fingerprints", str(fingerprint_file(self.tmp))]
         out = subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", *args], capture_output=True,
                              text=True, env={**os.environ, "AIDAL_TRAINING_APPROVED": "test only"})
+        self.assertNotEqual(out.returncode, 0)
+        plan = re.search(r"plan_sha256 ([0-9a-f]{64})", out.stderr)
+        self.assertTrue(plan, out.stderr)
+        approval = f"test only, plan_sha256 {plan[1]}"
+        out = subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", *args], capture_output=True,
+                             text=True, env={**os.environ, "AIDAL_TRAINING_APPROVED": approval})
         self.assertEqual(out.returncode, 0, out.stderr)
         run = json.loads(out.stdout)
         self.assertEqual(run["training_config"], policy_gate.training_config(
@@ -446,8 +503,9 @@ class BenchmarkFingerprintGateTests(unittest.TestCase):
         self.fp = fingerprint_file(self.tmp)
 
     def run_file(self, corpus):
-        return policy_gate.run_file("test", "test only", corpus, config=toy_config(), token_cap=10 ** 9,
-                                    benchmark_fingerprints=self.fp)
+        plan = policy_gate.run_plan("test", corpus, config=toy_config(), token_cap=10 ** 9, benchmark_fingerprints=self.fp)
+        return policy_gate.run_file("test", f"test only, plan_sha256 {policy_gate.plan_sha256(plan)}", corpus,
+                                    config=toy_config(), token_cap=10 ** 9, benchmark_fingerprints=self.fp)
 
     def test_a_corpus_holding_benchmark_text_gets_no_run_file(self):
         corpus = write_records(self.tmp / "corpus.records.jsonl", n=3)
@@ -458,7 +516,7 @@ class BenchmarkFingerprintGateTests(unittest.TestCase):
         corpus.write_text("\n".join(lines) + "\n", encoding="utf-8")
         with self.assertRaises(SystemExit) as e:
             self.run_file(corpus)
-        self.assertIn("test:toy:1", str(e.exception))
+        self.assertIn("line 2", str(e.exception))
         self.assertNotIn(BENCH_TEXT.casefold(), str(e.exception).casefold())
 
     def test_the_run_file_records_the_check_for_its_corpus(self):
@@ -492,6 +550,14 @@ class BenchmarkFingerprintGateTests(unittest.TestCase):
                 self.assertIn("benchmark", str(e.exception))
         with approved_toy_run(self.tmp, corpus) as run:  # the control: unchanged, it passes
             policy_gate.require_approved_data(run.approval, corpus, run="test")
+
+
+class PlanApprovalDocsTests(unittest.TestCase):
+    def test_the_docs_say_the_approval_quotes_the_plan_hash(self):
+        for path in (HERE.parent / "POLICY.md", HERE / "README.md", HERE.parent / "HANDOFF.md"):
+            with self.subTest(path=path.name):
+                self.assertIn("plan_sha256", path.read_text(encoding="utf-8"))
+        self.assertIn("plan_sha256", policy_gate.__doc__)
 
 
 class ModelSizeTests(unittest.TestCase):
