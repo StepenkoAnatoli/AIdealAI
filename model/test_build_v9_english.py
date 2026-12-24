@@ -962,6 +962,19 @@ class EvidenceTests(unittest.TestCase):
                 self.assertEqual(overlap["overlapping_records"], 0)
                 self.assertEqual(counts["lock_sha256"], policy_gate.sha256_file(policy_gate.LOCK_PATH))
 
+    def test_each_doc_on_the_arms_gives_the_target_budget_and_the_actual_totals(self):
+        # GPT's review of 3cf52de: the docs said the totals differ without printing them
+        here = Path(b.__file__).resolve().parent
+        arms = json.loads((here / "v9-english/arms.json").read_text(encoding="utf-8"))
+        numbers = [f"{arms['budget_tokens']:,}", f"{arms['arm_total_spread']:,}"]
+        for arm in arms["arms"].values():
+            numbers += [f"{arm['tokens']['total']:,}", f"+{arm['over_budget']:,}"]
+        for doc in (here / "DATA_NOTICE.md", here / "README.md", here.parent / "POLICY.md", here.parent / "HANDOFF.md"):
+            text = doc.read_text(encoding="utf-8")
+            for number in numbers:
+                with self.subTest(doc=doc.name, number=number):
+                    self.assertIn(number, text)
+
     def test_the_committed_arms_come_from_a_build_of_the_approved_sources_only(self):
         # the v9-C first experiment (decision 6): its arms are drawn from what the lock approves
         here = Path(b.__file__).resolve().parent / "v9-english"
