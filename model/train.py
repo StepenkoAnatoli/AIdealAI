@@ -154,6 +154,7 @@ def main():
                          "checkpoint, and a resume keeps it. Several seeds measure run-to-run noise")
     ap.add_argument("--min-delta", type=float, default=0.0,
                     help="minimum val improvement that resets early-stopping patience")
+    ap.add_argument("--mix", help="the corpus's books/dialogue mix (for example 80/20); it must be the run file's")
     args = ap.parse_args()
     if args.dim < 16 or args.dim % 16 or args.layers < 1:
         ap.error("eight RoPE heads require a positive multiple of 16 for dim and positive layers")
@@ -316,6 +317,10 @@ def main():
     if type(horizon) is not int or horizon < 1:
         ap.error("--schedule-steps must be positive")
     warmup = min(100, max(1, horizon - 1))
+    # POLICY.md: the configuration the owner's run file names, by hash, and no more tokens than its cap
+    policy_gate.require_approved_config(
+        run, dict(seed=seed, sequence_length=ctx, optimiser="muon+adamw" if args.muon else "adamw", lr=args.lr,
+                  batch=batch, steps=horizon, mix=args.mix), tokens=(start_step + args.steps) * batch * ctx)
 
     def factor(st):
         if st >= horizon:

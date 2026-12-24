@@ -13,9 +13,17 @@ datasets.lock.json; a reused tokenizer and a parent checkpoint must be the ones 
 POLICY.md bars. A hash proves which bytes were approved, not that approving them was right: that is the
 owner's decision, recorded in the lock. Standard library only.
 
-  python3 model/policy_gate.py run-file --run v9-C --corpus <corpus.records.jsonl>
+The run file also binds the training configuration (the v9-C decision on the gate, 24 December 2026): the
+seed, sequence length, optimiser, learning rate, batch, steps and mix, by hash, and a token cap. train.py
+refuses any other configuration, and more tokens than the cap (require_approved_config), before its first
+step. `steps` is the schedule's length (train.py --schedule-steps, or --steps on a fresh run); the tokens
+are those the run will have trained on, steps x batch x sequence length, resumes included.
+
+  python3 model/policy_gate.py run-file --run v9-C --corpus <corpus.records.jsonl> --seed 42 --ctx 256
+      --optimiser adamw --lr 0.0015 --batch 16 --steps 5000 --mix 80/20 --token-cap 20480000
       [--tokenizer-from <folder>] [--finetune-from <checkpoint>] > approved-run.json
-  then train with python3 model/train.py --run v9-C ... and AIDAL_APPROVED_RUN=approved-run.json
+  then train with python3 model/train.py --run v9-C --seed 42 --mix 80/20 ... and
+  AIDAL_APPROVED_RUN=approved-run.json
 """
 import datetime
 import hashlib
@@ -74,12 +82,48 @@ def _parent(path):
     return None if not path else sha256_file(path)
 
 
-def run_file(run, approval, corpus, tokenizer_from=None, finetune_from=None):
+OPTIMISERS = ("adamw", "muon+adamw")  # train.py's AdamW, or --muon: Muon for 2D weights, AdamW for the rest
+
+
+def _whole(value):
+    return type(value) is int and value > 0
+
+
+def training_config(*, seed, sequence_length, optimiser, lr, batch, steps, mix):
+    """The training configuration a run file binds: every field required, each checked."""
+    config = dict(seed=seed, sequence_length=sequence_length, optimiser=optimiser, lr=lr, batch=batch, steps=steps,
+                  mix=mix)
+    problems = [k for k in ("sequence_length", "batch", "steps") if not _whole(config[k])]
+    if type(seed) is not int or seed < 0:
+        problems.append("seed")
+    if optimiser not in OPTIMISERS:
+        problems.append("optimiser")
+    if type(lr) is not float or not lr > 0:
+        problems.append("lr")
+    if mix is not None and type(mix) is not str:
+        problems.append("mix")
+    if problems:
+        raise SystemExit("Stop: a training configuration needs " + ", ".join(problems) + " in the form train.py uses "
+                         "(whole numbers above 0, a seed of 0 or more, an lr above 0, an optimiser in "
+                         f"{OPTIMISERS}, a mix as text or none).")
+    return config
+
+
+def config_sha256(config):
+    return hashlib.sha256(json.dumps(config, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def run_file(run, approval, corpus, tokenizer_from=None, finetune_from=None, *, config, token_cap):
     """The run file the owner approves: the approval text and the hashes of the lock, the corpus, a reused
-    tokenizer (None: train a new one from this corpus) and a parent checkpoint (None: from scratch)."""
+    tokenizer (None: train a new one from this corpus) and a parent checkpoint (None: from scratch); the
+    training configuration, with its hash, and the token cap."""
+    config = training_config(**config)
+    if not _whole(token_cap):
+        raise SystemExit("Stop: the token cap must be a whole number above 0.")
     return {"run": run, "approval": approval, "lock_sha256": sha256_file(LOCK_PATH),
             "corpus_sha256": sha256_file(corpus), "tokenizer_sha256": _tokenizer(tokenizer_from),
-            "parent_sha256": _parent(finetune_from)}
+            "parent_sha256": _parent(finetune_from), "training_config": config,
+            "training_config_sha256": config_sha256(config), "token_cap": token_cap}
 
 
 def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=None, run=None):
@@ -120,9 +164,34 @@ def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=N
         problems.append("the tokenizer is not the one the run file names (null: a new one from this corpus)")
     if _parent(finetune_from) != run.get("parent_sha256"):
         problems.append("the parent checkpoint is not the one the run file names (null: from scratch)")
+    for key in ("training_config", "training_config_sha256", "token_cap"):
+        if key not in run:
+            problems.append(f"the run file has no {key} (made before the run file bound the training configuration; "
+                            "make it again with policy_gate.py run-file)")
     if problems:
         raise SystemExit("Stop: this run's data is not what the owner approved:\n- " + "\n- ".join(problems))
     return run
+
+
+def require_approved_config(run, config, tokens):
+    """train.py calls this before its first step, once it knows the configuration it will train with (a
+    resume takes the seed and the schedule from its checkpoint) and the tokens the run will have trained on by
+    the end of this invocation. `run` is what require_approved_data returned."""
+    config = training_config(**config)
+    approved, problems = run.get("training_config") or {}, []
+    if config_sha256(approved) != run.get("training_config_sha256"):
+        problems.append("the run file's training_config does not match its hash, training_config_sha256 (it was edited)")
+    elif config_sha256(config) != run["training_config_sha256"]:
+        for key in sorted(set(config) | set(approved)):
+            if config.get(key) != approved.get(key):
+                problems.append(f"{key} is {config.get(key)!r}; the run file approves {approved.get(key)!r}")
+    cap = run.get("token_cap")
+    if not _whole(cap):
+        problems.append("the run file's token cap is not a whole number above 0")
+    elif tokens > cap:
+        problems.append(f"{tokens:,} tokens (steps x batch x sequence length) is over the run file's token cap of {cap:,}")
+    if problems:
+        raise SystemExit("Stop: this run's training is not what the owner approved:\n- " + "\n- ".join(problems))
 
 
 def run_sha256(run):
@@ -139,9 +208,20 @@ def main():
     rf.add_argument("--corpus", required=True)
     rf.add_argument("--tokenizer-from")
     rf.add_argument("--finetune-from")
+    rf.add_argument("--seed", type=int, required=True, help="train.py --seed (a fresh run without it uses 7)")
+    rf.add_argument("--ctx", type=int, required=True, help="the sequence length, train.py --ctx")
+    rf.add_argument("--optimiser", choices=OPTIMISERS, required=True, help="muon+adamw is train.py --muon")
+    rf.add_argument("--lr", type=float, required=True)
+    rf.add_argument("--batch", type=int, required=True, help="train.py's batch (16)")
+    rf.add_argument("--steps", type=int, required=True, help="the schedule's length, train.py --schedule-steps")
+    rf.add_argument("--mix", required=True, help="the books/dialogue mix, train.py --mix (for example 80/20)")
+    rf.add_argument("--token-cap", type=int, required=True, help="most tokens the run may train on")
     args = ap.parse_args()
     approval = require_training_approval()
-    print(json.dumps(run_file(args.run, approval, args.corpus, args.tokenizer_from, args.finetune_from), indent=2))
+    config = dict(seed=args.seed, sequence_length=args.ctx, optimiser=args.optimiser, lr=args.lr, batch=args.batch,
+                  steps=args.steps, mix=args.mix)
+    print(json.dumps(run_file(args.run, approval, args.corpus, args.tokenizer_from, args.finetune_from,
+                              config=config, token_cap=args.token_cap), indent=2))
 
 
 if __name__ == "__main__":

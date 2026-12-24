@@ -29,13 +29,13 @@ class V7Tests(unittest.TestCase):
                 with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):
                     train.main()
 
-            with approved_toy_run(root, data):
+            with approved_toy_run(root, data, config=dict(steps=1)):
                 run("base")
             flags = ["--finetune-from", str(root / "base/aidal-best.pt"),
                      "--tokenizer-from", str(root / "base"), "--lr", "3e-4", "--schedule-steps", "2"]
             data.write_text(data.read_text().replace("apples", "berries"))
             self.enterContext(approved_toy_run(root, data, tokenizer_from=root / "base",
-                                               finetune_from=root / "base/aidal-best.pt"))
+                                               finetune_from=root / "base/aidal-best.pt", config=dict(steps=2, lr=3e-4)))
             run("sft", *flags)
             run("sft", *flags, "--resume")
             self.assertTrue((root / "sft/aidal-best.pt").exists())

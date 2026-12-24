@@ -33,22 +33,31 @@ def write_records(path, source="test:toy", n=100,
     return path
 
 
+def toy_config(**changes):
+    """The training configuration the toy training tests run train.py with (--ctx 8, its defaults otherwise);
+    `steps` is the schedule's length: --schedule-steps, or --steps on a fresh run."""
+    return policy_gate.training_config(**{**dict(seed=7, sequence_length=8, optimiser="adamw", lr=1.5e-3, batch=16,
+                                                  steps=1500, mix=None), **changes})
+
+
 class approved_toy_run:
     """For the training tests: a lock that approves only the source `test:toy`, and a run file that binds
     the approval, that lock, the corpus and any tokenizer or parent to their hashes, as the owner's would."""
 
     def __init__(self, tmp, corpus, approval="test only: toy model", tokenizer_from=None, finetune_from=None,
-                 statuses=None, run="test"):
+                 statuses=None, run="test", config=None, token_cap=10 ** 9):
         self.tmp, self.corpus, self.approval, self.run = Path(tmp), corpus, approval, run
         self.tokenizer_from, self.finetune_from = tokenizer_from, finetune_from
         self.statuses = statuses or {"test:toy": "approved"}
+        self.config, self.token_cap = toy_config(**(config or {})), token_cap
 
     def __enter__(self):
         lock = self.tmp / "datasets.lock.json"
         lock.write_text(json.dumps({"datasets": {k: {"status": v} for k, v in self.statuses.items()}}), encoding="utf-8")
         self.lock_patch = patch.object(policy_gate, "LOCK_PATH", lock)
         self.lock_patch.start()
-        run = policy_gate.run_file(self.run, self.approval, self.corpus, self.tokenizer_from, self.finetune_from)
+        run = policy_gate.run_file(self.run, self.approval, self.corpus, self.tokenizer_from, self.finetune_from,
+                                   config=self.config, token_cap=self.token_cap)
         self.run_path = self.tmp / "approved-run.json"
         self.run_path.write_text(json.dumps(run), encoding="utf-8")
         self.env = patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": self.approval,
@@ -209,6 +218,16 @@ class DataGateTests(unittest.TestCase):
             self.assertIn("tokenizer", self.refused(run.approval, self.corpus, tokenizer_from=tok,
                                                     finetune_from=parent))
 
+    def test_a_run_file_without_a_training_config_or_token_cap_is_refused(self):
+        # the v9-C decision on the gate (24 December 2026): a run file binds the training configuration and a
+        # token cap too; one made before that binds neither, so it is refused, not read as "any"
+        for key in ("training_config", "training_config_sha256", "token_cap"):
+            with self.subTest(key=key), approved_toy_run(self.tmp, self.corpus) as run:
+                data = json.loads(run.run_path.read_text(encoding="utf-8"))
+                del data[key]
+                run.run_path.write_text(json.dumps(data), encoding="utf-8")
+                self.assertIn(key, self.refused(run.approval, self.corpus))
+
     def test_train_py_checks_the_data_before_reading_it(self):
         tree = ast.parse((HERE / "train.py").read_text(encoding="utf-8"))
         main = next(f for f in tree.body if isinstance(f, ast.FunctionDef) and f.name == "main")
@@ -217,14 +236,41 @@ class DataGateTests(unittest.TestCase):
         self.assertEqual(len(gate), 1)
         self.assertTrue(reads and gate[0].lineno < min(c.lineno for c in reads))
 
-    def test_the_repository_lock_approves_nothing_yet_and_bars_the_quarantined_sources(self):
+    def test_the_repository_lock_approves_only_the_v9_c_decisions_and_bars_the_quarantined_sources(self):
+        # the owner's v9-C decisions (24 December 2026): Gutenberg and Taskmaster-1 approved; ABCD and both
+        # MultiWOZ versions pending; OASST2 approved only once its privacy review passed
         lock = json.loads((HERE / "datasets.lock.json").read_text(encoding="utf-8"))["datasets"]
-        self.assertFalse([k for k, v in lock.items() if v["status"] == "approved"])
+        approved = {k for k, v in lock.items() if v["status"] == "approved"}
+        self.assertLessEqual({"gutenberg-v9", "taskmaster1-v9"}, approved)
+        self.assertLessEqual(approved, {"gutenberg-v9", "taskmaster1-v9", "oasst2-v9"})
+        for source in approved:
+            self.assertTrue(lock[source]["files"], f"{source}: approved without pinned files")
+            self.assertIn("2026-12-24", lock[source]["why"], source)
         for source in ("project:handwritten-dialogue", "knowledge/library", "fineweb-edu", "smol-magpie-ultra",
                        "oasst2", "project:business-simulator", "project:verified-arithmetic", "project:tool-calls"):
             self.assertEqual(lock[source]["status"], "barred", source)
-        for source in ("oasst2-v9", "abcd-v9", "gutenberg-v9"):
+        for source in ("abcd-v9", "multiwoz22-v9", "multiwoz21-v9"):
             self.assertEqual(lock[source]["status"], "pending", source)
+        # the privacy review (24 December 2026) found an online username the filter does not catch, so OASST2
+        # stays pending, and says why
+        self.assertEqual(lock["oasst2-v9"]["status"], "pending")
+        self.assertIn("v9-english/oasst2-privacy-review.md", lock["oasst2-v9"]["why"])
+        self.assertTrue((HERE / "v9-english/oasst2-privacy-review.md").exists())
+
+    def test_multiwoz_2_1_is_a_pending_entry_only_and_never_approved_beside_2_2(self):
+        lock = json.loads((HERE / "datasets.lock.json").read_text(encoding="utf-8"))["datasets"]
+        m = lock["multiwoz21-v9"]
+        self.assertIn("10.17863/CAM.41572", m["upstream"])
+        self.assertIn("Apollo", m["upstream"])
+        self.assertEqual(m["licence"].split(" (")[0], "CC BY 4.0")
+        self.assertFalse(m.get("files"))
+        self.assertFalse(m.get("revision"))
+        self.assertIn("overlap", m["why"])
+        self.assertIn("multiwoz22-v9", m["why"])
+        both = {lock["multiwoz21-v9"]["status"], lock["multiwoz22-v9"]["status"]}
+        self.assertNotEqual(both, {"approved"}, "MultiWOZ 2.1 and 2.2 share dialogues: check their overlap first")
+        import build_v9_english
+        self.assertNotIn("multiwoz21-v9", build_v9_english.SOURCES)  # no parser yet
 
     def test_the_old_launchers_refuse_to_train(self):
         import importlib
@@ -249,6 +295,105 @@ class DataGateTests(unittest.TestCase):
             guarded = set(re.findall(r"'([^']+)'", loop.group(1)))
             self.assertLessEqual({"model/policy_gate.py", "model/datasets.lock.json"}, guarded, name)
             # the loop is in the first code cell, so it runs before the cells that install, launch or train
+
+
+class TrainingConfigTests(unittest.TestCase):
+    """The v9-C decision on the gate (24 December 2026): the run file also binds a hash of the training
+    configuration (seed, sequence length, optimiser, LR, batch, steps, mix) and a token cap train.py enforces."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, self.tmp, True)
+        self.corpus = write_records(self.tmp / "corpus.records.jsonl")
+
+    def approved(self, **kw):
+        with approved_toy_run(self.tmp, self.corpus, **kw) as run:
+            return policy_gate.require_approved_data(run.approval, self.corpus, run="test")
+
+    def test_the_config_has_exactly_the_decided_fields_and_a_stable_hash(self):
+        c = toy_config()
+        self.assertEqual(set(c), {"seed", "sequence_length", "optimiser", "lr", "batch", "steps", "mix"})
+        self.assertEqual(policy_gate.config_sha256(c), policy_gate.config_sha256(dict(reversed(list(c.items())))))
+        self.assertEqual(len(policy_gate.config_sha256(c)), 64)
+        self.assertNotEqual(policy_gate.config_sha256(c), policy_gate.config_sha256(toy_config(seed=42)))
+
+    def test_a_malformed_config_is_refused(self):
+        for bad in (dict(seed="7"), dict(sequence_length=0), dict(optimiser="sgd"), dict(lr=0), dict(lr="0.1"),
+                    dict(batch=-1), dict(steps=0), dict(mix=80), dict(seed=True), dict(steps=1.5)):
+            with self.subTest(**bad), self.assertRaises(SystemExit):
+                toy_config(**bad)
+        with self.assertRaises(TypeError):
+            policy_gate.training_config(seed=1)  # every field is required
+
+    def test_the_run_file_records_the_config_its_hash_and_the_cap(self):
+        run = self.approved(config=dict(seed=42, mix="80/20"), token_cap=5000)
+        self.assertEqual(run["training_config"], toy_config(seed=42, mix="80/20"))
+        self.assertEqual(run["training_config_sha256"], policy_gate.config_sha256(run["training_config"]))
+        self.assertEqual(run["token_cap"], 5000)
+
+    def test_the_same_config_under_the_cap_passes(self):
+        run = self.approved(token_cap=16 * 8 * 10)
+        policy_gate.require_approved_config(run, toy_config(), tokens=16 * 8 * 10)
+
+    def test_any_other_config_value_is_refused_and_named(self):
+        run = self.approved()
+        for field, value in (("seed", 42), ("sequence_length", 256), ("optimiser", "muon+adamw"), ("lr", 3e-4),
+                             ("batch", 32), ("steps", 1501), ("mix", "80/20")):
+            with self.subTest(field=field), self.assertRaises(SystemExit) as e:
+                policy_gate.require_approved_config(run, toy_config(**{field: value}), tokens=1)
+            self.assertIn(field, str(e.exception))
+
+    def test_more_tokens_than_the_cap_are_refused(self):
+        run = self.approved(token_cap=1000)
+        with self.assertRaises(SystemExit) as e:
+            policy_gate.require_approved_config(run, toy_config(), tokens=1001)
+        self.assertIn("token cap", str(e.exception))
+
+    def test_a_config_edited_in_the_run_file_without_its_hash_is_refused(self):
+        with approved_toy_run(self.tmp, self.corpus) as run:
+            data = json.loads(run.run_path.read_text(encoding="utf-8"))
+            data["training_config"]["lr"] = 3e-4  # the readable copy no longer matches the hash
+            run.run_path.write_text(json.dumps(data), encoding="utf-8")
+            got = policy_gate.require_approved_data(run.approval, self.corpus, run="test")
+        with self.assertRaises(SystemExit) as e:
+            policy_gate.require_approved_config(got, toy_config(lr=3e-4), tokens=1)
+        self.assertIn("hash", str(e.exception))
+        for cap in (0, -1, "1000", True, None):
+            with self.subTest(cap=cap), self.assertRaises(SystemExit):
+                policy_gate.require_approved_config({**got, "token_cap": cap}, toy_config(), tokens=1)
+
+    def test_the_run_file_command_needs_every_config_field_and_the_cap(self):
+        args = ["--run", "v9-C-80-20-s42", "--corpus", str(self.corpus), "--seed", "42", "--ctx", "256",
+                "--optimiser", "adamw", "--lr", "0.0015", "--batch", "16", "--steps", "5000", "--mix", "80/20",
+                "--token-cap", "20480000"]
+        out = subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", *args], capture_output=True,
+                             text=True, env={**os.environ, "AIDAL_TRAINING_APPROVED": "test only"})
+        self.assertEqual(out.returncode, 0, out.stderr)
+        run = json.loads(out.stdout)
+        self.assertEqual(run["training_config"], policy_gate.training_config(
+            seed=42, sequence_length=256, optimiser="adamw", lr=0.0015, batch=16, steps=5000, mix="80/20"))
+        self.assertEqual(run["token_cap"], 20480000)
+        for i in range(4, len(args), 2):  # leave out one option at a time
+            short = args[:i] + args[i + 2:]
+            with self.subTest(missing=args[i]):
+                out = subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", *short],
+                                     capture_output=True, text=True,
+                                     env={**os.environ, "AIDAL_TRAINING_APPROVED": "test only"})
+                self.assertNotEqual(out.returncode, 0)
+
+    def test_train_py_checks_the_config_and_cap_before_its_first_step(self):
+        tree = ast.parse((HERE / "train.py").read_text(encoding="utf-8"))
+        main = next(f for f in tree.body if isinstance(f, ast.FunctionDef) and f.name == "main")
+        checks = _calls(main, "require_approved_config")
+        self.assertEqual(len(checks), 1)
+        loop = next(n for n in ast.walk(main) if isinstance(n, ast.For) and "range" in ast.unparse(n.iter)
+                    and "start_step" in ast.unparse(n.iter))
+        horizon = [n.lineno for n in ast.walk(main) if isinstance(n, ast.Assign)
+                   and any(getattr(t, "id", None) == "horizon" for t in n.targets)]
+        self.assertTrue(max(horizon) < checks[0].lineno < loop.lineno)
+        text = ast.unparse(checks[0])
+        for name in ("seed", "ctx", "args.lr", "batch", "horizon", "args.mix", "args.muon", "start_step", "args.steps"):
+            self.assertIn(name, text)
 
 
 class TemplateGateTests(unittest.TestCase):

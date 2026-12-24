@@ -23,7 +23,6 @@ class ResumeTest(unittest.TestCase):
     def test_resume(self):
         with tempfile.TemporaryDirectory() as tmp:
             corpus = write_records(Path(tmp) / "text.jsonl")
-            self.enterContext(approved_toy_run(tmp, corpus))
 
             def run(name, steps, *extra):
                 argv = ["train.py", "--out", tmp, "--run", "test", "--name", name, "--corpus", str(corpus),
@@ -34,7 +33,9 @@ class ResumeTest(unittest.TestCase):
                 return torch.load(Path(tmp) / (name + ".pt"), map_location="cpu", weights_only=True)
 
             for flags in ([], ["--muon"]):
-                with self.subTest(flags=flags):
+                # each optimiser is its own training configuration, so its own run file (policy_gate.py)
+                with self.subTest(flags=flags), approved_toy_run(
+                        tmp, corpus, config=dict(steps=112, optimiser="muon+adamw" if flags else "adamw")):
                     full = run("full", 112, *flags)
                     run("split", 37, "--schedule-steps", "112", *flags)
                     run("split", 68, "--resume", *flags)
@@ -65,29 +66,32 @@ class ResumeTest(unittest.TestCase):
         # Fable's ML review of afcceff: train.py hard-coded seed 7, so run-to-run noise could not be measured
         with tempfile.TemporaryDirectory() as tmp:
             corpus = write_records(Path(tmp) / "text.jsonl")
-            self.enterContext(approved_toy_run(tmp, corpus))
 
-            def run(name, steps, *extra):
+            def run(name, steps, *extra, seed=7):  # each seed is its own run file (policy_gate.py)
                 argv = ["train.py", "--out", tmp, "--run", "test", "--name", name, "--corpus", str(corpus),
                         "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320",
                         "--steps", str(steps), *extra]
-                with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):
+                with approved_toy_run(tmp, corpus, config=dict(seed=seed, steps=2)), patch.object(sys, "argv", argv), \
+                        patch("train.os.cpu_count", return_value=1):
                     train.main()
                 return torch.load(Path(tmp) / (name + ".pt"), map_location="cpu", weights_only=True)
 
-            default, seven, one = run("default", 2), run("seven", 2, "--seed", "7"), run("one", 2, "--seed", "1")
+            default, seven, one = run("default", 2), run("seven", 2, "--seed", "7"), run("one", 2, "--seed", "1", seed=1)
             self.assertEqual((default["seed"], seven["seed"], one["seed"]), (7, 7, 1))
             self.assertTrue(all(torch.equal(default["state"][k], seven["state"][k]) for k in default["state"]))
             self.assertFalse(all(torch.equal(default["state"][k], one["state"][k]) for k in default["state"]))
             with self.assertRaisesRegex(ValueError, "seed"):
-                run("one", 1, "--resume", "--seed", "2")
-            self.assertEqual(run("one", 1, "--resume", "--seed", "1")["seed"], 1)
-            self.assertEqual(run("one", 1, "--resume")["seed"], 1)  # a resume keeps the run's seed
+                run("one", 1, "--resume", "--seed", "2", seed=1)
+            self.assertEqual(run("one", 1, "--resume", "--seed", "1", seed=1)["seed"], 1)
+            self.assertEqual(run("one", 1, "--resume", seed=1)["seed"], 1)  # a resume keeps the run's seed
+            with self.assertRaises(SystemExit) as e:  # a seed the run file does not name
+                run("two", 2, "--seed", "2", seed=1)
+            self.assertIn("seed", str(e.exception))
 
     def test_best_checkpoint_and_early_stopping(self):
         with tempfile.TemporaryDirectory() as tmp:
             corpus = write_records(Path(tmp) / "text.jsonl")
-            self.enterContext(approved_toy_run(tmp, corpus))
+            self.enterContext(approved_toy_run(tmp, corpus, config=dict(steps=300)))
             argv = ["train.py", "--out", tmp, "--run", "test", "--name", "early", "--corpus", str(corpus),
                     "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320",
                     "--steps", "300", "--schedule-steps", "300",
@@ -110,6 +114,33 @@ class ResumeTest(unittest.TestCase):
                 train.main()
             again = torch.load(Path(tmp) / "early.pt", map_location="cpu", weights_only=True)
             self.assertEqual(again["step"], 200)
+
+    def test_train_py_keeps_to_the_run_file_s_config_and_token_cap(self):
+        # the v9-C decision on the gate (24 December 2026)
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = write_records(Path(tmp) / "text.jsonl")
+            self.enterContext(approved_toy_run(tmp, corpus, config=dict(steps=2, mix="80/20"), token_cap=2 * 16 * 8))
+
+            def run(name, *extra):
+                argv = ["train.py", "--out", tmp, "--run", "test", "--name", name, "--corpus", str(corpus),
+                        "--ctx", "8", "--layers", "1", "--dim", "16", "--vocab-size", "320", "--steps", "2",
+                        "--mix", "80/20", *extra]
+                with patch.object(sys, "argv", argv), patch("train.os.cpu_count", return_value=1):
+                    train.main()
+
+            run("capped")
+            self.assertEqual(torch.load(Path(tmp) / "capped.pt", map_location="cpu", weights_only=True)["step"], 2)
+            with self.assertRaises(SystemExit) as e:  # one step more than 2 x batch 16 x ctx 8 tokens
+                run("capped", "--resume", "--steps", "1")
+            self.assertIn("token cap", str(e.exception))
+            self.assertEqual(torch.load(Path(tmp) / "capped.pt", map_location="cpu", weights_only=True)["step"], 2)
+            for name, extra, field in (("lr", ["--lr", "0.003"], "lr"), ("mix", ["--mix", "60/40"], "mix"),
+                                       ("ctx", ["--ctx", "4"], "sequence_length"), ("muon", ["--muon"], "optimiser"),
+                                       ("steps", ["--schedule-steps", "3"], "steps")):
+                with self.subTest(field=field), self.assertRaises(SystemExit) as e:
+                    run(name, *extra)
+                self.assertIn(field, str(e.exception))
+                self.assertFalse((Path(tmp) / f"{name}.pt").exists())
 
 
 if __name__ == "__main__":
@@ -143,7 +174,7 @@ class CudaRngTests(unittest.TestCase):
             corpus = write_records(Path(tmp) / "text.jsonl")
             argv = lambda run, *extra: ["train.py", "--out", tmp, "--run", run, "--corpus", str(corpus), "--ctx", "8",
                                         "--layers", "1", "--dim", "16", "--vocab-size", "320", "--steps", "2", *extra]
-            with approved_toy_run(tmp, corpus), patch.object(sys, "argv", argv("test")), \
+            with approved_toy_run(tmp, corpus, config=dict(steps=2)), patch.object(sys, "argv", argv("test")), \
                     patch("train.os.cpu_count", return_value=1):
                 train.main()
             saved = torch.load(Path(tmp) / "aidal.pt", map_location="cpu", weights_only=True)
@@ -152,12 +183,14 @@ class CudaRngTests(unittest.TestCase):
             notice = (Path(train.__file__).with_name("DATA_NOTICE.md")).read_text(encoding="utf-8")
             self.assertEqual(saved["data_notice"], notice)
             self.assertEqual((Path(tmp) / "DATA_NOTICE.md").read_text(encoding="utf-8"), notice)
-            with approved_toy_run(tmp, corpus, approval="test only: a second toy run", run="other"), \
+            with approved_toy_run(tmp, corpus, approval="test only: a second toy run", run="other",
+                                  config=dict(steps=2)), \
                     patch.object(sys, "argv", argv("other", "--resume")), patch("train.os.cpu_count", return_value=1), \
                     self.assertRaises(SystemExit) as e:
                 train.main()
             self.assertIn("checkpoint", str(e.exception))
-            with approved_toy_run(tmp, corpus), patch.object(sys, "argv", argv("test", "--resume", "--steps", "3")), \
+            with approved_toy_run(tmp, corpus, config=dict(steps=2)), \
+                    patch.object(sys, "argv", argv("test", "--resume", "--steps", "3")), \
                     patch("train.os.cpu_count", return_value=1):
                 train.main()  # the run that made it resumes it
             # --steps on a resume adds steps: 2 + 3
@@ -173,7 +206,10 @@ class CudaRngTests(unittest.TestCase):
             corpus = write_records(Path(tmp) / "corpus.records.jsonl", source="project:handwritten-dialogue")
             approval = 'owner, 23 December 2026: "Approve v9 training."'
             run_path = Path(tmp) / "approved-run.json"
-            run_path.write_text(json.dumps(policy_gate.run_file("v9-C", approval, corpus)), encoding="utf-8")
+            config = policy_gate.training_config(seed=7, sequence_length=256, optimiser="adamw", lr=1.5e-3, batch=16,
+                                                 steps=1, mix=None)
+            run_path.write_text(json.dumps(policy_gate.run_file("v9-C", approval, corpus, config=config,
+                                                                token_cap=4096)), encoding="utf-8")
             argv = ["train.py", "--out", tmp, "--run", "v9-C", "--corpus", str(corpus), "--steps", "1"]
             with patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": approval, "AIDAL_APPROVED_RUN": str(run_path)}), \
                     patch.object(sys, "argv", argv), self.assertRaises(SystemExit) as e:
