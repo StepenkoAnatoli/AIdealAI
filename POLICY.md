@@ -41,7 +41,7 @@ proposals and advice, not yet the owner's decisions. No v9 run starts until its 
 and its run file approved.
 
 **v9-C data decisions (24 December 2026).** The owner asked GPT and Grok the same questions and told Claude to decide from their answers, taking the more cautious answer where they differ. The owner's merge of the pull request that records these decisions is the final approval.
-- **Approved in [`model/datasets.lock.json`](model/datasets.lock.json):** Gutenberg and Taskmaster-1.
+- **Approved in [`model/datasets.lock.json`](model/datasets.lock.json):** Gutenberg and Taskmaster-1. The lock's rule that "only the owner changes a status to 'approved'" means the owner's decision: here an agent wrote the two statuses as the owner decided in writing, and the owner's merge of this change is the approval (each entry's `why` says so). The lock's own text is left as it is, since its hash is recorded in the build evidence (`counts.json`).
 - **Stays pending: OASST2.** Its privacy check did not pass: the review found one kept pair naming a private person's online username, which the new filter does not catch ([`model/v9-english/oasst2-privacy-review.md`](model/v9-english/oasst2-privacy-review.md)).
 - **Stays pending: ABCD and MultiWOZ 2.2.**
 - **Added as a pending entry: MultiWOZ 2.1** (CC BY 4.0), with no files. It must never be approved together with 2.2 without an overlap check.

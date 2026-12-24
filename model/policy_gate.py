@@ -215,7 +215,11 @@ def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=N
         for source, n in sorted(sources.items(), key=str):
             status = lock.get(source, {}).get("status", "not in datasets.lock.json")
             if status != "approved":
-                problems.append(f"{n} records from {source!r} ({status})")
+                # a source the lock names is the lock's text; any other came from the corpus, so it is named by a
+                # hash prefix, never printed (Fable review of dbc6821)
+                name = repr(source) if source in lock else ("a source hashing to " + hashlib.sha256(
+                    json.dumps(source, ensure_ascii=False).encode("utf-8")).hexdigest()[:12])
+                problems.append(f"{n} records from {name} ({status})")
     if _tokenizer(tokenizer_from) != run.get("tokenizer_sha256"):
         problems.append("the tokenizer is not the one the run file names (null: a new one from this corpus)")
     if _parent(finetune_from) != run.get("parent_sha256"):
