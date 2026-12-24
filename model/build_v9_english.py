@@ -86,10 +86,13 @@ TLD_FILE = Path(__file__).resolve().parent / "tlds.txt"  # the ICANN TLDs of the
 TLD_SET = frozenset(l.strip().lower() for l in TLD_FILE.read_text(encoding="utf-8").split("\n")
                     if l.strip() and not l.startswith("#"))
 _TLDS = "|".join(sorted(TLD_SET, key=len, reverse=True))
-PRIVATE = (("email", re.compile(r"[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")),
+# a domain label: letters (any script) and digits, and hyphens; not an underscore (break test of d7ba0a9: ASCII only
+# hid an internationalised name)
+LABEL = r"(?:[^\W_]|-)+"
+PRIVATE = (("email", re.compile(rf"[\w.+-]+@{LABEL}(?:\.{LABEL})*\.[^\W\d_]{{2,}}")),
            ("url", re.compile(r"\b(?:https?|ftp)://\S+|\bwww\.[A-Za-z0-9-]+\.\S+", re.I)),
            # a bare domain (any ICANN TLD); in markdown code only where it can be one (_code_view)
-           ("bare", re.compile(rf"(?<![\w.@-])(?=[\w-]*[A-Za-z])[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:{_TLDS})\b"
+           ("bare", re.compile(rf"(?<![\w.@-])(?=[\w-]*[^\W\d_]){LABEL}(?:\.{LABEL})*\.(?:{_TLDS})\b"
                                r"(?:/\S*)?(?![.-]?\w|\()", re.I)),  # not a call: a.run(
            ("ip", re.compile(r"(?<![\w.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?!\.?\d|\w)|"
                              r"(?<![\w:])(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}(?![\w:])|"

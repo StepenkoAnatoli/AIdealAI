@@ -1012,6 +1012,19 @@ class PrivacyFilterTests(unittest.TestCase):
     """The v9-C decision on OASST2 (24 December 2026): drop every record holding an email address, a phone
     number, a URL, an IP address or an ID-like number before OASST2 can be approved."""
 
+    def test_a_domain_or_email_with_letters_beyond_ascii_is_found(self):
+        # break test of d7ba0a9 (H4): labels were ASCII only, so an internationalised name was not seen at all
+        for text, kind in (("mail anna@m\u00fcnchen.de", "email"), ("visit m\u00fcnchen.de", "url"),
+                           ("visit caf\u00e9.fr today", "url"), ("visit example.\u0440\u0444", "url"),
+                           ("write to \u0438\u0432\u0430\u043d@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444", "email"),
+                           ("see xn--mnchen-3ya.de", "url")):
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(b.clean(text)), [kind])
+        for text in ("Le caf\u00e9 \u00e9tait ferm\u00e9. Na\u00efve.", "Use my_file.py and na\u00efve_bayes.py here.",
+                     "\u00c9t\u00e9 2024: 30\u00b0C."):
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(b.clean(text)), [])
+
     def test_a_phone_number_with_an_extension_unicode_dashes_or_underscores_is_found(self):
         # break test of d7ba0a9 (H2): a letter or an underscore touching the number, or en dashes, hid it
         for text in ("Call me at (555) 123-4567x89", "my cell 555-123-4567ext.12", "my cell 555-123-4567 ext. 12",
@@ -1125,6 +1138,7 @@ class PrivacyFilterTests(unittest.TestCase):
         head = [l for l in b.TLD_FILE.read_text(encoding="utf-8").split("\n") if l.startswith("#")]
         self.assertTrue(any("publicsuffix.org" in l for l in head) and any("MPL" in l for l in head))
         self.assertTrue({"com", "me", "mil", "museum", "online", "technology", "travel", "eu", "uk"} <= b.TLD_SET)
+        self.assertTrue({"\u0440\u0444", "\u4e2d\u56fd", "vermögensberater"} <= b.TLD_SET)  # IDN labels too (H4)
         self.assertGreater(len(b.TLD_SET), 1000)
 
     def test_a_pair_with_personal_data_in_the_prompt_or_the_reply_is_dropped_and_reported(self):
