@@ -950,6 +950,18 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(set(d), {"id", "filter", "verdict"})
         self.assertEqual(review["corpus"]["kept"], counts["records"]["oasst2-v9"])
 
+    def test_each_committed_overlap_report_checked_the_corpus_its_counts_describe(self):
+        # GPT's review of 7400692: tie the overlap evidence to a build
+        here = Path(b.__file__).resolve().parent / "v9-english"
+        for counts_name, overlap_name in (("counts.json", "overlap.json"), ("counts-approved.json", "overlap-approved.json")):
+            with self.subTest(overlap_name):
+                counts = json.loads((here / counts_name).read_text(encoding="utf-8"))
+                overlap = json.loads((here / overlap_name).read_text(encoding="utf-8"))
+                self.assertEqual(overlap["corpus_sha256"], counts["corpus_sha256"])
+                self.assertEqual(overlap["corpus_records"], sum(counts["records"].values()))
+                self.assertEqual(overlap["overlapping_records"], 0)
+                self.assertEqual(counts["lock_sha256"], policy_gate.sha256_file(policy_gate.LOCK_PATH))
+
     def test_the_committed_arms_come_from_a_build_of_the_approved_sources_only(self):
         # the v9-C first experiment (decision 6): its arms are drawn from what the lock approves
         here = Path(b.__file__).resolve().parent / "v9-english"

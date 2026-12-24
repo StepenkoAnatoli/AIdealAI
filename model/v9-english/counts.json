@@ -7,21 +7,21 @@
     "multiwoz22-v9"
   ],
   "records": {
-    "oasst2-v9": 4337,
+    "oasst2-v9": 4323,
     "abcd-v9": 10042,
     "gutenberg-v9": 21197,
     "taskmaster1-v9": 13170,
     "multiwoz22-v9": 10417
   },
   "words": {
-    "oasst2-v9": 811995,
+    "oasst2-v9": 809473,
     "abcd-v9": 1703193,
     "gutenberg-v9": 20258405,
     "taskmaster1-v9": 2767686,
     "multiwoz22-v9": 2043166
   },
   "characters": {
-    "oasst2-v9": 4879951,
+    "oasst2-v9": 4862896,
     "abcd-v9": 9458292,
     "gutenberg-v9": 115714533,
     "taskmaster1-v9": 15530356,
@@ -106,6 +106,12 @@
       ]
     },
     {
+      "id": "oasst2:b48dd19a-e755-4a5c-8082-e4fd22345f56",
+      "categories": [
+        "url"
+      ]
+    },
+    {
       "id": "oasst2:24861a8b-3c3e-4310-8aa1-e24be9efff2c",
       "categories": [
         "url"
@@ -113,6 +119,12 @@
     },
     {
       "id": "oasst2:fd86caf7-384f-4700-80a6-c9d92e28ef10",
+      "categories": [
+        "url"
+      ]
+    },
+    {
+      "id": "oasst2:4bb3ebf6-46c4-4310-a024-62098bc8028a",
       "categories": [
         "url"
       ]
@@ -288,6 +300,12 @@
       ]
     },
     {
+      "id": "oasst2:dcf6da52-6f2e-4369-8373-16fc92196307",
+      "categories": [
+        "url"
+      ]
+    },
+    {
       "id": "oasst2:fdef3c8a-4bdb-4325-b5bd-d3f337ffbfe4",
       "categories": [
         "url"
@@ -344,6 +362,12 @@
       ]
     },
     {
+      "id": "oasst2:79529972-f7ef-49e1-9a94-344c9d7c402a",
+      "categories": [
+        "url"
+      ]
+    },
+    {
       "id": "oasst2:eaa62bd1-d726-4ae1-9ec3-8f9b0f398b0e",
       "categories": [
         "url"
@@ -368,12 +392,6 @@
       ]
     },
     {
-      "id": "oasst2:644e46d6-eb24-4017-8cfe-48380af26a1d",
-      "categories": [
-        "url"
-      ]
-    },
-    {
       "id": "oasst2:3dc94774-adaf-45fe-abb2-08cbe3befeb3",
       "categories": [
         "id"
@@ -381,6 +399,12 @@
     },
     {
       "id": "oasst2:77f03942-3e57-4e21-a860-bb6d337e2a46",
+      "categories": [
+        "url"
+      ]
+    },
+    {
+      "id": "oasst2:ec3ecd69-65d1-4a91-beed-fc5dbc9202ed",
       "categories": [
         "url"
       ]
@@ -416,7 +440,19 @@
       ]
     },
     {
+      "id": "oasst2:984f9e31-cef1-4b17-b072-f7e8272ae635",
+      "categories": [
+        "url"
+      ]
+    },
+    {
       "id": "oasst2:86accb9d-d32d-471e-ba6c-e43420bd81cd",
+      "categories": [
+        "url"
+      ]
+    },
+    {
+      "id": "oasst2:27475603-089f-4b39-994a-03c88137fa91",
       "categories": [
         "url"
       ]
@@ -531,6 +567,12 @@
       ]
     },
     {
+      "id": "oasst2:36e6369a-bb2a-4d5f-9619-da77e2e178fd",
+      "categories": [
+        "url"
+      ]
+    },
+    {
       "id": "oasst2:a4425112-38e5-44b9-a7ee-e139dc7a7b59",
       "categories": [
         "url"
@@ -592,6 +634,12 @@
     },
     {
       "id": "oasst2:1efcc56a-5561-4503-ac4c-5b0c9453a386",
+      "categories": [
+        "url"
+      ]
+    },
+    {
+      "id": "oasst2:946926f5-d8a8-4706-b46c-979a41e54834",
       "categories": [
         "url"
       ]
@@ -670,6 +718,12 @@
     },
     {
       "id": "oasst2:433c0a5a-f226-4795-99d4-87551007dce6",
+      "categories": [
+        "url"
+      ]
+    },
+    {
+      "id": "oasst2:9e05a57d-984c-4f0a-b33d-1dae5f288c49",
       "categories": [
         "url"
       ]
@@ -833,7 +887,19 @@
       ]
     },
     {
+      "id": "oasst2:601b85df-282f-4989-a0a0-e323b91b9e78",
+      "categories": [
+        "url"
+      ]
+    },
+    {
       "id": "oasst2:0c546434-e74a-4b73-bbdb-d06852cac18b",
+      "categories": [
+        "url"
+      ]
+    },
+    {
+      "id": "oasst2:dd1f0b2b-7f9c-4c45-895d-b2c301fb8d5b",
       "categories": [
         "url"
       ]
@@ -1007,6 +1073,12 @@
       ]
     },
     {
+      "id": "oasst2:01773d9c-7d29-4265-8344-7ee1e394a6aa",
+      "categories": [
+        "url"
+      ]
+    },
+    {
       "id": "oasst2:20ec37f0-2c58-4aae-b1e2-fe26986286a4",
       "categories": [
         "url"
@@ -1044,12 +1116,6 @@
       ]
     },
     {
-      "id": "oasst2:a42e3ca5-8fc0-4c0d-8217-d4cdb2bd57fa",
-      "categories": [
-        "phone"
-      ]
-    },
-    {
       "id": "oasst2:79fa1bde-85b0-4ec9-ab49-a631fd3b339d",
       "categories": [
         "url"
@@ -1057,6 +1123,12 @@
     },
     {
       "id": "oasst2:8de7f11a-b7c4-45f6-b331-bd1da37468d0",
+      "categories": [
+        "url"
+      ]
+    },
+    {
+      "id": "oasst2:9ea1f807-bc80-4d3b-bed3-24d0f5b9abb0",
       "categories": [
         "url"
       ]
@@ -1086,6 +1158,12 @@
       ]
     },
     {
+      "id": "oasst2:d6418b67-49b2-4b7a-a9ca-c54b0eb75674",
+      "categories": [
+        "url"
+      ]
+    },
+    {
       "id": "oasst2:7ba6fcd7-eaed-4f5a-825b-19bcdaa4ce06",
       "categories": [
         "url"
@@ -1093,6 +1171,12 @@
     },
     {
       "id": "oasst2:108ad9c9-d4a7-4cef-a9e3-54452b4a88ed",
+      "categories": [
+        "url"
+      ]
+    },
+    {
+      "id": "oasst2:e7daa260-835b-476d-bba6-b30f389a4cf1",
       "categories": [
         "url"
       ]
@@ -1225,15 +1309,15 @@
       ]
     }
   ],
-  "corpus_sha256": "536b7f05635c3bd9757550ec6aadc2167af1b129df90d6e8fee0ab2709942062",
+  "corpus_sha256": "2e482c6df0aa669c9c0775ee9c5454ca0337fd7b98bd7ab6ebb7909b6421c91c",
   "lock_sha256": "5958692df77bc5016b96851856b4ebf9d19d66767a9383806afaf4a6c3285240",
   "tokens": {
-    "oasst2-v9": 1411707,
-    "abcd-v9": 2438544,
-    "gutenberg-v9": 31963577,
-    "taskmaster1-v9": 4190587,
-    "multiwoz22-v9": 2842545,
-    "total": 42846960,
+    "oasst2-v9": 1405623,
+    "abcd-v9": 2438540,
+    "gutenberg-v9": 31963510,
+    "taskmaster1-v9": 4190592,
+    "multiwoz22-v9": 2842548,
+    "total": 42840813,
     "tokenizer": {
       "sentencepiece": "0.2.1",
       "settings": {
@@ -1248,8 +1332,8 @@
         "shuffle_input_sentence": false,
         "max_sentence_length": 65536
       },
-      "vocab_sha256": "ec4eec90331ec82105ab6278e8ec155988bad237fdfeecb7df252f69d5823a4d",
-      "corpus_sha256": "536b7f05635c3bd9757550ec6aadc2167af1b129df90d6e8fee0ab2709942062",
+      "vocab_sha256": "4ce939ac8b61957577c3dc4822882c813fb1e9d106b7071fb10e7f4ce96467d0",
+      "corpus_sha256": "2e482c6df0aa669c9c0775ee9c5454ca0337fd7b98bd7ab6ebb7909b6421c91c",
       "note": "trained on this corpus for counting only, not v9-C's tokenizer; the vocabulary hash, not the model file's (which records its own path), identifies it"
     }
   }

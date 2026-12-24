@@ -20,6 +20,7 @@ template part under six. Zero matches means zero matches under these rules, not 
 
 Benchmark side: it reads the benchmark files; no training script may (test_datasets.py).
 """
+import hashlib
 import json
 import re
 import sys
@@ -128,16 +129,27 @@ def overlaps(corpus, texts):
     return found
 
 
-def main():
-    corpus = Path(sys.argv[1])
+def report(corpus):
+    """Check `corpus` and write overlap.json beside it: what was found, and the hash and record count of the
+    corpus checked, so the report can be tied to a build (GPT's review of 7400692)."""
+    corpus = Path(corpus)
     texts = benchmark_texts()
     found = overlaps(corpus, texts)
-    out = corpus.with_name("overlap.json")
-    out.write_text(json.dumps({"benchmark_texts": len(texts), "overlapping_records": len(found),
-                               "matches": [{"id": i, "benchmark_text": t} for i, t in found]}, indent=2) + "\n",
-                   encoding="utf-8")
-    print(f"{len(found)} of the corpus records overlap the {len(texts)} benchmark texts; details in {out}")
-    sys.exit(1 if found else 0)
+    data = corpus.read_bytes()
+    result = {"corpus_sha256": hashlib.sha256(data).hexdigest(),
+              "corpus_records": sum(1 for l in data.decode("utf-8").split("\n") if l.strip()),
+              "benchmark_texts": len(texts), "overlapping_records": len(found),
+              "matches": [{"id": i, "benchmark_text": t} for i, t in found]}
+    corpus.with_name("overlap.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    return result
+
+
+def main():
+    got = report(sys.argv[1])
+    out = Path(sys.argv[1]).with_name("overlap.json")
+    print(f"{got['overlapping_records']} of the corpus records overlap the {got['benchmark_texts']} benchmark texts; "
+          f"details in {out}")
+    sys.exit(1 if got["overlapping_records"] else 0)
 
 
 if __name__ == "__main__":

@@ -33,6 +33,21 @@ class OverlapTests(unittest.TestCase):
             self.assertEqual(ov.overlaps(clean, texts), [])
 
 
+class ReportTests(unittest.TestCase):
+    """GPT's review of 7400692: the overlap report must say which corpus it checked, so committed evidence can be
+    tied to a build."""
+
+    def test_the_report_records_the_corpus_hash_and_its_record_count(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            path = corpus(Path(tmp) / "corpus.records.jsonl", ["One clean record about bread.", "Another one."])
+            got = ov.report(path)
+            self.assertEqual(got["corpus_sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
+            self.assertEqual(got["corpus_records"], 2)
+            self.assertEqual(got["overlapping_records"], 0)
+            self.assertEqual(json.loads((Path(tmp) / "overlap.json").read_text(encoding="utf-8")), got)
+
+
 class CoverageTests(unittest.TestCase):
     """GPT's review of 27eb5a4: benchmark text kept in Python files was never read, and items under six words
     could never match."""
