@@ -141,7 +141,7 @@ def load(path):
                         "texts_under_n_words from 0 to texts, each a whole number)")
     canary = data.get("canary")
     canary = canary if isinstance(canary, dict) else {}
-    if not (isinstance(canary.get("words"), int) and canary["words"] > 0
+    if not (type(canary.get("words")) is int and canary["words"] > 0  # not a bool (GPT's review of 2fcfc0c, N1)
             and isinstance(canary.get("sha256"), str) and HEX.fullmatch(canary["sha256"])):
         problems.append("its canary is not a word count above 0 and a digest")
     if not problems:
@@ -161,7 +161,7 @@ def load(path):
                          + "; ".join(problems) + ".")
     return {"runs": set(got), "canary": (canary["words"], canary["sha256"]), "file_sha256": file_sha256,
             "bank_sha256": bank, "sources": sources, "splits": sorted(splits),
-            "benchmark_commit": entry.get("benchmark_commit")}
+            "unicode_version": data.get("unicode_version"), "benchmark_commit": entry.get("benchmark_commit")}
 
 
 def pinned(file_sha256):
@@ -237,9 +237,13 @@ def require_clean(corpus, path):
                          f"its canary): {ids}{more}. Leave them out of the build (build_v9_english.py build "
                          "--exclude), or ask the benchmark's owner whether the item is the one to change.")
     return {"format": FORMAT, "file_sha256": fp["file_sha256"], "bank_sha256": fp["bank_sha256"],
-            "benchmark_commit": fp["benchmark_commit"],
-            "runs": len(fp["runs"]), "splits": fp["splits"], "corpus_sha256": got["sha256"],
+            "benchmark_commit": fp["benchmark_commit"], "runs": len(fp["runs"]), "sources": fp["sources"],
+            "unicode_version": fp["unicode_version"], "splits": fp["splits"], "corpus_sha256": got["sha256"],
             "records": got["records"], "matches": 0}
+
+
+# what a pin entry says of its export, and train.py compares with the run file's record of the check
+PINNED = ("bank_sha256", "runs", "benchmark_commit", "sources", "unicode_version")
 
 
 def main():

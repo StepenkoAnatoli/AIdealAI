@@ -319,6 +319,14 @@ def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=N
         # GPT's review of 7c8041e: the pin approves an export, and an export revoked since stops the training too
         problems.append(f"the benchmark fingerprint export the run file names is not approved in "
                         f"{fingerprint_check.PIN_PATH.name} now")
+    else:
+        # GPT's review of 2fcfc0c (B1): the entry approved now must still describe the export the check used
+        entry = fingerprint_check.pinned(check["file_sha256"])
+        changed = [k for k in fingerprint_check.PINNED if k not in check or entry.get(k) != check[k]]
+        if changed:
+            problems.append(f"the benchmark fingerprint export's pin in {fingerprint_check.PIN_PATH.name} no longer "
+                            f"describes the export the run file's check used ({', '.join(changed)}; a run file made "
+                            "before the check recorded them: make it again with policy_gate.py run-file)")
     plan = plan_sha256(run)
     if run.get("plan_sha256") != plan:
         problems.append("the run file's fields do not hash to its plan_sha256 (it was edited after it was made, or made "

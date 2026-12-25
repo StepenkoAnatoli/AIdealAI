@@ -390,5 +390,27 @@ class GptReviewOf7c8041e(unittest.TestCase):
         self.assertNotIn("runs\": [", REAL_PIN.read_text(encoding="utf-8"))  # no digests, so no list of runs
 
 
+class GptReviewOf2fcfc0c(unittest.TestCase):
+    COMMITTED = "b4fedfb4aec07cda47a230f368a5aba1671009b36fcf68835821cb861915b067"  # Aidal-Benchmark f061374's export
+
+    def test_the_production_pin_is_the_committed_file_and_holds_the_export_as_pending(self):
+        # GPT's review of 2fcfc0c: every other test reads its own pin, so a loader pointed at the wrong pin file passed
+        self.assertEqual(REAL_PIN, HERE / "benchmark-fingerprints.lock.json")
+        got = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); "
+                              "import benchmark_fingerprints as bf; e = bf.pinned(sys.argv[2]); "
+                              "print(bf.PIN_PATH.name, e['status'], e['benchmark_commit'])", str(HERE), self.COMMITTED],
+                             capture_output=True, text=True)
+        self.assertEqual(got.stdout.split(), ["benchmark-fingerprints.lock.json", "pending",
+                                              "f0613748105ba3f84b9ae87597a90a6f68c981c2"], got.stderr)
+
+    def test_a_canary_word_count_that_is_a_boolean_is_refused(self):
+        # the same review (N1): isinstance(True, int) holds, so words: true passed the canary's shape check
+        with tempfile.TemporaryDirectory() as tmp:
+            path = fingerprint_file(tmp, canary={"words": True, "sha256": "0" * 64})
+            with self.assertRaises(SystemExit) as e:
+                bf.load(path)
+            self.assertIn("canary", str(e.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

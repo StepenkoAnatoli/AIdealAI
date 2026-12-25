@@ -567,6 +567,23 @@ class BenchmarkFingerprintGateTests(unittest.TestCase):
                 policy_gate.require_approved_data(run.approval, corpus, run="test")
             self.assertIn(bf.PIN_PATH.name, str(e.exception))
 
+    def test_training_stops_if_the_approved_pin_no_longer_describes_the_export(self):
+        # GPT's review of 2fcfc0c (B1): train.py checked the pin's status only, so an entry edited after the run file
+        # was made, still approved, passed with another bank, run count, commit, sources or Unicode version
+        from test_benchmark_fingerprints import pin
+        corpus = write_records(self.tmp / "corpus.records.jsonl")
+        data = json.loads(self.fp.read_text(encoding="utf-8"))
+        for key, value in (("bank_sha256", "1" * 64), ("runs", len(data["runs"]) + 1), ("benchmark_commit", "f" * 40),
+                           ("sources", dict(data["sources"], prompts=7)), ("unicode_version", "0.0.0")):
+            pin(self.fp)  # the entry as the owner approved it
+            with self.subTest(key), approved_toy_run(self.tmp, corpus, benchmark_fingerprints=self.fp) as run:
+                policy_gate.require_approved_data(run.approval, corpus, run="test")
+                pin(self.fp, **{key: value})  # still approved, no longer this export
+                with self.assertRaises(SystemExit) as e:
+                    policy_gate.require_approved_data(run.approval, corpus, run="test")
+                self.assertIn(key, str(e.exception))
+        pin(self.fp)
+
     def test_the_command_requires_the_fingerprint_file(self):
         out = subprocess.run([*under_test_pin(HERE / "policy_gate.py"), "run-file", "--help"],
                              capture_output=True, text=True)
