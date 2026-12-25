@@ -45,10 +45,10 @@ from pathlib import Path
 
 VAR = "AIDAL_TRAINING_APPROVED"
 RUN_VAR = "AIDAL_APPROVED_RUN"
-# A corpus holding v9 dialogue must be an arm of the committed experiment manifest, at that arm's mix (GPT's review
-# of 7de46fe: the shared holdout, or the unsampled corpus, passed every check). The books source alone needs none.
+# A corpus holding a v9 record must be an arm of the committed experiment manifest, at that arm's mix (GPT's review
+# of 7de46fe: the shared holdout, or the unsampled corpus, passed every check). The books need one too: a record's
+# source is its own label, so dialogue relabelled as the books was approved with no arm (GPT's review of b11aa03).
 ARMS_PATH = Path(__file__).resolve().parent / "v9-english" / "arms.json"
-V9_BOOKS = "gutenberg-v9"
 LOCK_PATH = Path(__file__).resolve().parent / "datasets.lock.json"
 HISTORICAL = ("Stop: {name} is the record of an earlier run. Its data (the core dialogues, Smol-Magpie-Ultra, "
               "FineWeb-Edu, the v8 templates) is barred by POLICY.md and datasets.lock.json, so it no longer "
@@ -153,17 +153,19 @@ def plan_sha256(run):
     return hashlib.sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def _v9_dialogue(corpus):
-    """Whether a JSONL corpus holds a record from a v9 dialogue source (a source ending -v9 but the books)."""
+def _v9(source):
+    """Whether a record's source is a v9 one (it ends -v9). A record names its own source, and nothing checks
+    that name, so a v9 corpus is trusted only as an arm of ARMS_PATH, the builder's output, hashed there: dialogue
+    relabelled as the books (GPT's review of b11aa03, B1) is then not that arm's file."""
+    return isinstance(source, str) and source.endswith("-v9")
+
+
+def _has_v9(corpus):
+    """Whether a JSONL corpus holds a record from a v9 source, the books included."""
     if Path(corpus).suffix != ".jsonl":
         return False
     with open(corpus, encoding="utf-8") as f:
-        for line in f:
-            if line.strip():
-                source = json.loads(line).get("source")
-                if isinstance(source, str) and source.endswith("-v9") and source != V9_BOOKS:
-                    return True
-    return False
+        return any(_v9(json.loads(line).get("source")) for line in f if line.strip())
 
 
 def _arm(name, data=None):
@@ -179,11 +181,11 @@ def _arm(name, data=None):
             "file_sha256": files[f"arm-{name}.records.jsonl"], "holdout_sha256": files.get("holdout.records.jsonl")}
 
 
-def _arm_problems(arm, corpus_sha256, mix, dialogue):
-    """Why a corpus is not the arm a run names; [] when it is, or when it holds no v9 dialogue and names none."""
+def _arm_problems(arm, corpus_sha256, mix, v9):
+    """Why a corpus is not the arm a run names; [] when it is, or when it holds no v9 record and names none."""
     if arm is None:
-        return [f"the corpus holds v9 dialogue, so it must be an arm of {ARMS_PATH.name}: name it with run-file --arm"] \
-            if dialogue else []
+        return [f"the corpus holds v9 records (books or dialogue), so it must be an arm of {ARMS_PATH.name}: name it "
+                "with run-file --arm (a record's source label is not checked; the arm's file hash is)"] if v9 else []
     problems = []
     if corpus_sha256 == arm.get("holdout_sha256"):
         problems.append("the corpus is the shared holdout, which no arm trains on")
@@ -198,13 +200,13 @@ def run_plan(run, corpus, tokenizer_from=None, finetune_from=None, *, config, to
     """What the owner approves: the run's name and the hashes of the lock, the corpus, a reused tokenizer
     (None: train a new one from this corpus), a parent checkpoint (None: from scratch) and a parent split
     (train.py --parent-split, which decides which records train and which validate; None: none); the training
-    configuration, with its hash, and the token cap; for a corpus with v9 dialogue, the arm of ARMS_PATH it is."""
+    configuration, with its hash, and the token cap; for a corpus with a v9 record, the arm of ARMS_PATH it is."""
     config = training_config(**config)
     if not _whole(token_cap):
         raise SystemExit("Stop: the token cap must be a whole number above 0.")
     corpus_sha256 = sha256_file(corpus)
     arm = _arm(arm) if arm is not None else None
-    problems = _arm_problems(arm, corpus_sha256, config["mix"], _v9_dialogue(corpus))
+    problems = _arm_problems(arm, corpus_sha256, config["mix"], _has_v9(corpus))
     if problems:
         raise SystemExit("Stop: " + "; ".join(problems) + ".")
     return {"run": run, "lock_sha256": sha256_file(LOCK_PATH), "arm": arm,
@@ -273,8 +275,8 @@ def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=N
                 arm = {}
             elif hashlib.sha256(ARMS_PATH.read_bytes()).hexdigest() != arm.get("arms_sha256"):
                 problems.append(f"{ARMS_PATH.name} is not the manifest the run was approved with")
-        dialogue = any(isinstance(s, str) and s.endswith("-v9") and s != V9_BOOKS for s in sources)
-        problems += _arm_problems(arm, run.get("corpus_sha256"), (run.get("training_config") or {}).get("mix"), dialogue)
+        problems += _arm_problems(arm, run.get("corpus_sha256"), (run.get("training_config") or {}).get("mix"),
+                                  any(_v9(s) for s in sources))
         for source, n in sorted(sources.items(), key=str):
             status = lock.get(source, {}).get("status", "not in datasets.lock.json")
             if status != "approved":
@@ -354,7 +356,7 @@ def main():
     rf.add_argument("--device", choices=DEVICES, required=True, help="train.py --device")
     rf.add_argument("--token-cap", type=int, required=True, help="most tokens the run may train on")
     rf.add_argument("--arm", help="the arm of model/v9-english/arms.json the corpus is (80-20, 60-40): needed for a "
-                    "corpus with v9 dialogue")
+                    "corpus with a v9 record, books or dialogue")
     rf.add_argument("--out", help="write the run file here as UTF-8 (default: print it)")
     args = ap.parse_args()
     approval = require_training_approval()

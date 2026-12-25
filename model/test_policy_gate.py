@@ -190,16 +190,16 @@ class DataGateTests(unittest.TestCase):
 
     def test_unapproved_and_unknown_sources_are_refused(self):
         for source, statuses in (("project:handwritten-dialogue", {"project:handwritten-dialogue": "barred"}),
-                                 ("gutenberg-v9", {"gutenberg-v9": "pending"}),
                                  ("knowledge/library", {})):
             corpus = write_records(self.tmp / f"{source.replace('/', '_')}.jsonl", source=source)
             with self.subTest(source=source), approved_toy_run(self.tmp, corpus, statuses=statuses) as run:
                 # a source the lock names is named; an unknown one by its hash (Fable review of dbc6821)
                 self.assertIn(source if statuses else "not in datasets.lock.json", self.refused(run.approval, corpus))
-        corpus = write_records(self.tmp / "oasst2.jsonl", source="oasst2-v9")  # v9 dialogue: refused at run-file
-        with self.assertRaises(SystemExit):
-            with approved_toy_run(self.tmp, corpus, statuses={"oasst2-v9": "pending"}):
-                pass
+        for source in ("oasst2-v9", "gutenberg-v9"):  # a v9 source, pending: refused at run-file, which wants an arm
+            corpus = write_records(self.tmp / f"{source}.jsonl", source=source)
+            with self.subTest(source=source), self.assertRaises(SystemExit):
+                with approved_toy_run(self.tmp, corpus, statuses={source: "pending"}):
+                    pass
 
     def test_another_run_s_name_is_refused(self):
         # GPT's review of 27eb5a4: the run file named its run, but nothing checked it, so an approval for v9-C
@@ -576,14 +576,52 @@ class ArmBindingTests(unittest.TestCase):
                 policy_gate.require_approved_data(approval, corpus, run="test")
             self.assertIn("arm", str(e.exception))
 
-    def test_a_corpus_without_v9_dialogue_needs_no_arm(self):
+    def test_dialogue_labelled_as_books_gets_no_run_file_without_an_arm(self):
+        # GPT's review of b11aa03 (B1): the gate took a record's own `source` as its provenance and let the books
+        # source train with no arm, so dialogue relabelled gutenberg-v9 (and empty source_refs) was approved
+        corpus = self.tmp / "relabelled.jsonl"
+        corpus.write_text("".join(json.dumps(dict(id=f"gutenberg:1342:{i}", source="gutenberg-v9", group="gutenberg:1342",
+                                                  repeat=1, source_refs=[], text=f"Customer: I need assistance {i}.\n"
+                                                  "Agent: Certainly.")) + "\n" for i in range(30)), encoding="utf-8")
+        with self.assertRaises(SystemExit) as e:
+            with approved_toy_run(self.tmp, corpus, statuses={"gutenberg-v9": "approved"}):
+                pass
+        self.assertIn("arm", str(e.exception))
+
+    def test_a_books_only_corpus_must_be_an_arm_too(self):
         corpus = write_records(self.tmp / "books.jsonl", "gutenberg-v9", n=30)
-        with approved_toy_run(self.tmp, corpus, statuses={"gutenberg-v9": "approved"}) as run:
+        with self.assertRaises(SystemExit) as e:
+            with approved_toy_run(self.tmp, corpus, statuses={"gutenberg-v9": "approved"}):
+                pass
+        self.assertIn("arm", str(e.exception))
+
+    def test_train_py_refuses_a_books_corpus_whose_run_file_names_no_arm(self):
+        # a run file made by the gate before b11aa03's review, or by hand: train.py checks the corpus's sources again
+        self.statuses = {"taskmaster1-v9": "approved", "gutenberg-v9": "approved"}
+        books = write_records(self.tmp / "books.jsonl", "gutenberg-v9", n=30)
+        with self.run_for(self.files["arm-80-20.records.jsonl"], "80-20", "80/20") as run:
+            data = json.loads(run.run_path.read_text(encoding="utf-8"))
+            data.update(arm=None, corpus_sha256=policy_gate.sha256_file(books))
+            data["plan_sha256"] = policy_gate.plan_sha256(data)
+            approval = data["approval"] = f"{run.approval} plan_sha256 {data['plan_sha256']}"
+            run.run_path.write_text(json.dumps(data), encoding="utf-8")
+            with patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": approval}), self.assertRaises(SystemExit) as e:
+                policy_gate.require_approved_data(approval, books, run="test")
+            self.assertIn("arm", str(e.exception))
+
+    def test_a_corpus_with_no_v9_record_needs_no_arm(self):
+        corpus = write_records(self.tmp / "toy.jsonl", n=30)
+        with approved_toy_run(self.tmp, corpus) as run:
             self.assertIsNone(policy_gate.require_approved_data(run.approval, corpus, run="test")["arm"])
 
-    def test_the_books_source_is_the_builders(self):
+    def test_every_source_the_lock_approves_needs_an_arm(self):
+        # the arm check covers every source ending -v9, so a relabelled record needs an arm whatever approved source
+        # it claims; a source approved without that suffix would need its own provenance check first
         import build_v9_english
-        self.assertEqual(policy_gate.V9_BOOKS, build_v9_english.BOOKS)
+        lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))["datasets"]
+        approved = [s for s, e in lock.items() if e.get("status") == "approved"]
+        self.assertTrue(approved)
+        self.assertTrue(all(s.endswith("-v9") for s in approved), approved)
         self.assertTrue(all(s.endswith("-v9") for s in build_v9_english.SOURCES))
 
 

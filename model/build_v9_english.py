@@ -19,8 +19,9 @@ The owner's decision (23 December 2026): English first, Hebrew later (POLICY.md)
                 2 seconds apart (gutenberg.org/policy/robot_access.html asks robots not to use the site).
   taskmaster1-v9  Taskmaster-1's self-dialogs and spoken dialogs (CC BY 4.0, Google LLC), copied from a
                 clone at a pinned commit; turns with no speaker are left out. Added by the owner, 23 December.
-                A dialogue holding personal data, as for OASST2, is dropped and listed in counts.json
-                (the owner's decision, 24 December 2026).
+                A dialogue holding personal data, as for OASST2, or a customer turn giving the customer's
+                own street address, is dropped and listed in counts.json (the owner's decision, 24 December
+                2026; the addresses, GPT's review of b11aa03).
   multiwoz22-v9 MultiWOZ 2.2's dialogues, utterances only (which licence covers the data is open: MIT
                 toolkit, Apache 2.0 on the author's card), copied from a clone at a pinned commit.
 
@@ -189,6 +190,22 @@ def private_data(text):
     return sorted(found)
 
 
+STREET = re.compile(r"\b\d{1,5}\s+(?:[NSEW]\.?\s+)?(?:[A-Z][a-z]+\s+){1,3}(?:St|Street|Ave|Avenue|Rd|Road|Blvd|"
+                    r"Boulevard|Dr|Drive|Ln|Lane|Way|Ct|Court|Pl|Place|Pkwy|Parkway)\b", re.I)
+OWN_PLACE = re.compile(r"\b(?:i'?m at|i am at|we are at|we're at|my (?:home|house|address|apartment|place)|i live|"
+                       r"deliver(?:ed|y)? (?:it )?to|pick (?:me|us) up (?:at|from)|from my|address is)\b", re.I)
+
+
+def customer_address(text):
+    """Whether a customer's turn gives a street address as where they are, live or want something delivered: a
+    street address (a number, one to three words and a street type) with "I'm at", "my home", "I live",
+    "deliver to", "pick me up at" or the like in the 50 characters before it. The pattern scan of the
+    kept Taskmaster-1 dialogues (taskmaster1-privacy-check.md) found 111 such dialogues; GPT's review of b11aa03
+    asked for them to be dropped or kept by decision, and they are dropped. A business's address, with no such
+    words before it, stays."""
+    return any(OWN_PLACE.search(text[max(0, m.start() - 50):m.start() + 5]) for m in STREET.finditer(text))
+
+
 OTHER_AI = re.compile(r"\b(as an ai|i am an ai|i'm an ai|language model|chatgpt|gpt-?\d|openai|anthropic|claude)\b", re.I)
 
 
@@ -253,9 +270,10 @@ def taskmaster_dialogues(path, dropped=None):
     """(conversation id, text) from a Taskmaster-1 file; turns with no speaker are left out. An id the file
     gives to several dialogues (woz-dialogs.json at the pinned commit has one used six times) is numbered
     #1, #2... in file order, so every record keeps an id of its own. A dialogue with personal data
-    (private_data) in any turn it keeps is left out and, when `dropped` is a list, added to it as (id, kinds):
+    (private_data) in any turn it keeps, or a customer turn giving the customer's own street address
+    (customer_address, kind "address"), is left out and, when `dropped` is a list, added to it as (id, kinds):
     the owner's decision of 24 December 2026, after the Fable security review found Taskmaster-1 approved
-    with no privacy filter."""
+    with no privacy filter, and GPT's review of b11aa03 for the addresses."""
     rows = json.loads(Path(path).read_text(encoding="utf-8"))
     uses, seen = collections.Counter(d["conversation_id"] for d in rows), collections.Counter()
     for d in rows:
@@ -267,7 +285,8 @@ def taskmaster_dialogues(path, dropped=None):
         if not text:
             continue
         # each turn as written, as for OASST2 (break test of d7ba0a9: clean() changes what the filter sees)
-        kinds = sorted({k for who, t in pairs if who in ("USER", "ASSISTANT", "SYSTEM") for k in private_data(str(t))})
+        kinds = {k for who, t in pairs if who in ("USER", "ASSISTANT", "SYSTEM") for k in private_data(str(t))}
+        kinds = sorted(kinds | ({"address"} if any(who == "USER" and customer_address(str(t)) for who, t in pairs) else set()))
         if kinds:
             if dropped is not None:
                 dropped.append((did, kinds))

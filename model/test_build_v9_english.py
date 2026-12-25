@@ -1259,6 +1259,26 @@ class PrivacyFilterTests(unittest.TestCase):
         self.assertEqual([k[0] for k in kept], ["ok#1", "ok#2"])
         self.assertEqual(dropped, [("tel", ["phone"]), ("mail", ["email"])])
 
+    def test_a_taskmaster_dialogue_where_the_customer_gives_their_own_street_address_is_dropped(self):
+        # GPT's review of b11aa03 (S1): the pattern scan found 111 kept dialogues with a customer's own street address,
+        # which no rule dropped; a business's address (the theatre, the shop) stays
+        turn = lambda u, a: [{"speaker": "USER", "text": u}, {"speaker": "ASSISTANT", "text": a}]
+        dropped = []
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "self-dialogs.json"
+            path.write_text(json.dumps([
+                {"conversation_id": "ride", "utterances": turn("Please pick me up at 412 Oak Ridge Road.", "On the way.")},
+                {"conversation_id": "home", "utterances": turn("Hi. Lunch for two. My address is 77 Birch Lane.", "Okay.")},
+                {"conversation_id": "shop", "utterances": turn("Is that the store at 12 Main Street?", "Yes, open till 9.")},
+                {"conversation_id": "agent", "utterances": turn("Where are you?", "I'm at 9 Elm Street, the garage.")},
+                {"conversation_id": "late", "utterances": turn("The cinema at 3 Park Avenue, two tickets. "
+                                                               "And deliver it to 8 Pine Court.", "Done.")}]))
+            kept = list(b.taskmaster_dialogues(path, dropped=dropped))
+        self.assertEqual([k[0] for k in kept], ["shop", "agent"])  # the agent's own place is the business's
+        self.assertEqual(dropped, [("ride", ["address"]), ("home", ["address"]), ("late", ["address"])])
+        self.assertFalse(b.customer_address("Is that the store at 12 Main Street?"))
+        self.assertTrue(b.customer_address("We're at 1600 N Lake Shore Drive now."))
+
     def test_the_build_lists_dropped_taskmaster_dialogues_by_id_and_category_only(self):
         t = BuildTests("test_the_corpus_has_only_the_pinned_sources_and_no_duplicates")
         t.setUp()
