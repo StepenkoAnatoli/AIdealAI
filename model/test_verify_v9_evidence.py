@@ -14,6 +14,18 @@ def write(folder, files):
         (folder / name).write_text(json.dumps(data), encoding="utf-8")
 
 
+def settings(folder):
+    """What the evidence in `folder` was made with, whatever the data: the sampler's seed, holdout fraction, budget
+    rule, holdout unit rule and arm mixes, and the counting tokenizer's file name and settings (but its vocabulary
+    size, which ReproduceTests makes small for its small corpus)."""
+    arms = json.loads((Path(folder) / "arms.json").read_text(encoding="utf-8"))
+    tokenizer = json.loads((Path(folder) / "counts-approved.json").read_text(encoding="utf-8"))["tokens"]["tokenizer"]
+    return {"seed": arms["seed"], "holdout_fraction": arms["holdout_fraction"], "budget_rule": arms["budget_rule"],
+            "unit_rule": arms["holdout"]["unit_rule"], "mixes": {k: a["mix"] for k, a in arms["arms"].items()},
+            "count_tokenizer": arms["count_tokenizer"]["model"],
+            "tokenizer_settings": {k: x for k, x in tokenizer["settings"].items() if k != "vocab_size"}}
+
+
 class CompareTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
@@ -90,6 +102,22 @@ class ReproduceTests(unittest.TestCase):
         self.assertEqual(counts["sources"], ["gutenberg-v9", "taskmaster1-v9"])
         self.assertEqual(arms["corpus_sha256"], counts["corpus_sha256"])
         self.assertEqual(set(arms["arms"]), {"80-20", "60-40"})
+
+    def test_the_pipeline_samples_and_counts_with_the_committed_evidence_s_settings(self):
+        # GPT's review of b11aa03 (S2): the tests compared two new runs with each other, so reproduce() sampling with
+        # another seed than the committed arms.json's would pass them; its data-free settings must be the committed ones
+        made = v.reproduce(self.t.raw, self.t.tmp / "w1")
+        self.assertEqual(settings(made), settings(v.EVIDENCE))
+
+    def test_a_changed_sampling_seed_is_a_difference_from_the_committed_settings(self):
+        from unittest.mock import patch
+        import build_v9_english as b
+        write_sample = b.write_sample
+        with patch.object(b, "write_sample", lambda *a, **k: write_sample(*a, **{**k, "seed": 10})):
+            made = v.reproduce(self.t.raw, self.t.tmp / "w1")
+        got, want = settings(made), settings(v.EVIDENCE)
+        self.assertEqual((got["seed"], want["seed"]), (10, 9))
+        self.assertEqual({k for k in want if got[k] != want[k]}, {"seed"})
 
     def test_a_changed_raw_file_is_a_difference(self):
         first = v.reproduce(self.t.raw, self.t.tmp / "w1")

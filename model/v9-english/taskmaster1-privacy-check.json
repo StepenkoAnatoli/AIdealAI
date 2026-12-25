@@ -1,5 +1,5 @@
 {
- "about": "Taskmaster-1 privacy check, 24 December 2026 (taskmaster1-privacy-check.md): the kept dialogues whose customer turn gives a street address as where the customer is, lives or wants something delivered, by ID only. The dialogues the filter dropped are listed in counts.json.",
+ "about": "Taskmaster-1 privacy check, 24 December 2026 (taskmaster1-privacy-check.md): the kept dialogues whose customer turn gives a street address as where the customer is, lives or wants something delivered, by ID only. The dialogues the filter dropped are listed in counts.json. Since 25 December 2026 (GPT's review of b11aa03) build_v9_english.py's customer_address rule drops these 111 too; counts.json lists them with the category address.",
  "customer_location_addresses": [
   {
    "id": "taskmaster1:self-dialogs:dlg-004c897b-0c8b-4b7c-9f58-8dcb46684187",
