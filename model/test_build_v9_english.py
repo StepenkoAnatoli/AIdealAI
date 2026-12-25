@@ -268,11 +268,12 @@ class DialogueSourceTests(unittest.TestCase):
         b._pin_clone(entry, clone, b.CLONES["multiwoz22-v9"][2], tmp / "raw/multiwoz22")
         self.assertEqual(sorted(entry["files"]), [f"{base}/dev/dialogues_002.json", f"{base}/train/dialogues_001.json"])
 
-    def test_the_new_sources_are_in_the_lock_and_pending(self):
+    def test_the_new_sources_are_in_the_lock_taskmaster_approved_and_multiwoz_pending(self):
+        # the owner's v9-C decisions (24 December 2026)
         lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))["datasets"]
-        for source in ("taskmaster1-v9", "multiwoz22-v9"):
+        for source, status in (("taskmaster1-v9", "approved"), ("multiwoz22-v9", "pending")):
             self.assertIn(source, b.SOURCES)
-            self.assertEqual(lock[source]["status"], "pending")
+            self.assertEqual(lock[source]["status"], status)
             self.assertTrue(lock[source]["files"], source)
 
 
@@ -531,6 +532,59 @@ class TokenCountTests(unittest.TestCase):
 
 
 class PinTests(unittest.TestCase):
+    def test_a_pinned_book_whose_copy_is_gone_and_the_mirror_refuses_stops_the_pin(self):
+        # break test of d7ba0a9 (H5): the HTTPError branch took a pinned book's 404 for "not on the mirror",
+        # skipped it and pinned another book in its place, so a deleted copy changed the lock's book set
+        import subprocess
+        import urllib.error
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(remove_scratch, tmp)
+        clone = tmp / "abcd"
+        (clone / "data").mkdir(parents=True)
+        (clone / "data" / b.ABCD_FILE).write_bytes(b"abcd")
+        subprocess.run(["git", "init", "-q", str(clone)], check=True)
+        subprocess.run(["git", "-C", str(clone), "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(clone), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false",
+                        "commit", "-q", "-m", "t"], check=True, env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull})
+        catalog = "Text#,Type,Issued,Title,Language,Authors,Subjects,LoCC,Bookshelves\n" + "".join(
+            f"{n},Text,2000-01-01,T{n},en,\"Austen, Jane, 1775-1817\",,,\n" for n in (1, 2, 3, 4))
+        pd = ("<dcterms:rights>Public domain in the USA.</dcterms:rights><dcterms:creator><pgterms:agent rdf:about=\"a\">"
+              "<pgterms:deathdate>1817</pgterms:deathdate></pgterms:agent></dcterms:creator>")
+        gone = set()
+
+        def get(url, dest=None):
+            if "/api/datasets/" in url:
+                data = json.dumps({"sha": "rev1"}).encode()
+            elif url.endswith(b.OASST2_FILE):
+                data = b"oasst"
+            elif url == b.CATALOG:
+                data = catalog.encode()
+            elif url.endswith(".rdf"):
+                data = pd.encode()
+            elif any(url.endswith(f"pg{n}.txt") for n in gone):
+                raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+            else:
+                data = BOOK.encode()
+            if dest:
+                Path(dest).parent.mkdir(parents=True, exist_ok=True)
+                Path(dest).write_bytes(data)
+            return data
+
+        raw, lock = tmp / "raw", tmp / "datasets.lock.json"
+        lock.write_text(json.dumps({"datasets": {s: {"status": "pending", "files": {}} for s in b.SOURCES}}))
+        with patch.object(policy_gate, "LOCK_PATH", lock), patch.object(b, "_get", get), \
+                patch.object(b.time, "sleep", lambda s: None), patch.object(b.random, "Random") as rnd:
+            rnd.return_value.shuffle = lambda order: order.sort(key=int)
+            b.pin(raw, clone, books=2, seed=9)
+            before = lock.read_bytes()
+            self.assertEqual(sorted(json.loads(before)["datasets"]["gutenberg-v9"]["files"]), ["1.txt", "2.txt"])
+            (raw / "gutenberg/2.txt").unlink()
+            gone.add(2)
+            with self.assertRaises(SystemExit) as e:
+                b.pin(raw, clone, books=2, seed=9)
+        self.assertIn("2.txt", str(e.exception))
+        self.assertEqual(lock.read_bytes(), before)
+
     def test_a_book_missing_on_the_mirror_is_skipped_and_downloads_are_reused(self):
         # the first real pin stopped at book 51: one book's file was not on the mirror (HTTP 404)
         import subprocess
@@ -936,6 +990,551 @@ class EvidenceTests(unittest.TestCase):
         excluded = json.loads((here / "excluded.json").read_text(encoding="utf-8"))["matches"]
         self.assertEqual(sorted(m["id"] for m in excluded), sorted(counts["excluded_benchmark_overlap"]))
         self.assertTrue(all(set(m) == {"id"} for m in excluded))
+
+    def test_the_privacy_review_covers_every_record_the_filter_dropped_and_names_no_text(self):
+        here = Path(b.__file__).resolve().parent / "v9-english"
+        counts = json.loads((here / "counts.json").read_text(encoding="utf-8"))
+        review = json.loads((here / "oasst2-privacy-review.json").read_text(encoding="utf-8"))
+        oasst2 = [d for d in counts["privacy_dropped"] if d["id"].startswith("oasst2:")]  # Taskmaster's are listed too
+        self.assertEqual([d["id"] for d in review["dropped"]], [d["id"] for d in oasst2])
+        self.assertEqual([d["filter"] for d in review["dropped"]], [d["categories"] for d in oasst2])
+        self.assertEqual(len(review["kept_sample"]["ids"]), 500)
+        self.assertFalse(set(review["kept_sample"]["ids"]) & {d["id"] for d in review["dropped"]})
+        for d in review["dropped"]:
+            self.assertEqual(set(d), {"id", "filter", "verdict"})
+        self.assertEqual(review["corpus"]["kept"], counts["records"]["oasst2-v9"])
+
+    def test_each_committed_overlap_report_checked_the_corpus_its_counts_describe(self):
+        # GPT's review of 7400692: tie the overlap evidence to a build
+        here = Path(b.__file__).resolve().parent / "v9-english"
+        for counts_name, overlap_name in (("counts.json", "overlap.json"), ("counts-approved.json", "overlap-approved.json")):
+            with self.subTest(overlap_name):
+                counts = json.loads((here / counts_name).read_text(encoding="utf-8"))
+                overlap = json.loads((here / overlap_name).read_text(encoding="utf-8"))
+                self.assertEqual(overlap["corpus_sha256"], counts["corpus_sha256"])
+                self.assertEqual(overlap["corpus_records"], sum(counts["records"].values()))
+                self.assertEqual(overlap["overlapping_records"], 0)
+                self.assertEqual(counts["lock_sha256"], policy_gate.sha256_file(policy_gate.LOCK_PATH))
+
+    def test_the_data_notice_states_the_stock_phrase_exception_to_the_near_duplicate_rule(self):
+        # break test of d7ba0a9 (H7): runs found in more than COMMON records are not counted, which the notice
+        # did not say, so two near-identical dialogues of stock text could go to different sides unannounced
+        notice = (Path(b.__file__).with_name("DATA_NOTICE.md")).read_text(encoding="utf-8")
+        line = next(l for l in notice.splitlines() if "near-duplicates" in l)
+        self.assertIn(f"more than {b.COMMON} records", line)
+
+    def test_the_arms_docstring_says_what_the_default_budget_makes_them_depend_on(self):
+        # break test of d7ba0a9 (H6): with the default budget an arm changes with the other mixes, so "the same
+        # arms, whatever the other mixes are" held only for a given budget
+        recs = [dict(id=f"tm:{i}", source="taskmaster1-v9", group=f"tm:{i}", text=" ".join(f"w{i}x{j}" for j in range(20)))
+                for i in range(50)]
+        recs += [dict(id=f"gb:{k}:{j}", source="gutenberg-v9", group=f"gb:{k}",
+                      text=" ".join(f"b{k}y{j}z{n}" for n in range(50))) for k in range(40) for j in range(40)]
+        count = lambda r: len(r["text"].split())
+        ids = lambda got: [r["id"] for r in got["arms"]["80-20"]]
+        both, alone = ((0.8, 0.2), (0.6, 0.4)), ((0.8, 0.2),)
+        self.assertNotEqual(ids(b.sample_arms(recs, count, mixes=both)), ids(b.sample_arms(recs, count, mixes=alone)))
+        self.assertEqual(ids(b.sample_arms(recs, count, mixes=both, budget=1000)),
+                         ids(b.sample_arms(recs, count, mixes=alone, budget=1000)))
+        doc = " ".join(b.sample_arms.__doc__.split())
+        self.assertNotIn("whatever the other mixes are.", doc)
+        self.assertIn("the same arms for the same budget", doc)
+
+    def test_each_doc_on_the_arms_gives_the_target_budget_and_the_actual_totals(self):
+        # GPT's review of 3cf52de: the docs said the totals differ without printing them
+        here = Path(b.__file__).resolve().parent
+        arms = json.loads((here / "v9-english/arms.json").read_text(encoding="utf-8"))
+        numbers = [f"{arms['budget_tokens']:,}", f"{arms['arm_total_spread']:,}"]
+        for arm in arms["arms"].values():
+            numbers += [f"{arm['tokens']['total']:,}", f"+{arm['over_budget']:,}"]
+        for doc in (here / "DATA_NOTICE.md", here / "README.md", here.parent / "POLICY.md", here.parent / "HANDOFF.md"):
+            text = doc.read_text(encoding="utf-8")
+            for number in numbers:
+                with self.subTest(doc=doc.name, number=number):
+                    self.assertIn(number, text)
+
+    def test_the_committed_arms_come_from_a_build_of_the_approved_sources_only(self):
+        # the v9-C first experiment (decision 6): its arms are drawn from what the lock approves
+        here = Path(b.__file__).resolve().parent / "v9-english"
+        counts = json.loads((here / "counts-approved.json").read_text(encoding="utf-8"))
+        arms = json.loads((here / "arms.json").read_text(encoding="utf-8"))
+        lock = json.loads(policy_gate.LOCK_PATH.read_text(encoding="utf-8"))["datasets"]
+        self.assertEqual(counts["lock_sha256"], policy_gate.sha256_file(policy_gate.LOCK_PATH))
+        self.assertEqual(counts["sources"], [s for s in b.SOURCES if lock[s]["status"] == "approved"])
+        self.assertEqual(arms["corpus_sha256"], counts["corpus_sha256"])
+        self.assertEqual(arms["count_tokenizer"]["vocab_sha256"], counts["tokens"]["tokenizer"]["vocab_sha256"])
+        self.assertEqual(sorted(arms["files"]), ["arm-60-40.records.jsonl", "arm-80-20.records.jsonl",
+                                                 "holdout.records.jsonl"])
+        self.assertEqual(arms["holdout_fraction"], 0.2)
+        for name, share in (("80-20", 0.2), ("60-40", 0.4)):
+            self.assertAlmostEqual(arms["arms"][name]["dialogue_share"], share, delta=0.01)
+            self.assertGreaterEqual(arms["arms"][name]["tokens"]["total"], arms["budget_tokens"])
+        # the report adds up, and the build it came from was checked for overlap and counted on its own corpus
+        self.assertEqual(counts["tokens"]["tokenizer"]["corpus_sha256"], counts["corpus_sha256"])
+        dialogue = [s for s in counts["sources"] if s != b.BOOKS]
+        for s in dialogue:
+            self.assertEqual(arms["dialogue_tokens"][s], counts["tokens"][s])
+            self.assertEqual(arms["holdout"]["tokens"][s] + arms["dialogue_tokens_outside_holdout"][s],
+                             arms["dialogue_tokens"][s])
+        self.assertEqual(arms["book_tokens"], counts["tokens"][b.BOOKS])
+        self.assertEqual(arms["budget_tokens"],
+                         round(sum(arms["dialogue_tokens_outside_holdout"].values()) / max(m[1] for m in b.MIXES)))
+        self.assertIn("10-word runs", arms["holdout"]["unit_rule"])  # sampled with the near-duplicate rule
+        totals = [arm["tokens"]["total"] for arm in arms["arms"].values()]
+        self.assertEqual(arms["arm_total_spread"], max(totals) - min(totals))
+        overlap = json.loads((here / "overlap-approved.json").read_text(encoding="utf-8"))
+        self.assertEqual(overlap["overlapping_records"], 0)
+
+
+class PrivacyFilterTests(unittest.TestCase):
+    """The v9-C decision on OASST2 (24 December 2026): drop every record holding an email address, a phone
+    number, a URL, an IP address or an ID-like number before OASST2 can be approved."""
+
+    def test_code_is_what_markdown_reads_as_code_not_a_backtick_apostrophe_or_a_stray_fence(self):
+        # break test of d7ba0a9 (H3): `it`s ... isn`t` was read as inline code, and ``` in mid-line with no closing
+        # run as a fence to the end of the text, so the domain between them was not looked for
+        for text in ("it`s nice, visit acme.io, isn`t it", "a ``` b visit acme.io ok", "Type ``` then visit acme.io.",
+                     "Here:\n    ```\nvisit acme.io\n"):  # four spaces: an indented line, not a fence
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(text), ["url"])
+        for text in ("Run `make.py` and `x.run()`.", "```python\nimport os.path\nx = a.io\n```",
+                     "Use ```x = a.io``` here.", "Steps:\n   ```py\nfrom a.io import b\n```", "```py\nunclosed.io = 1"):
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(text), [])
+
+    def test_a_domain_or_email_with_letters_beyond_ascii_is_found(self):
+        # break test of d7ba0a9 (H4): labels were ASCII only, so an internationalised name was not seen at all
+        for text, kind in (("mail anna@m\u00fcnchen.de", "email"), ("visit m\u00fcnchen.de", "url"),
+                           ("visit caf\u00e9.fr today", "url"), ("visit example.\u0440\u0444", "url"),
+                           ("write to \u0438\u0432\u0430\u043d@\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444", "email"),
+                           ("see xn--mnchen-3ya.de", "url")):
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(b.clean(text)), [kind])
+        for text in ("Le caf\u00e9 \u00e9tait ferm\u00e9. Na\u00efve.", "Use my_file.py and na\u00efve_bayes.py here.",
+                     "\u00c9t\u00e9 2024: 30\u00b0C."):
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(b.clean(text)), [])
+
+    def test_a_phone_number_with_an_extension_unicode_dashes_or_underscores_is_found(self):
+        # break test of d7ba0a9 (H2): a letter or an underscore touching the number, or en dashes, hid it
+        for text in ("Call me at (555) 123-4567x89", "my cell 555-123-4567ext.12", "my cell 555-123-4567 ext. 12",
+                     "phone 555_123_4567", "Call: 555\u2013123\u20134567", "Mob.0412345678",
+                     "call 555\u2011123\u20114567"):
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(b.clean(text)), ["phone"])
+        for text in ("It ran from 1990\u20132000 and then stopped.", "The ratio was 3.1415926535 in the end.",
+                     "Call the function test_123_456_7890() first.", "Version 2.0412345678 is out.",
+                     "Call me, the score was 12\u201310 and then 3\u20131."):
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(b.clean(text)), [])
+
+    def test_the_build_filters_each_pair_as_written_with_its_line_breaks(self):
+        # break test of d7ba0a9 (H1): oasst2_pairs filtered the clean()ed text, all on one line, so the rules
+        # for config values and for server_name over lines never matched in a build
+        replies = ("Put this in the config:\n```ini\nhost = db.acme.io\n```\nthen restart the service.",
+                   "Use this file:\n```yaml\nhost: db.acme.io # prod\n```\nand reload it.",
+                   "Set it up:\n```nginx\nserver_name localhost\n            db.acme.io;\n```\nand reload nginx.")
+        for i, reply in enumerate(replies):
+            with self.subTest(reply=reply), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "o.jsonl.gz"
+                human = dict(lang="en", synthetic=False, deleted=False, review_result=True)
+                rows = [dict(message_id="q", parent_id=None, role="prompter", text="How do I point my service at "
+                             "the database host?", **human),
+                        dict(message_id=f"a{i}", parent_id="q", role="assistant", rank=0, text=reply, **human)]
+                with gzip.open(path, "wt", encoding="utf-8") as f:
+                    f.write("".join(json.dumps(r) + "\n" for r in rows))
+                dropped = []
+                self.assertEqual(list(b.oasst2_pairs(path, dropped=dropped)), [])
+                self.assertEqual(dropped, [(f"a{i}", ["url"])])
+
+    def test_each_kind_of_personal_data_is_found(self):
+        cases = {"email": ["Write to jane.doe+news@example.co.uk tomorrow.", "Mail ME@MAIL.COM please."],
+                 "phone": ["Call me on +1 (555) 123-4567 after six.", "My number is 555-123-4567.",
+                           "Ring 07700 900123 or 020 7946 0958.", "Phone +44 20 7946 0958."],
+                 "url": ["See https://example.org/a?b=c for details.", "Go to www.example.com now.",
+                         "It is on example.com/page and nowhere else.", "Visit mysite.net today.",
+                         "ftp://files.example.org/x"],
+                 "ip": ["The server is at 192.168.0.12 on the LAN.", "Try 2001:0db8:85a3:0000:0000:8a2e:0370:7334.",
+                        "Ping fe80::1ff:fe23:4567:890a now."],
+                 "id": ["My SSN is 123-45-6789.", "Account 12345678901 is overdrawn.",
+                        "Card 4111 1111 1111 1111 was declined.", "Order number 987654321."]}
+        for kind, texts in cases.items():
+            for text in texts:
+                with self.subTest(text=text):
+                    self.assertIn(kind, b.private_data(text))
+
+    def test_ordinary_numbers_and_words_are_not_personal_data(self):
+        for text in ("In 2023 the price rose from 1,250 to 3,400 dollars.", "Python 3.11 came out in 2022.",
+                     "Pi is about 3.14159265358979, and e is 2.71828182845.", "The meeting is on 2023-11-05.",
+                     "Call me at noon, e.g. at 12:30 or 10:30:45.", "x = 1234 5678", "Version 1.2.3 fixed it.",
+                     "Use std::vector in C++ and os.path in Python.", "The U.S. and the U.K. signed it.",
+                     "Between 1914-1918 the war went on.", "Score: 3-2, then 10-7.", "Read chapter 12.3.4."):
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(text), [])
+
+    def test_any_icann_top_level_domain_and_shorter_phone_numbers_are_found(self):
+        # GPT's review of 7400692: a fixed list of 21 suffixes missed .me, .mil, .museum, .online, .technology,
+        # .travel and the rest, and phones under 9 digits passed
+        cases = {"url": ["My blog is janedoe.online now.", "See defense.mil for that.", "The louvre.museum site.",
+                         "Book at trips.travel today.", "Try mysite.me instead.", "Visit acme.technology.",
+                         "It is at easa.europa.eu."],
+                 "phone": ["Call me on 555-1234 tonight.", "My mobile is 8123 4567.", "Text me at 8123-4567.",
+                           "Reach me on +45 3312 3456.", "Ring (020) 79460."]}
+        for kind, texts in cases.items():
+            for text in texts:
+                with self.subTest(text=text):
+                    self.assertIn(kind, b.private_data(text))
+
+    def test_code_list_numbers_years_and_dates_are_not_domains_or_phones(self):
+        for text in ("```python\nself.name = item.id\nplt.show()\napp.run()\n```", "Call `asyncio.run()` there.",
+                     "Steps: 3.La salle, 4.In the end.", "Barack Obama (2009-2017) and Bush (2001-2009).",
+                     "Built on 2023-04-20 here.", "x = 1234 5678", "A number like 1 234 567 people.",
+                     "The phone was made in 1999-2004.", "Then call model.fit(X, y) and plt.show() to see it."):
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(text), [])
+
+    def test_a_domain_in_code_is_found_in_strings_config_values_and_under_the_classic_suffixes(self):
+        # GPT's review of a2419a6: skipping all code hid PERSONAL_SITE = "my-private-domain.com"
+        for text in ('```python\nPERSONAL_SITE = "my-private-domain.com"\n```',
+                     "```js\nfetch('janedoe.online/api')\n```",
+                     '```yaml\nhost: my-private-domain.online\nport: 8080\n```',
+                     "```ini\n[server]\nhost = mail.janedoe.me\n```",
+                     "```nginx\nserver {\n    server_name janedoe.travel;\n}\n```",
+                     'Set it with `SITE="janedoe.online"` first.', "Point it at `my-private-domain.com`.",
+                     "```\ncurl janedoe.net/x\n```",
+                     # GPT's review of 3cf52de: a trailing comment, several server names, a template literal
+                     "```yaml\nhost: private.example.io # primary host\n```",
+                     "```ini\nhost = private.example.io ; primary\n```",
+                     "```nginx\nserver_name _ localhost second.example.io;\n```",
+                     "```nginx\nserver_name localhost\n            third.example.io;\n```",
+                     "```javascript\nconst domain = `private.example.io`;\n```",
+                     "```javascript\nconst site = `${user}.private.example.io`;\n```"):
+            with self.subTest(text=text):
+                self.assertIn("url", b.private_data(text))
+        for text in ("```python\nname = self.name\nplt.show()\nimage = Image.open(path)\n```",
+                     "```js\nconst id = item.id;\nnode = node.next;\n```", "Call `app.run()` there.",
+                     "```python\nimport torch.utils.data\nfrom kivy.app import App\n```",
+                     '```csharp\nConsole.WriteLine($"Name: {myObject.Name}, City: {myObject.City}");\n```',
+                     '```python\nprint(f"{self.name} at {user.city}")\n```',
+                     "```javascript\nconst label = `${user.name} (${item.id})`;\n```",
+                     "```yaml\nmodel: torch.nn # the module\n```",
+                     # a fence's own backticks are not a template literal, with or without line breaks
+                     "``` 0 3 * * * /path/to/script.sh ```", "```ruby rootProject.name = 'Parent' ```",
+                     "```java for (Account record : Trigger.new) { } ```"):
+            with self.subTest(text=text):
+                self.assertEqual(b.private_data(text), [])
+
+    def test_the_top_level_domains_are_the_icann_list_with_its_source_recorded(self):
+        head = [l for l in b.TLD_FILE.read_text(encoding="utf-8").split("\n") if l.startswith("#")]
+        self.assertTrue(any("publicsuffix.org" in l for l in head) and any("MPL" in l for l in head))
+        self.assertTrue({"com", "me", "mil", "museum", "online", "technology", "travel", "eu", "uk"} <= b.TLD_SET)
+        self.assertTrue({"\u0440\u0444", "\u4e2d\u56fd", "vermögensberater"} <= b.TLD_SET)  # IDN labels too (H4)
+        self.assertGreater(len(b.TLD_SET), 1000)
+
+    def test_a_pair_with_personal_data_in_the_prompt_or_the_reply_is_dropped_and_reported(self):
+        rows = [message("p", None, "prompter", Q), message("a", "p", "assistant", A),
+                message("p2", None, "prompter", "How do I reach jane@example.org about my bread order?"),
+                message("a2", "p2", "assistant", A + " (2)"),
+                message("p3", None, "prompter", Q + " Please answer."),
+                message("a3", "p3", "assistant", A + " Ring 555-123-4567 or see https://bread.example.com.")]
+        dropped = []
+        with tempfile.TemporaryDirectory() as tmp:
+            kept = list(b.oasst2_pairs(oasst(Path(tmp) / "o.jsonl.gz", rows), dropped=dropped))
+        self.assertEqual([k[0] for k in kept], ["a"])
+        self.assertEqual(dropped, [("a2", ["email"]), ("a3", ["phone", "url"])])
+
+    def test_a_taskmaster_dialogue_with_personal_data_in_any_turn_is_dropped_and_reported(self):
+        # the owner's decision of 24 December 2026, after the Fable security review: Taskmaster-1 was approved with
+        # no privacy filter, and the filter, run as a test, flagged 2,046 of its 13,170 records
+        turn = lambda u, a: [{"speaker": "USER", "text": u}, {"speaker": "ASSISTANT", "text": a}]
+        dropped = []
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "self-dialogs.json"
+            path.write_text(json.dumps([
+                {"conversation_id": "ok", "utterances": turn("A table for four, please.", "Booked for 7 pm.")},
+                {"conversation_id": "tel", "utterances": turn("Sure, my number is 555-214-1364.", "Thanks.")},
+                {"conversation_id": "mail", "utterances": turn("Hi.", "I'll send it to jane.doe@gmail.com.")},
+                {"conversation_id": "ok", "utterances": turn("Two tickets, please.", "Done.")}]))
+            kept = list(b.taskmaster_dialogues(path, dropped=dropped))
+        self.assertEqual([k[0] for k in kept], ["ok#1", "ok#2"])
+        self.assertEqual(dropped, [("tel", ["phone"]), ("mail", ["email"])])
+
+    def test_a_taskmaster_dialogue_where_the_customer_gives_their_own_street_address_is_dropped(self):
+        # GPT's review of b11aa03 (S1): the pattern scan found 111 kept dialogues with a customer's own street address,
+        # which no rule dropped; a business's address (the theatre, the shop) stays
+        turn = lambda u, a: [{"speaker": "USER", "text": u}, {"speaker": "ASSISTANT", "text": a}]
+        dropped = []
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "self-dialogs.json"
+            path.write_text(json.dumps([
+                {"conversation_id": "ride", "utterances": turn("Please pick me up at 412 Oak Ridge Road.", "On the way.")},
+                {"conversation_id": "home", "utterances": turn("Hi. Lunch for two. My address is 77 Birch Lane.", "Okay.")},
+                {"conversation_id": "shop", "utterances": turn("Is that the store at 12 Main Street?", "Yes, open till 9.")},
+                {"conversation_id": "agent", "utterances": turn("Where are you?", "I'm at 9 Elm Street, the garage.")},
+                {"conversation_id": "late", "utterances": turn("The cinema at 3 Park Avenue, two tickets. "
+                                                               "And deliver it to 8 Pine Court.", "Done.")}]))
+            kept = list(b.taskmaster_dialogues(path, dropped=dropped))
+        self.assertEqual([k[0] for k in kept], ["shop", "agent"])  # the agent's own place is the business's
+        self.assertEqual(dropped, [("ride", ["address"]), ("home", ["address"]), ("late", ["address"])])
+        self.assertFalse(b.customer_address("Is that the store at 12 Main Street?"))
+        self.assertTrue(b.customer_address("We're at 1600 N Lake Shore Drive now."))
+
+    def test_the_build_lists_dropped_taskmaster_dialogues_by_id_and_category_only(self):
+        t = BuildTests("test_the_corpus_has_only_the_pinned_sources_and_no_duplicates")
+        t.setUp()
+        self.addCleanup(remove_scratch, t.tmp)
+        tm = t.raw / "taskmaster1/TM-1-2019/self-dialogs.json"
+        rows = json.loads(tm.read_text(encoding="utf-8"))
+        rows.append({"conversation_id": "dlg-tel", "utterances": [
+            {"speaker": "USER", "text": "Book it under 555-143-2614."}, {"speaker": "ASSISTANT", "text": "Done."}]})
+        tm.write_text(json.dumps(rows), encoding="utf-8")
+        t.lock["datasets"]["taskmaster1-v9"]["files"]["TM-1-2019/self-dialogs.json"] = policy_gate.sha256_file(tm)
+        t.lock_path.write_text(json.dumps(t.lock), encoding="utf-8")
+        counts = t.build()
+        self.assertIn({"id": "taskmaster1:self-dialogs:dlg-tel", "categories": ["phone"]}, counts["privacy_dropped"])
+        self.assertNotIn("555-143-2614", json.dumps(counts))
+        self.assertNotIn("555-143-2614", (t.tmp / "out/corpus.records.jsonl").read_text(encoding="utf-8"))
+
+    def test_the_build_counts_the_dropped_records_by_id_and_category_only(self):
+        t = BuildTests("test_the_corpus_has_only_the_pinned_sources_and_no_duplicates")
+        t.setUp()
+        self.addCleanup(remove_scratch, t.tmp)
+        oasst(t.raw / b.OASST2_FILE, [message("p", None, "prompter", Q), message("a", "p", "assistant", A),
+                                      message("p2", None, "prompter", "Is 10.0.0.1 my router's address?"),
+                                      message("a2", "p2", "assistant", A + " (2)")])
+        t.lock["datasets"]["oasst2-v9"]["files"][b.OASST2_FILE] = policy_gate.sha256_file(t.raw / b.OASST2_FILE)
+        t.lock_path.write_text(json.dumps(t.lock), encoding="utf-8")
+        counts = t.build()
+        self.assertEqual(counts["privacy_dropped"], [{"id": "oasst2:a2", "categories": ["ip"]}])
+        self.assertNotIn("10.0.0.1", json.dumps(counts))
+        self.assertNotIn("10.0.0.1", (t.tmp / "out/corpus.records.jsonl").read_text(encoding="utf-8"))
+
+
+class SourceSelectionTests(unittest.TestCase):
+    def setUp(self):
+        self.t = BuildTests("test_the_corpus_has_only_the_pinned_sources_and_no_duplicates")
+        self.t.setUp()
+        self.addCleanup(remove_scratch, self.t.tmp)
+
+    def build(self, sources):
+        with patch.object(policy_gate, "LOCK_PATH", self.t.lock_path):
+            return b.build(self.t.raw, self.t.tmp / "out", sources=sources)
+
+    def test_only_the_chosen_sources_are_built_and_the_others_need_no_files(self):
+        (self.t.raw / "abcd_v1.1.json.gz").unlink()  # not chosen, so not read or checked
+        counts = self.build(["gutenberg-v9", "taskmaster1-v9"])
+        rows = [json.loads(l) for l in (self.t.tmp / "out/corpus.records.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual({r["source"] for r in rows}, {"gutenberg-v9", "taskmaster1-v9"})
+        self.assertEqual(counts["sources"], ["gutenberg-v9", "taskmaster1-v9"])
+        self.assertEqual(set(counts["records"]), {"gutenberg-v9", "taskmaster1-v9"})
+
+    def test_a_chosen_source_is_still_checked_against_the_lock(self):
+        (self.t.raw / "abcd_v1.1.json.gz").write_bytes(b"changed")
+        with self.assertRaises(SystemExit) as e:
+            self.build(["abcd-v9"])
+        self.assertIn("abcd-v9", str(e.exception))
+
+    def test_an_unknown_or_repeated_or_empty_choice_is_refused(self):
+        for sources in (["fineweb-edu"], ["gutenberg-v9", "gutenberg-v9"], []):
+            with self.subTest(sources=sources), self.assertRaises(SystemExit):
+                self.build(sources)
+
+    def test_the_default_is_every_source(self):
+        self.assertEqual(self.build(None)["sources"], list(b.SOURCES))
+
+    def test_the_option_reads_a_comma_separated_list(self):
+        self.assertEqual(b.parse_sources("oasst2-v9, gutenberg-v9"), ["oasst2-v9", "gutenberg-v9"])
+
+
+def dialogue(source, i, words):
+    rid = f"{source}:{i}"
+    return dict(id=rid, source=source, group=rid, repeat=1, source_refs=["x"],
+                text=" ".join(f"{source}{i}w{j}" for j in range(words)))  # no two dialogues alike
+
+
+def book(n, k, words):
+    return dict(id=f"gutenberg:{n}:{k}", source="gutenberg-v9", group=f"gutenberg:{n}", repeat=1,
+                source_refs=[f"Project Gutenberg ebook {n}"], text=" ".join(["prose"] * words))
+
+
+def words(r):
+    return len(r["text"].split())
+
+
+class SamplerTests(unittest.TestCase):
+    """The v9-C first experiment (decision 6, 24 December 2026): 20% of each dialogue source held out by group
+    and shared by every arm, then each arm sampled to one token budget, 0.8 x dialogue / 0.4, at 80/20 and
+    60/40 books/dialogue."""
+
+    def setUp(self):
+        self.records = ([dialogue("oasst2-v9", i, 10) for i in range(100)]
+                        + [dialogue("taskmaster1-v9", i, 20) for i in range(50)]
+                        + [book(n, k, 50) for n in range(20) for k in range(40)])
+
+    def sample(self, **kw):
+        return b.sample_arms(self.records, words, **kw)
+
+    def test_a_fifth_of_each_dialogue_source_is_held_out_by_group_and_no_book(self):
+        got = self.sample()
+        held = got["holdout"]
+        for source, per, total in (("oasst2-v9", 10, 1000), ("taskmaster1-v9", 20, 1000)):
+            tokens = sum(words(r) for r in held if r["source"] == source)
+            self.assertGreaterEqual(tokens, 0.2 * total, source)
+            self.assertLess(tokens, 0.2 * total + per, source)
+        self.assertFalse([r for r in held if r["source"] == "gutenberg-v9"])
+        held_groups = {r["group"] for r in held}
+        for arm in got["arms"].values():
+            self.assertFalse(held_groups & {r["group"] for r in arm}, "a held-out group in an arm")
+
+    def test_a_holdout_far_over_its_fraction_stops_instead_of_being_reported_as_a_fifth(self):
+        # Fable's correctness review of 1678f36 (3): one large unit (or a tiny source) held out 33% to 84% of a
+        # source while the report said 0.2; fixture dialogues of one size hid it
+        big = [dict(dialogue("oasst2-v9", 0, 10), group="g", id=f"oasst2-v9:big{i}") for i in range(80)]
+        rest = [dialogue("oasst2-v9", i, 10) for i in range(1, 21)]
+        records = big + rest + [dialogue("taskmaster1-v9", i, 20) for i in range(50)] + [
+            book(n, k, 50) for n in range(20) for k in range(40)]
+        stops = 0
+        for seed in range(10):
+            try:
+                got = b.sample_arms(records, words, seed=seed)
+            except SystemExit as e:
+                self.assertIn("holdout", str(e))
+                stops += 1
+                continue
+            held = sum(words(r) for r in got["holdout"] if r["source"] == "oasst2-v9")
+            self.assertLessEqual(held / sum(words(r) for r in records if r["source"] == "oasst2-v9"), 0.2 + b.HOLDOUT_SLACK)
+        self.assertGreater(stops, 0)  # the seeds that put the big unit first
+        tiny = [dialogue("oasst2-v9", i, 10) for i in range(3)] + self.records[100:]
+        with self.assertRaises(SystemExit) as e:
+            b.sample_arms(tiny, words)
+        self.assertIn("holdout", str(e.exception))
+
+    def test_near_copies_in_two_dialogue_sources_are_held_out_together(self):
+        # GPT's review of 7de46fe (S1): units were made per source, so a Taskmaster dialogue could be held out while
+        # its near-copy in ABCD trained
+        copies = [dict(dialogue("abcd-v9", 1000 + i, 10), text=self.records[i]["text"]) for i in range(100)]
+        records = self.records + copies
+        for seed in range(5):
+            got = b.sample_arms(records, words, seed=seed)
+            held = {r["text"] for r in got["holdout"]}
+            for name, arm in got["arms"].items():
+                self.assertFalse(held & {r["text"] for r in arm}, f"seed {seed}: a held-out text in {name}")
+
+    def test_nothing_left_to_sample_stops_with_a_message_not_a_traceback(self):
+        # the same review: a holdout of 0.999, a one-unit source or zero token counts divided by zero
+        one = [dict(dialogue("oasst2-v9", i, 10), group="one") for i in range(5)] + self.records[100:]
+        for name, call in (("0.999", lambda: b.sample_arms(self.records, words, holdout=0.999)),
+                           ("one unit", lambda: b.sample_arms(one, words)),
+                           ("zero tokens", lambda: b.sample_arms(self.records, lambda r: 0))):
+            with self.subTest(name), self.assertRaises(SystemExit):
+                call()
+
+    def test_every_arm_gets_the_same_budget_at_its_mix(self):
+        got = self.sample()
+        budget = 0.8 * 2000 / 0.4
+        self.assertEqual(got["report"]["budget_tokens"], round(budget))
+        for name, share in (("80-20", 0.2), ("60-40", 0.4)):
+            arm = got["arms"][name]
+            total = sum(words(r) for r in arm)
+            dia = sum(words(r) for r in arm if r["source"] != "gutenberg-v9")
+            self.assertGreaterEqual(total, budget, name)
+            self.assertLessEqual(total, budget + 2 * 50, name)  # at most one record over, per side
+            self.assertAlmostEqual(dia / budget, share, delta=0.02, msg=name)
+            self.assertEqual(got["report"]["arms"][name]["tokens"]["total"], total)
+        # the 60/40 arm takes every dialogue the holdout leaves
+        trainable = {r["id"] for r in self.records if r["source"] != "gutenberg-v9"} - {r["id"] for r in got["holdout"]}
+        self.assertEqual({r["id"] for r in got["arms"]["60-40"] if r["source"] != "gutenberg-v9"}, trainable)
+
+    def test_the_report_gives_each_arm_s_overshoot_of_the_budget_and_the_spread_between_arms(self):
+        # GPT's review of a2419a6: the budget is a target; whole records overshoot it a little, unequally
+        got = self.sample()["report"]
+        totals = {name: arm["tokens"]["total"] for name, arm in got["arms"].items()}
+        for name, total in totals.items():
+            self.assertEqual(got["arms"][name]["over_budget"], total - got["budget_tokens"])
+            self.assertGreaterEqual(got["arms"][name]["over_budget"], 0)
+        self.assertEqual(got["arm_total_spread"], max(totals.values()) - min(totals.values()))
+
+    def test_each_dialogue_source_keeps_its_share_of_the_dialogue(self):
+        arm = self.sample()["arms"]["80-20"]
+        o = sum(words(r) for r in arm if r["source"] == "oasst2-v9")
+        t = sum(words(r) for r in arm if r["source"] == "taskmaster1-v9")
+        self.assertAlmostEqual(o / (o + t), 0.5, delta=0.05)
+
+    def test_the_holdout_is_fixed_by_the_seed_before_sampling_and_shared_by_every_mix(self):
+        one, two = self.sample(seed=9), self.sample(seed=9, mixes=((0.6, 0.4),))
+        self.assertEqual([r["id"] for r in one["holdout"]], [r["id"] for r in two["holdout"]])
+        self.assertEqual(one["arms"]["60-40"], two["arms"]["60-40"])
+        self.assertNotEqual({r["id"] for r in one["holdout"]}, {r["id"] for r in self.sample(seed=10)["holdout"]})
+
+    def test_numbered_copies_and_near_duplicates_are_never_split_between_the_holdout_and_an_arm(self):
+        # Taskmaster-1 numbers six edited copies of one conversation #1..#6, and its self-dialogs hold
+        # near-copies under different ids (break-test of 5198113): each family is held out whole or not at all.
+        def text(seed, n=40):
+            return " ".join(f"t{seed}w{j}" for j in range(n))
+        families = []
+        for f in range(30):
+            families.append([dict(id=f"taskmaster1:woz:dlg-{f}#{k}", source="taskmaster1-v9",
+                                  group=f"taskmaster1:woz:dlg-{f}#{k}", repeat=1, source_refs=["x"],
+                                  text=text(f) + f" edit{k}") for k in range(1, 7)])
+        for f in range(30, 60):
+            base = text(f)
+            families.append([dict(id=f"taskmaster1:self:dlg-{f}-{k}", source="taskmaster1-v9",
+                                  group=f"taskmaster1:self:dlg-{f}-{k}", repeat=1, source_refs=["x"],
+                                  text=base.replace(f"t{f}w3 ", f"changed{k} ")) for k in range(2)])
+        records = [r for fam in families for r in fam] + [book(n, k, 50) for n in range(20) for k in range(40)]
+        got = b.sample_arms(records, words)
+        held = {r["id"] for r in got["holdout"]}
+        self.assertTrue(held)
+        for fam in families:
+            ids = {r["id"] for r in fam}
+            self.assertIn(len(ids & held), (0, len(ids)), sorted(ids))
+            for name, arm in got["arms"].items():
+                if ids & held:
+                    self.assertFalse(ids & {r["id"] for r in arm}, name)
+        self.assertEqual(got["report"]["holdout"]["units"], len([f for f in families if {r["id"] for r in f} & held]))
+
+    def test_dialogues_that_share_only_a_short_common_phrase_are_not_joined(self):
+        common = " ".join(f"c{j}" for j in range(12))  # a stock opening line, shorter than half of each dialogue
+        rows = [dict(id=f"taskmaster1:self:d{i}", source="taskmaster1-v9", group=f"taskmaster1:self:d{i}", repeat=1,
+                     source_refs=["x"], text=common + " " + " ".join(f"d{i}w{j}" for j in range(60))) for i in range(5)]
+        self.assertEqual(len(b._holdout_units(rows)), 5)
+
+    def test_a_mix_the_data_cannot_fill_is_refused(self):
+        with self.assertRaises(SystemExit):
+            self.sample(mixes=((0.5, 0.5),), budget=4000)  # needs 2,000 dialogue tokens; 1,600 are left
+        with self.assertRaises(SystemExit):
+            self.sample(mixes=((0.99, 0.01),), budget=50000)  # more books than there are
+        for bad in (((0.8, 0.3),), ((1.2, -0.2),), ()):
+            with self.subTest(mixes=bad), self.assertRaises(SystemExit):
+                self.sample(mixes=bad)
+
+    def test_a_corpus_without_books_or_dialogue_is_refused(self):
+        with self.assertRaises(SystemExit):
+            b.sample_arms([r for r in self.records if r["source"] == "gutenberg-v9"], words)
+        with self.assertRaises(SystemExit):
+            b.sample_arms([r for r in self.records if r["source"] != "gutenberg-v9"], words)
+
+    def test_the_mix_option_reads_books_slash_dialogue(self):
+        self.assertEqual(b.parse_mix("80/20"), (0.8, 0.2))
+        self.assertEqual(b.parse_mix("60/40"), (0.6, 0.4))
+        for bad in ("80/30", "80", "a/b", "-10/110"):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                b.parse_mix(bad)
+
+    def test_the_sample_files_and_their_report(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(remove_scratch, tmp)
+        corpus = tmp / "corpus.records.jsonl"
+        corpus.write_text("".join(json.dumps(r) + "\n" for r in self.records), encoding="utf-8")
+        report = b.write_sample(corpus, tmp / "arms", words, seed=9)
+        for name in ("holdout", "arm-80-20", "arm-60-40"):
+            path = tmp / "arms" / f"{name}.records.jsonl"
+            self.assertTrue(path.read_bytes().isascii())
+            self.assertEqual(report["files"][f"{name}.records.jsonl"], policy_gate.sha256_file(path))
+        self.assertEqual(report["corpus_sha256"], policy_gate.sha256_file(corpus))
+        self.assertEqual(json.loads((tmp / "arms/arms.json").read_text(encoding="utf-8")), report)
+        self.assertEqual(report["seed"], 9)
+        self.assertEqual(report["holdout_fraction"], 0.2)
 
 
 if __name__ == "__main__":

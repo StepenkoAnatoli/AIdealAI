@@ -1,4 +1,6 @@
 {
+  "corpus_sha256": "09870204238a5554a14a826ac6c50ccd79780c0567dde3415d4eec953c628caf",
+  "corpus_records": 56993,
   "benchmark_texts": 9428,
   "overlapping_records": 0,
   "matches": []

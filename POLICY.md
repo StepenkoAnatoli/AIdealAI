@@ -16,8 +16,8 @@ re-score v7-C, v8-A and v8-B first, then the control run v9-C, then only the arm
 re-scoring points to, one change at a time. It changes none of the data rules below:
 no external model's output, no web-crawl text (open items), and no quarantined text
 ([`model/AUTHORSHIP.md`](model/AUTHORSHIP.md)). Each run sets `AIDAL_TRAINING_APPROVED`
-to a line that quotes this approval and `AIDAL_APPROVED_RUN` to the run file the owner
-approved (below), and its record keeps both.
+to a line that quotes this approval and the run file's `plan_sha256`, and `AIDAL_APPROVED_RUN`
+to the run file the owner approved (below), and its record keeps both.
 
 **English first (23 December 2026).** The owner wrote: "Focus for now on English and later
 on on Hebrew." v9-C is an English-only run; the Hebrew tokenizer and Hebrew data are a later
@@ -40,6 +40,16 @@ and a business-enriched mix (for example 85/10/5 books/ABCD/OASST2) as a later a
 proposals and advice, not yet the owner's decisions. No v9 run starts until its corpus is built
 and its run file approved.
 
+**v9-C data decisions (24 December 2026).** The owner asked GPT and Grok the same questions and told Claude to decide from their answers, taking the more cautious answer where they differ. The owner's merge of the pull request that records these decisions is the final approval.
+- **Approved in [`model/datasets.lock.json`](model/datasets.lock.json):** Gutenberg and Taskmaster-1. The lock's rule that "only the owner changes a status to 'approved'" means the owner's decision: here an agent wrote the two statuses as the owner decided in writing, and the owner's merge of this change is the approval (each entry's `why` says so). The lock's own text is left as it is, since its hash is recorded in the build evidence (`counts.json`).
+- **Stays pending: OASST2.** Its privacy check did not pass: the review found one kept pair naming a private person's online username, which the new filter does not catch ([`model/v9-english/oasst2-privacy-review.md`](model/v9-english/oasst2-privacy-review.md)).
+- **Stays pending: ABCD and MultiWOZ 2.2.**
+- **Added as a pending entry: MultiWOZ 2.1** (CC BY 4.0), with no files. It must never be approved together with 2.2 without an overlap check.
+- **The first experiment:** one target token budget for the 80/20 and 60/40 books/dialogue arms (6,764,735 tokens; whole records take them to 6,766,140 (+1,405) and 6,764,897 (+162), 1,243 apart), with 20% of each dialogue source held out first.
+- **Run files** also bind a hash of the training configuration and a token cap, which `train.py` enforces.
+
+No run starts until the owner approves its run file.
+
 This policy takes precedence over older plans. Documents that say otherwise
 ([`research/OWN-MODEL.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/OWN-MODEL.md), [`research/DECISIONS.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/DECISIONS.md) sections 2, 3 and 8,
 [`research/models-inference-training.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/models-inference-training.md), [`research/external-research-v8.md`](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/external-research-v8.md),
@@ -54,7 +64,15 @@ two notebooks and `model/vast_v7.sh`. The data is checked where `train.py` reads
 the corpus must be the one the run file in `AIDAL_APPROVED_RUN` names, by hash, every
 record's source must be `approved` in `model/datasets.lock.json`, and a reused tokenizer
 or parent checkpoint must be the one the run file names (`python3 model/policy_gate.py
-run-file` writes it), and `train.py --run` must be the run's name in it. Each checkpoint records
+run-file` writes it), and `train.py --run` must be the run's name in it. Every field of the run file but the
+approval is hashed into `plan_sha256`, and the approval must quote that hash, so a field edited
+afterwards, the token cap included, needs a new approval (GPT's review of 631436b). A corpus holding any v9
+record, books or dialogue, must be an arm of the committed `model/v9-english/arms.json`, named with `run-file --arm`
+(a record names its own source and nothing checks that name, so dialogue relabelled as the books is caught only by
+the arm's file hash; GPT's review of b11aa03):
+the run file records the manifest's hash, the arm, its file's hash and its mix, and the corpus must hash
+to that file and `--mix` must be that mix. So the shared holdout, the unsampled corpus and an arm at
+another mix are refused, by `run-file` and again by `train.py` (GPT's review of 7de46fe). Each checkpoint records
 the hash of the run file it was trained under, and `--resume` refuses one made under another. That
 hash shows which run file a checkpoint claims, not who made the checkpoint: like the approval, it
 guards against mistakes, not against someone writing a checkpoint by hand. `model/v7.py`, `v8.py`, `v8b.py` and their Modal launchers refuse

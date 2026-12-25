@@ -1,0 +1,570 @@
+{
+ "about": "Taskmaster-1 privacy check, 24 December 2026 (taskmaster1-privacy-check.md): the kept dialogues whose customer turn gives a street address as where the customer is, lives or wants something delivered, by ID only. The dialogues the filter dropped are listed in counts.json. Since 25 December 2026 (GPT's review of b11aa03) build_v9_english.py's customer_address rule drops these 111 too; counts.json lists them with the category address.",
+ "customer_location_addresses": [
+  {
+   "id": "taskmaster1:self-dialogs:dlg-004c897b-0c8b-4b7c-9f58-8dcb46684187",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-03c38420-1a71-490e-b9ef-8e4f2b45cfd4",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-05438a4c-538f-48c1-bca9-8a3c509c3d48",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-0a9babb6-03e1-43c6-9371-6d2f5631be9a",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-0da174ae-be84-4a9b-bcff-3fe9f03e2d9e",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-102d8603-78c8-41a1-b6ce-fb1c495e76ea",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-103ba46c-964d-4934-b10f-015d259eb863",
+   "instruction": "pizza-ordering-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-126ab902-517c-4431-9ccd-69903977c0e3",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-13191ea8-b3ea-48ec-a444-d7a76c226bda",
+   "instruction": "pizza-ordering-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-15f55b3e-7966-44c6-aa4f-6b6afb9beda6",
+   "instruction": "coffee-ordering-1",
+   "warned": false
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-18bc21cc-6778-4e00-bcd0-0cdee20f0d6e",
+   "instruction": "auto-repair-appt-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-1d74e400-8f7e-493a-b5b2-abfd6bc80f86",
+   "instruction": "auto-repair-appt-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-1ed3e401-9210-45c1-82ad-982f55247000",
+   "instruction": "pizza-ordering-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-202a05ef-c14b-4686-9a8b-a9d91949f444",
+   "instruction": "auto-repair-appt-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-210ff36c-0e3a-4983-8c97-f19ea04b2b59",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-21e8771e-6804-4c68-9eeb-1175985da7f7",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-25008d2b-45f0-4137-bed3-e96e636d7b50",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-2c6100dc-dfda-40ed-8e0b-9b04358ff2fd",
+   "instruction": "movie-tickets-1",
+   "warned": false
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-2e47045e-17cf-4791-8898-275f7f3a43ac",
+   "instruction": "movie-tickets-2",
+   "warned": false
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-2f9b5d9d-6fb8-4241-bffa-ce2f91477c9a",
+   "instruction": "pizza-ordering-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-36215e9e-c522-40f6-94ba-16d97ccddd4c",
+   "instruction": "pizza-ordering-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-37081a62-1a21-4b7e-b845-d8b403924c5e",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-38a9f549-4b4a-4e1b-b1f5-148ebb5e1c5f",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-3e123667-bacf-47f6-ac9c-78b9b316c5fa",
+   "instruction": "restaurant-table-1",
+   "warned": false
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-43da1c83-8642-4022-867f-a59004f00403",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-441d7410-578d-43e6-a10f-8be6b526cc6a",
+   "instruction": "movie-tickets-1",
+   "warned": false
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-485dacc4-21de-46ff-ba17-995a21e39f38",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-513137b4-4867-4565-84a5-36ff33860501",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-51565932-d418-4c87-9b40-1681467123ca",
+   "instruction": "pizza-ordering-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-51b5cd86-2518-42ed-bd9a-aa0ffbf218b5",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-5705bcb9-45d3-4b49-ab9a-5d2cd197b144",
+   "instruction": "coffee-ordering-1",
+   "warned": false
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-5b051d6b-d0e0-4c78-bd46-fb413d58a441",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-5c2ba050-e8c1-45ea-82ac-6e9d657325a3",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-61825384-56bf-4795-983b-e1dc1c6cc44e",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-639f3c84-b2b4-458a-97de-c0b3102ea5f6",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-75d7d58b-e3fc-4d12-8fa0-846cd6b1b2d9",
+   "instruction": "coffee-ordering-1",
+   "warned": false
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-7b12e7da-41ba-406a-9f6b-798c396e1200",
+   "instruction": "auto-repair-appt-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-83722f0d-8cd7-4941-accf-0551cb2af801",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-85f7ab38-8d14-4248-8040-ff658c70c67e",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-860deec5-78d4-4053-b6c4-78d06bb7de5c",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-8919a032-80c7-48a9-a40d-4081b7b405f1",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-8f685b91-0ba9-46b0-b061-ffba59d3f0c6",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-9b809c93-48ca-4820-988b-60ebd0d26783",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-9cfe1e28-07af-4608-8bd5-11e67b83391c",
+   "instruction": "coffee-ordering-1",
+   "warned": false
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-9e2f5355-30fa-44c9-903e-9c660eef25ea",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-9f53699c-989d-474d-a475-1f57611d107b",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-a0e11d90-c53e-4bdb-8454-0292a863eb39",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-a16b0491-f46f-4643-be7a-c635e4ef03c7",
+   "instruction": "movie-tickets-3",
+   "warned": false
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-a5a046ff-07a8-4a26-970f-e086f8ada7f0",
+   "instruction": "coffee-ordering-1",
+   "warned": false
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-a92a61ce-99d4-48cf-b3d9-2392c0abb181",
+   "instruction": "auto-repair-appt-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-a968cded-9ad6-4745-924f-1c7266145632",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-ab429dfe-3f2b-4987-a9ef-348e28eeeef7",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-ae6799fe-d9c8-457b-91fd-86dc5bf4466b",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-afd9829f-298c-445b-9db6-e7a2e204e4ee",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-b7b3bc33-3252-4741-bdae-04e415c1fed7",
+   "instruction": "coffee-ordering-1",
+   "warned": false
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-be1bfe04-0534-49a0-a1ea-f5a421a11f1b",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-c00fb02b-546d-4de5-9499-72e69f786cb3",
+   "instruction": "auto-repair-appt-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-c059438e-783b-4ca6-b689-6f1777447578",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-c56ae21b-a5e4-47ce-a05f-d473bdd7baf5",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-c6495856-8248-4107-98e6-c0c736592b38",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-c89f5e15-f4fd-476a-9f40-b460657a1b52",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-cb6612a0-50a1-4002-8a90-2beb646ae4c8",
+   "instruction": "auto-repair-appt-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-d7864cc8-0ca8-485f-8904-fab77562be1a",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-d9d017c4-c942-407c-b62d-3bcbf05c51c5",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-db0affb2-0bbe-43f2-9012-8767c4a076b2",
+   "instruction": "pizza-ordering-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-ddf422dc-db4b-4b1e-8711-e3fce35cf205",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-dfb19f68-81b5-4b8c-b479-ec108c2cd2b0",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-e1f74673-4860-4963-9f46-c5a8bf135dc0",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-e4d2cb8d-dc04-46d2-9eff-ad1159ea89d9",
+   "instruction": "auto-repair-appt-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-e7a7d74b-4cdf-4ff2-854d-0846232a88ea",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-e8394943-1607-48d7-acbe-9816c93c88f4",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-f7fa3e27-3db2-40a5-8ef8-48fd6d820ada",
+   "instruction": "pizza-ordering-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-f81290a7-1f5b-4d42-8f79-e94c21f3dc53",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-f8ff2545-5fe6-43e2-bb42-62eaae44d232",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-fdb65d94-a6ae-4100-ae92-b8079fd8ad22",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:self-dialogs:dlg-fe4cf398-cd82-4b9e-9aeb-2c38d74d376e",
+   "instruction": "uber-lyft-2",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-013c9037-f811-4a92-b5e2-215ab606cdff",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-07eb91d3-d4d1-45b5-9425-13f8b078cb18",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-0b823d8c-309f-45c1-8158-4b793e4f35a8",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-0b976485-1813-4b1b-aca6-53f8a02e5b88",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-28976844-7d99-44ad-a14a-6b5e3a4d1a41",
+   "instruction": "coffee-ordering-1",
+   "warned": false
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-2b3e96dc-5199-45a3-bc1c-4c10b7d0b669",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-2d208901-960b-440e-bd87-692be9965bef",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-2f97f722-aa6f-4b77-aa5b-8fa1c87a3dc4",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-379f30c8-986d-4f11-ae4d-06673669f441",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-3c18084b-170a-4c88-aaa4-ef774d18acbd",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-3c3c2334-7d22-4191-871f-483dba964ceb",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-3e79d60b-8e0a-4f6e-ad80-1bd96a08a965",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-41518d01-24e1-4241-a604-e88fadb95567",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-694e01b6-dcec-47f9-a933-8bf81a4d2834",
+   "instruction": "coffee-ordering-1",
+   "warned": false
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-6c037340-5939-4038-8c34-2bc99d39113f",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-6d889c03-9491-4c86-a8b4-40c84afb5fdc",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-7c3b7fa2-a5d2-4c89-8e89-cb1785f65eb6",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-7e0125d5-fe9b-4678-b017-7c0aeaebf1e4",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-80dec925-6cda-4d76-990d-c0fe980ce3c1",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-8a99e473-c430-4c30-80b3-096091998295",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-8aec7029-da5e-4114-8d6f-0ff6e19ae5d7",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-925b45ad-2ab1-4318-920f-32524565ae2e",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-945d494a-2ca5-4631-8d99-d434cf79e183",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-a06cad04-1666-4202-839a-efb482de2c36",
+   "instruction": "coffee-ordering-1",
+   "warned": false
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-aeb25675-b28b-41ac-9bc6-90583997b8fc",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-af3e0312-2111-4004-87b7-c80fdd318ad8",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-b2506fc7-ed61-4732-a4e6-c1bf37d5b4f7",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-b48696ad-829f-4d2c-ab5b-8940d0bb0cf0",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-c1fbe5ec-f63b-4cd1-ada8-299f5f45b19b",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-e66c0b58-71e4-41c2-8e34-278463606bcc",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-ea3b0f0c-6b3e-493a-9bcb-50f30998f354",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-eb1deec7-7f3e-4ff2-8bc7-c2ea6581c2c6",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-edb85f45-aee4-4bb1-b0d8-3b085a8b2eaa",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-efc6ed8e-5e26-466a-bf43-b8240faeeee2",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  },
+  {
+   "id": "taskmaster1:woz-dialogs:dlg-f20cb5b7-1825-4032-b002-3449c0bd8251",
+   "instruction": "uber-lyft-1",
+   "warned": true
+  }
+ ],
+ "pattern_scan_counts": {
+  "street-address": 1171,
+  "zip-code": 377,
+  "my-name-is": 282,
+  "digit-run-5plus": 558,
+  "card-or-iban": 260,
+  "date-of-birth": 129,
+  "license-plate": 27,
+  "spelled-email": 1
+ }
+}

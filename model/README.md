@@ -11,6 +11,26 @@ refuse to start without `AIDAL_TRAINING_APPROVED`. The next step is re-scoring t
 existing checkpoints ([RESCORE.md](RESCORE.md)); none of their weights are in this
 repository.
 
+**v9-C data decisions (24 December 2026).** These were decided from GPT's and Grok's answers at the owner's instruction; the owner's merge of the PR is the final approval.
+- **Approved in `datasets.lock.json`:** Gutenberg (`gutenberg-v9`) and Taskmaster-1 (`taskmaster1-v9`).
+- **Still pending:**
+  - ABCD and MultiWOZ 2.2.
+  - OASST2. Its privacy review found one kept pair naming a private person's online username, which the new filter cannot catch ([review](v9-english/oasst2-privacy-review.md)).
+  - MultiWOZ 2.1, recorded as a pending entry only: no files, no parser. It is never to be approved beside 2.2 without an overlap check.
+- **Builder changes:**
+  - `build --sources` builds only the sources named.
+  - OASST2 pairs and Taskmaster-1 dialogues holding an email, phone number, URL, IP address or ID-like number are dropped and listed by ID in `counts.json` (Taskmaster-1: 2,047 of 13,175, the owner's request of 24 December 2026; [check](v9-english/taskmaster1-privacy-check.md)). So is a Taskmaster-1 dialogue where the customer gives their own street address (`customer_address`: a street address after words such as "I'm at", "my home" or "deliver to"; 111 more, GPT's review of b11aa03). Bare domains are matched against `tlds.txt`, the ICANN top-level domains of the Public Suffix List (MPL 2.0; its version and hash are in the file).
+  - `verify_v9_evidence.py` rebuilds the committed evidence in `v9-english/` from the pinned raw files and compares it field by field.
+  - `sample` sets aside 20% of each dialogue source, by group, as one shared holdout. It then samples each arm (80/20 and 60/40 books/dialogue) to one target budget, 0.8 x dialogue / 0.4. Whole records overshoot the target slightly, so the arms' totals are close but not equal: target 6,764,735 tokens; 80/20 6,766,140 (+1,405); 60/40 6,764,897 (+162); 1,243 apart. Numbered copies and near-duplicates of a dialogue, across every dialogue source, are held out together. [`v9-english/arms.json`](v9-english/arms.json) records the split built from the approved sources. The budget is set under the counting tokenizer, so the arms' held-out loss compares only on one shared tokenizer (`train.py --tokenizer-from`) or in bits per byte. No code reads the holdout yet: `train.py` validates, stops early and keeps its best checkpoint on each arm's own 5% split, so those numbers differ between arms (80/20 validates on 276 records, 60/40 on 495, none of the 2,204 held out; found by Fable's review of 1678f36. These counts come from `corpus_split.prepare` run by hand on the arm files of the committed build, whose hashes match `arms.json`, on 25 December 2026; the arm files and their splits are not committed, so the counts are reproduced by sampling again with `verify_v9_evidence.py` and running `prepare` on its arms). The shared holdout is for an evaluation step after training, not built yet. Sampling stops if a dialogue source's holdout passes 20% by more than 2 points, since units are taken whole.
+  - Make a run file with `policy_gate.py run-file ... --out FILE` (UTF-8). `> FILE` in Windows PowerShell 5.1 writes UTF-16, which the gate refuses with a message.
+- **Run files** (`policy_gate.py run-file`) now also bind a hash of the training configuration and a token cap:
+  - The configuration is the seed, sequence length, optimiser, LR, batch, steps, mix, early stopping (`--patience`, `--min-delta`) and `--device` (CPU trains in bfloat16 autocast, CUDA in float32). The run file also names any `--parent-split` by its hash.
+  - `train.py` refuses another configuration, or more tokens than the cap (steps x batch x sequence length), before its first step. The model's size (--dim, --layers, --vocab-size) is not bound: the v9-C decision names the fields above.
+  - A corpus with v9 dialogue must be an arm of `v9-english/arms.json`, named with `run-file --arm 80-20` (or `60-40`). The run file records the manifest's hash, the arm, its file hash and its mix. The corpus must hash to that arm's file, and `--mix` (in `run-file` and `train.py`) must be the arm's mix. So the holdout, the unsampled corpus and an arm at another mix are refused (GPT's review of 7de46fe). This holds for every corpus with a v9 record, the books included: a record's `source` is its own claim, so dialogue relabelled as `gutenberg-v9` is refused because it is not an arm's file (GPT's review of b11aa03). Only a corpus with no v9 record names no arm, and every source the lock approves is a v9 one.
+  - Each seed of each arm needs its own run file.
+  - The owner's approval binds the whole run file: every field but the approval is hashed into `plan_sha256`, and `AIDAL_TRAINING_APPROVED` must quote that hash. `run-file` stops and names the hash until it does; `train.py` refuses a run file whose fields no longer hash to it, so an edited token cap is refused.
+- **No training** until the owner approves a run file.
+
 **Aidal** (AI + aid, from AIdealAI, the project's earlier name), named by the owner 2026-12-21.
 Principles: general helping first, nothing illegal, keep people safe, best possible
 answers to anyone.

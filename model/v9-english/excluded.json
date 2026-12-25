@@ -1,5 +1,5 @@
 {
-  "about": "Records check_v9_overlap.py found holding benchmark text in the v9-C English build of 23 December 2026 (the two Taskmaster-1 records after it gained Taskmaster-1 and MultiWOZ 2.2); build_v9_english.py build --exclude leaves them out. IDs only: the benchmark text stays in the benchmark files.",
+  "about": "Records check_v9_overlap.py found holding benchmark text in the v9-C English build of 23 December 2026 (the two Taskmaster-1 records after it gained Taskmaster-1 and MultiWOZ 2.2); build_v9_english.py build --exclude leaves them out. IDs only: the benchmark text stays in the benchmark files. One of those two Taskmaster-1 records was dropped by the privacy filter on 24 December 2026, so it is no longer listed: the check judges each record on its own, so the others are unchanged.",
   "matches": [
     {
       "id": "oasst2:e7bffa4b-e366-4e4e-80cc-4d0ef65d305d"
@@ -15,9 +15,6 @@
     },
     {
       "id": "oasst2:cf71303b-01fd-402f-a4e2-7016e0d26ab0"
-    },
-    {
-      "id": "taskmaster1:self-dialogs:dlg-c5ab4d0d-9c82-47dc-a730-eebf3fc23f4d"
     },
     {
       "id": "taskmaster1:woz-dialogs:dlg-f8a6f422-b676-4e0b-803c-48f1ee93b145"
