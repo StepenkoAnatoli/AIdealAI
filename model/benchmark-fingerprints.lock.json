@@ -1,0 +1,45 @@
+{
+  "about": "The Aidal-Benchmark fingerprint exports benchmark_fingerprints.py may use, by the SHA-256 of the file (GPT's review of 7c8041e: a file was checked for its shape only, so one made from other text passed). Hashes and counts only: the fingerprint files stay outside this public repository. Anyone with the benchmark at benchmark_commit can run the command and compare the file's hash (the export is deterministic). Only the owner sets an entry to approved; pending and revoked are refused.",
+  "exports": {
+    "47168a4d2b7ac8465241921abb80f9742961142103da2fceb218be3527acff9b": {
+      "status": "revoked",
+      "reason": "made from Aidal-Benchmark 57c1caf, which fingerprinted only each prompt a system opens with; GPT's review of 57c1caf found later turns of an environment episode uncovered (their tool results), so this export is never to be used; the export of f0613748 replaces it",
+      "made": "24 December 2026",
+      "benchmark_commit": "57c1cafa235f5959a223ebb48ff3512adaa1079d",
+      "command": "python -m aidalbench fingerprints --out <a file outside every repository>",
+      "bank_sha256": "5e495cfd128feb465b65907bd5f27c40d613d05f53303aa70f04efb9f14261e4",
+      "runs": 2081,
+      "sources": {
+        "files": 28,
+        "texts": 1209,
+        "texts_under_n_words": 1050,
+        "prompts": 290,
+        "splits": [
+          "dev",
+          "validation"
+        ]
+      },
+      "unicode_version": "15.1.0"
+    },
+    "b4fedfb4aec07cda47a230f368a5aba1671009b36fcf68835821cb861915b067": {
+      "status": "pending",
+      "reason": "made from Aidal-Benchmark PR #4 (branch fingerprint-export) at f0613748, not yet merged; the owner approves it once it is",
+      "made": "25 December 2026",
+      "benchmark_commit": "f0613748105ba3f84b9ae87597a90a6f68c981c2",
+      "command": "python -m aidalbench fingerprints --out <a file outside every repository>",
+      "bank_sha256": "5e495cfd128feb465b65907bd5f27c40d613d05f53303aa70f04efb9f14261e4",
+      "runs": 2415,
+      "sources": {
+        "files": 28,
+        "texts": 1209,
+        "texts_under_n_words": 1050,
+        "prompts": 910,
+        "splits": [
+          "dev",
+          "validation"
+        ]
+      },
+      "unicode_version": "15.1.0"
+    }
+  }
+}

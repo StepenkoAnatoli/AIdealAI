@@ -16,6 +16,7 @@ except ModuleNotFoundError as exc:
 
 
 # train.py trains only an approved run (POLICY.md); these tests approve toy runs on a toy source
+from test_benchmark_fingerprints import fingerprint_file
 from test_policy_gate import approved_toy_run, write_records
 
 
@@ -297,9 +298,13 @@ class CudaRngTests(unittest.TestCase):
             config = policy_gate.training_config(seed=7, sequence_length=256, optimiser="adamw", lr=1.5e-3, batch=16,
                                                  patience=10, min_delta=0.0, device="cpu",
                                                  steps=1, mix=None)
-            approval += f" plan_sha256 {policy_gate.plan_sha256(policy_gate.run_plan('v9-C', corpus, config=config, token_cap=4096))}"
+            fingerprints = fingerprint_file(tmp)
+            plan = policy_gate.run_plan("v9-C", corpus, config=config, token_cap=4096, benchmark_fingerprints=fingerprints)
+            approval += f" plan_sha256 {policy_gate.plan_sha256(plan)}"
             run_path.write_text(json.dumps(policy_gate.run_file("v9-C", approval, corpus, config=config,
-                                                                token_cap=4096)), encoding="utf-8")
+                                                                token_cap=4096,
+                                                                benchmark_fingerprints=fingerprints)),
+                                encoding="utf-8")
             argv = ["train.py", "--out", tmp, "--run", "v9-C", "--corpus", str(corpus), "--steps", "1"]
             with patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": approval, "AIDAL_APPROVED_RUN": str(run_path)}), \
                     patch.object(sys, "argv", argv), self.assertRaises(SystemExit) as e:

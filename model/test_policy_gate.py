@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import policy_gate
+from test_benchmark_fingerprints import BENCH_TEXT, fingerprint_file, under_test_pin
 
 HERE = Path(__file__).resolve().parent
 LAUNCHERS = ("modal_v7.py", "modal_v8.py", "modal_v8b.py")
@@ -45,8 +46,10 @@ class approved_toy_run:
     the approval, that lock, the corpus and any tokenizer or parent to their hashes, as the owner's would."""
 
     def __init__(self, tmp, corpus, approval="test only: toy model", tokenizer_from=None, finetune_from=None,
-                 statuses=None, run="test", config=None, token_cap=10 ** 9, parent_split=None, arm=None):
+                 statuses=None, run="test", config=None, token_cap=10 ** 9, parent_split=None, arm=None,
+                 benchmark_fingerprints=None):
         self.tmp, self.corpus, self.approval, self.run, self.arm = Path(tmp), corpus, approval, run, arm
+        self.benchmark_fingerprints = benchmark_fingerprints
         self.tokenizer_from, self.finetune_from, self.parent_split = tokenizer_from, finetune_from, parent_split
         self.statuses = statuses or {"test:toy": "approved"}
         self.config, self.token_cap = toy_config(**(config or {})), token_cap
@@ -63,13 +66,14 @@ class approved_toy_run:
             raise
 
     def _made(self):
+        fingerprints = self.benchmark_fingerprints or fingerprint_file(self.tmp)  # synthetic benchmark text
         plan = policy_gate.run_plan(self.run, self.corpus, self.tokenizer_from, self.finetune_from,
                                     config=self.config, token_cap=self.token_cap, parent_split=self.parent_split,
-                                    arm=self.arm)
+                                    arm=self.arm, benchmark_fingerprints=fingerprints)
         self.approval = f"{self.approval}, plan_sha256 {policy_gate.plan_sha256(plan)}"  # the owner quotes the plan
         run = policy_gate.run_file(self.run, self.approval, self.corpus, self.tokenizer_from, self.finetune_from,
                                    config=self.config, token_cap=self.token_cap, parent_split=self.parent_split,
-                                   arm=self.arm)
+                                   arm=self.arm, benchmark_fingerprints=fingerprints)
         self.run_path = self.tmp / "approved-run.json"
         self.run_path.write_text(json.dumps(run), encoding="utf-8")
         self.env = patch.dict(os.environ, {"AIDAL_TRAINING_APPROVED": self.approval,
@@ -117,6 +121,9 @@ class GateTests(unittest.TestCase):
                     names = {a.name for a in node.names} | {getattr(node, "module", None)}
                     self.assertFalse(names & {"modal_guard", "policy_gate"}, f"{name}: top-level import")
             self.assertIn('"model/policy_gate.py"', text, name)
+            # Fable's security review of dbc6821 (9): policy_gate imports benchmark_fingerprints, which no
+            # launcher mounted, so the remote check would fail on import
+            self.assertIn('"model/benchmark_fingerprints.py"', text, name)
             launch = next(f for f in tree.body if isinstance(f, ast.FunctionDef) and f.name == "launch")
             approve = _calls(launch, "require_training_approval")
             usage = _calls(launch, "check_usage")
@@ -375,16 +382,17 @@ class TrainingConfigTests(unittest.TestCase):
             self.assertEqual(policy_gate.plan_sha256({**original, "approval": "other"}), original["plan_sha256"])
 
     def test_no_run_file_without_an_approval_that_quotes_its_plan(self):
-        plan = policy_gate.run_plan("test", self.corpus, config=toy_config(), token_cap=1000)
+        fp = fingerprint_file(self.tmp)
+        plan = policy_gate.run_plan("test", self.corpus, config=toy_config(), token_cap=1000, benchmark_fingerprints=fp)
         with self.assertRaises(SystemExit) as e:
             policy_gate.run_file("test", "owner, 2027-01-05: approve run test", self.corpus, config=toy_config(),
-                                 token_cap=1000)
+                                 token_cap=1000, benchmark_fingerprints=fp)
         self.assertIn(policy_gate.plan_sha256(plan), str(e.exception))
         with self.assertRaises(SystemExit):  # the plan of another cap
             policy_gate.run_file("test", f"owner: plan_sha256 {policy_gate.plan_sha256(plan)}", self.corpus,
-                                 config=toy_config(), token_cap=1001)
+                                 config=toy_config(), token_cap=1001, benchmark_fingerprints=fp)
         run = policy_gate.run_file("test", f"owner: plan_sha256 {policy_gate.plan_sha256(plan)}", self.corpus,
-                                   config=toy_config(), token_cap=1000)
+                                   config=toy_config(), token_cap=1000, benchmark_fingerprints=fp)
         self.assertEqual(run["plan_sha256"], policy_gate.plan_sha256(plan))
 
     def test_a_mix_that_is_not_books_slash_dialogue_or_an_infinite_number_is_refused(self):
@@ -468,14 +476,15 @@ class TrainingConfigTests(unittest.TestCase):
     def test_the_run_file_command_needs_every_config_field_and_the_cap(self):
         args = ["--run", "v9-C-80-20-s42", "--corpus", str(self.corpus), "--seed", "42", "--ctx", "256",
                 "--optimiser", "adamw", "--lr", "0.0015", "--batch", "16", "--steps", "5000", "--mix", "80/20",
-                "--patience", "10", "--min-delta", "0.0", "--device", "cuda", "--token-cap", "20480000"]
-        out = subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", *args], capture_output=True,
+                "--patience", "10", "--min-delta", "0.0", "--device", "cuda", "--token-cap", "20480000",
+                "--benchmark-fingerprints", str(fingerprint_file(self.tmp))]
+        out = subprocess.run([*under_test_pin(HERE / "policy_gate.py"), "run-file", *args], capture_output=True,
                              text=True, env={**os.environ, "AIDAL_TRAINING_APPROVED": "test only"})
         self.assertNotEqual(out.returncode, 0)
         plan = re.search(r"plan_sha256 ([0-9a-f]{64})", out.stderr)
         self.assertTrue(plan, out.stderr)
         approval = f"test only, plan_sha256 {plan[1]}"
-        out = subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", *args], capture_output=True,
+        out = subprocess.run([*under_test_pin(HERE / "policy_gate.py"), "run-file", *args], capture_output=True,
                              text=True, env={**os.environ, "AIDAL_TRAINING_APPROVED": approval})
         self.assertEqual(out.returncode, 0, out.stderr)
         run = json.loads(out.stdout)
@@ -484,10 +493,11 @@ class TrainingConfigTests(unittest.TestCase):
             patience=10, min_delta=0.0, device="cuda"))
         self.assertIsNone(run["parent_split_sha256"])
         self.assertEqual(run["token_cap"], 20480000)
+        self.assertEqual(run["benchmark_fingerprints"]["matches"], 0)
         for i in range(4, len(args), 2):  # leave out one option at a time
             short = args[:i] + args[i + 2:]
             with self.subTest(missing=args[i]):
-                out = subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", *short],
+                out = subprocess.run([*under_test_pin(HERE / "policy_gate.py"), "run-file", *short],
                                      capture_output=True, text=True,
                                      env={**os.environ, "AIDAL_TRAINING_APPROVED": "test only"})
                 self.assertNotEqual(out.returncode, 0)
@@ -506,6 +516,96 @@ class TrainingConfigTests(unittest.TestCase):
         for name in ("seed", "ctx", "args.lr", "batch", "horizon", "args.mix", "args.muon", "start_step", "args.steps",
                      "args.patience", "args.min_delta", "device"):
             self.assertIn(name, text)
+
+
+class BenchmarkFingerprintGateTests(unittest.TestCase):
+    """No run file for a corpus holding Aidal-Benchmark text (benchmark_fingerprints.py; the owner's request of
+    24 December 2026), and train.py refuses a run file that does not record the check for its corpus."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, self.tmp, True)
+        self.fp = fingerprint_file(self.tmp)
+
+    def run_file(self, corpus):
+        plan = policy_gate.run_plan("test", corpus, config=toy_config(), token_cap=10 ** 9, benchmark_fingerprints=self.fp)
+        return policy_gate.run_file("test", f"test only, plan_sha256 {policy_gate.plan_sha256(plan)}", corpus,
+                                    config=toy_config(), token_cap=10 ** 9, benchmark_fingerprints=self.fp)
+
+    def test_a_corpus_holding_benchmark_text_gets_no_run_file(self):
+        corpus = write_records(self.tmp / "corpus.records.jsonl", n=3)
+        lines = corpus.read_text(encoding="utf-8").splitlines()
+        r = json.loads(lines[1])
+        r["text"] += " Then: " + BENCH_TEXT.upper()
+        lines[1] = json.dumps(r)
+        corpus.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        with self.assertRaises(SystemExit) as e:
+            self.run_file(corpus)
+        self.assertIn("line 2", str(e.exception))
+        self.assertNotIn(BENCH_TEXT.casefold(), str(e.exception).casefold())
+
+    def test_the_run_file_records_the_check_for_its_corpus(self):
+        corpus = write_records(self.tmp / "corpus.records.jsonl")
+        run = self.run_file(corpus)
+        got = run["benchmark_fingerprints"]
+        self.assertEqual(got["matches"], 0)
+        self.assertEqual(got["corpus_sha256"], run["corpus_sha256"])
+        self.assertEqual(got["file_sha256"], policy_gate.sha256_file(self.fp))
+        self.assertEqual((got["records"], got["format"]), (100, "aidal-benchmark-fingerprints/1"))
+        self.assertGreater(got["runs"], 0)
+
+    def test_training_stops_if_the_export_s_pin_is_no_longer_approved(self):
+        # GPT's review of 7c8041e: the pin approves an export; one the owner revokes after the run file was made
+        # must stop the training too
+        import benchmark_fingerprints as bf
+        from test_benchmark_fingerprints import pin
+        corpus = write_records(self.tmp / "corpus.records.jsonl")
+        with approved_toy_run(self.tmp, corpus, benchmark_fingerprints=self.fp) as run:
+            policy_gate.require_approved_data(run.approval, corpus, run="test")
+            pin(self.fp, "revoked")
+            with self.assertRaises(SystemExit) as e:
+                policy_gate.require_approved_data(run.approval, corpus, run="test")
+            self.assertIn(bf.PIN_PATH.name, str(e.exception))
+
+    def test_training_stops_if_the_approved_pin_no_longer_describes_the_export(self):
+        # GPT's review of 2fcfc0c (B1): train.py checked the pin's status only, so an entry edited after the run file
+        # was made, still approved, passed with another bank, run count, commit, sources or Unicode version
+        from test_benchmark_fingerprints import pin
+        corpus = write_records(self.tmp / "corpus.records.jsonl")
+        data = json.loads(self.fp.read_text(encoding="utf-8"))
+        for key, value in (("bank_sha256", "1" * 64), ("runs", len(data["runs"]) + 1), ("benchmark_commit", "f" * 40),
+                           ("sources", dict(data["sources"], prompts=7)), ("unicode_version", "0.0.0")):
+            pin(self.fp)  # the entry as the owner approved it
+            with self.subTest(key), approved_toy_run(self.tmp, corpus, benchmark_fingerprints=self.fp) as run:
+                policy_gate.require_approved_data(run.approval, corpus, run="test")
+                pin(self.fp, **{key: value})  # still approved, no longer this export
+                with self.assertRaises(SystemExit) as e:
+                    policy_gate.require_approved_data(run.approval, corpus, run="test")
+                self.assertIn(key, str(e.exception))
+        pin(self.fp)
+
+    def test_the_command_requires_the_fingerprint_file(self):
+        out = subprocess.run([*under_test_pin(HERE / "policy_gate.py"), "run-file", "--help"],
+                             capture_output=True, text=True)
+        self.assertIn("--benchmark-fingerprints", out.stdout)
+
+    def test_train_py_refuses_a_run_file_without_the_check_or_for_another_corpus(self):
+        corpus = write_records(self.tmp / "corpus.records.jsonl")
+        for name, change in (("missing", lambda r: r.pop("benchmark_fingerprints")),
+                             ("other corpus", lambda r: r["benchmark_fingerprints"].update(corpus_sha256="0" * 64)),
+                             ("a match", lambda r: r["benchmark_fingerprints"].update(matches=1)),
+                             ("no runs", lambda r: r["benchmark_fingerprints"].update(runs=0)),
+                             ("no splits", lambda r: r["benchmark_fingerprints"].pop("splits")),
+                             ("not a record", lambda r: r.update(benchmark_fingerprints="checked"))):
+            with self.subTest(name), approved_toy_run(self.tmp, corpus) as run:
+                data = json.loads(run.run_path.read_text(encoding="utf-8"))
+                change(data)
+                run.run_path.write_text(json.dumps(data), encoding="utf-8")
+                with self.assertRaises(SystemExit) as e:
+                    policy_gate.require_approved_data(run.approval, corpus, run="test")
+                self.assertIn("benchmark", str(e.exception))
+        with approved_toy_run(self.tmp, corpus) as run:  # the control: unchanged, it passes
+            policy_gate.require_approved_data(run.approval, corpus, run="test")
 
 
 class ArmBindingTests(unittest.TestCase):
@@ -663,7 +763,7 @@ class RunFileEncodingTests(unittest.TestCase):
                 self.assertIn("UTF-8 JSON", str(e.exception))
 
     def test_the_command_can_write_the_run_file_itself(self):
-        self.assertIn("--out", subprocess.run([sys.executable, str(HERE / "policy_gate.py"), "run-file", "--help"],
+        self.assertIn("--out", subprocess.run([*under_test_pin(HERE / "policy_gate.py"), "run-file", "--help"],
                                               capture_output=True, text=True).stdout)
 
 

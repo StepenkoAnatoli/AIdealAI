@@ -6,7 +6,7 @@ from pathlib import Path
 import modal
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ("model/policy_gate.py", "model/v8.py", "model/business_sim_v8_legacy.py", "model/train.py", "model/DATA_NOTICE.md",
+FILES = ("model/policy_gate.py", "model/benchmark_fingerprints.py", "model/v8.py", "model/business_sim_v8_legacy.py", "model/train.py", "model/DATA_NOTICE.md",
          "model/corpus_split.py", "model/generate.py",
          "model/build-instruction-data.py", "model/build-corpus.cjs",
          "search/search.cjs")

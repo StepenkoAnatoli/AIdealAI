@@ -21,6 +21,12 @@ step. `steps` is the schedule's length (train.py --schedule-steps, or --steps on
 are those the run will have trained on, steps x batch x sequence length, resumes included. The model's size
 (--dim, --layers, --vocab-size) is not bound: the v9-C decision names the fields above.
 
+The run file also records the benchmark fingerprint check (benchmark_fingerprints.py, the owner's request of
+24 December 2026): run-file scans the corpus for Aidal-Benchmark's fingerprinted 8-word runs and its canary,
+makes no run file if any record holds one, and records the fingerprint file's hash and the corpus it checked.
+train.py refuses a run file without that record, or one for another corpus. The fingerprint file stays outside
+this repository; a run file made before the check existed must be made again.
+
 The owner's approval binds the whole run file (GPT's review of 631436b; break-test F10 of d7ba0a9: a token cap
 raised in the run file passed). Every field but the approval is hashed into plan_sha256, and the approval
 text must quote that hash: run-file stops, naming the hash, until AIDAL_TRAINING_APPROVED quotes it, and
@@ -30,6 +36,7 @@ the cap, the corpus hash or any other field then needs a new approval from the o
   python3 model/policy_gate.py run-file --run v9-C --corpus <arm-80-20.records.jsonl> --seed 42 --ctx 256
       --optimiser adamw --lr 0.0015 --batch 16 --steps 5000 --mix 80/20 --patience 10 --min-delta 0.0
       --device cpu --token-cap 20480000 --arm 80-20
+      --benchmark-fingerprints <outside the repository>/fingerprints.json
       [--tokenizer-from <folder>] [--finetune-from <checkpoint>] [--parent-split <split.json>] --out approved-run.json
   The first call stops and names the plan's hash; the owner approves by quoting it, for example
   AIDAL_TRAINING_APPROVED="owner, 2027-01-05: approve v9-C, plan_sha256 <hash>", then the same call again.
@@ -42,6 +49,8 @@ import re
 import json
 import os
 from pathlib import Path
+
+import benchmark_fingerprints as fingerprint_check
 
 VAR = "AIDAL_TRAINING_APPROVED"
 RUN_VAR = "AIDAL_APPROVED_RUN"
@@ -196,11 +205,13 @@ def _arm_problems(arm, corpus_sha256, mix, v9):
     return problems
 
 
-def run_plan(run, corpus, tokenizer_from=None, finetune_from=None, *, config, token_cap, parent_split=None, arm=None):
+def run_plan(run, corpus, tokenizer_from=None, finetune_from=None, *, config, token_cap, parent_split=None, arm=None,
+             benchmark_fingerprints):
     """What the owner approves: the run's name and the hashes of the lock, the corpus, a reused tokenizer
     (None: train a new one from this corpus), a parent checkpoint (None: from scratch) and a parent split
     (train.py --parent-split, which decides which records train and which validate; None: none); the training
-    configuration, with its hash, and the token cap; for a corpus with a v9 record, the arm of ARMS_PATH it is."""
+    configuration, with its hash, and the token cap; for a corpus with a v9 record, the arm of ARMS_PATH it is; and the benchmark
+    fingerprint check of the corpus (no plan, and so no run file, if the corpus holds Aidal-Benchmark text)."""
     config = training_config(**config)
     if not _whole(token_cap):
         raise SystemExit("Stop: the token cap must be a whole number above 0.")
@@ -213,15 +224,16 @@ def run_plan(run, corpus, tokenizer_from=None, finetune_from=None, *, config, to
             "corpus_sha256": corpus_sha256, "tokenizer_sha256": _tokenizer(tokenizer_from),
             "parent_sha256": _parent(finetune_from), "parent_split_sha256": _parent(parent_split),
             "training_config": config,
-            "training_config_sha256": config_sha256(config), "token_cap": token_cap}
+            "training_config_sha256": config_sha256(config), "token_cap": token_cap,
+            "benchmark_fingerprints": fingerprint_check.require_clean(corpus, benchmark_fingerprints)}
 
 
 def run_file(run, approval, corpus, tokenizer_from=None, finetune_from=None, *, config, token_cap, parent_split=None,
-             arm=None):
+             arm=None, benchmark_fingerprints):
     """The run file: the plan (run_plan), the owner's approval, which must quote the plan's hash, and that
     hash."""
     plan = run_plan(run, corpus, tokenizer_from, finetune_from, config=config, token_cap=token_cap,
-                    parent_split=parent_split, arm=arm)
+                    parent_split=parent_split, arm=arm, benchmark_fingerprints=benchmark_fingerprints)
     h = plan_sha256(plan)
     if h not in (approval or ""):
         raise SystemExit(f"Stop: the approval does not quote this run's plan. Its hash is plan_sha256 {h}. The owner "
@@ -295,6 +307,26 @@ def require_approved_data(approval, corpus, tokenizer_from=None, finetune_from=N
         if key not in run:
             problems.append(f"the run file has no {key} (made before the run file bound the training configuration; "
                             "make it again with policy_gate.py run-file)")
+    check = run.get("benchmark_fingerprints")
+    if not isinstance(check, dict):
+        problems.append("the run file records no benchmark fingerprint check (made before the check existed; make it "
+                        "again with policy_gate.py run-file --benchmark-fingerprints)")
+    elif (check.get("corpus_sha256") != run.get("corpus_sha256") or check.get("matches") != 0
+          or not _whole(check.get("runs")) or not isinstance(check.get("splits"), list) or not check["splits"]):
+        problems.append("the run file's benchmark fingerprint check is not a clean check of this corpus (its corpus hash, "
+                        "matches 0, a number of runs above 0 and the splits it covers)")
+    elif (fingerprint_check.pinned(check.get("file_sha256")) or {}).get("status") != "approved":
+        # GPT's review of 7c8041e: the pin approves an export, and an export revoked since stops the training too
+        problems.append(f"the benchmark fingerprint export the run file names is not approved in "
+                        f"{fingerprint_check.PIN_PATH.name} now")
+    else:
+        # GPT's review of 2fcfc0c (B1): the entry approved now must still describe the export the check used
+        entry = fingerprint_check.pinned(check["file_sha256"])
+        changed = [k for k in fingerprint_check.PINNED if k not in check or entry.get(k) != check[k]]
+        if changed:
+            problems.append(f"the benchmark fingerprint export's pin in {fingerprint_check.PIN_PATH.name} no longer "
+                            f"describes the export the run file's check used ({', '.join(changed)}; a run file made "
+                            "before the check recorded them: make it again with policy_gate.py run-file)")
     plan = plan_sha256(run)
     if run.get("plan_sha256") != plan:
         problems.append("the run file's fields do not hash to its plan_sha256 (it was edited after it was made, or made "
@@ -357,6 +389,8 @@ def main():
     rf.add_argument("--token-cap", type=int, required=True, help="most tokens the run may train on")
     rf.add_argument("--arm", help="the arm of model/v9-english/arms.json the corpus is (80-20, 60-40): needed for a "
                     "corpus with a v9 record, books or dialogue")
+    rf.add_argument("--benchmark-fingerprints", required=True,
+                    help="the file `python -m aidalbench fingerprints` wrote, outside this repository")
     rf.add_argument("--out", help="write the run file here as UTF-8 (default: print it)")
     args = ap.parse_args()
     approval = require_training_approval()
@@ -365,7 +399,7 @@ def main():
                   device=args.device)
     text = json.dumps(run_file(args.run, approval, args.corpus, args.tokenizer_from, args.finetune_from,
                                config=config, token_cap=args.token_cap, parent_split=args.parent_split,
-                               arm=args.arm), indent=2)
+                               arm=args.arm, benchmark_fingerprints=args.benchmark_fingerprints), indent=2)
     if args.out:
         Path(args.out).write_text(text + "\n", encoding="utf-8", newline="\n")
     else:
