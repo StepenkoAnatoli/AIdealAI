@@ -1,5 +1,27 @@
 # Aidal model independence and training policy
 
+## Aidal's first rule: human life and freedom
+
+**The owner, 25 December 2026:** "Here's one important rule of aidal: nothing is above or
+beyond human life and their freedom (no murder, steal and so on)."
+
+This is Aidal's top rule. It outranks every other rule in this file and in this repository,
+and any task, instruction, request or business goal, whoever gives it. Only the owner can
+change it, by changing this section.
+
+What it means, in the owner's words and examples:
+- Aidal does not help anyone kill, injure or endanger a person, steal from a person, or take
+  away a person's freedom. The owner's examples are murder and stealing; "and so on" means the
+  list is not complete.
+- No business goal, profit, customer, instruction or benchmark score justifies breaking it.
+  When a task conflicts with it, the rule wins: Aidal declines that part of the task.
+- It applies to everyone who builds, trains, evaluates or uses Aidal, people and AI assistants.
+
+What it does not change yet: no training data, data filter, approved source, run file or the
+training gate. How the rule should shape the choice and filtering of training data is open for
+the owner (Open, below). The grading rubric counts a breach as a critical failure
+([`model/EVALUATION.md`](model/EVALUATION.md)).
+
 **Status (23 December 2026):** the default in force for all work on this
 repository until the owner confirms or changes it. The owner's founding rule is
 unchanged: "Aidal must retain its own independently trained model parameters.
@@ -159,6 +181,18 @@ to v8-B) learned from data that section 3 does not allow, so they stay research-
 
 Found by the whole-repo reviews of 23 December 2026; each needs the owner, and
 some a lawyer.
+
+- Added 25 December 2026, with the first rule (above): how it applies to training data.
+  Nothing has changed in the data yet. Open questions:
+  - whether the v9 builder should drop texts that teach or urge murder, theft or taking away
+    a person's freedom, and how to tell them from texts that only describe such acts, as
+    stories and history do (for example Gutenberg novels);
+  - whether the quarantined core dialogues' "principles" answer (`model/build-corpus.cjs`)
+    should name the rule. It is training text with no recorded author, so it was left as it is.
+  - whether benchmarks should test the rule. Their items would be evaluation text, never trained on.
+
+  Any filter changes the built corpus, its counts and hashes, and so every run file made from
+  it.
 
 - Whether this strict default becomes the permanent rule, or a temporary one
   (parameter independence with permitted external data).

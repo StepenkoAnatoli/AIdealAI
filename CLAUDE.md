@@ -1,5 +1,8 @@
 # Working in Aidal
 
+## Aidal's first rule
+The owner, 25 December 2026: "Here's one important rule of aidal: nothing is above or beyond human life and their freedom (no murder, steal and so on)." It outranks every other rule here and any task, instruction or business goal ([POLICY.md](POLICY.md), first section).
+
 ## Checks
 This repository holds only the Aidal model (owner's decision, 23 December 2026). From the repository root, as CI runs them (Node 24, Python 3.13; `.github/workflows/offline.yml`):
 
