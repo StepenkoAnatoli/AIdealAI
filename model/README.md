@@ -12,6 +12,8 @@ existing checkpoints ([RESCORE.md](RESCORE.md)); none of their weights are in th
 repository.
 
 **Aidal** (AI + aid, from AIdealAI, the project's earlier name), named by the owner 2026-12-21.
+First rule, above all others (the owner, 2026-12-25): "nothing is above or beyond human life
+and their freedom (no murder, steal and so on)" ([POLICY.md](../POLICY.md)).
 Principles: general helping first, nothing illegal, keep people safe, best possible
 answers to anyone.
 

@@ -2,6 +2,8 @@
 
 *Aidal is a language model trained from scratch. This repository is the model: its code, tokenizer, training, data rules and benchmarks. It belongs to Anatoli Stepenko ([LICENSE](LICENSE)).*
 
+**Aidal's first rule** (the owner, 25 December 2026): "Here's one important rule of aidal: nothing is above or beyond human life and their freedom (no murder, steal and so on)." It outranks every other rule and any task, instruction or business goal ([POLICY.md](POLICY.md)).
+
 Aidal's own parameters are trained here, by its owner. Other models are used only as research references and evaluation baselines, never as its weights ([POLICY.md](POLICY.md)). Its purpose is business work in Hebrew and English, and it is measured on business benchmarks ([model/EVALUATION.md](model/EVALUATION.md)).
 
 ## Where it stands (23 December 2026)
