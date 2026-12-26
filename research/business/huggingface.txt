@@ -1,0 +1,149 @@
+models|invoices|apache-2.0
+heartandkarma/invoice-receipt-bank-statement-0.5b-GGUF 5237 1 2026-12-17
+mradermacher/belegfluss-qwen3-vl-2b-invoice-GGUF 886 0 2026-12-09
+MayankLad31/invoice_schema 784 7 2026-09-21
+distil-labs/distil-qwen3.5-4b-invoice-grounded-decision-gguf 715 0 2026-09-21
+dhanushmekaka/qwen25-1.5b-invoice-extraction-v3-GGUF 533 0 2026-07-09
+qavox/Qwen3-VL-2B-Invoice-VN-GGUF 501 0 2026-12-15
+AvoCahDoe/invoice-layout-yolo11x 451 0 2026-06-23
+finvix/qwen2_0.5b_instruct_invoice_parser_v2 406 0 2025-05-29
+tokimoa/jp-invoice-reader-2b-GGUF 394 0 2026-08-05
+models|invoices|mit
+katanaml-org/invoices-donut-model-v1 126 40 2023-05-11
+KrisMadeMe/flan-t5-base-invoice-trained 104 0 2025-10-20
+okba-bouziane/invoicedesk-donut 56 0 2026-11-15
+SamuelSousa/qlora-invoice-extraction-ptbr 52 0 2026-12-15
+emisilab/model-ocr-invoice-v1 46 0 2024-06-12
+elnemer7/ElNeMeR-Business-Email-Invoice-BEC-Spoof-ONNX 40 0 2026-11-27
+StatsGary/donut-docvqa-synthetic-invoices 33 0 2026-12-13
+models|documents|apache-2.0
+openbmb/MiniCPM-OCR-1.0 515123 258 2026-11-08
+PaddlePaddle/PP-OCRv5_server_det 512027 75 2025-07-22
+PaddlePaddle/en_PP-OCRv5_mobile_rec 265286 4 2025-08-29
+NAMAA-Space/Qari-OCR-v0.3-VL-2B-Instruct 216396 24 2025-06-10
+PaddlePaddle/PP-OCRv5_server_rec 159494 32 2025-07-22
+stepfun-ai/GOT-OCR-2.0-hf 139802 243 2025-01-31
+openbmb/MiniCPM-OCR-Jev 126056 110 2026-11-02
+PaddlePaddle/PP-OCRv6_small_rec_onnx 114366 25 2026-06-18
+deepseek-ai/DeepSeek-OCR-2 104987 1148 2026-02-03
+stepfun-ai/GOT-OCR2_0 102041 1562 2025-02-04
+PaddlePaddle/PP-OCRv6_small_det_onnx 101378 22 2026-06-18
+models|documents|mit
+baidu/Unlimited-OCR 3216518 4988 2026-12-01
+deepseek-ai/DeepSeek-OCR 2145530 3360 2025-11-04
+zai-org/GLM-OCR 2044382 2256 2026-09-11
+baidu/Unlimited-OCR-2 679042 754 2026-11-16
+dots-studio/dots.ocr 40507 1337 2025-10-31
+ggml-org/dots.ocr-GGUF 10114 6 2026-04-05
+AtomicChat/Unlimited-OCR-2-GGUF 9017 30 2026-10-28
+models|assistant|apache-2.0
+NovachronoAI/LFM2.5-1.2B-Nova-Function-Calling-GGUF 2908 12 2026-01-09
+ermiaazarkhalili/Gemma4-E4B-Function-Calling-xLAM-GGUF 2118 0 2026-11-28
+DiTy/gemma-2-9b-it-russian-function-calling-GGUF 2030 30 2024-12-06
+tinyopsec/Qwen3.8-2B-Function-Calling-xLAM-GGUF 2013 2 2026-11-01
+ermiaazarkhalili/Gemma4-E2B-Function-Calling-xLAM-GGUF 1891 0 2026-11-28
+QuantFactory/Meta-Llama-3-8B-Instruct-function-calling-GGUF 1859 1 2024-09-22
+ermiaazarkhalili/Qwen3.8-9B-Function-Calling-xLAM-Unsloth-GGUF 1747 2 2026-08-21
+mradermacher/qwen3.8-9b-hermes-function-calling-v2-GGUF 1469 5 2026-08-30
+models|safety|apache-2.0
+fastino/gliner2-privacy-filter-PII-multi 241444 134 2026-12-08
+ParkJunSeong/PIILOT_NER_Model 169368 3 2026-01-26
+OpenMed/OpenMed-PII-SuperClinical-Large-434M-v1 137431 27 2026-01-13
+urchade/gliner_multi_pii-v1 103050 182 2024-04-20
+OpenMed/OpenMed-PII-SuperClinical-Small-44M-v1 94607 11 2026-01-13
+knowledgator/gliner-pii-edge-v1.0 48498 13 2026-12-21
+bardsai/eu-pii-anonimization-multilang 30913 19 2026-11-30
+knowledgator/gliner-pii-large-v1.0 30224 48 2026-12-21
+OpenMed/OpenMed-PII-BioClinicalModern-Large-395M-v1 20980 11 2026-01-13
+OpenMed/OpenMed-PII-NomicMed-Large-395M-v1 20254 0 2026-01-13
+protectai/deberta-v3-base-prompt-injection-v2 403226 132 2026-07-09
+protectai/deberta-v3-base-prompt-injection 25434 111 2026-07-09
+Horizon-Labs/prompt-injection-guard-small 13419 11 2026-12-09
+patronus-studio/wolf-defender-prompt-injection 10605 35 2026-12-09
+Horizon-Labs/prompt-injection-guard-base 7653 18 2026-12-09
+patronus-studio/wolf-defender-prompt-injection-small 3981 11 2026-12-09
+patronus-studio/wolf-defender-prompt-injection-edge 2108 3 2026-12-09
+models|safety|mit
+perplexity-ai/PII-Tracer-GGUF 26227 4 2026-09-22
+perplexity-ai/PII-Tracer 9265 104 2026-09-22
+perplexity-ai/PII-Tracer-MLX 8585 8 2026-09-22
+h2oai/deberta_finetuned_pii 5890 9 2025-02-06
+Wismut/nym-pii-multilingual 4785 3 2026-07-18
+rizzoaiacademy/rizzo-pii-0.3B 4134 26 2026-11-13
+Ar86Bat/multilang-pii-ner 1676 9 2025-08-25
+SoelMgd/bert-pii-detection 1522 0 2025-09-04
+models|numbers|apache-2.0
+autogluon/chronos-2 131930453 63 2026-12-17
+amazon/chronos-2 10788732 525 2026-12-17
+autogluon/chronos-bolt-small 4512452 36 2026-12-17
+google/timesfm-2.5-200m-pytorch 1816509 283 2025-10-02
+autogluon/chronos-2-small 1731487 8 2025-12-03
+autogluon/chronos-bolt-base 1613160 34 2026-12-17
+ibm-granite/granite-timeseries-ttm-r3 1189351 22 2026-07-02
+amazon/chronos-bolt-small 1026579 28 2026-12-17
+autogluon/chronos-2-synth 839153 7 2025-12-03
+amazon/chronos-t5-base 796195 45 2026-12-17
+autogluon/chronos-bolt-tiny 627568 13 2026-12-17
+amazon/chronos-bolt-base 598571 86 2026-12-17
+QuantFactory/Meta-Llama-3.1-8B-Text-to-SQL-GGUF 4914 8 2024-10-19
+mradermacher/flash-sqlite-4b-GGUF 3850 0 2026-11-05
+mradermacher/Minnow-SQL-0.5B-GGUF 2152 0 2026-11-27
+heartandkarma/sql-metric-auditor-1.5b-GGUF 2144 0 2026-12-17
+mradermacher/SQLinguist-4B-GGUF 1691 1 2026-12-16
+mradermacher/sqlguard-0.5b-GGUF 1652 0 2026-12-14
+models|email|apache-2.0
+cybersectony/phishing-email-detection-distilbert_v2.4.1 311961 32 2024-10-28
+dima806/email-spam-detection-distilbert 1799 2 2025-01-21
+mradermacher/distilgpt2-emailgen-V2-GGUF 973 0 2026-11-10
+postbot/gpt2-medium-emailgen 728 6 2023-11-20
+distil-labs/distil-email-classifier 701 11 2026-01-19
+models|support|apache-2.0
+ragib01/Qwen3-4B-customer-support-gguf 941 0 2025-10-23
+hadeis/customer-support-qwen25-3b-sft-v3 417 0 2026-11-28
+TahiraAbbas/qwen2.5-0.5b-customer-support-assistant 382 0 2026-12-02
+hadeis/customer-support-qwen25-3b-dpo-v3 305 0 2026-11-28
+models|documents|apache-2.0
+llmware/industry-bert-contracts-v0.1 15151 17 2024-05-14
+heartandkarma/contract-redline-auditor-1.5b-GGUF 1096 0 2026-12-15
+a-mo-yehia/Qwen3-VL-8B-Contracts-OCR-GGUF 621 2 2026-07-03
+narcolepticchicken/gpt-oss20b-contracts 218 0 2025-09-11
+models|meetings|apache-2.0
+microsoft/llmlingua-2-bert-base-multilingual-cased-meetingbank 555254 58 2025-01-08
+knkarthick/MEETING_SUMMARY 29937 199 2023-03-27
+models|money|apache-2.0
+King3Djbl/nexus-finance-GGUF 6648 5 2026-07-17
+nicolasembleton/Fastino-Nemotron-3.5-Lightning-Finance-GGUF 5107 0 2026-09-23
+xerus19573/Qwen3-30B-A3B-Finance 2802 4 2026-06-06
+mradermacher/FinanceGemma-E4B-GGUF 2758 1 2026-10-10
+mradermacher/Qwen3-8B-finance-V1.0.1-Merged-V2-i1-GGUF 2020 2 2026-01-03
+datasets|support|apache-2.0
+MakTek/Customer_support_faqs_dataset 282 8 2024-06-20
+stateset/customer-support-multiturn-v1 242 1 2026-11-19
+Shivam271089/customer-support-chatml 109 0 2026-03-23
+stindardlogic/customer-support-dpo-100k 68 0 2026-12-01
+datasets|invoices|mit
+katanaml-org/invoices-donut-data-v1 2219 45 2023-05-09
+jngb-labs/InvoiceBenchmark 1827 0 2026-04-27
+AlvinOctaH/PDF-Invoices-Indonesia 344 0 2026-05-28
+shubh303/Invoice-to-Json 168 4 2024-12-06
+DattoResearch/invoice-receipt-document-parsing-sample 123 0 2026-12-09
+datasets|invoices|apache-2.0
+Francisco-Cruz/InvoicesReceiptsPT 2287 8 2024-05-02
+bks-lab/xrechnung-invoice-fields 1401 0 2026-12-13
+typesafeAI/evalsafe-invoice-processing 971 7 2026-09-29
+jalesfeva/halo-invoice-reconciliation-data 832 1 2026-12-15
+Azzindani/Invoices_Data 329 0 2025-12-08
+datasets|assistant|apache-2.0
+gorilla-llm/Berkeley-Function-Calling-Leaderboard 79975 139 2026-04-29
+NousResearch/hermes-function-calling-v1 32284 826 2026-01-03
+glaiveai/glaive-function-calling-v2 21949 545 2023-09-27
+Locutusque/function-calling-chatml 545 176 2024-07-16
+datasets|email|mit
+imnim/multiclass-email-classification 354 4 2025-06-06
+Febriyansyah/phishing-emails-multilingual 292 0 2026-12-12
+marketeam/Marketing-Emails 187 21 2025-11-27
+wardacoder/business-email-dataset 159 0 2025-08-02
+datasets|customers|
+Salesforce/CRMArenaPro 2932 19 2025-07-09
+Salesforce/CRMArena 2140 8 2025-06-18
+reactive-labs/erp-crm-service-desk 601 1 2026-12-10

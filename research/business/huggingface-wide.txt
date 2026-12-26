@@ -1,0 +1,147 @@
+models|hebrew|apache-2.0
+HeOCR/heocr-reader-print 0 0 2026-12-21
+HeOCR/heocr-lines-modern 0 0 2026-12-18
+Rivok/paddleocr-hebrew 580 2 2026-12-11
+greasebird/myna-ocr 442 22 2026-12-18
+stanfordnlp/stanza-he 419 2 2026-12-20
+convaiinnovations/laya-multilingual 12608 433 2026-12-02
+tetiai/euphon-vad-r 1024 7 2026-12-21
+Xylolabs/Hy-MT3-7B-GGUF 27963 2 2026-12-20
+openai/whisper-large-v3 3072515 6579 2024-08-12
+openbmb/VoxCPM2 1407119 1394 2026-11-09
+Zyphra/ZONOS3-Mini 381633 510 2026-12-18
+nomic-ai/nomic-embed-text-v2-moe 465982 506 2025-04-01
+Alibaba-NLP/gte-multilingual-base 16964091 395 2026-11-21
+LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA 96581 727 2026-12-19
+kantesti/insight-decision-12b 0 0 2026-12-21
+models|hebrew|mit
+openai/whisper-large-v3-turbo 4427883 3562 2024-10-04
+ResembleAI/chatterbox 4362876 1981 2026-06-10
+MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7 713309 410 2024-04-11
+intfloat/multilingual-e5-small 10536384 450 2026-04-02
+intfloat/multilingual-e5-base 5043472 408 2026-04-02
+intfloat/multilingual-e5-large 7840984 1272 2026-04-02
+intfloat/multilingual-e5-large-instruct 1850700 650 2025-07-10
+Systran/faster-whisper-large-v3 2012624 720 2023-11-23
+Systran/faster-whisper-small 10951486 101 2023-11-23
+furiosa-ai/harrier-oss-v1-0.6b 277 0 2026-12-21
+BricksDisplay/chatterbox-multilingual-ONNX 36 0 2026-12-18
+kolai-he/KolAI-Voice 0 0 2026-12-20
+showf/hebvoice 0 0 2026-12-20
+MEN22/ktavagent-windows 0 0 2026-12-20
+models|hebrew|cc-by-4.0
+dicta-il/dictabert-joint 21954 5 2026-09-30
+dicta-il/dictabert 10850 12 2023-12-28
+dicta-il/dictabert-large-char 6234 2 2025-04-30
+dicta-il/dictabert-large-char-menaked 3931 11 2026-09-15
+dicta-il/dictabert-tiny-joint 2048 2 2024-04-04
+dicta-il/dictabert-seg 1010 0 2026-09-15
+dicta-il/neodictabert-bilingual-embed 1759 4 2026-02-02
+onnx-community/dictabert-ner-ONNX 1555 1 2025-01-06
+ivrit-ai/zipformer2-66m-streaming-he ? 5 2026-10-14
+thewh1teagle/piper-he-noa 5209 2 2026-10-27
+thewh1teagle/parakeet-tdt-0.6b-v3-he 1312 6 2026-10-04
+Helsinki-NLP/opus-mt-tc-big-he-en 4450 6 2023-10-10
+models|hebrew|cc-by-nc-sa-4.0
+cyttic/hebrew-ocr-android 0 0 2026-12-17
+models|hebrew|polyform-noncommercial-1.0.0
+ronylicha/gigapdf-ocr-hebrew 0 2 2026-06-23
+models|hebrew|openmdw-1.1
+nvidia/nemotron-3.5-asr-streaming-0.6b 629622 1306 2026-09-10
+models|search|apache-2.0
+cross-encoder/ms-marco-MiniLM-L6-v2 47768718 338 2026-08-09
+cross-encoder/mmarco-mMiniLMv2-L12-H384-v1 2086700 86 2025-04-15
+cross-encoder/ms-marco-MiniLM-L4-v2 1947018 18 2025-08-29
+cross-encoder/ms-marco-MiniLM-L12-v2 1132243 114 2025-08-29
+cross-encoder/ms-marco-TinyBERT-L2-v2 277909 44 2025-08-29
+cross-encoder/ms-marco-electra-base 239739 7 2025-08-29
+Qwen/Qwen3-Reranker-4B 1936546 194 2026-04-16
+Qwen/Qwen3-Reranker-0.6B 1012689 447 2026-04-16
+Qwen/Qwen3-VL-Reranker-2B 665066 232 2026-04-16
+Alibaba-NLP/gte-multilingual-reranker-base 1905193 199 2026-11-21
+Alibaba-NLP/gte-reranker-modernbert-base 1200550 103 2025-07-04
+mixedbread-ai/mxbai-rerank-xsmall-v1 163050 59 2025-04-02
+google/embeddinggemma-2 ? ? 2026-10-06
+Horizon-Labs/multilingual-reranker-small 172700 5 2026-11-30
+onnx-community/embeddinggemma-2-ONNX 409118 50 2026-10-06
+litert-community/embeddinggemma-2-text-270m-litert-lm 917006 14 2026-10-06
+nomic-ai/nomic-embed-text-v1.5 8267848 925 2026-04-07
+Snowflake/snowflake-arctic-embed-m-v2.0 51261 115 2025-04-24
+Snowflake/snowflake-arctic-embed-l-v2.0 6950067 266 2025-07-28
+models|search|mit
+hindsight-ai/hs-rerank-1 2402046 21 2026-11-25
+hotchpotch/japanese-reranker-xsmall-v2 23414 7 2026-05-11
+DiTy/cross-encoder-russian-msmarco 4058 31 2025-04-03
+antoinelouis/crossencoder-mMiniLMv2-L12-mmarcoFR 2510 1 2025-04-21
+MaziyarPanahi/rank_zephyr_7b_v1_full-GGUF 1368 6 2025-04-02
+models|safety|apache-2.0
+patronus-studio/wolf-defender-prompt-injection-edge 2108 3 2026-12-09
+hivetrace/gliner-guard-omni 9929 25 2026-05-19
+ibm-granite/granite-guardian-4.1-8b 9724 55 2026-08-27
+ibm-granite/granite-guardian-4.1-8b-GGUF 5843 6 2026-05-26
+ibm-granite/granite-guardian-3.2-5b 5731 14 2025-09-02
+ibm-granite/granite-guardian-3.3-8b 5393 36 2025-09-09
+openai/privacy-filter 143604 1861 2026-04-22
+Rumiii/Qwen3.5-9B-Guard-GGUF 5106 0 2026-11-22
+Horizon-Labs/pii-redactor-small 4000 5 2026-11-29
+models|safety|mit
+h2oai/deberta_finetuned_pii 5890 9 2025-02-06
+Wismut/nym-pii-multilingual 4785 3 2026-07-18
+rizzoaiacademy/rizzo-pii-0.3B 4134 26 2026-11-13
+Ar86Bat/multilang-pii-ner 1676 9 2025-08-25
+SoelMgd/bert-pii-detection 1522 0 2025-09-04
+models|small-models|apache-2.0
+HuggingFaceTB/SmolLM2-135M-Instruct 1129633 491 2025-09-22
+HuggingFaceTB/SmolLM2-1.7B-Instruct 218967 782 2025-04-21
+HuggingFaceTB/SmolLM3-3B-Base 122208 185 2025-08-14
+Nanbeige/Nanbeige4.3-3B-GGUF 254858 494 2026-12-09
+prism-ml/Ternary-Bonsai-2.5-27B-GGUF 1987024 1740 2026-11-24
+LoyalAI/loyal-6gb 302373 699 2026-12-18
+Flexan/naimulislam864-qwen2.5-0.5B-tool-calling-GGUF 1371 0 2026-03-13
+MultiverseComputingCAI/LittleLamb-ToolCalling 779 6 2026-06-02
+onnx-community/Kokoro-82M-v1.0-ONNX 1226346 314 2025-02-08
+datasets|hebrew|mit
+whoisjones/fiNERweb 803 10 2026-01-09
+aiterra/hebrew-acronyms 76 0 2026-11-26
+Hebrish/hebrew-latin-code-switching 1186 0 2026-11-24
+Hebrish/Hebrew-Gendered-Sentences 67 0 2026-11-18
+Hebrish/English-Hebrew-Mixed-Sentences 140 0 2026-11-09
+efrat-fri/job-search-hebrew 8 0 2026-07-21
+Aron-aron2745030/cleaned-hebrew-lexicon 15 0 2026-06-09
+OzLabs/hebrew-project-benyehuda 40 0 2026-03-14
+bltlab/ParaNames 588 3 2024-05-16
+facebook/multiloko 2035 12 2026-10-27
+tal1569/unisign-isl 444 0 2026-06-18
+laion/Wikipedia-Abstract 2416 9 2024-10-19
+datasets|hebrew|apache-2.0
+CohereLabs/Global-MMLU 294828 163 2025-08-14
+CohereLabs/include-base-44 30483 53 2025-04-15
+OpenAssistant/oasst2 44687 308 2024-01-11
+google/wmt24pp 14133 98 2026-07-30
+guychuk/hebrew-hrm-corpus 10071 0 2026-06-21
+Qwen/BabelArena 2977 12 2026-10-23
+yoavipo/hebrew-intent-emotion 34 0 2026-10-05
+itayl/hebrewQA-chatml 32 0 2024-05-10
+datasets|hebrew|cc-by-4.0
+Hebrish/Israeli-Name-Sentences 63243 0 2026-12-16
+Hebrish/Noisy-Condition-Sentences 37305 0 2026-12-08
+Hebrish/Pronunciation-Variants 21203 0 2026-12-16
+Hebrish/English-Hebrew-Codeswitching-ASR-Benchmark 1302 0 2026-12-08
+danielrosehill/English-Hebrew-Codeswitching-Sentences 6176 1 2026-12-20
+jumelet/multiblimp 8212 20 2025-05-16
+facebook/bouquet 8045 63 2026-12-08
+datasets|israel-public|cc-by-sa-4.0
+gkour/israeli_law 1300 1 2026-09-20
+datasets|files|mit
+CC1984/mall_receipt_extraction_dataset 7413 5 2023-08-31
+cdek-ocr/receipt-ocr-ru 2934 2 2026-04-27
+DuckerMaster/Thai-Synth-Receipts 2851 3 2026-09-28
+T0rl/ReceiptBench 1171 2 2026-06-12
+datasets|evals|mit
+sureheremarv/ipi_arena_attacks 1369 10 2026-03-18
+datasets|hebrew|cc-by-nc-4.0
+dicta-il/wordlist 2000 3 2026-12-21
+datasets|hebrew|other
+Hebrish/Israeli-Street-Names 2600 0 2026-11-23
+datasets|crisis|cc-by-nc-4.0
+arnaiztech/llms-mental-health-crisis-benchmark 406 2 2026-04-13
