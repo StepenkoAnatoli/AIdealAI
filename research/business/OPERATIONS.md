@@ -2,6 +2,8 @@
 
 Business is the primary product. Start with a Hebrew and English service desk for a repair business. Aim to reduce owner time per completed job from the first request through payment follow-up. Keep the existing from-scratch Aidal language model. Do not spend GPU time memorizing price lists or each shop's private history.
 
+**Updated 26 December 2026.** English comes first and Hebrew follows ([POLICY.md](../../POLICY.md)), so run the first pilot in English. Any text used to train Aidal follows POLICY.md, including who wrote it.
+
 ## One workflow across specialties
 
 A customer asks in Hebrew for an estimate and an appointment. Collect the missing model, year and service details. Pull the matching price revision and available slots for the authenticated shop. Compute a draft quote in integer agorot, identify excluded items, provide the source and ask the owner to approve. A question about a safety-critical fault goes to a qualified person first.
@@ -25,7 +27,7 @@ A customer asks in Hebrew for an estimate and an appointment. Collect the missin
 
 ## Reproducible first experiment
 
-Run `python3 research/business/cpu_pilot.py` from the repository root. Only standard Python is required. The script indexes 30 original examples using character n-grams and cosine similarity. Two thresholds and a competing-intent check send uncertain requests to review. Scores are similarities, not probabilities. No pretrained model, network, GPU or customer data is involved.
+Run `python3 research/business/cpu_pilot.py` from the repository root. Only standard Python is required. The script indexes 30 original examples using character n-grams and cosine similarity. Two thresholds and a competing-intent check send uncertain requests to review. Since 26 December, words for danger, "not", cancelling and complaints also do. `python3 -m unittest discover -s research/business -p 'test_*.py'` tests this. Scores are similarities, not probabilities. No pretrained model, network, GPU or customer data is involved.
 
 | Synthetic check | Result |
 |---|---|
@@ -34,7 +36,7 @@ Run `python3 research/business/cpu_pilot.py` from the repository root. Only stan
 | Across both | 16 correct specific routes, 6 expected reviews, 4 extra reviews. No wrong specific route in this tiny set. |
 | Quote arithmetic | Two items at ₪125.50 plus one at ₪99 gave ₪350. Invalid quantities and prices rejected. |
 
-The same author designed both sets. These are smoke tests, not a customer accuracy estimate or a trained language model. Safety-related text can still resemble a normal booking. Never use the classifier alone to authorize a response. The pilot does not connect to a shop, send messages or change production.
+The same author designed both sets. These are smoke tests, not a customer accuracy estimate or a trained language model. Safety-related text can still resemble a normal booking. Before the word check, 6 of 16 new made-up messages took a routine route when a person should have looked, such as "book a service visit, the brakes failed". Those now go to a person. On 20 more messages written after the fix, 8 still slipped through, such as "schedule a visit, the engine overheats" and an invoice that belongs to someone else. A word list cannot be the safety gate, so a person reads every message in the pilot. Never use the classifier alone to authorize a response. The pilot does not connect to a shop, send messages or change production.
 
 **Next experiment.** Recruit five consenting owners from one trade. Use manually redacted or recreated cases, then obtain independent bilingual labels. Hold out an entire shop. Measure wrong-customer disclosures, incorrect amounts, missed escalations, time to resolution, owner edits, abandonment and review rate by language. Any incorrect disclosure, unauthorized write or dangerous answer blocks automation. Ask what they would actually pay after seeing a week of results.
 

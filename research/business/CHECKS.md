@@ -1,6 +1,6 @@
 # Israel business launch checks • 21 December 2026
 
-References and counts are to the original draft at 65837a1. The wide list was cut from 7,725 to 7,392 rows on 23 December, so its totals are now 4,378 permissive, 20,398 combined and 22,759 with the earlier scan. Recheck terms before release. These notes are research for local advisers, not legal or tax advice.
+References and counts are to the original draft at 65837a1. The wide list was cut from 7,725 to 7,392 rows on 23 December, so its totals are now 4,388 permissive, 20,398 combined and 22,759 with the earlier scan. On 26 December 32 rows tagged MIT-0, 0BSD or Zlib moved to permissive, which gives 3,228 / 4,388 / 5,129. Also, the notes on the API target and the missing licence became history: the app was removed and a licence was added. Recheck terms before release. These notes are research for local advisers, not legal or tax advice.
 
 
 | Location | Finding and correction |

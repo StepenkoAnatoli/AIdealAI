@@ -1,5 +1,8 @@
 # Release checklist for the app: notice, report button and privacy
 
+**Aidal has no app now.** The Android app was removed on 23 December 2026, so nothing here is due yet.
+This is for the next app, or any chat that Aidal answers in.
+
 Sources were read on 21 December 2026. **This is a reading list with notes, not legal advice.** A
 lawyer should check it before Aidal is sold or offered widely. API level, store testing, billing,
 refunds and access rules are in [CHECKS.md](CHECKS.md).

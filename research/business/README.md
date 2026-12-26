@@ -6,34 +6,37 @@ This page records what was screened, what was read closely, and what to avoid. A
 wider search for anything else Aidal could use is in [`FINDS.md`](FINDS.md). A third, on
 customers, prices, grants, rules and running Aidal as a product, is in [`GROWTH.md`](GROWTH.md).
 
+**Updated 26 December 2026** for the model-only, English-first repository. The top of [`PLAN.md`](PLAN.md)
+says what changed. This research stays in its pull request as a reference.
+
 Start with [business priorities and CPU pilot](OPERATIONS.md) and [source corrections](CHECKS.md). These three scans contain 20,398 distinct URLs. Screening is not permission to ship.
 
 ## What was screened
 
 [`screened.csv`](screened.csv) holds **5,298 entries**, collected on 2026-12-21: 5,168 GitHub
 repositories, 105 Hugging Face models and 25 Hugging Face datasets. 5,163 of them were not in
-the [first screen](../README.md).
+the [first screen](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/README.md).
 
 | Licence class | Count | What it means here |
 | --- | ---: | --- |
-| `permissive` | 3,217 | Check each file, attribution, upstream data, models, dependencies and redistribution terms before use |
+| `permissive` | 3,228 | Check each file, attribution, upstream data, models, dependencies and redistribution terms before use |
 | `copyleft` | 806 | Commercial use can be possible with obligations such as providing covered source. Includes MPL and EPL 2.0 |
-| `restricted-or-unknown` | 1,275 | Do not copy |
+| `restricted-or-unknown` | 1,264 | Do not copy unless a person has read the licence and it allows it |
 
 Entries per business job. One entry can count for several jobs.
 
 | Job | All | Permissive | | Job | All | Permissive |
 | --- | ---: | ---: | --- | --- | ---: | ---: |
-| Connections to other apps (MCP) | 549 | 404 | | Shop and stock | 282 | 129 |
-| Numbers and forecasts | 412 | 274 | | Projects | 261 | 139 |
+| Connections to other apps (MCP) | 549 | 405 | | Shop and stock | 282 | 129 |
+| Numbers and forecasts | 412 | 278 | | Projects | 261 | 140 |
 | Invoices | 404 | 237 | | Israel | 239 | 114 |
-| Documents | 391 | 227 | | Support | 215 | 121 |
+| Documents | 391 | 227 | | Support | 215 | 123 |
 | Marketing | 389 | 261 | | WhatsApp | 185 | 123 |
 | Automation | 370 | 250 | | Email | 144 | 87 |
 | Customers | 332 | 173 | | Full business systems (ERP) | 100 | 30 |
 | Safety | 325 | 246 | | Meetings | 92 | 69 |
 | Money | 307 | 146 | | People and payroll | 73 | 28 |
-| Assistants | 301 | 185 | | Calendar | 289 | 151 |
+| Assistants | 301 | 186 | | Calendar | 289 | 154 |
 
 Limits:
 
@@ -47,7 +50,7 @@ Limits:
 
 To repeat it: `screen_business.py`, `screen_business.py wide` and `screen_business.py product`
 need the signed-in `gh` command and take a few minutes each. Then `build_csv.py` writes the three
-CSV files and prints the counts. A new run gives new numbers.
+CSV files (it reads the first screen from the Git history) and prints the counts. A new run gives new numbers.
 
 ## Shortlist
 

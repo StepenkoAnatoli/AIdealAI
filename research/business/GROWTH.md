@@ -6,7 +6,7 @@ privacy, support, app stores and links to office tools. Sources were read that d
 advice are our judgment. This is not legal or tax advice.
 
 [`screened-product.csv`](screened-product.csv) holds **8,501 entries**: 8,494 GitHub repositories
-and 7 Hugging Face models. 5,118 have permissive licence tags and 8,014 are new to this
+and 7 Hugging Face models. 5,129 have permissive licence tags and 8,014 are new to this
 repository. With the earlier lists, **22,759 different entries** have been screened. 50 more
 repositories were cloned for their licence and README. Nothing was run and no code was copied.
 
@@ -14,15 +14,17 @@ Building or training Aidal's own model is not covered here.
 
 ## Do these first
 
+Updated 26 December 2026, after the app was removed and a licence was added.
+
 | # | Do | Why |
 | --- | --- | --- |
-| 1 | **Raise the app's target from API 35 to API 36** before any Google Play release | [Google Play](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en) has asked for it on new apps and updates since 31 August 2026. Our [manifest](../../android/AndroidManifest.xml) says 35. Installing the APK directly is not affected by this store rule |
-| 2 | **Decide on a licence for this repository** | It is public and has no licence file, so others [may view and fork it but not reuse it](https://choosealicense.com/no-permission/). That may be what the owner wants. It should be a decision, and it should come before outside contributions or a grant |
-| 3 | **Watch five business owners use it** in Hebrew, one task each, before adding features | The cheapest way to find what stops people. Five is a common starting number, not a proof |
+| 1 | **If an Android app comes back, target API 36 or newer** before any Google Play release | [Google Play](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en) has asked for it on new apps and updates since 31 August 2026. The removed app's [manifest](https://github.com/StepenkoAnatoli/Aidal/blob/c7af47332e5522cb5445a773b6cbefc91049a212/android/AndroidManifest.xml) said 35. Installing the APK directly is not affected by this store rule |
+| 2 | **Done on 23 December: the licence.** All rights reserved ([LICENSE](../../LICENSE), [LICENSING.md](../../LICENSING.md)) | What is left is a lawyer's look before a sale or a grant. LICENSING.md lists the questions |
+| 3 | **Watch five business owners use it**, one task each, once there is something to use, before adding features | The cheapest way to find what stops people. Five is a common starting number, not a proof |
 | 4 | **Write the one-page promise:** what stays on the computer, what never happens without approval | Owners in a [US survey of 1,047](https://www.simplybusiness.com/small-businesses-are-using-ai-but-theyre-not-letting-it-run-the-show-2026-outlook/) named accuracy (36%) and data security (34%) as the main barriers |
 | 5 | **Ask the Innovation Authority about Tnufa** with the questions below | The next date on its page is 11 January 2027 |
 
-Still to verify on the current release artifact and every bundled native library (ELF, ZIP alignment and runtime on 64-bit devices targeting API 35+). Google Play refuses updates without
+For a future app, still to verify on its release artifact and every bundled native library (ELF, ZIP alignment and runtime on 64-bit devices targeting API 35+). Google Play refuses updates without
 [16 KB memory page support](https://developer.android.com/guide/practices/page-sizes) from
 1 February 2027. The build sets the needed linker flag, and the native library in the 0.002 APK
 is aligned to 16,384 bytes. We checked only that alignment, not a device.
@@ -149,14 +151,14 @@ One entry can count for several topics.
 
 | Topic | All | Permissive | | Topic | All | Permissive |
 | --- | ---: | ---: | --- | --- | ---: | ---: |
-| Office tools | 1,329 | 910 | | Feedback | 421 | 230 |
-| Trades (shops, clinics, builders) | 986 | 413 | | Languages | 416 | 267 |
-| Planning | 691 | 375 | | Support | 415 | 239 |
-| Access | 690 | 435 | | Customers | 414 | 259 |
-| Design | 619 | 437 | | Release | 386 | 246 |
-| Privacy | 560 | 318 | | Quality | 368 | 259 |
-| Legal | 522 | 323 | | Measuring | 347 | 242 |
-| Pricing | 469 | 247 | | Safety | 1 | 1 |
+| Office tools | 1,329 | 910 | | Feedback | 421 | 231 |
+| Trades (shops, clinics, builders) | 986 | 414 | | Languages | 416 | 267 |
+| Planning | 691 | 375 | | Support | 415 | 241 |
+| Access | 690 | 436 | | Customers | 414 | 260 |
+| Design | 619 | 438 | | Release | 386 | 246 |
+| Privacy | 560 | 319 | | Quality | 368 | 259 |
+| Legal | 522 | 325 | | Measuring | 347 | 242 |
+| Pricing | 469 | 248 | | Safety | 1 | 1 |
 
 ## Limits
 

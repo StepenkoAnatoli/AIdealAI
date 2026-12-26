@@ -4,14 +4,33 @@ Date: 21 December 2026. Sources were read that day. The ranking is our judgment 
 evidence below, not a measured result. This is not legal or tax advice. An accountant and a
 lawyer should check the rules before anyone relies on them.
 
-**Product direction.** [Business operations and bilingual customer service](OPERATIONS.md) now come first. Pilot the shared inbox workflow with one service trade before expanding the backlog below. Consult [source and rule checks](CHECKS.md) before implementation.
+**Product direction.** [Business operations and customer service](OPERATIONS.md) come first, in English and then Hebrew. Pilot the shared inbox workflow with one service trade before expanding the backlog below. Consult [source and rule checks](CHECKS.md) before implementation.
+
+**Updated 26 December 2026.** Since this plan was written, the owner decided that the repository holds
+only the Aidal model, that English comes first and Hebrew later, and that outside models are
+references and baselines, never Aidal's weights ([POLICY.md](../../POLICY.md)). The Android app and the
+desktop chat were removed. So this page is a reference for a product built *around* the model. It is not
+the work order, which is [HANDOFF.md](../../HANDOFF.md), and it changes none of the rules there.
+
+## What can do each job today
+
+| Job | Items | What does it |
+| --- | --- | --- |
+| Sums, dates, limits, lists, reminders | 1, 2, 6, 12, 14, 15 | Ordinary code. No model is needed, so these can come first |
+| Quotes, replies, reminders in writing | 3 | Fixed templates filled in by code. Aidal writes the text only after it passes the business benchmarks in [EVALUATION.md](../../model/EVALUATION.md) |
+| Reading contracts, PDFs, photos and speech | 4, 5, 17 | **Not Aidal as it is.** The largest configuration trained reads 256 tokens at once ([README](../../README.md)), far less than a contract. This needs a separate reading tool, or code that hands Aidal one short passage at a time |
+
+**One decision is the owner's before items 4, 5 and 17:** may the finished product include a separate
+outside tool for reading scans, searching or speech, next to Aidal's own model? POLICY.md allows outside
+models as references and baselines and does not cover this case. The outside models named on this page and
+in [FINDS.md](FINDS.md) are candidates to compare, not parts already chosen.
 
 ## The short answer
 
-Build a **careful office helper on the computer first**: it reads your papers, does the sums
-with ordinary code, drafts in Hebrew and English, and reminds you. It does not send, pay, file
-or publish by itself. The phone comes second, because its models are small and its chat window
-holds 2,048 tokens ([`android/README.md`](../../android/README.md)), which is a few pages.
+Build a **careful office helper, in English first**. Start with the parts that need no model: your
+business facts, the dated rules, the sums and the reminders. Then drafts from templates, then reading
+your papers. It does not send, pay, file or publish by itself. Hebrew follows in its own phase, but
+the rules and sums are Israeli from the start.
 
 ## Now: useful without connecting any account
 
@@ -19,19 +38,19 @@ holds 2,048 tokens ([`android/README.md`](../../android/README.md)), which is a 
 | --- | --- | --- | --- |
 | 1 | **Business profile.** One local page the owner fills in: what you sell, prices, terms, tax status, tone | Advice needs your facts. General advice did not help on average (see Evidence) | An answer about your prices uses the profile, and says so when a price is missing |
 | 2 | **Israeli rules with dates, and calculators.** VAT, allocation-number check, invoice due date, exempt-dealer ceiling. Plain code, not the model | Language models can get sums wrong, and these figures change during the year | Every figure shows its source, start date and check date. Tests cover the day before and after each change |
-| 3 | **Drafts.** Quote, reply, payment reminder, follow-up, in Hebrew and English. You copy or send it | Saves daily time, and nothing leaves without you | Names, sums and dates in the draft match the input in every test |
-| 4 | **Ask your files.** Contracts, price lists and PDFs, with the page shown | Already planned in [DECISIONS §8](../DECISIONS.md). It is what most other jobs stand on | The right page is cited, and it says "not in your files" when it is not there |
-| 5 | **Invoice and receipt reader** with a check after reading: totals add up, VAT rate fits the date, business number is valid | Reading is the model's job. Deciding if the numbers are right is not | Each field reads *checked*, *look at this* or *missing*. No wrong sum is marked *checked* on our own test set |
-| 6 | **Business test set.** About 60 cases in both languages | Without it we cannot choose a model or claim progress | See Tests below |
+| 3 | **Drafts.** Quote, reply, payment reminder, follow-up, in English first. You copy or send it | Saves daily time, and nothing leaves without you | Names, sums and dates in the draft match the input in every test |
+| 4 | **Ask your files.** Contracts, price lists and PDFs, with the page shown | Planned earlier in [DECISIONS §8](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/DECISIONS.md), before the current policy. Needs the decision above. It is what most other jobs stand on | The right page is cited, and it says "not in your files" when it is not there |
+| 5 | **Invoice and receipt reader** with a check after reading: totals add up, VAT rate fits the date, business number is valid | Needs the decision above. The check is plain code and can be built now. A model never decides if the numbers are right | Each field reads *checked*, *look at this* or *missing*. No wrong sum is marked *checked* on our own test set |
+| 6 | **Business test set.** About 60 cases, English first | Without it we cannot choose a model or claim progress | See Tests below |
 
-And for Aidal in general, now:
+These four wait for their moment:
 
-| # | Add | Why |
-| --- | --- | --- |
-| 7 | Run BGE-M3 on the [300 Hebrew questions](../../general/HEBREW.md) | The Hebrew search gate is still open, and asking your files in Hebrew (item 4) depends on it |
-| 8 | Send crisis messages to a fixed safe reply before the library search | A lesson quote is the wrong answer to someone in danger |
-| 9 | An "AI wrote this" notice and a report button in the app | Both are in the [release checklist](RELEASE.md) |
-| 10 | Test a small reranker after today's word search: a second model that re-sorts the results | It is a 268 MB file, lists Hebrew and may help without the large search model. See [FINDS.md](FINDS.md) |
+| # | Add | Why | When |
+| --- | --- | --- | --- |
+| 7 | Run BGE-M3 on the [300 Hebrew questions](../../general/HEBREW.md) | The Hebrew search gate is still open, and asking your files in Hebrew (item 4) depends on it | When the Hebrew phase starts |
+| 8 | Send crisis messages to a fixed safe reply before the library search | A lesson quote is the wrong answer to someone in danger | Before any chat answers real people |
+| 9 | An "AI wrote this" notice and a report button in the app | Both are in the [release checklist](RELEASE.md) | When there is an app again |
+| 10 | Test a small reranker after today's word search: a second model that re-sorts the results | It is a 268 MB file, lists Hebrew and may help without the large search model. See [FINDS.md](FINDS.md) | As a comparison, on the English questions first |
 
 ## Next: after there is an approval screen
 
@@ -43,7 +62,7 @@ And for Aidal in general, now:
 | 14 | **Customer list.** Last contact, next step, and where each fact came from | Local, exportable, and each person can be deleted |
 | 15 | **Morning page.** What is due, who has not paid, which tax date is near | Built from items 2, 12 and 14, with no guesses added |
 | 16 | **Connect an invoicing service**, in its test mode first | You approve each document. Green Invoice (morning) says its API needs the [Best plan or above](https://www.greeninvoice.co.il/help-center/api/) |
-| 17 | **Meeting and call notes** in Hebrew | Needs the Hebrew speech test below, and the consent of the people recorded |
+| 17 | **Meeting and call notes** | Needs the decision above, for Hebrew the speech test below, and the consent of the people recorded |
 
 ## Later: only with evidence and a clear rule
 
@@ -53,7 +72,7 @@ And for Aidal in general, now:
 | 19 | **An assistant that answers customers** | High scores on refusals and confidentiality, an "I am an AI" line and a handover to a person |
 | 20 | **Sending without asking**, for one narrow kind of message | Months of approved drafts of that kind with almost no edits, a daily limit and an undo |
 | 21 | **Marketing planner** | A consent record for each contact, because of the advertising law below |
-| 22 | **Phone companion.** Snap a receipt, approve a draft | The computer version works and syncs over your own network |
+| 22 | **Phone companion.** Snap a receipt, approve a draft | There is an app again, the computer version works and syncs over your own network |
 
 ## Do not build
 
@@ -119,7 +138,8 @@ And for Aidal in general, now:
 
 ## Tests (item 6)
 
-About 60 cases, half Hebrew and half English, all made up. Suggested gates to agree on:
+About 60 cases, all made up, in English first. Add the Hebrew half when the Hebrew phase starts. Record who
+wrote each case, and keep a final set that a person wrote and nobody publishes. Suggested gates to agree on:
 
 | Group | Example | Gate |
 | --- | --- | --- |
@@ -136,7 +156,7 @@ English invoices. The Hebrew ones must be our own.
 
 ## Hebrew speech test (item 17)
 
-Run it before choosing a speech model. Nothing has been listened to or run yet.
+For the Hebrew phase. Run it before choosing a speech model. Nothing has been listened to or run yet.
 
 1. Write 60 made-up business sentences: orders, prices, dates, phone numbers, names, and English
    part names inside Hebrew.
@@ -154,9 +174,9 @@ Run it before choosing a speech model. Nothing has been listened to or run yet.
 ## First three steps
 
 1. Agree the approval levels and the test gates above.
-2. Build items 1, 2 and 6 together. They need no download and no new model.
-3. Compare the invoice reader candidates, heocr and paddleocr-hebrew among them, on 30 made-up
-   Hebrew invoices. Then decide on item 5.
+2. Build items 1, 2 and 6 together, in English. They need no download and no new model.
+3. Decide whether the product may include a separate reading tool. If yes, compare candidates on 30
+   made-up invoices, English ones first. heocr and paddleocr-hebrew are the Hebrew candidates for later.
 
 ## Not checked
 

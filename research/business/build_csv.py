@@ -5,11 +5,11 @@
 
 huggingface*.txt hold results of Hugging Face Hub searches: a header line "kind|job|licence", then
 "name downloads likes updated". The licence is the card's own tag. "?" means the search did not show the number."""
-import collections, csv, json, pathlib, re
+import collections, csv, json, pathlib, re, subprocess
 HERE = pathlib.Path(__file__).parent
 # Classify tags for triage only. MPL and EPL have source obligations.
 PERMISSIVE = {"mit", "apache-2.0", "bsd-2-clause", "bsd-3-clause", "cc-by-4.0", "cc-by-3.0", "cc0-1.0", "odc-by",
-              "isc", "unlicense", "bsl-1.0", "ofl-1.1"}
+              "isc", "unlicense", "bsl-1.0", "ofl-1.1", "mit-0", "0bsd", "zlib"}
 COPYLEFT = {"mpl-2.0", "epl-2.0", "gpl-2.0", "gpl-3.0", "agpl-3.0", "lgpl-2.1", "lgpl-3.0", "cc-by-sa-4.0", "cc-by-sa-3.0"}
 
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")  # contact details in descriptions are not needed here
@@ -55,7 +55,10 @@ def build(suffix, earlier):
     return {r[2].lower() for r in rows}
 
 if __name__ == "__main__":
-    first = {r["url"].lower() for r in csv.DictReader(open(HERE.parent / "screened.csv", encoding="utf-8"))}
+    # The first screen left main on 23 December 2026 and is read from the history (needs a full clone).
+    old = subprocess.run(["git", "show", "1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b:research/screened.csv"],
+                         cwd=HERE, capture_output=True, check=True).stdout.decode("utf-8")
+    first = {r["url"].lower() for r in csv.DictReader(old.splitlines())}
     business = build("", first)
     wide = build("-wide", first | business)
     product = build("-product", first | business | wide)

@@ -14,9 +14,9 @@ const fs = require('fs');
 const { Searcher, loadCorpus, lessonOf, sameLesson, tokenize, option } = require('../search/search.cjs');
 const { ground } = require('./ground.cjs');
 
-const RECALL_GATE = 0.80;       // Hebrew Recall@5, research/DECISIONS.md section 6
+const RECALL_GATE = 0.80;       // Hebrew Recall@5, research/DECISIONS.md section 6 (commit 1ba79bf)
 const FALSE_GROUND_BUDGET = 0.10; // share of calibration gaps allowed through when choosing a cutoff
-// The cutoffs server.cjs groundOptions() ships today, so the run can say how they do on new questions.
+// The cutoffs BAKEOFF.md chose for the removed desktop chat, so the run can say how they do on new questions.
 const shippedCutoff = (model) => (/bge-m3/i.test(model) ? 0.52 : /e5/i.test(model) ? 0.82 : null);
 
 /** 95% Wilson interval for k successes out of n. */
@@ -31,7 +31,7 @@ function wilson(k, n, z = 1.96) {
 const share = (k, n) => ({ k, n, rate: n ? k / n : 0, ci: wilson(k, n) });
 
 /**
- * Lessons for one question, best first, each with the score the app would compare to a cutoff.
+ * Lessons for one question, best first, each with the score ground.cjs would compare to a cutoff.
  * Passages scoring zero are dropped: with no matching word every passage ties at zero and the
  * first lesson in the library would otherwise count as an answer.
  */
@@ -106,7 +106,7 @@ async function evaluate(searcher, questions, mode, { field = 'q', shipped = null
   };
 }
 
-/** What ground() does with the final questions when AIDEAL_LIBRARY=on and no embedder is set. */
+/** What ground() does with the final questions when no embedder is set. */
 async function withoutEmbedder(searcher, questions, field) {
   const final = questions.filter((q) => q.split === 'final');
   const grounded = [];
@@ -122,7 +122,7 @@ function report(name, r) {
   const lines = [`${name} ${r.mode}, field ${r.field}, final split, 95% intervals in brackets`,
     `  recall@1 ${show(r.recall1)}  @3 ${show(r.recall3)}  @5 ${show(r.recall5)}  MRR ${r.mrr.toFixed(2)}`,
     `  gate recall@5 >= ${r.gate.target.toFixed(2)}: ${r.gate.met ? 'met' : 'NOT met'}${r.gate.settled ? '' : ', but the interval includes the target, so this set cannot settle it'}`];
-  for (const [label, c] of [['cutoff from calibration', r.chosen], ['cutoff shipped in server.cjs', r.shipped]]) {
+  for (const [label, c] of [['cutoff from calibration', r.chosen], ['earlier cutoff from BAKEOFF.md', r.shipped]]) {
     if (!c) continue;
     lines.push(`  ${label} ${c.cutoff.toFixed(3)}: gaps abstained ${show(c.abstainAll)}, near ${show(c.abstainNear)}, far ${show(c.abstainFar)}`,
       `    covered kept ${show(c.coveredKept)}, with a right lesson in the top 3 above the cutoff ${show(c.coveredUseful)}`);
@@ -150,7 +150,7 @@ async function main(args) {
       all.push({ name: mode === 'bm25' ? 'words' : 'LSA', ...await evaluate(searcher, questions, mode, { field }) });
     }
     const d = await withoutEmbedder(searcher, questions, field);
-    console.log(`AIDEAL_LIBRARY=on, no embedder, field ${field}: covered questions grounded ${show(d.coveredGrounded)}; gaps grounded anyway ${show(d.gapsGrounded)}`);
+    console.log(`ground.cjs, no embedder, field ${field}: covered questions grounded ${show(d.coveredGrounded)}; gaps grounded anyway ${show(d.gapsGrounded)}`);
   }
   for (const r of all) {
     console.log(report(r.name, r));

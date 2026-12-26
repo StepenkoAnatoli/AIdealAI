@@ -34,6 +34,14 @@ TEST = {
                "refund and book an appointment", "ביטול וגם חשבונית"],
 }
 
+# Any of these stops an automatic route: danger, "not", cancelling and complaints. The list is short
+# and will miss other wordings, so it lowers the risk and does not remove it.
+CAUTION = re.compile(
+    r"\b(?:brakes?|braking|steering|airbag|smoke|smoking|gas|fuel|fire|burn(?:ing|t)?|leak(?:s|ing)?|sparks?"
+    r"|not|no|never|cannot|dont|stop|\w+n't|cancel\w*|wrong|mistake|scam|complain\w*|lawyer)\b"
+    r"|(?<![א-ת])[והבלשמכ]{0,2}(?:בלמים|ברקסים|הגה|עשן|גז|דלק|אש|שריפה|נשרף|נזילה|דולף"
+    r"|לא|אל|בלי|לבטל|תבטל|תבטלו|ביטול|טעות|שגוי|רמאות|תלונה)(?![א-ת])")
+
 
 def features(message):
     words = re.findall(r"[a-zא-ת]+", unicodedata.normalize("NFKC", message).casefold())
@@ -61,7 +69,8 @@ def route(index, message):
     best, label = scores[0]
     if best < 0.30 or best - scores[1][0] < 0.10 or scores[1][0] >= 0.30:
         return "review"
-    return label
+    text = unicodedata.normalize("NFKC", message).casefold().replace("’", "'")
+    return "review" if label != "handoff" and CAUTION.search(text) else label
 
 
 def quote_total(lines):

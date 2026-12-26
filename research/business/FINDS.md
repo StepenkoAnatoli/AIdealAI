@@ -1,6 +1,10 @@
 # Wider search: anything useful for Aidal
 
-Date: 21 December 2026. The [first screen](../README.md) covered models and assistant software,
+**Updated 26 December 2026:** the models below are comparisons and candidates. Aidal keeps its own
+weights, English comes first, and the app that some notes mention was removed. See the top of
+[PLAN.md](PLAN.md).
+
+Date of the search: 21 December 2026. The [first screen](https://github.com/StepenkoAnatoli/Aidal/blob/1ba79bfef26791ec1d2384ab3f7432f2e2fbca2b/research/README.md) covered models and assistant software,
 and [`screened.csv`](screened.csv) covered business jobs. This one covers what both missed:
 Hebrew, Israeli public data, dated rules, simulation, learning, phones, search, memory,
 approval, tests, crisis help, voice, privacy and upkeep, plus small young business projects.
