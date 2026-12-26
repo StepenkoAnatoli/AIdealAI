@@ -3,7 +3,8 @@ title: Optimisation
 subject: 0541/optimisation
 order: 1
 levels: [6, 7]
-sources: [mit-ocw, d2l, wikipedia-en, proofwiki]
+sources: [d2l, wikipedia-en, proofwiki]
+further_reading: [mit-ocw]
 ---
 # Optimisation
 

@@ -3,7 +3,8 @@ title: Language models and transformers
 subject: 0613/artificial-intelligence
 order: 4
 levels: [6, 7]
-sources: [d2l, udl, arxiv, wikipedia-en]
+sources: [d2l, wikipedia-en]
+further_reading: [udl, arxiv]
 ---
 # Language models and transformers
 
@@ -108,7 +109,7 @@ Training needs far less memory, the adapter file is tiny, and several adapters c
 
 A model knows only what was in its training data, up to its training cut-off, and a small model remembers much less than a large one. **Retrieval-augmented generation**, named in a 2020 paper by Lewis and others, gives the model relevant text at question time:
 
-1. **Prepare**: split a document collection (for AIdealAI, its knowledge folder of lessons) into chunks of a few hundred tokens and compute an embedding vector for each chunk.
+1. **Prepare**: split a document collection (for Aidal, its knowledge folder of lessons) into chunks of a few hundred tokens and compute an embedding vector for each chunk.
 2. **Retrieve**: embed the user's question and find the chunks whose vectors are most similar (often combined with ordinary keyword search).
 3. **Generate**: put the best chunks into the prompt with an instruction such as "answer using these passages and say which one you used".
 

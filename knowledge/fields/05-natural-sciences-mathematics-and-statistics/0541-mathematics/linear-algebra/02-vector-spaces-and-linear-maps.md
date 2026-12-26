@@ -3,7 +3,8 @@ title: Vector spaces and linear maps
 subject: 0541/linear-algebra
 order: 2
 levels: [6]
-sources: [hefferon-linear-algebra, mit-ocw, proofwiki, wikipedia-en, d2l]
+sources: [hefferon-linear-algebra, proofwiki, wikipedia-en, d2l]
+further_reading: [mit-ocw]
 ---
 # Vector spaces and linear maps
 

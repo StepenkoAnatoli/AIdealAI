@@ -3,7 +3,8 @@ title: Ethics of technology
 subject: 0223/ethics-of-technology-and-ai
 order: 4
 levels: [6, 7, 8]
-sources: [sep, iep, arxiv, eur-lex, wikipedia-en]
+sources: [eur-lex, wikipedia-en]
+further_reading: [sep, iep, arxiv]
 ---
 # Ethics of technology
 
@@ -119,7 +120,7 @@ Ethical questions include who bears the costs (communities near data centres and
 
 ## Worked examples
 
-**Example 1: value-sensitive design for an assistant's reminders.** A team wants AIdealAI to send daily "Did you know?" notifications to increase use.
+**Example 1: value-sensitive design for an assistant's reminders.** A team wants Aidal to send daily "Did you know?" notifications to increase use.
 1. Conceptual: values at stake are helpfulness and learning (for), autonomy, attention and wellbeing (against unwanted interruption). Indirect stakeholders: people near the user who are interrupted.
 2. Empirical: interview users; many say they like learning but dislike unrequested alerts.
 3. Technical options: off by default, a clear opt-in, user-chosen time, one tap to stop, no streak penalties.

@@ -3,7 +3,8 @@ title: Sound and Acoustics
 subject: 0533/acoustics
 order: 1
 levels: [3, 6]
-sources: [light-and-matter, openstax-university-physics, feynman-lectures, wikipedia-en]
+sources: [light-and-matter, wikipedia-en]
+further_reading: [openstax-university-physics, feynman-lectures]
 ---
 # Sound and Acoustics
 

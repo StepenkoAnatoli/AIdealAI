@@ -3,7 +3,8 @@ title: Macroeconomics
 subject: 0311/economics
 order: 3
 levels: [3, 6]
-sources: [openstax-macro, core-econ, mit-ocw, fred]
+sources: []
+further_reading: [openstax-macro, core-econ, mit-ocw, fred]
 ---
 # Macroeconomics
 

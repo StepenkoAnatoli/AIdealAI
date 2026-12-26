@@ -3,7 +3,8 @@ title: How a processor works
 subject: 0613/computer-architecture
 order: 1
 levels: [6]
-sources: [wikipedia-en, wikibooks, mit-ocw, python-docs]
+sources: [wikipedia-en, wikibooks, python-docs]
+further_reading: [mit-ocw]
 ---
 # How a processor works
 

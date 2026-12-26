@@ -3,7 +3,8 @@ title: Testing and software quality
 subject: 0613/software-engineering
 order: 2
 levels: [6]
-sources: [python-docs, wikipedia-en, mit-ocw, pro-git, wikibooks]
+sources: [python-docs, wikipedia-en, wikibooks]
+further_reading: [mit-ocw, pro-git]
 ---
 # Testing and software quality
 

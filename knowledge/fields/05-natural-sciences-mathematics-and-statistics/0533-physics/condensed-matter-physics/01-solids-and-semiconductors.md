@@ -3,7 +3,8 @@ title: Solids and Semiconductors
 subject: 0533/condensed-matter-physics
 order: 1
 levels: [6, 7]
-sources: [light-and-matter, openstax-university-physics, mit-ocw, nist-codata, arxiv, wikipedia-en]
+sources: [light-and-matter, wikipedia-en]
+further_reading: [openstax-university-physics, mit-ocw, nist-codata, arxiv]
 ---
 # Solids and Semiconductors
 

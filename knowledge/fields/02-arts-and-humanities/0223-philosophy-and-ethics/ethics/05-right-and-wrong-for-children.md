@@ -3,7 +3,8 @@ title: Right and wrong for children
 subject: 0223/ethics
 order: 5
 levels: [1, 2]
-sources: [wikipedia-simple, wikisource, udhr, sep]
+sources: [wikipedia-simple, wikisource]
+further_reading: [udhr, sep]
 ---
 # Right and wrong for children
 

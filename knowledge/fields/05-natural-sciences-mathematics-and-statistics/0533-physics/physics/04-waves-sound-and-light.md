@@ -3,7 +3,8 @@ title: Waves, Sound and Light
 subject: 0533/physics
 order: 4
 levels: [2, 3, 6]
-sources: [light-and-matter, openstax-university-physics, feynman-lectures, nasa, wikipedia-en]
+sources: [light-and-matter, nasa, wikipedia-en]
+further_reading: [openstax-university-physics, feynman-lectures]
 ---
 # Waves, Sound and Light
 

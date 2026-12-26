@@ -3,7 +3,8 @@ title: Historical method
 subject: 0222/history
 order: 1
 levels: [2, 3, 6]
-sources: [openstax-world-history-1, gutenberg-thucydides, gutenberg-herodotus-1, perseus, wikipedia-en]
+sources: [gutenberg-thucydides, gutenberg-herodotus-1, perseus, wikipedia-en]
+further_reading: [openstax-world-history-1]
 ---
 # Historical method
 

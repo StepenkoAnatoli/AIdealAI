@@ -3,7 +3,8 @@ title: Construction Site Safety
 subject: 0732/building-trades
 order: 5
 levels: [3, 4, 5]
-sources: [osha-1926, otl-construction-contracting, ilostat, wikipedia-en]
+sources: [osha-1926, wikipedia-en]
+further_reading: [otl-construction-contracting, ilostat]
 ---
 # Construction Site Safety
 

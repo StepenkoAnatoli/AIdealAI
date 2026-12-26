@@ -3,7 +3,8 @@ title: Building real software
 subject: 0613/programming
 order: 4
 levels: [3, 6]
-sources: [python-docs, pro-git, mdn, mit-ocw, wikipedia-en]
+sources: [python-docs, mdn, wikipedia-en]
+further_reading: [pro-git, mit-ocw]
 ---
 # Building real software
 

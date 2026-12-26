@@ -3,7 +3,8 @@ title: Topology
 subject: 0541/topology
 order: 1
 levels: [7]
-sources: [wikipedia-en, proofwiki, nlab, mit-ocw]
+sources: [wikipedia-en, proofwiki]
+further_reading: [nlab, mit-ocw]
 ---
 # Topology
 

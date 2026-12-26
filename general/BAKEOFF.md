@@ -1,10 +1,10 @@
 # Embedding + reranker bake-off · December 2026
 
-Question: which embedder (and reranker) should ground AIdealAI's general answers in the
+Question: which embedder (and reranker) should ground Aidal's general answers in the
 offline library, in English and Hebrew, and when should it abstain instead of grounding
 in the least-irrelevant lesson?
 
-Golden set (`golden.json`): 127 questions — 97 English covered (80 from
+Golden set (`golden.json`) when these results were measured: 127 questions (125 now; see the note under Results) — 97 English covered (80 from
 `search/questions.json` + 17 general), 17 Hebrew covered (translations of the general
 questions; the library is English, so this tests cross-lingual retrieval), 13 known
 gaps where the right behaviour is abstention. Corpus: 2,039 passages, 188 lessons.
@@ -12,6 +12,14 @@ Runner: `bakeoff.cjs` (Transformers.js, int8 `q8`, per-model prefixes/pooling fr
 model cards, vectors cached in `general/build/`).
 
 ## Results (2026-12-20)
+
+**Note (2026-12-22):** these results were measured with `golden.json` as of commit
+9abbf2d, which listed two English questions twice ("Why do we forget things we just
+read?" and "How do planes stay up in the air?"), once from each source file. The
+duplicates have been merged, so the file now has 95 English covered questions. Each
+English figure below therefore counted those two questions twice; with 97 rows, the
+merge moves any English rate by at most 2/97 (about 0.02). The bake-off has not been
+re-run.
 
 | Method | EN R@1 | EN R@3 | EN R@5 | HE R@1 | HE R@3 | HE R@5 | Size (int8) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -54,7 +62,7 @@ Findings:
 ## Decision
 
 - **Desktop: BGE-M3, vector mode, abstain below 0.52.** Best Hebrew, best
-  abstention separation, MIT. Opt-in via `AIDEAL_EMBED=Xenova/bge-m3` (569 MB
+  abstention separation, MIT. Opt-in via `AIDAL_EMBED=Xenova/bge-m3` (569 MB
   download, stated before use); no embedder set = current BM25+LSA, no download.
 - **Phone candidate: multilingual-e5-small, vector mode, abstain below 0.82**
   (118 MB int8, MIT) — pending an on-device speed/thermal/memory test and the
@@ -62,8 +70,9 @@ Findings:
 - **Not measured:** Qwen3-Embedding-0.6B and bge-reranker-v2-m3. Both were started
   and stopped (OOM / ~240 of 2,039 passages in 25 min on this CPU); they remain
   candidates, not results. Re-run on a bigger machine before claiming anything.
-- Thresholds live in `server.cjs` `groundOptions()` (model-aware, overridable with
-  `AIDEAL_GROUND_THRESHOLD`).
+- Thresholds lived in the desktop chat's `server.cjs` `groundOptions()` (model-aware,
+  overridable with `AIDAL_GROUND_THRESHOLD`); that server was removed on 23 December
+  2026 (commit 4aa224f and earlier).
 
 Model licences: e5-small MIT, BGE-M3 MIT, Qwen3-Embedding
 Apache-2.0, MiniLM Apache-2.0 (MS MARCO training-data caveat in `search/README.md`),

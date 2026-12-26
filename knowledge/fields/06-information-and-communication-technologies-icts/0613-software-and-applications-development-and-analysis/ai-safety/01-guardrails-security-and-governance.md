@@ -3,7 +3,8 @@ title: Guardrails, security and governance for AI applications
 subject: 0613/ai-safety
 order: 1
 levels: [6, 7, 8]
-sources: [arxiv, eur-lex, wikipedia-en]
+sources: [eur-lex, wikipedia-en]
+further_reading: [arxiv]
 ---
 # Guardrails, security and governance for AI applications
 

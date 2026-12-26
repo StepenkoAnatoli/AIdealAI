@@ -3,7 +3,8 @@ title: Classical empires
 subject: 0222/history
 order: 4
 levels: [2, 3, 6]
-sources: [openstax-world-history-1, gutenberg-herodotus-1, gutenberg-thucydides, perseus, yale-oyc, wikipedia-en]
+sources: [gutenberg-herodotus-1, gutenberg-thucydides, perseus, wikipedia-en]
+further_reading: [openstax-world-history-1, yale-oyc]
 ---
 # Classical empires
 

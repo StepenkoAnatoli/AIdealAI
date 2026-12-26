@@ -3,7 +3,8 @@ title: Number theory
 subject: 0541/number-theory
 order: 1
 levels: [3, 6]
-sources: [proofwiki, book-of-proof, mit-ocw, wikipedia-en, wikibooks]
+sources: [proofwiki, wikipedia-en, wikibooks]
+further_reading: [book-of-proof, mit-ocw]
 ---
 # Number theory
 

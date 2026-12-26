@@ -3,7 +3,8 @@ title: Distributed systems
 subject: 0613/distributed-systems
 order: 1
 levels: [7]
-sources: [wikipedia-en, mit-ocw, python-docs, wikibooks]
+sources: [wikipedia-en, python-docs, wikibooks]
+further_reading: [mit-ocw]
 ---
 # Distributed systems
 

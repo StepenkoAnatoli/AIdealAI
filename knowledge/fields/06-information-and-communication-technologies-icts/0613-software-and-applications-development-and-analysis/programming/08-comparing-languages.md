@@ -3,7 +3,8 @@ title: Comparing programming languages
 subject: 0613/programming
 order: 8
 levels: [3, 6]
-sources: [python-docs, mdn, wikibooks, wikipedia-en, mit-ocw]
+sources: [python-docs, mdn, wikibooks, wikipedia-en]
+further_reading: [mit-ocw]
 ---
 # Comparing programming languages
 

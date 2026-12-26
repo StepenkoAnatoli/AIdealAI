@@ -3,7 +3,8 @@ title: What Psychology Is
 subject: 0313/psychology
 order: 1
 levels: [3, 6]
-sources: [openstax-psychology, yale-oyc, mit-ocw, sep, wikipedia-en]
+sources: [wikipedia-en]
+further_reading: [openstax-psychology, yale-oyc, mit-ocw, sep]
 ---
 # What Psychology Is
 

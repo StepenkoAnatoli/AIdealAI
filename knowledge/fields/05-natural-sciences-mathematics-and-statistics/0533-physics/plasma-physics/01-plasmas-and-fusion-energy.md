@@ -3,7 +3,8 @@ title: Plasmas and Fusion Energy
 subject: 0533/plasma-physics
 order: 1
 levels: [6, 7]
-sources: [nasa, light-and-matter, openstax-university-physics, mit-ocw, nist-codata, wikipedia-en]
+sources: [nasa, light-and-matter, wikipedia-en]
+further_reading: [openstax-university-physics, mit-ocw, nist-codata]
 ---
 # Plasmas and Fusion Energy
 

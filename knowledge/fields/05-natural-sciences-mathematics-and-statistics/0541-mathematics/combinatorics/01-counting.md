@@ -3,7 +3,8 @@ title: Counting
 subject: 0541/combinatorics
 order: 1
 levels: [3, 6]
-sources: [book-of-proof, mit-ocw, proofwiki, wikipedia-en, wikibooks]
+sources: [proofwiki, wikipedia-en, wikibooks]
+further_reading: [book-of-proof, mit-ocw]
 ---
 # Counting
 

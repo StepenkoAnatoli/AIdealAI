@@ -3,7 +3,8 @@ title: Economic Data and Measurement
 subject: 0311/economics
 order: 7
 levels: [3, 6]
-sources: [world-bank-wdi, maddison-2023, pwt-11, owid, ilostat, openstax-macro]
+sources: [world-bank-wdi, maddison-2023, pwt-11]
+further_reading: [ilostat, openstax-macro, owid]
 ---
 # Economic Data and Measurement
 

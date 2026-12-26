@@ -3,7 +3,8 @@ title: Privacy, data and fairness
 subject: 0223/ethics-of-technology-and-ai
 order: 2
 levels: [6, 7]
-sources: [sep, eur-lex, arxiv, iep, wikipedia-en]
+sources: [eur-lex, wikipedia-en]
+further_reading: [sep, iep, arxiv]
 ---
 # Privacy, data and fairness
 
@@ -113,7 +114,7 @@ Sam Corbett-Davies and colleagues (2017) argued that a single threshold on accur
 
 ## On-device AI and privacy
 
-An assistant that runs entirely on a phone, such as AIdealAI, changes the privacy picture in useful ways.
+An assistant that runs entirely on a phone, such as Aidal, changes the privacy picture in useful ways.
 
 What it improves:
 - **Fewer flows.** Conversations need not travel to a server, so there is no provider copy to breach or repurpose; the recipient set stays small.

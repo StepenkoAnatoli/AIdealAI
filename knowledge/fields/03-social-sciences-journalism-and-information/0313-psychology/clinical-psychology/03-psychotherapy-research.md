@@ -3,7 +3,8 @@ title: Psychotherapy Research
 subject: 0313/clinical-psychology
 order: 3
 levels: [7, 8]
-sources: [wikipedia-en, openintro-statistics, statpearls, arxiv]
+sources: [wikipedia-en, openintro-statistics]
+further_reading: [statpearls, arxiv]
 ---
 # Psychotherapy Research
 

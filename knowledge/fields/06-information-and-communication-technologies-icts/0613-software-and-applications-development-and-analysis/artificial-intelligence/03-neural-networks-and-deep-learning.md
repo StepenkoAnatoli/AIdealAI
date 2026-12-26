@@ -3,11 +3,12 @@ title: Neural networks and deep learning
 subject: 0613/artificial-intelligence
 order: 3
 levels: [6, 7]
-sources: [d2l, udl, deeplearningbook, mit-ocw, arxiv]
+sources: [d2l]
+further_reading: [udl, deeplearningbook, mit-ocw, arxiv]
 ---
 # Neural networks and deep learning
 
-Neural networks are the models behind nearly every recent advance in AI: image recognition, speech recognition, translation and language models such as the Qwen3 models AIdealAI runs. "Deep learning" simply means using neural networks with many layers. This lesson builds a network from a single artificial neuron, explains activation functions, derives backpropagation (the algorithm that trains networks) and works a full forward and backward pass by hand. It then covers the two classic specialised designs, convolutional networks for images and recurrent networks for sequences, and the practical tricks that make deep networks trainable. It assumes the ideas of lesson 2: parameters, loss and gradient descent.
+Neural networks are the models behind nearly every recent advance in AI: image recognition, speech recognition, translation and language models such as the Qwen3 models Aidal runs. "Deep learning" simply means using neural networks with many layers. This lesson builds a network from a single artificial neuron, explains activation functions, derives backpropagation (the algorithm that trains networks) and works a full forward and backward pass by hand. It then covers the two classic specialised designs, convolutional networks for images and recurrent networks for sequences, and the practical tricks that make deep networks trainable. It assumes the ideas of lesson 2: parameters, loss and gradient descent.
 
 ## The artificial neuron
 

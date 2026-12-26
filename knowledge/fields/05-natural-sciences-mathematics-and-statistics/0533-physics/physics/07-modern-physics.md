@@ -3,7 +3,8 @@ title: Modern Physics
 subject: 0533/physics
 order: 7
 levels: [3, 6]
-sources: [light-and-matter, openstax-university-physics, feynman-lectures, nist-codata, wikipedia-en]
+sources: [light-and-matter, wikipedia-en]
+further_reading: [openstax-university-physics, feynman-lectures, nist-codata]
 ---
 # Modern Physics
 

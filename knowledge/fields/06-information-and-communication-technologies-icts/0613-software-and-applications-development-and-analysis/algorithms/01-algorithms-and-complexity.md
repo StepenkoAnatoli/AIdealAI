@@ -3,7 +3,8 @@ title: Algorithms and complexity
 subject: 0613/algorithms
 order: 1
 levels: [6]
-sources: [open-data-structures, mit-ocw, python-docs, sicp, wikipedia-en]
+sources: [open-data-structures, python-docs, wikipedia-en]
+further_reading: [mit-ocw, sicp]
 ---
 # Algorithms and complexity
 

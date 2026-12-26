@@ -10,6 +10,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { readVectors, writeVectors, modelFingerprint } = require('./vectors.cjs');
 
 const MINILM = 'Xenova/all-MiniLM-L6-v2'; // ONNX copy of sentence-transformers/all-MiniLM-L6-v2, Apache-2.0
 const RERANKER = 'Xenova/bge-reranker-base'; // ONNX copy of BAAI/bge-reranker-base, MIT
@@ -39,7 +40,8 @@ async function load(model, models, open) {
 
 /** Sentence vectors: mean pooling and unit length, as sentence-transformers does for this model. */
 async function miniLM({ models, model = MINILM, batch = 32, cache = path.join(__dirname, 'build') } = {}) {
-  const { pipeline } = await transformers(models);
+  const lib = await transformers(models);
+  const { pipeline } = lib;
   const extract = await load(model, models, () => pipeline('feature-extraction', model, { dtype: 'fp32' }));
   const embed = async (texts) => {
     const out = [];
@@ -54,18 +56,16 @@ async function miniLM({ models, model = MINILM, batch = 32, cache = path.join(__
     name: 'all-MiniLM-L6-v2',
     // Library vectors take a minute or two on a CPU, so they are kept in search/build/ by content hash.
     async embedDocs(texts) {
-      const key = crypto.createHash('sha256').update(model).update(JSON.stringify(texts)).digest('hex').slice(0, 16);
-      const file = path.join(cache, `vectors-${key}.f32`);
-      if (fs.existsSync(file)) {
-        const all = new Float32Array(new Uint8Array(fs.readFileSync(file)).buffer);
-        const d = all.length / texts.length;
-        if (Number.isInteger(d)) return texts.map((_, i) => all.slice(i * d, (i + 1) * d));
-      }
+      // the weights' fingerprint is in the key, so other weights under the same name are embedded again
+      const weights = modelFingerprint(model, [models, lib.env && lib.env.cacheDir]);
+      const key = crypto.createHash('sha256').update(model).update(weights).update(JSON.stringify(texts)).digest('hex').slice(0, 16);
+      const file = path.join(cache, `vectors-${key}.v2.f32`);  // v2: with a header; older files are not read
+      const width = (await embed([texts[0] || ' ']))[0].length;  // the model's own width, from one short probe
+      // without a fingerprint the weights are unknown, so nothing is read from or written to the cache
+      const cached = weights ? readVectors(file, texts.length, width) : null;
+      if (cached) return cached;
       const vectors = await embed(texts);
-      fs.mkdirSync(cache, { recursive: true });
-      const flat = new Float32Array(vectors.reduce((n, v) => n + v.length, 0));
-      let o = 0; for (const v of vectors) { flat.set(v, o); o += v.length; }
-      fs.writeFileSync(file, Buffer.from(flat.buffer));
+      if (weights) writeVectors(file, vectors);
       return vectors;
     },
     async embedQuery(text) { return (await embed([text]))[0]; },
@@ -103,7 +103,8 @@ function recipe(model) {
 
 /** Any Transformers.js feature-extraction model as a Searcher embedder, vectors cached. */
 async function embeddingModel({ models, model, dtype = 'q8', batch = 4, cache = path.join(__dirname, 'build') } = {}) {
-  const { pipeline } = await transformers(models);
+  const lib = await transformers(models);
+  const { pipeline } = lib;
   const extract = await load(model, models, () => pipeline('feature-extraction', model, { dtype }));
   const { query, passage, pooling } = recipe(model);
   const embed = async (texts) => {
@@ -119,18 +120,17 @@ async function embeddingModel({ models, model, dtype = 'q8', batch = 4, cache = 
     name: model,
     async embedDocs(texts) {
       const prefixed = texts.map(passage);
-      const key = crypto.createHash('sha256').update(model + dtype + pooling).update(JSON.stringify(prefixed)).digest('hex').slice(0, 16);
-      const file = path.join(cache, `vectors-${key}.f32`);
-      if (fs.existsSync(file)) {
-        const all = new Float32Array(new Uint8Array(fs.readFileSync(file)).buffer);
-        const d = all.length / texts.length;
-        if (Number.isInteger(d)) return texts.map((_, i) => all.slice(i * d, (i + 1) * d));
-      }
+      // the weights' fingerprint is in the key, so other weights under the same name are embedded again
+      const weights = modelFingerprint(model, [models, lib.env && lib.env.cacheDir]);
+      const key = crypto.createHash('sha256').update(model + dtype + pooling).update(weights).update(JSON.stringify(prefixed)).digest('hex').slice(0, 16);
+      // v2: a header, a check for NaN and an atomic write (search/vectors.cjs); older files are not read
+      const file = path.join(cache, `vectors-${key}.v2.f32`);
+      const width = (await embed([prefixed[0] || ' ']))[0].length;  // the model's own width, from one short probe
+      // without a fingerprint the weights are unknown, so nothing is read from or written to the cache
+      const cached = weights ? readVectors(file, texts.length, width) : null;
+      if (cached) return cached;
       const vectors = await embed(prefixed);
-      fs.mkdirSync(cache, { recursive: true });
-      const flat = new Float32Array(vectors.reduce((n, v) => n + v.length, 0));
-      let o = 0; for (const v of vectors) { flat.set(v, o); o += v.length; }
-      fs.writeFileSync(file, Buffer.from(flat.buffer));
+      if (weights) writeVectors(file, vectors);
       return vectors;
     },
     embedQuery: async (text) => (await embed([query(text)]))[0],

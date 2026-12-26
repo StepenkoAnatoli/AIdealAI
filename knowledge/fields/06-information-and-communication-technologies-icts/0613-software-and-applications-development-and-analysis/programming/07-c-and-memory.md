@@ -3,7 +3,8 @@ title: C and memory
 subject: 0613/programming
 order: 7
 levels: [6]
-sources: [wikibooks, mit-ocw, wikipedia-en, sicp]
+sources: [wikibooks, wikipedia-en]
+further_reading: [mit-ocw, sicp]
 ---
 # C and memory
 

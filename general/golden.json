@@ -1,5 +1,5 @@
 {
- "about": "Golden set for general/ grounding bake-off. Covered questions label acceptable lessons (id without field code); lessons:[] are known library gaps where grounding should abstain. Hebrew questions test cross-lingual retrieval into the English library.",
+ "about": "Golden set for general/ grounding bake-off. Covered questions label acceptable lessons (id without field code); lessons:[] are known library gaps where grounding should abstain. Hebrew questions test cross-lingual retrieval into the English library. Two English questions were listed twice (once per source file) until 2026-12-22; the duplicate rows were merged and the second source recorded in also_in.",
  "questions": [
   {
    "q": "Why does a figure skater spin faster when they pull their arms in?",
@@ -186,7 +186,8 @@
    "lessons": [
     "cognitive-psychology/01-memory-attention-and-thinking"
    ],
-   "source": "search/questions.json"
+   "source": "search/questions.json",
+   "also_in": "general/questions.json"
   },
   {
    "q": "Why do people go along with the crowd even when the crowd is wrong?",
@@ -366,7 +367,8 @@
    "lessons": [
     "fluid-dynamics/01-fluids"
    ],
-   "source": "search/questions.json"
+   "source": "search/questions.json",
+   "also_in": "general/questions.json"
   },
   {
    "q": "How do you add fractions with different bottom numbers?",
@@ -679,14 +681,6 @@
    "source": "search/questions.json"
   },
   {
-   "q": "How do planes stay up in the air?",
-   "lang": "en",
-   "lessons": [
-    "fluid-dynamics/01-fluids"
-   ],
-   "source": "general/questions.json"
-  },
-  {
    "q": "How does photosynthesis work?",
    "lang": "en",
    "lessons": [
@@ -728,14 +722,6 @@
    "lessons": [
     "biology/03-how-living-things-work",
     "biology/01-cells"
-   ],
-   "source": "general/questions.json"
-  },
-  {
-   "q": "Why do we forget things we just read?",
-   "lang": "en",
-   "lessons": [
-    "cognitive-psychology/01-memory-attention-and-thinking"
    ],
    "source": "general/questions.json"
   },

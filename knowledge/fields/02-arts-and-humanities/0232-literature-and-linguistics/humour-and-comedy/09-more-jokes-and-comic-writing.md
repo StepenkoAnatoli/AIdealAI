@@ -3,7 +3,8 @@ title: More jokes and comic writing
 subject: 0232/humour-and-comedy
 order: 9
 levels: [2, 3, 6]
-sources: [wikipedia-en, wikisource, nasa, sep, wiktionary]
+sources: [wikipedia-en, wikisource, nasa, wiktionary]
+further_reading: [sep]
 ---
 # More jokes and comic writing
 

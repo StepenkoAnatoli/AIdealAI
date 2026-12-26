@@ -3,7 +3,8 @@ title: Advanced Statistics for Psychology
 subject: 0313/research-methods-in-psychology
 order: 2
 levels: [6, 7]
-sources: [openintro-statistics, wikipedia-en, arxiv, wikibooks]
+sources: [openintro-statistics, wikipedia-en, wikibooks]
+further_reading: [arxiv]
 ---
 # Advanced Statistics for Psychology
 

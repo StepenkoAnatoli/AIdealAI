@@ -3,7 +3,8 @@ title: Multivariable calculus
 subject: 0541/calculus
 order: 4
 levels: [6]
-sources: [active-calculus, mit-ocw, wikipedia-en, wikibooks, proofwiki]
+sources: [active-calculus, wikipedia-en, wikibooks, proofwiki]
+further_reading: [mit-ocw]
 ---
 # Multivariable calculus
 

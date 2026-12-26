@@ -3,7 +3,8 @@ title: Evaluation, observability and LLMOps
 subject: 0613/ai-engineering
 order: 4
 levels: [6, 7, 8]
-sources: [arxiv, openintro-statistics, python-docs, wikipedia-en]
+sources: [openintro-statistics, python-docs, wikipedia-en]
+further_reading: [arxiv]
 ---
 # Evaluation, observability and LLMOps
 
@@ -14,7 +15,7 @@ A language-model application changes whenever its prompt, model file, quantisati
 An **evaluation set** (eval set) is a fixed collection of inputs, each with a way to judge the output: a reference answer, a rubric, a test to run, or a set of relevant documents. It is the LLM engineer's equivalent of a unit-test suite and the most valuable asset in the project.
 
 Good eval sets are:
-- **Representative**: drawn from real or realistic use, covering common requests, languages (for AIdealAI, English and Hebrew), levels and topics in sensible proportions.
+- **Representative**: drawn from real or realistic use, covering common requests, languages (for Aidal, English and Hebrew), levels and topics in sensible proportions.
 - **Adversarial where it matters**: unanswerable questions, ambiguous ones, prompt-injection attempts, requests that should be refused.
 - **Labelled carefully**: two people label a sample independently, and disagreements are discussed and written into guidelines.
 - **Versioned and protected**: stored with a version number, never used for tuning prompts by trial and error, or it stops measuring generalisation.
@@ -82,7 +83,7 @@ What to record and watch:
 - **Aggregates**: median and 95th-percentile latency (averages hide slow outliers; worked example 5), error and refusal rates, cost per request and per user, cache hit rate.
 - **Alerts**: sudden rises in latency, cost, errors, empty retrievals or invalid tool calls.
 
-Logs of prompts and answers are personal data. Collect the minimum, redact identifiers, set retention limits, and get consent. For an on-device assistant such as AIdealAI, the privacy-respecting default is that traces stay on the phone and anything sent for analysis is opt-in and anonymised.
+Logs of prompts and answers are personal data. Collect the minimum, redact identifiers, set retention limits, and get consent. For an on-device assistant such as Aidal, the privacy-respecting default is that traces stay on the phone and anything sent for analysis is opt-in and anonymised.
 
 ## Experiment tracking, deployment and versioning
 

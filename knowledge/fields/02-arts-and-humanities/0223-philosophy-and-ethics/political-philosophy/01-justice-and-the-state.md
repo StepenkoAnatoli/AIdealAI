@@ -3,7 +3,8 @@ title: Justice and the state
 subject: 0223/political-philosophy
 order: 1
 levels: [6, 7]
-sources: [sep, iep, udhr, wikisource, perseus, wikipedia-en]
+sources: [wikisource, perseus, wikipedia-en]
+further_reading: [sep, iep, udhr]
 ---
 # Justice and the state
 

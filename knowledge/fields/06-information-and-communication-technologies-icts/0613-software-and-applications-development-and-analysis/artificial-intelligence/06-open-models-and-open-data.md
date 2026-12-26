@@ -3,11 +3,12 @@ title: Open models and open data
 subject: 0613/artificial-intelligence
 order: 6
 levels: [6, 7]
-sources: [arxiv, wikipedia-en, eur-lex]
+sources: [wikipedia-en, eur-lex]
+further_reading: [arxiv]
 ---
 # Open models and open data
 
-When people call an AI model "open", they can mean very different things: that you can download its weights, that you can read the code that trained it, that you can inspect its training data, or that its licence lets you use it for anything, including selling a product. This lesson separates those meanings, explains the Open Source Initiative's Open Source AI Definition, looks at fully open models trained on open data (AI2's OLMo with Dolma, EleutherAI's Pythia with the Pile, and TII's Falcon with RefinedWeb), contrasts them with open-weight models under restrictive licences, and shows how to check a model's licence before building on it. It matters for anyone shipping AI: an app that runs a model on a phone, as AIdealAI does, is redistributing that model, and the licences of both the model and its data decide what the app may do.
+When people call an AI model "open", they can mean very different things: that you can download its weights, that you can read the code that trained it, that you can inspect its training data, or that its licence lets you use it for anything, including selling a product. This lesson separates those meanings, explains the Open Source Initiative's Open Source AI Definition, looks at fully open models trained on open data (AI2's OLMo with Dolma, EleutherAI's Pythia with the Pile, and TII's Falcon with RefinedWeb), contrasts them with open-weight models under restrictive licences, and shows how to check a model's licence before building on it. It matters for anyone shipping AI: an app that runs a model on a phone, as Aidal does, is redistributing that model, and the licences of both the model and its data decide what the app may do.
 
 ## What can be "open" about a model
 

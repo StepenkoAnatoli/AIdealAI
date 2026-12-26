@@ -3,7 +3,8 @@ title: How a Building Is Built
 subject: 0732/building-trades
 order: 1
 levels: [3, 4, 5]
-sources: [otl-construction-contracting, osha-1926, icc-codes, wikipedia-en]
+sources: [osha-1926, wikipedia-en]
+further_reading: [otl-construction-contracting, icc-codes]
 ---
 # How a Building Is Built
 

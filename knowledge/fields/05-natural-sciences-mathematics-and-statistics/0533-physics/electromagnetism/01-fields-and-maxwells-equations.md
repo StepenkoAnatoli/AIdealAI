@@ -3,7 +3,8 @@ title: Fields and Maxwell's Equations
 subject: 0533/electromagnetism
 order: 1
 levels: [6]
-sources: [openstax-university-physics, feynman-lectures, mit-ocw, nist-codata, light-and-matter]
+sources: [light-and-matter]
+further_reading: [openstax-university-physics, feynman-lectures, mit-ocw, nist-codata]
 ---
 # Fields and Maxwell's Equations
 

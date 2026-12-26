@@ -3,7 +3,8 @@ title: Concrete and Masonry
 subject: 0732/building-trades
 order: 3
 levels: [3, 4, 5]
-sources: [otl-essential-mechanics, osha-1926, icc-codes, wikipedia-en]
+sources: [otl-essential-mechanics, osha-1926, wikipedia-en]
+further_reading: [icc-codes]
 ---
 # Concrete and Masonry
 

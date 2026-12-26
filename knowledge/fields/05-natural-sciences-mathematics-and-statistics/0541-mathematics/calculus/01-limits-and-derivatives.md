@@ -3,7 +3,8 @@ title: Limits and derivatives
 subject: 0541/calculus
 order: 1
 levels: [3, 6]
-sources: [active-calculus, mit-ocw, wikipedia-en, proofwiki]
+sources: [active-calculus, wikipedia-en, proofwiki]
+further_reading: [mit-ocw]
 ---
 # Limits and derivatives
 

@@ -3,7 +3,8 @@ title: Numbers and Arithmetic
 subject: 0541/arithmetic-and-algebra
 order: 1
 levels: [1, 2]
-sources: [wikibooks, proofwiki, wikipedia-en, mit-ocw]
+sources: [wikibooks, proofwiki, wikipedia-en]
+further_reading: [mit-ocw]
 ---
 # Numbers and Arithmetic
 

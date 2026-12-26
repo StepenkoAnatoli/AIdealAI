@@ -8,7 +8,8 @@
 //   node general/bakeoff.cjs embed onnx-community/Qwen3-Embedding-0.6B-ONNX
 //   node general/bakeoff.cjs rerank Xenova/multilingual-e5-small onnx-community/bge-reranker-v2-m3-ONNX
 //
-// Golden set: general/golden.json (97 EN covered, 17 HE covered, 13 known gaps).
+// Golden set: general/golden.json (95 EN covered, 17 HE covered, 13 known gaps; 97 EN with two
+// duplicates when the 2026-12-20 results in BAKEOFF.md were measured).
 // Metrics: Recall@1/3/5 and MRR on covered questions, split EN/HE; for gaps, the top
 // score distribution, so an abstention threshold can be chosen with a false-ground budget.
 // Vectors are cached in general/build/ (gitignored); results print as JSON lines.
@@ -22,6 +23,7 @@ const rows = loadCorpus();
 const lessons = [...new Set(rows.map((r) => lessonOf(r)))];
 
 const { recipe } = require('../search/neural.cjs');
+const { readVectors, writeVectors, modelFingerprint } = require('../search/vectors.cjs');
 
 async function transformers() {
   try { return await import('@huggingface/transformers'); }
@@ -29,7 +31,8 @@ async function transformers() {
 }
 
 async function embedder(model, dtype = 'q8') {
-  const { pipeline } = await transformers();
+  const lib = await transformers();
+  const { pipeline } = lib;
   const extract = await pipeline('feature-extraction', model, { dtype });
   const { query, passage, pooling } = recipe(model);
   const embed = async (texts, batch = 2) => {
@@ -45,40 +48,41 @@ async function embedder(model, dtype = 'q8') {
     name: model, pooling,
     async embedDocs() {
       const texts = rows.map((r) => passage(passageText(r)));
-      const key = crypto.createHash('sha256').update(model + dtype + pooling).update(JSON.stringify(texts)).digest('hex').slice(0, 16);
+      // the weights' fingerprint is in the key, so other weights under the same name are embedded again
+      const weights = modelFingerprint(model, [lib.env && lib.env.cacheDir]);
+      const key = crypto.createHash('sha256').update(model + dtype + pooling).update(weights).update(JSON.stringify(texts)).digest('hex').slice(0, 16);
       const dir = path.join(__dirname, 'build');
-      const file = path.join(dir, `vectors-${key}.f32`);
-      if (fs.existsSync(file)) {
-        const all = new Float32Array(new Uint8Array(fs.readFileSync(file)).buffer);
-        const d = all.length / texts.length;
-        if (Number.isInteger(d)) return { vectors: texts.map((_, i) => all.slice(i * d, (i + 1) * d)), cached: true, ms: 0 };
-      }
+      // v2: a header, a check for NaN and an atomic write (search/vectors.cjs); older files are not read
+      const file = path.join(dir, `vectors-${key}.v2.f32`);
+      const probe = await embed([texts[0]]);
+      const dims = probe[0].length;  // the model's own width: a cache of another width is recomputed
+      // without a fingerprint the weights are unknown, so nothing is read from or written to the cache
+      const cached = weights ? readVectors(file, texts.length, dims) : null;
+      if (cached) return { vectors: cached, cached: true, ms: 0 };
       const t0 = Date.now();
       // Checkpoint every 160 passages so an OOM/restart resumes instead of restarting.
       const part = file + '.part';
-      const probe = await embed([texts[0]]);
-      const dims = probe[0].length;
       let vectors = [];
-      if (fs.existsSync(part)) {
-        const all = new Float32Array(new Uint8Array(fs.readFileSync(part)).buffer);
-        if (all.length % dims === 0 && all.length / dims <= texts.length) {
-          vectors = Array.from({ length: all.length / dims }, (_, i) => all.slice(i * dims, (i + 1) * dims));
-          console.error(`  resuming from checkpoint: ${vectors.length}/${texts.length}`);
-        }
+      // The checkpoint has the same header; its count says how many vectors it holds.
+      // without a fingerprint a checkpoint cannot be trusted either, so it is not read, written or removed
+      const head = weights && fs.existsSync(part) ? fs.readFileSync(part).subarray(0, 8) : Buffer.alloc(0);
+      const held = head.length === 8 ? head.readUInt32LE(4) : 0;
+      const resumed = weights && held && held <= texts.length ? readVectors(part, held, dims) : null;
+      if (resumed) {
+        vectors = resumed;
+        console.error(`  resuming from checkpoint: ${vectors.length}/${texts.length}`);
       }
       for (let i = vectors.length; i < texts.length; i += 160) {
         vectors.push(...await embed(texts.slice(i, i + 160)));
-        const flatPart = new Float32Array(vectors.length * dims);
-        vectors.forEach((v, j) => flatPart.set(v, j * dims));
-        fs.mkdirSync(dir, { recursive: true });
-        fs.writeFileSync(part, Buffer.from(flatPart.buffer));
-        console.error(`  checkpoint ${vectors.length}/${texts.length}`);
+        if (weights) {
+          writeVectors(part, vectors);
+          console.error(`  checkpoint ${vectors.length}/${texts.length}`);
+        }
       }
-      fs.mkdirSync(dir, { recursive: true });
-      const flat = new Float32Array(vectors.reduce((n, v) => n + v.length, 0));
-      let o = 0; for (const v of vectors) { flat.set(v, o); o += v.length; }
-      fs.writeFileSync(file, Buffer.from(flat.buffer));
-      fs.rmSync(file + '.part', { force: true });
+      if (weights) {
+        writeVectors(file, vectors);
+        fs.rmSync(part, { force: true });
+      }
       return { vectors, cached: false, ms: Date.now() - t0 };
     },
     embedQuery: async (q) => (await embed([query(q)]))[0],

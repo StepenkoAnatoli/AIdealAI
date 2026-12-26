@@ -3,7 +3,8 @@ title: Memory, Attention and Thinking
 subject: 0313/cognitive-psychology
 order: 1
 levels: [3, 6]
-sources: [openstax-psychology, mit-ocw, yale-oyc, wikipedia-en]
+sources: [wikipedia-en]
+further_reading: [openstax-psychology, mit-ocw, yale-oyc]
 ---
 # Memory, Attention and Thinking
 

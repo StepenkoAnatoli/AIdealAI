@@ -3,7 +3,8 @@ title: How Psychology Knows
 subject: 0313/research-methods-in-psychology
 order: 1
 levels: [3, 6]
-sources: [openstax-psychology, openintro-statistics, mit-ocw, wikipedia-en]
+sources: [openintro-statistics, wikipedia-en]
+further_reading: [openstax-psychology, mit-ocw]
 ---
 # How Psychology Knows
 

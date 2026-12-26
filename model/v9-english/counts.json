@@ -1,0 +1,61 @@
+{
+  "records": {
+    "oasst2-v9": 4533,
+    "abcd-v9": 10042,
+    "gutenberg-v9": 21197,
+    "taskmaster1-v9": 13170,
+    "multiwoz22-v9": 10417
+  },
+  "words": {
+    "oasst2-v9": 847942,
+    "abcd-v9": 1703193,
+    "gutenberg-v9": 20258405,
+    "taskmaster1-v9": 2767686,
+    "multiwoz22-v9": 2043166
+  },
+  "characters": {
+    "oasst2-v9": 5121863,
+    "abcd-v9": 9458292,
+    "gutenberg-v9": 115714533,
+    "taskmaster1-v9": 15530356,
+    "multiwoz22-v9": 11359673
+  },
+  "duplicates_dropped": 24,
+  "excluded_benchmark_overlap": [
+    "oasst2:e7bffa4b-e366-4e4e-80cc-4d0ef65d305d",
+    "oasst2:7ec5113a-e6ed-42ec-9702-b0dc511a360b",
+    "oasst2:961f892b-9e7a-42b7-97db-ab663f10ee80",
+    "oasst2:8ac213f7-69ed-420d-86f9-3d49c819366b",
+    "oasst2:cf71303b-01fd-402f-a4e2-7016e0d26ab0",
+    "taskmaster1:self-dialogs:dlg-c5ab4d0d-9c82-47dc-a730-eebf3fc23f4d",
+    "taskmaster1:woz-dialogs:dlg-f8a6f422-b676-4e0b-803c-48f1ee93b145"
+  ],
+  "corpus_sha256": "babbc28632e821085332d0bf7f261b5170436a204610407a61944968f550e265",
+  "lock_sha256": "c1fa5913c716b70c58f10a206844543cd44391587f729421b730162bc546c8da",
+  "tokens": {
+    "oasst2-v9": 1496964,
+    "abcd-v9": 2439110,
+    "gutenberg-v9": 31965143,
+    "taskmaster1-v9": 4190217,
+    "multiwoz22-v9": 2842335,
+    "total": 42933769,
+    "tokenizer": {
+      "sentencepiece": "0.2.1",
+      "settings": {
+        "vocab_size": 6000,
+        "model_type": "bpe",
+        "character_coverage": 0.9995,
+        "byte_fallback": true,
+        "user_defined_symbols": [
+          "<|end|>"
+        ],
+        "input_sentence_size": 0,
+        "shuffle_input_sentence": false,
+        "max_sentence_length": 65536
+      },
+      "vocab_sha256": "5363f3fab5e74fc287ff406dcbdc3fe556edcbaf782c9d28a4214d29e70cb3c3",
+      "corpus_sha256": "babbc28632e821085332d0bf7f261b5170436a204610407a61944968f550e265",
+      "note": "trained on this corpus for counting only, not v9-C's tokenizer; the vocabulary hash, not the model file's (which records its own path), identifies it"
+    }
+  }
+}

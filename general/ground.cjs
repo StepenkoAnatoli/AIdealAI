@@ -1,5 +1,5 @@
 'use strict';
-// Ground general questions in AIdealAI's own offline knowledge library before the model replies.
+// Ground general questions in Aidal's own offline knowledge library before the model replies.
 //
 // Why: a small local model cannot memorise what GPT/Claude memorised, but it can read.
 // Retrieval (search/: BM25 + LSA hybrid, no dependency) plus citation discipline closes more
@@ -8,17 +8,14 @@
 // imported document) must never be able to steer the model by containing commands.
 //
 // Written for this repo; no third-party code copied. Design follows the widely used
-// retrieve-then-cite pattern (see research/DECISIONS.md for the sources screened).
+// retrieve-then-cite pattern (see research/DECISIONS.md in PR #17, kept open as a reference).
 const { tokenize } = require('../search/search.cjs');
 
 const GREETING = /^(hi|hello|hey|thanks|thank you|bye|good (morning|afternoon|evening|night)|שלום|תודה|היי)[\s!.]*$/i;
-// The fictional world JSON is authoritative for simulation numbers; library passages about
-// real villages/meals would only confuse grounding there.
-const SIMULATION = /\b(simulation|simulated|missed meals|sharing rule|seed \d+)\b|\b(village|valley|hill)\b[^?]*\b(meals|seed|sharing|drought year)\b/i;
 
 function shouldGround(question) {
   const q = String(question || '').trim();
-  if (!q || GREETING.test(q) || SIMULATION.test(q)) return false;
+  if (!q || GREETING.test(q)) return false;
   // Need at least two content words for retrieval to mean anything. Hebrew words count:
   // the library tokenizer is English, but a multilingual embedder can still retrieve.
   const hebrew = q.match(/[\u0590-\u05FF]{2,}/g) || [];
@@ -48,9 +45,12 @@ function formatGrounding(passages, { maxChars = 2400 } = {}) {
 
 /**
  * Retrieve up to `limit` lessons for a question, or null when nothing plausibly matches.
- * Relevance gate: at least one query content word must appear in the best passage, and its
- * BM25 score must be positive. Without a gate, hybrid search always returns *something*,
- * and irrelevant passages make small models worse, not smarter.
+ * Relevance gate: of the `limit` hits the search returns, only those that share at least one
+ * query content word are kept, in the search's order, so a lower hit can be kept when the first
+ * is dropped; with no `minScore`, the best BM25 score must also be positive. With `minScore`
+ * (neural embedders), hits below it are dropped instead. Nothing kept: null. Without a gate,
+ * hybrid search always returns *something*, and irrelevant passages make small models worse,
+ * not smarter.
  */
 async function ground(searcher, question, { limit = 3, maxChars = 2400, mode = 'hybrid', minScore = null } = {}) {
   if (!searcher || !shouldGround(question)) return null;

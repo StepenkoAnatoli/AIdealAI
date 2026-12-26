@@ -3,7 +3,8 @@ title: Learning theory
 subject: 0613/machine-learning
 order: 1
 levels: [7, 8]
-sources: [arxiv, d2l, wikipedia-en, proofwiki]
+sources: [d2l, wikipedia-en, proofwiki]
+further_reading: [arxiv]
 ---
 # Learning theory
 

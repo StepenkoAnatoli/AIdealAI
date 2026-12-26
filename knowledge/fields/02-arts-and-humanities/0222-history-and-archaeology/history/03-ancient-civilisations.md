@@ -3,7 +3,8 @@ title: Ancient civilisations
 subject: 0222/history
 order: 3
 levels: [2, 3, 6]
-sources: [openstax-world-history-1, smarthistory, wikisource, seshat, wikipedia-en]
+sources: [wikisource, wikipedia-en]
+further_reading: [openstax-world-history-1, smarthistory, seshat]
 ---
 # Ancient civilisations
 

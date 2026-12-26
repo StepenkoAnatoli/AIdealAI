@@ -1,4 +1,4 @@
-name: Offline simulation and recorded choices
+name: Aidal model, library and benchmarks
 on:
   pull_request:
   push:
@@ -13,22 +13,48 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Check model files, simulation, learner and recorded choices
-        run: bash android/test/check.sh
-      - name: Check lesson search and reasoning
+      - uses: actions/setup-python@v5  # the runner image's own python3 is 3.14; the repository says 3.13
+        with:
+          python-version: '3.13'
+      - name: Check the knowledge library, its search and library grounding
         run: |
           node knowledge/tool.cjs check
-          node --test knowledge/knowledge.test.cjs search/search.test.cjs
-          bash android/test/tools.sh
-      - name: Check dashboard, questions and offline chat fixture
+          node --test knowledge/knowledge.test.cjs search/search.test.cjs general/ground.test.cjs
+      - name: Check Aidal business tasks, tools and benchmarks v1, v2 and v3 (standard library only)
+        working-directory: model
         run: |
-          node test.cjs
-          node android/test_questions.cjs
-          node --test chat.test.cjs
+          # every test module; those that need torch, sentencepiece or openpyxl skip here and run in the next job
+          python3 -m unittest discover -s . -p 'test_*.py'
+          python3 benchmark.py --null-check > /dev/null
+          python3 benchmark_v2.py null-check > /dev/null
+          python3 benchmark_v3.py null-check > /dev/null
+          python3 template_review.py check
+          node --test test_build_corpus.cjs
+  model-with-torch:
+    # The tests that need torch, sentencepiece and openpyxl (token counts, regeneration, resume, the
+    # tokenizer report), at the versions the runs used.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install CPU torch 2.8.0, sentencepiece 0.2.1, openpyxl 3.1.5 and modal 1.7.1
+        run: |
+          python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install sentencepiece==0.2.1 openpyxl==3.1.5 modal==1.7.1
+      - name: Run every model test
+        working-directory: model
+        env:
+          LANG: C.UTF-8
+          LC_ALL: C.UTF-8
+        run: python -m unittest discover -s . -p 'test_*.py'

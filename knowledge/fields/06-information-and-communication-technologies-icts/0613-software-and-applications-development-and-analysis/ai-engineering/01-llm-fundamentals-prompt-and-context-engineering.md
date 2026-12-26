@@ -3,11 +3,12 @@ title: LLM fundamentals, prompt engineering and context engineering
 subject: 0613/ai-engineering
 order: 1
 levels: [6, 7]
-sources: [d2l, python-docs, arxiv, wikipedia-en, mdn]
+sources: [d2l, python-docs, wikipedia-en, mdn]
+further_reading: [arxiv]
 ---
 # LLM fundamentals, prompt engineering and context engineering
 
-This lesson is about building software around a language model rather than building the model itself. It follows one request through an LLM application from the moment the user types to the moment a checked answer appears, and shows where engineering decisions matter: how the prompt is assembled, what goes into the limited context window and why, how sampling settings change behaviour, how to get machine-readable output (structured outputs and function calling) and check it, what requests cost in money and time, and where even a well-built system will still fail. It assumes lesson 4 of the artificial intelligence subject (tokens, embeddings, attention, temperature, the KV cache) and uses AIdealAI, an Android assistant running small Qwen3 models through llama.cpp, as the running example.
+This lesson is about building software around a language model rather than building the model itself. It follows one request through an LLM application from the moment the user types to the moment a checked answer appears, and shows where engineering decisions matter: how the prompt is assembled, what goes into the limited context window and why, how sampling settings change behaviour, how to get machine-readable output (structured outputs and function calling) and check it, what requests cost in money and time, and where even a well-built system will still fail. It assumes lesson 4 of the artificial intelligence subject (tokens, embeddings, attention, temperature, the KV cache) and uses Aidal, an Android assistant running small Qwen3 models through llama.cpp, as the running example.
 
 ## An LLM application end to end
 
@@ -96,7 +97,7 @@ Tool descriptions are prompts too: say what the tool does, when to use it, what 
 
 ## Worked examples
 
-**Example 1: a context budget for a phone.** AIdealAI runs Qwen3-1.7B with a 4,096-token window. Plan the budget:
+**Example 1: a context budget for a phone.** Aidal runs Qwen3-1.7B with a 4,096-token window. Plan the budget:
 - system message 350; tool definitions 450; three retrieved lesson sections of about 400 tokens each, 1,200; conversation history 900; user question 60; reserved for the answer 1,000.
 - Total: 350 + 450 + 1,200 + 900 + 60 + 1,000 = 3,960 tokens, leaving 136 spare.
 

@@ -3,7 +3,8 @@ title: Complex numbers and functions
 subject: 0541/complex-analysis
 order: 1
 levels: [3, 6, 7]
-sources: [wikipedia-en, wikibooks, proofwiki, mit-ocw, active-calculus]
+sources: [wikipedia-en, wikibooks, proofwiki, active-calculus]
+further_reading: [mit-ocw]
 ---
 # Complex numbers and functions
 

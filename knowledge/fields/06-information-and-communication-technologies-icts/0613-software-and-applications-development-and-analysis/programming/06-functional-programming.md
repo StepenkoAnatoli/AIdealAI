@@ -3,7 +3,8 @@ title: Functional programming
 subject: 0613/programming
 order: 6
 levels: [6]
-sources: [python-docs, mdn, sicp, think-python-2e, wikipedia-en]
+sources: [python-docs, mdn, wikipedia-en]
+further_reading: [sicp, think-python-2e]
 ---
 # Functional programming
 

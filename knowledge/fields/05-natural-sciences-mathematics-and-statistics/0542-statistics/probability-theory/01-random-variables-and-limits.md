@@ -3,7 +3,8 @@ title: Random variables and limit theorems
 subject: 0542/probability-theory
 order: 1
 levels: [6, 7]
-sources: [openintro-statistics, mit-ocw, wikipedia-en, d2l, proofwiki]
+sources: [openintro-statistics, wikipedia-en, d2l, proofwiki]
+further_reading: [mit-ocw]
 ---
 # Random variables and limit theorems
 

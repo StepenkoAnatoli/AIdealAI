@@ -3,7 +3,8 @@ title: JavaScript in the browser
 subject: 0613/web-development
 order: 2
 levels: [3, 6]
-sources: [mdn, wikipedia-en, wikibooks, mit-ocw]
+sources: [mdn, wikipedia-en, wikibooks]
+further_reading: [mit-ocw]
 ---
 # JavaScript in the browser
 

@@ -3,7 +3,8 @@ title: How computers run programs
 subject: 0613/programming
 order: 1
 levels: [2, 3, 6]
-sources: [wikipedia-en, python-docs, think-python-2e, mit-ocw]
+sources: [wikipedia-en, python-docs]
+further_reading: [think-python-2e, mit-ocw]
 ---
 # How computers run programs
 

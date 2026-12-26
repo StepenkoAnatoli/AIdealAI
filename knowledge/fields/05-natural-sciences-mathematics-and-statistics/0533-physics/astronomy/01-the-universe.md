@@ -3,7 +3,8 @@ title: The Universe
 subject: 0533/astronomy
 order: 1
 levels: [2, 3, 6]
-sources: [nasa, light-and-matter, openstax-university-physics, nist-codata, wikipedia-en]
+sources: [nasa, light-and-matter, wikipedia-en]
+further_reading: [openstax-university-physics, nist-codata]
 ---
 # The Universe
 
