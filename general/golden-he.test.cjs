@@ -70,6 +70,18 @@ test('a right lesson below the cutoff is not useful, because ground() drops it',
   assert.deepEqual(shown.passages.map((p) => p.title), ['Wrong']);
 });
 
+test('any accepted lesson in the top three can make a grounding useful, not only the first', async () => {
+  // Hybrid order can put an accepted lesson with a low cosine above another accepted one that clears the cutoff.
+  const lesson = (id) => ({ id: `1/a/${id}#x`, lesson: id, section: 'x', text: id });
+  const three = [lesson('low'), lesson('other'), lesson('high')];
+  const searcher = { rows: three, bm25: { scores: () => [1, 1, 1] },
+    cosineScores: async () => [0.64, 0.9, 0.678], ranking: async () => [1, 0, 2] };
+  const covered = { id: 'c', split: 'final', kind: 'covered', q: 'שאלה', lessons: ['1/a/low', '1/a/high'] };
+  const gap = { id: 'g', split: 'calibration', kind: 'near', q: 'שאלה', lessons: [] };
+  const r = await evaluate(searcher, [covered, gap], 'hybrid', { shipped: 0.674 });
+  assert.deepEqual([r.results[0].rank, r.shipped.coveredUseful.k], [2, 1]);
+});
+
 test('a question that matches nothing gets no lesson, not the first one in the library', async () => {
   const searcher = await Searcher.create(rows);
   assert.deepEqual(await rankLessons(searcher, 'שלום לכולם', 'hybrid'), []);

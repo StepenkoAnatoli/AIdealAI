@@ -89,8 +89,10 @@ async function evaluate(searcher, questions, mode, { field = 'q', shipped = null
   for (const q of questions) {
     const lessons = await rankLessons(searcher, q[field], mode);
     const rank = q.kind === 'covered' ? rankOf(q, lessons) : null;
+    // The best score among the accepted lessons in the top three: ground() keeps any of them that clears the cutoff.
+    const right = lessons.slice(0, 3).filter((h) => rankOf(q, [h])).map((h) => h.score);
     results.push({ id: q.id, split: q.split, kind: q.kind, question: q[field], expect: q.lessons,
-      rank, rightScore: rank ? lessons[rank - 1].score : null,
+      rank, rightScore: right.length ? Math.max(...right) : null,
       score: lessons.length ? lessons[0].score : 0, top: lessons.slice(0, 3).map((l) => l.lesson) });
   }
   const calibration = results.filter((r) => r.split === 'calibration');
